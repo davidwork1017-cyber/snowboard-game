@@ -10,15 +10,20 @@
 
 ## 立即游玩
 
-- **最简单**：直接用浏览器打开 `index.html`（脚本均为普通 `<script>`，`file://` 下无 CORS 问题）。
+- **在线试玩（v1 · 雪道疾驰）**：<https://davidwork1017-cyber.github.io/snowboard-game/>
+- **在线试玩（v2 · 雪巅速降）**：<https://davidwork1017-cyber.github.io/snowboard-game/v2/>
+
+v2 是同一份需求、不同模型独立实现的对比版本，代码在 [`v2/`](v2/)，两版最佳成绩使用不同的 localStorage 键，互不影响。
+
+本地运行：
+
+- **最简单**：直接用浏览器打开 `index.html`（v2 则打开 `v2/index.html`；脚本均为普通 `<script>`，`file://` 下无 CORS 问题）。
 - 或在本目录启动静态服务器：
 
   ```bash
   python3 -m http.server 8000
-  # 浏览器访问 http://localhost:8000
+  # 浏览器访问 http://localhost:8000/（v2 为 /v2/）
   ```
-
-- 部署到 GitHub Pages 后会有一个在线试玩地址（见 Actions 的 `Deploy GitHub Pages` 工作流）。
 
 ## 操作
 

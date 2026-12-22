@@ -28,6 +28,10 @@ jobs:
           mkdir -p _site
           cp index.html style.css _site/
           cp -r js lib _site/
+          # v2 对比版：只发布运行所需文件，不带验证截图/脚本
+          mkdir -p _site/v2/lib
+          cp v2/index.html v2/style.css v2/game.js _site/v2/
+          cp v2/lib/three.min.js _site/v2/lib/
 
       - uses: actions/configure-pages@v5
 

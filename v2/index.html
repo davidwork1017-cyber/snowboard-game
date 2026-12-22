@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>雪巅速降 · Alpine Rush</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="start">
+  <canvas id="game-canvas" aria-label="3D 单板滑雪游戏画面"></canvas>
+
+  <div id="hud" class="hud" aria-live="polite">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">▲</span>
+        <div>
+          <strong>雪巅速降</strong>
+          <small>ALPINE RUSH</small>
+        </div>
+      </div>
+
+      <div class="course-status">
+        <div class="course-line">
+          <span id="gate-count">旗门 0 / 14</span>
+          <span id="distance-label">0 / 1420 m</span>
+        </div>
+        <div class="progress-track"><i id="progress-fill"></i><b id="progress-player"></b></div>
+      </div>
+
+      <div class="top-stats">
+        <div class="stat"><span>得分</span><strong id="score">0</strong></div>
+        <div class="stat time-stat"><span>用时</span><strong id="time">00:00.0</strong></div>
+        <button id="sound-button" class="icon-button" type="button" title="开关音效（M）" aria-label="开关音效">♪</button>
+      </div>
+    </header>
+
+    <div class="speed-cluster">
+      <div class="speed-number"><strong id="speed">0</strong><span>km/h</span></div>
+      <div class="speed-track"><i id="speed-fill"></i><em id="speed-needle"></em></div>
+      <div class="ride-state" id="ride-state">巡航</div>
+    </div>
+
+    <div class="run-info">
+      <span id="combo">连击 ×1</span>
+      <span class="run-info-divider"></span>
+      <span id="best-score-hud">最佳 —</span>
+    </div>
+
+    <div id="trick-feed" class="trick-feed"></div>
+    <div id="warning" class="warning" role="alert"></div>
+    <div id="center-message" class="center-message"></div>
+
+    <footer class="controls-hint">
+      <span><kbd>A</kbd><kbd>D</kbd> 转向</span>
+      <span><kbd>W</kbd> 加速</span>
+      <span><kbd>S</kbd> 刹车</span>
+      <span><kbd>空格</kbd> 跳跃</span>
+      <span><kbd>P</kbd> 暂停</span>
+      <span><kbd>R</kbd> 重开</span>
+    </footer>
+  </div>
+
+  <section id="start-screen" class="screen start-screen">
+    <div class="start-shade"></div>
+    <main class="start-panel">
+      <div class="eyebrow"><span></span> 1500 米高山雪道 · 单人速降</div>
+      <h1>雪巅<br><em>速降</em></h1>
+      <p class="start-lead">穿过旗门，腾空转体，在松林与雪墙之间<br>划出属于你的最佳路线。</p>
+
+      <div class="control-grid">
+        <div><span class="key-pair"><kbd>A</kbd><kbd>D</kbd></span><p>转向 / 空中转体</p></div>
+        <div><span class="key-pair"><kbd>W</kbd><kbd>S</kbd></span><p>蹲伏加速 / 减速</p></div>
+        <div><span class="key-pair"><kbd>空格</kbd></span><p>起跳 / 摔倒后快速起身</p></div>
+        <div><span class="key-pair"><kbd>P</kbd><kbd>R</kbd></span><p>暂停 / 重新开始</p></div>
+      </div>
+
+      <div class="start-actions">
+        <button id="start-button" class="primary-button" type="button">
+          <span>开始滑行</span><b>→</b>
+        </button>
+        <span class="start-best" id="start-best">暂无最佳成绩</span>
+      </div>
+      <p class="tip">小提示：空中转体后让雪板接近前进方向落地，横板落地会摔倒。</p>
+    </main>
+    <aside class="route-card">
+      <span class="route-number">01</span>
+      <div><small>本次路线</small><strong>北坡松林 · 红狐赛道</strong></div>
+      <div class="route-meta"><span>14 个旗门</span><span>连续起伏</span><span>技巧加分</span></div>
+    </aside>
+  </section>
+
+  <section id="pause-screen" class="screen modal-screen" hidden>
+    <div class="modal-card pause-card">
+      <div class="eyebrow">RUN PAUSED</div>
+      <h2>在雪道边歇一会儿</h2>
+      <p>计时和速度都已暂停，准备好再继续。</p>
+      <button id="resume-button" class="primary-button" type="button"><span>继续滑行</span><b>→</b></button>
+      <button id="restart-pause-button" class="text-button" type="button">重新开始本轮</button>
+      <div class="modal-keys"><kbd>P</kbd> 或 <kbd>Esc</kbd> 继续 · <kbd>R</kbd> 重开</div>
+    </div>
+  </section>
+
+  <section id="finish-screen" class="screen modal-screen" hidden>
+    <div class="modal-card finish-card">
+      <div class="finish-head">
+        <div class="eyebrow">RUN COMPLETE</div>
+        <h2 id="finish-title">顺利抵达终点！</h2>
+        <p id="finish-subtitle">雪道尽头，风还在耳边。</p>
+      </div>
+      <div class="final-score">
+        <span>本轮总分</span>
+        <strong id="final-score">0</strong>
+        <em id="new-record" hidden>新纪录</em>
+      </div>
+      <div class="result-grid">
+        <div><span>完赛用时</span><strong id="final-time">00:00.0</strong></div>
+        <div><span>最高速度</span><strong id="final-speed">0 <small>km/h</small></strong></div>
+        <div><span>通过旗门</span><strong id="final-gates">0 / 14</strong></div>
+        <div><span>特技得分</span><strong id="final-tricks">0</strong></div>
+        <div><span>摔倒次数</span><strong id="final-falls">0</strong></div>
+        <div><span>最佳成绩</span><strong id="final-best">0</strong></div>
+      </div>
+      <div class="score-breakdown" id="score-breakdown"></div>
+      <button id="restart-button" class="primary-button" type="button"><span>再来一次</span><b>↻</b></button>
+      <p class="finish-tip">按 <kbd>R</kbd> 也可以重新出发</p>
+    </div>
+  </section>
+
+  <div id="fatal-error" class="fatal-error" hidden>
+    <strong>游戏资源加载失败</strong>
+    <p>请确认 lib/three.min.js 与 index.html 的相对位置没有改变。</p>
+  </div>
+
+  <script src="lib/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
