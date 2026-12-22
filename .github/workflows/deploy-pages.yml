@@ -32,6 +32,11 @@ jobs:
           mkdir -p _site/v2/lib
           cp v2/index.html v2/style.css v2/game.js _site/v2/
           cp v2/lib/three.min.js _site/v2/lib/
+          # v3 对比版：同样只发布运行所需文件
+          mkdir -p _site/v3/lib
+          cp v3/index.html v3/style.css v3/game.js _site/v3/
+          cp -r v3/js _site/v3/
+          cp v3/lib/three.min.js _site/v3/lib/
 
       - uses: actions/configure-pages@v5
 

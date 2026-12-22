@@ -12,6 +12,7 @@
 
 - **在线试玩（v1 · 雪道疾驰）**：<https://davidwork1017-cyber.github.io/snowboard-game/>
 - **在线试玩（v2 · 雪巅速降）**：<https://davidwork1017-cyber.github.io/snowboard-game/v2/>
+- **在线试玩（v3 · 滚落线）**：<https://davidwork1017-cyber.github.io/snowboard-game/v3/>
 
 v2 是同一份需求、不同模型独立实现的对比版本，代码在 [`v2/`](v2/)，两版最佳成绩使用不同的 localStorage 键，互不影响。
 

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#17203a">
+<title>滚落线</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317203a'/%3E%3Cpath d='M20 4c-9 5 6 10-3 15-4 2-6 4-6 9' fill='none' stroke='%23ffb020' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-loading">
+<canvas id="view" aria-label="滑雪画面"></canvas>
+<div id="flash"></div>
+
+<div id="hud" aria-hidden="true">
+  <div class="h-score"><b id="score">0</b><span>分</span></div>
+  <div class="h-meta">
+    <div><i>用时</i><b id="time">0:00.00</b></div>
+    <div><i>旗门</i><b><span id="gates">0</span><small id="gatesAll">/28</small></b></div>
+    <div id="comboBox"><i>连击</i><b id="combo">0</b></div>
+  </div>
+  <div class="h-speed"><b id="speed">0</b><span>km/h</span><div class="bar"><i id="speedBar"></i></div></div>
+  <div class="h-map"><svg id="map" viewBox="0 0 70 250"><path id="mapLine"/><g id="mapGates"></g><path id="mapEnd"/><circle id="mapMe" r="4.6"/></svg><span id="dist">1600 m</span></div>
+  <div class="h-prog"><i id="prog"></i></div>
+  <div id="toast"></div>
+  <div id="warn"></div>
+  <div id="aim"><svg viewBox="0 0 40 40"><path d="M12 6l16 14-16 14z"/></svg></div>
+  <div id="demoTag">自动演示</div>
+</div>
+
+<div id="tools">
+  <button id="btnSound" type="button" aria-label="声音开关"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/><path class="mute" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
+  <button id="btnPause" type="button" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+</div>
+
+<div id="touch">
+  <div class="pad left">
+    <button type="button" data-k="left" aria-label="左转"><svg viewBox="0 0 24 24"><path d="M15.5 4L7 12l8.5 8z"/></svg></button>
+    <button type="button" data-k="right" aria-label="右转"><svg viewBox="0 0 24 24"><path d="M8.5 4L17 12l-8.5 8z"/></svg></button>
+  </div>
+  <div class="pad right">
+    <button type="button" data-k="brake">刹车</button>
+    <button type="button" data-k="tuck">蹲伏</button>
+    <button type="button" data-k="jump" class="big">跳</button>
+  </div>
+</div>
+
+<section id="start" class="screen">
+  <div class="card">
+    <p class="kicker">单板速降</p>
+    <h1>滚落线</h1>
+    <p class="lead">一条 1600 米的雪道，28 道旗门，6 座跳台。<br>穿门攒连击，跳台上转几圈，再站稳落地。</p>
+    <button id="btnStart" class="go" type="button">开始滑行</button>
+    <p id="bestLine" class="best"></p>
+    <dl class="keys">
+      <div><dt><kbd>A</kbd><kbd>D</kbd></dt><dd>转向<small>空中转体</small></dd></div>
+      <div><dt><kbd>W</kbd></dt><dd>蹲伏加速<small>空中前空翻</small></dd></div>
+      <div><dt><kbd>S</kbd></dt><dd>刹车<small>空中后空翻</small></dd></div>
+      <div><dt><kbd class="wide">空格</kbd></dt><dd>跳跃<small>摔倒后起身</small></dd></div>
+      <div><dt><kbd>R</kbd></dt><dd>重新开始</dd></div>
+      <div><dt><kbd>P</kbd></dt><dd>暂停<small>Esc 也行</small></dd></div>
+    </dl>
+    <p class="touchHint">左手转向，右手跳跃、蹲伏和刹车。在空中按转向是转体，按蹲伏或刹车是空翻。</p>
+  </div>
+</section>
+
+<section id="pause" class="screen dim" hidden>
+  <div class="panel small">
+    <h2>暂停</h2>
+    <button id="btnResume" class="go" type="button">继续滑</button>
+    <button id="btnRestart" class="alt" type="button">重新开始</button>
+    <button id="btnQuit" class="alt" type="button">回到开始界面</button>
+    <p class="tip"><kbd>P</kbd> 继续　<kbd>R</kbd> 重新开始</p>
+  </div>
+</section>
+
+<section id="finish" class="screen side" hidden>
+  <div class="panel">
+    <p class="kicker" id="fTag">到达终点</p>
+    <div class="total"><b id="fScore">0</b><span>总分</span></div>
+    <p id="fBest" class="best"></p>
+    <table>
+      <tbody>
+        <tr><th>距离</th><td id="fDist"></td></tr>
+        <tr><th>旗门 <small id="fGateN"></small></th><td id="fGate"></td></tr>
+        <tr><th>特技</th><td id="fTrick"></td></tr>
+        <tr><th>摔倒 <small id="fCrashN"></small></th><td id="fCrash"></td></tr>
+      </tbody>
+    </table>
+    <div class="trio"><div><i>用时</i><b id="fTime"></b></div><div><i>最高速度</i><b id="fTop"></b></div><div><i>最长连击</i><b id="fCombo"></b></div></div>
+    <button id="btnAgain" class="go" type="button">再来一次</button>
+  </div>
+</section>
+
+<div id="loading"><p>正在压雪…</p></div>
+<div id="fatal" hidden><p>这个浏览器打不开 3D 画面。<br>请换用新版 Chrome、Edge、Safari 或 Firefox，并确认已开启硬件加速。</p></div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/terrain.js"></script>
+<script src="js/scenery.js"></script>
+<script src="js/rider.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/ui.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
