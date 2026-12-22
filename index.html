@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>雪道疾驰 · 3D 单板滑雪</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 3D 画布挂载点 -->
+  <div id="game-container"></div>
+  <!-- 摔倒红屏闪 -->
+  <div id="damage-flash"></div>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden">
+    <div class="hud-top-left">
+      <div class="hud-speed">
+        <span id="speed-value">0</span><span class="hud-unit">km/h</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-label">分数</span>
+        <span id="score-value">0</span>
+      </div>
+      <div class="hud-row">
+        <span class="hud-label">用时</span>
+        <span id="time-value">0:00.0</span>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="hud-row gate-row">
+        <span class="gate-dot red"></span>
+        <span class="hud-label">旗门</span>
+        <span id="gate-value">0</span>
+        <span class="hud-label gate-total">/ <span id="gate-total">0</span></span>
+      </div>
+      <div id="combo-value" class="combo hidden">连击 x1</div>
+      <div class="hud-row">
+        <span class="hud-label">摔倒</span>
+        <span id="crash-value">0</span>
+      </div>
+    </div>
+
+    <!-- 中央提示（特技 / 旗门 / 警告） -->
+    <div id="toast-layer"></div>
+    <div id="warning" class="warning hidden">⚠ 偏离雪道！</div>
+
+    <!-- 底部进度条 -->
+    <div class="hud-bottom">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>起点</span><span id="progress-percent">0%</span><span>终点</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill"></div>
+          <div id="progress-player"></div>
+        </div>
+      </div>
+      <canvas id="minimap" width="150" height="110"></canvas>
+    </div>
+
+    <!-- 静音按钮 -->
+    <button id="mute-btn" class="icon-btn" title="声音开关 (M)">🔊</button>
+  </div>
+
+  <!-- 触屏按钮（仅触屏设备显示） -->
+  <div id="touch-controls" class="hidden">
+    <div class="touch-left">
+      <button class="tbtn" data-key="left">◀</button>
+      <button class="tbtn" data-key="right">▶</button>
+    </div>
+    <div class="touch-right">
+      <button class="tbtn small" data-key="brake">刹</button>
+      <button class="tbtn small" data-key="crouch">蹲</button>
+      <button class="tbtn jump" data-key="jump">跳</button>
+    </div>
+  </div>
+
+  <!-- ================= 开始界面 ================= -->
+  <div id="start-screen" class="overlay">
+    <div class="panel start-panel">
+      <div class="title-badge">ALPINE · SNOWBOARD</div>
+      <h1 class="game-title">雪道疾驰</h1>
+      <p class="game-subtitle">第三人称 3D 单板滑雪 · 穿旗门 · 做特技 · 冲终点</p>
+
+      <div class="controls-grid">
+        <div class="ctrl-item"><kbd>A</kbd><kbd>D</kbd><span> / </span><kbd>←</kbd><kbd>→</kbd><em>左右转向压弯</em></div>
+        <div class="ctrl-item"><kbd>W</kbd><span> / </span><kbd>↑</kbd><em>蹲伏加速（转向变钝）</em></div>
+        <div class="ctrl-item"><kbd>S</kbd><span> / </span><kbd>↓</kbd><em>刹车减速</em></div>
+        <div class="ctrl-item"><kbd>空格</kbd><em>跳跃</em></div>
+        <div class="ctrl-item"><kbd>空中 A/D</kbd><em>转体 180°/360°…</em></div>
+        <div class="ctrl-item"><kbd>空中 W/S</kbd><em>前 / 后空翻</em></div>
+        <div class="ctrl-item"><kbd>R</kbd><em>重新开始</em></div>
+        <div class="ctrl-item"><kbd>P</kbd><kbd>Esc</kbd><em>暂停</em></div>
+      </div>
+
+      <div class="tips-line">穿过红蓝旗门得分并累积连击；撞上树和岩石会摔倒；落地板身与前进方向夹角过大也会摔。</div>
+
+      <button id="start-btn" class="primary-btn">开始滑行</button>
+      <div id="best-line" class="best-line"></div>
+    </div>
+  </div>
+
+  <!-- ================= 暂停面板 ================= -->
+  <div id="pause-screen" class="overlay hidden">
+    <div class="panel">
+      <h2 class="panel-title">已暂停</h2>
+      <p class="panel-desc">雪道在等你</p>
+      <button id="resume-btn" class="primary-btn">继续滑行</button>
+      <button id="restart-btn-pause" class="ghost-btn">重新开始</button>
+    </div>
+  </div>
+
+  <!-- ================= 结算面板 ================= -->
+  <div id="finish-screen" class="overlay hidden">
+    <div class="panel finish-panel">
+      <h2 class="panel-title finish-title">🏁 抵达终点！</h2>
+      <div id="new-record" class="new-record hidden">★ 新纪录 ★</div>
+      <div class="result-grid">
+        <div class="result-main">
+          <div class="result-score-label">总分</div>
+          <div id="result-score" class="result-score">0</div>
+          <div id="result-best" class="result-best"></div>
+        </div>
+        <div class="result-stats">
+          <div class="stat"><span>用时</span><b id="result-time">0:00.0</b></div>
+          <div class="stat"><span>最高速度</span><b id="result-maxspeed">0 km/h</b></div>
+          <div class="stat"><span>旗门</span><b id="result-gates">0 / 0</b></div>
+          <div class="stat"><span>特技分</span><b id="result-tricks">0</b></div>
+          <div class="stat"><span>摔倒次数</span><b id="result-crashes">0</b></div>
+          <div class="stat"><span>距离分</span><b id="result-distance">0</b></div>
+          <div class="stat penalty"><span>摔倒惩罚</span><b id="result-penalty">0</b></div>
+        </div>
+      </div>
+      <button id="again-btn" class="primary-btn">再来一次</button>
+    </div>
+  </div>
+
+  <!-- 本地 Three.js（UMD，file:// 可用） -->
+  <script src="lib/three.min.js"></script>
+  <!-- 游戏脚本：按依赖顺序加载，全部挂在全局 SB 命名空间 -->
+  <script src="js/util.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
