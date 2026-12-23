@@ -2,7 +2,7 @@
    const W = await createWorld({ renderer, terrain, weather, quality, basePath }); W.update(dt, time, camera, focus); W.render(camera, dt, opt); */
 import * as THREE from 'three';
 import { ktxDone } from './tex.js';
-import { G, NCASC } from './common.js';
+import { G, NCASC, caps } from './common.js';
 import { Sky } from './sky.js';
 import { Post } from './post.js';
 import { QUALITY } from './quality.js';
@@ -21,7 +21,7 @@ const gz = async (u) => { const b = new Uint8Array(await (await fetch(u)).arrayB
 export async function createWorld({ renderer, terrain, weather, quality = 'high', basePath = new URL('../../assets/world/', import.meta.url), onStep = () => {} }) {
   const q = { ...QUALITY[quality], id: quality }, scene = new THREE.Scene(), base = new URL(basePath, location.href), W = { scene, q, terrain, weather, renderer, mods: [], G };
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.info.autoReset = false;
-  onStep('天空'); W.sky = new Sky(renderer, await gz(new URL('tex/noise3d.bin', base))); scene.add(W.sky.mesh);
+  caps(renderer); onStep('天空'); W.sky = new Sky(renderer, await gz(new URL('tex/noise3d.bin', base))); scene.add(W.sky.mesh);
   onStep('雪面'); W.deform = new Deform(renderer, q.deform); W.deform.old = new OldTracks(terrain, q.id === 'low' ? 500 : 1400); W.ground = await new Ground(renderer, terrain, q).init(base, W.deform); scene.add(W.ground.mesh);
   onStep('树林'); W.trees = await new Trees(renderer, terrain, q).init(base); W.rocks = await new Rocks(renderer, terrain, q).init(base); scene.add(W.trees.group, W.rocks.group); W.mods.push(W.trees, W.rocks);
   onStep('雪场'); W.resort = await new Resort(terrain, q).init(); scene.add(W.resort.group); W.mods.push(W.resort); W.sites = new Sites(terrain, q).init(); scene.add(W.sites.group); W.mods.push(W.sites); W.ice = new Ice(terrain, q).init(); scene.add(W.ice.group); W.mods.push(W.ice); W.flora = new Flora(terrain, q).init(); scene.add(W.flora.group); W.mods.push(W.flora); W.cornice = new Cornice(terrain, q).init(); scene.add(W.cornice.group); W.mods.push(W.cornice);

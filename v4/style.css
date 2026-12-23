@@ -10,4 +10,5 @@
 #veil { position: fixed; inset: 0; z-index: 2; background: #eef3f8; opacity: 0; pointer-events: none; transition: opacity .28s ease; } #veil.on { opacity: 1; } #veil.fast { transition-duration: .09s; }
 #note { position: fixed; left: 50%; bottom: calc(26px + var(--sb)); transform: translateX(-50%); z-index: 3; font-size: 14px; color: #fff; padding: 5px 14px; border-radius: 4px; background: rgba(23,32,58,.5); opacity: 0; transition: opacity .4s; pointer-events: none; } #note.on { opacity: 1; }
 #demo { position: fixed; left: 50%; bottom: calc(28px + var(--sb)); transform: translateX(-50%); z-index: 4; font-size: 15px; color: #fff; text-shadow: 0 1px 4px rgba(10,30,54,.7), 0 0 14px rgba(10,30,54,.5); pointer-events: none; }
-.bare #ui, .bare #demo, .bare #note { display: none !important; }
+#gfx { position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 8; width: max-content; max-width: calc(100vw - 32px); font-size: 14px; line-height: 1.6; color: #fff; padding: 10px 14px; border-radius: 4px; background: rgba(23,32,58,.86); display: none; cursor: pointer; } #gfx.on { display: block; } #gfx button { margin-left: 12px; padding: 0; border: 0; background: none; color: #ffb020; font: inherit; cursor: pointer; }
+.bare #ui, .bare #demo, .bare #gfx, .bare #note { display: none !important; }

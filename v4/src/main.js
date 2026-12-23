@@ -31,10 +31,12 @@ import { Demo } from './app/demo.js';
 import { Loading } from './app/loading.js';
 import { settle, easyStart } from './app/spawns.js';
 import { debugApi } from './app/debug.js';
+import { watchShaders } from './app/gfx.js';
 
 const Q = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), manual = Q.has('manual'), demoOn = Q.has('demo') && Q.get('demo') !== '0';
 const canvas = $('view'), load = new Loading($('loading')), fatal = () => { $('loading').hidden = true; $('fatal').hidden = false; }, wait = (ms) => new Promise((k) => setTimeout(k, ms));
 let r = null; try { r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: manual }); } catch { fatal(); }
+if (r) watchShaders(r, $('gfx'));
 if (r) boot().catch((e) => { console.error(e); fatal(); });
 
 /* 演示和检查用的临时存档，只在内存里 */

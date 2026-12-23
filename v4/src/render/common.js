@@ -80,7 +80,7 @@ export function lit(mat, h = {}) {
     let f = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying highp vec3 vWp;\n' + COMMON_GLSL + (h.fpars || ''))
       .replace('#include <shadowmap_pars_fragment>', THREE.ShaderChunk.shadowmap_pars_fragment.replace(/varying vec4 vDirectionalShadowCoord[^;]*;/, '').replace(/uniform sampler2D(Shadow)? directionalShadowMap[^;]*;/g, '') + SHADOW_GLSL + (h.fpars2 || ''))
       .replace('#include <lights_fragment_begin>', LFB.slice(0, A0) + SUN_LIGHT.replace('SUN_HOOK', h.sun || '') + LFB.slice(A1))
-      .replace('#include <fog_fragment>', 'gl_FragColor.rgb = aerial( gl_FragColor.rgb, vWp );');
+      .replace('#include <fog_fragment>', 'gl_FragColor.rgb = clamp( aerial( gl_FragColor.rgb, vWp ), 0., 6e4 ); /* 真显卡上个别像素算出 NaN 会被泛光扩成一片黑，在这里截住 */');
     for (const k in h.f || {}) f = f.replace(k.startsWith('#') ? k : `#include <${k}>`, h.f[k]);
     s.fragmentShader = f; if (h.after) h.after(s);
   };
@@ -106,7 +106,10 @@ export class Pass {
   dispose() { this.mat.dispose(); }
 }
 /* HDR 画面用的紧凑格式：每像素 4 字节（R11G11B10），没有透明通道 */
-export const hdr = (w, h, o = {}) => { const t = rt(w, h, { format: THREE.RGBFormat, ...o }); t.texture.internalFormat = 'R11F_G11F_B10F'; return t; };
+/* 浮点渲染目标的支持情况，createWorld 最先调一次。没有 EXT_color_buffer_float 时 HDR 画面退到半浮点 RGBA16F；没有 OES_texture_float_linear 时太阳阴影退到半浮点；两种都渲染不了就抛错，走「打不开 3D 画面」 */
+export const CAP = { float: true, linear: true };
+export function caps(r) { const e = (n) => !!r.extensions.get(n); CAP.float = e('EXT_color_buffer_float'); CAP.linear = e('OES_texture_float_linear'); if (!CAP.float && !e('EXT_color_buffer_half_float')) throw new Error('显卡不能渲染到浮点贴图'); return CAP; }
+export const hdr = (w, h, o = {}) => { if (!CAP.float) return rt(w, h, o); const t = rt(w, h, { format: THREE.RGBFormat, ...o }); t.texture.internalFormat = 'R11F_G11F_B10F'; return t; };
 /* 数组贴图渲染目标：setRenderTarget(t, 第几层) */
 export const rtArray = (w, h, n, o = {}) => new THREE.WebGLArrayRenderTarget(w, h, n, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o });
 export const rt = (w, h, o = {}) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o });
