@@ -37,6 +37,8 @@ jobs:
           cp v3/index.html v3/style.css v3/game.js _site/v3/
           cp -r v3/js _site/v3/
           cp v3/lib/three.min.js _site/v3/lib/
+          # v4 写实雪山版（试玩）：目录里都是运行所需文件
+          cp -r v4 _site/v4
 
       - uses: actions/configure-pages@v5
 

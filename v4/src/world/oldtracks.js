@@ -1,0 +1,34 @@
+/* 早先留下的痕迹：别人滑过的线、动物脚印、树坑和树上掉雪砸的坑。确定性，按格子懒生成，格式同 deform.js 的记录。 */
+import { Cells, REC, HALF, CELL, cellKey } from './deform.js';
+import { hash } from './scatter.js';
+const SEED = 256; // 滑痕按 256 m 一格播种
+export class OldTracks {
+  constructor(T, R = 1400) { this.T = T; this.R = R; this.lines = new Cells(); this.done = new Set(); this.nc = new Map(); this.fresh = false; this.queue = []; this.last = null; }
+  update(x, z) {
+    const T = this.T; if (!this.last || Math.hypot(x - this.last[0], z - this.last[1]) > 60) { this.last = [x, z]; const c = (v) => Math.floor((v + HALF) / SEED), q = []; for (let i = c(x - this.R); i <= c(x + this.R); i++) for (let j = c(z - this.R); j <= c(z + this.R); j++) { const k = i * 64 + j; if (i < 0 || j < 0 || i > 23 || j > 23 || this.done.has(k)) continue; q.push([Math.hypot((i + .5) * SEED - HALF - x, (j + .5) * SEED - HALF - z), i, j, k]); } this.queue = q.sort((a, b) => a[0] - b[0]); if (this.nc.size > 160) for (const k of [...this.nc.keys()].slice(0, 60)) this.nc.delete(k); }
+    const t0 = performance.now(); let did = 0; while (this.queue.length && (this.eager || performance.now() - t0 < 1.5)) { const [d, i, j, k] = this.queue[0]; if (!T.ready((i + .5) * SEED - HALF, (j + .5) * SEED - HALF, 300)) { this.queue.shift(); continue; } this.queue.shift(); this.done.add(k); did += this._riders(i, j); } if (did) this.pendFresh = true; if (this.pendFresh && !this.queue.length) { this.fresh = true; this.pendFresh = false; }
+  }
+  _seg(C, x0, z0, x1, z1, n0, n1, half, depth, rl, rr, tilt, pw, s0, s1) { const f = this._f || (this._f = new Float32Array(REC)); f[0] = x0; f[1] = z0; f[2] = x1; f[3] = z1; f[4] = n0[0]; f[5] = n0[1]; f[6] = n1[0]; f[7] = n1[1]; f[8] = f[12] = half; f[9] = f[13] = depth; f[10] = f[14] = rl; f[11] = f[15] = rr; f[16] = s0; f[17] = s1; f[18] = tilt; f[19] = pw; C.add(cellKey(x0, z0), f); }
+  /* 成群的滑痕：两三个人一起下，弯的节奏相近、位置错开 */
+  _riders(ci, cj) {
+    const T = this.T, h = (k) => hash(ci, cj, 700 + k), x = (ci + h(1)) * SEED - HALF, z = (cj + h(2)) * SEED - HALF; if (Math.abs(x) > 2950 || Math.abs(z) > 2950) return 0; const rg = T.region(x, z), w = rg.weights, p = .30 * w[0] + .75 * w[1] + .35 * w[2] + .40 * w[3] + .6 * w[4] + .55 * w[5] + 1. * w[6] + .25 * w[7]; let made = 0;
+    const groups = h(3) < p ? (h(4) < p - .3 ? 2 : 1) : 0; for (let g = 0; g < groups; g++) { const n = 1 + Math.floor(h(5 + g) * 3.4), gx = x + (h(8 + g) - .5) * 180, gz = z + (h(11 + g) - .5) * 180; for (let r = 0; r < n; r++) made += this._line(gx + (h(20 + r + g * 7) - .5) * 9, gz + (h(30 + r + g * 7) - .5) * 9, ci * 97 + cj * 13 + r + g * 31, h(40 + g) * 6.28); } return made;
+  }
+  _line(x, z, id, ph0) {
+    const T = this.T, h = (k) => hash(id, k, 811), ski = h(1) < .45, wl = 13 + 16 * h(2), amp = .55 + .5 * h(3), len = 160 + 420 * h(4), st = {}, F = {}; let ph = ph0 + h(5) * .8, s = 0, yaw = null, pn = null, made = 0, px = x, pz = z; const step = .9;
+    while (s < len) {
+      T.fall(x, z, F); if (F.slope < .10 || F.slope > .85 || Math.abs(x) > 3000 || Math.abs(z) > 3000) break; T.surface(x, z, st); if (st.rock > .4 || st.lake) break; const want = Math.atan2(F.x, -F.z) + Math.sin(ph) * amp * (.75 + .5 * h(60 + Math.floor(ph / 6.283))), turn = Math.cos(ph); if (yaw === null) yaw = want; yaw += Math.max(-.16, Math.min(.16, Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw)))); ph += step / wl * 6.283 * (.8 + .4 * h(90 + Math.floor(ph / 6.283))); const nx = x + Math.sin(yaw) * step, nz = z - Math.cos(yaw) * step, n = [Math.cos(yaw), Math.sin(yaw)]; if (T.collidersNear(nx, nz, .7).length) break;
+      const pw = Math.min(1, st.depth / .22) * (1 - st.groomed), dep = st.ice > .5 ? .004 : .008 + .13 * pw, half = ski ? .035 + .05 * pw : .05 + .14 * pw + .04 * Math.abs(turn), rim = dep * .20, tl = -Math.sign(turn) * .7; if (pn) for (const o of ski ? [-.13, .13] : [0]) this._seg(this.lines, x + n[0] * o, z + n[1] * o, nx + n[0] * o, nz + n[1] * o, pn, n, half, dep, rim * (1 + tl), rim * (1 - tl), tl, pw, s, s + step); pn = n; x = nx; z = nz; s += step; made++;
+    } return made;
+  }
+  /* 64 m 一格：脚印、树坑、落雪坑 */
+  near(i, j) {
+    if (i < 0 || j < 0 || i > 95 || j > 95) return null; const k = i * 128 + j; let c = this.nc.get(k); if (c && c.lv === this.T.loaded) return c.c; const T = this.T, C = new Cells(), x0 = i * CELL - HALF, z0 = j * CELL - HALF, f = new Float32Array(REC), pit = (x, z, r, d, rim) => { f.fill(0); f[0] = f[2] = x; f[1] = f[3] = z; f[4] = f[6] = 1; f[8] = f[12] = r; f[9] = f[13] = d; f[10] = f[11] = f[14] = f[15] = rim; f[19] = 2; C.add(0, f); };
+    const st = {}; let q = 0; for (const t of T.scatter.block(i, j).trees) { q++; const hh = (n) => hash(i * 1000 + q, j, 900 + n); if (t.dead || t.h < 4) continue; const d = T.surface(t.x, t.z, st).depth, cr = t.h * (.10 + .05 * t.s); pit(t.x, t.z, Math.min(1.7, .45 + t.h * .045), Math.min(.55, .12 + d * .5), 0); const n = t.h > 8 ? 2 + Math.floor(hh(1) * 7) : 0; for (let a = 0; a < n; a++) { const an = hh(10 + a) * 6.283, rr = cr * (.5 + 1.1 * hh(30 + a)), r = .05 + .22 * hh(50 + a) ** 3; pit(t.x + Math.cos(an) * rr, t.z + Math.sin(an) * rr, r, .02 + r * .38, r > .12 ? .015 : 0); } }
+    /* 动物：0 野兔 1 狐狸 2 鹿 */
+    const cx = x0 + 32, cz = z0 + 32, w = T.region(cx, cz).weights, p = .35 * w[3] + .45 * w[7] + .10 * w[1] + .06 * w[6] + .08 * w[4]; if (hash(i, j, 951) < p) { const kd = Math.floor(hash(i, j, 952) * 3); let x = x0 + 64 * hash(i, j, 953), z = z0 + 64 * hash(i, j, 954), y = hash(i, j, 955) * 6.283, s = 0, k2 = 0; const L = 45 + 70 * hash(i, j, 956), ft = (x, z, y, l, hw, d) => { f.fill(0); const sx = Math.sin(y) * l / 2, cz2 = -Math.cos(y) * l / 2; f[0] = x - sx; f[1] = z - cz2; f[2] = x + sx; f[3] = z + cz2; f[4] = f[6] = Math.cos(y); f[5] = f[7] = Math.sin(y); f[8] = f[12] = hw; f[9] = f[13] = d; f[17] = l; f[19] = .5; f[10] = f[11] = f[14] = f[15] = .003; C.add(0, f); };
+      while (s < L) { k2++; y += (hash(id3(i, j), k2, 960) - .5) * .35; const st2 = kd === 0 ? .9 + .7 * hash(k2, i, 961) : kd === 1 ? .30 : .55; x += Math.sin(y) * st2; z -= Math.cos(y) * st2; s += st2; if (T.surface(x, z, st).groomed > .5 || st.rock > .3) continue; const dp = Math.min(.14, .012 + st.depth * .3) * (st.ice > .5 ? .1 : 1), nx = Math.cos(y), nz = Math.sin(y), fx = Math.sin(y), fz = -Math.cos(y); if (kd === 0) { for (const e of [-1, 1]) ft(x + nx * e * .07 + fx * .16, z + nz * e * .07 + fz * .16, y, .12, .028, dp); ft(x + nx * .015, z + nz * .015, y, .05, .02, dp * .8); ft(x - nx * .015 - fx * .12, z - nz * .015 - fz * .12, y, .05, .02, dp * .8); } else { const e = k2 & 1 ? 1 : -1, g = kd === 1 ? .02 : .09; ft(x + nx * e * g, z + nz * e * g, y, kd === 1 ? .05 : .09, kd === 1 ? .022 : .035, dp * (kd === 1 ? 1 : 1.6)); } } }
+    const o = C.m.get(0) || null; this.nc.set(k, { c: o, lv: T.loaded }); return o;
+  }
+}
+const id3 = (i, j) => i * 131 + j;

@@ -1,0 +1,13 @@
+/* 页面底子和启动、过场。滑行界面和菜单的样式在 src/ui/ui.css */
+:root { --sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif; --sb: env(safe-area-inset-bottom, 0px); }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; overflow: hidden; background: #cfdae6; color: #17203a; font-family: var(--sans); -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; } #ui { position: fixed; z-index: 3; } [hidden] { display: none !important; }
+#fatal { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; text-align: center; background: #e9eef4; font-size: 20px; font-weight: 700; padding: 24px; }
+/* 加载：阴天雪地的颜色，两道山脊线，一根细进度条 */
+#loading { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: linear-gradient(#dfe7ef, #f4f6f8 62%, #fff); color: #24304a; transition: opacity .8s ease; } #loading.out { opacity: 0; pointer-events: none; }
+.ld { width: min(640px, 82vw); } .ld svg { width: 100%; fill: none; stroke-linejoin: round; } .ld .r1 { stroke: #55657f; stroke-width: 1.6; } .ld .r2 { stroke: #a9b6c8; stroke-width: 1.2; } .ld h2 { font-size: 26px; font-weight: 600; letter-spacing: .32em; margin: 26px 0 22px; }
+.ld-b { height: 2px; background: #cbd4e0; overflow: hidden; } .ld-b i { display: block; height: 100%; background: #24304a; transform: scaleX(0); transform-origin: 0 50%; transition: transform .25s linear; } .ld p, .ld span { display: inline-block; margin-top: 12px; font-size: 14px; color: #5a6a83; } .ld span { float: right; font-variant-numeric: tabular-nums; }
+#veil { position: fixed; inset: 0; z-index: 2; background: #eef3f8; opacity: 0; pointer-events: none; transition: opacity .28s ease; } #veil.on { opacity: 1; } #veil.fast { transition-duration: .09s; }
+#note { position: fixed; left: 50%; bottom: calc(26px + var(--sb)); transform: translateX(-50%); z-index: 3; font-size: 14px; color: #fff; padding: 5px 14px; border-radius: 4px; background: rgba(23,32,58,.5); opacity: 0; transition: opacity .4s; pointer-events: none; } #note.on { opacity: 1; }
+#demo { position: fixed; left: 50%; bottom: calc(28px + var(--sb)); transform: translateX(-50%); z-index: 4; font-size: 15px; color: #fff; text-shadow: 0 1px 4px rgba(10,30,54,.7), 0 0 14px rgba(10,30,54,.5); pointer-events: none; }
+.bare #ui, .bare #demo, .bare #note { display: none !important; }

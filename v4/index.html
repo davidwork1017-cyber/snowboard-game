@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="滚落线：在一整座雪山上自由滑单板">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#17203a">
+<title>滚落线</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317203a'/%3E%3Cpath d='M20 4c-9 5 6 10-3 15-4 2-6 4-6 9' fill='none' stroke='%23ffb020' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/ui/ui.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-loading">
+<canvas id="view" aria-label="滑雪画面"></canvas>
+<div id="veil"></div>
+<div id="ui"></div>
+<div id="demo" hidden>演示中。按任意键开始玩</div>
+<div id="note" role="status">前面的雪山还在加载，稍等</div>
+<div id="loading"><div class="ld"><svg viewBox="0 0 640 150" aria-hidden="true"><path class="r2" d="M0 128 70 96l34 14 66-52 40 26 52-60 46 44 30-18 58 62 44-22 60 34 52-28 88 42"/><path class="r1" d="M0 148 90 122l62-22 38 16 74-74 28 22 34-30 70 66 48-14 64 36 60-10 72 36"/></svg><h2>滚落线</h2><div class="ld-b"><i></i></div><p>正在加载</p><span>0%</span></div></div>
+<div id="fatal" hidden><p>这个浏览器打不开 3D 画面。<br>请换用新版 Chrome、Edge、Safari 或 Firefox，并确认已开启硬件加速。</p></div>
+
+<script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
