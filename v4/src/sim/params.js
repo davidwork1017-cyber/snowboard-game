@@ -143,6 +143,9 @@ export const PARAMS = {
     hikeFlat: 1.35, hikeTurn: 2.2, hikeMaxSlope: 63 * DEG, strap: 1.8, strapHurry: 2.5, // 徒步：平地速度、转身速度、能走的最陡坡、穿脱板时间、按着操作键时加快几倍
     liftSpeed: 5,
   },
+  /* 低速脱困：低于 on（m/s）开始管、高于 off 放手；turn 原地拧板的角速度；push 陷雪时腿往前拱的平均推力 N；climb 能帮着蹬上去的最大坡度（正弦）；hop 原地跳时往前蹬的力 N；heed 按着方向时听玩家的程度。
+     窄沟（两侧 span 米内都高出 rise 米以上）：calm 横着荡的速度每秒掉多少比例，hold 再加的固定减速度 m/s²，stop 按住刹车时的减速度 m/s²，vmax 按 W 时多快以下帮着把板头拧到沟的方向 m/s */
+  escape: { on: 1.5, off: 2.2, turn: 2.3, push: 190, climb: 0.42, hop: 620, heed: 1.6, gut: { span: 7, rise: 2.5, calm: 1.6, hold: 1.5, stop: 6.5, vmax: 9 } },
   rewind: { every: 0.1, span: 12 }, // 倒带快照间隔和总时长
   stuck: { warn: 4, rescue: 9, loop: 22 }, // loop：一直在 6 m 圈子里打转多久也算卡住 s。
   // 有操作却动不了：提示 / 自动送回安全点

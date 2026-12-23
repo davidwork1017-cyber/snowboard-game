@@ -71,7 +71,7 @@ export function rideStep(sim, S, inp, dt) {
   let vT = mad(mad(S.v, n, -vn), gt, dt);
   const tm = rot(t, n, -S.w * dt / 2), r = cross(tm, n); // 右转为正：绕 n 顺时针
   let vt = dot(vT, tm), vr = dot(vT, r); const sp = Math.hypot(vt, vr);
-  if (vt * S.dir < -0.12 * sp - 0.15 || (sp < 0.4 && S.dir < 0 && inp.brake < 0.1 && Math.abs(vt) < 0.1)) S.dir = vt < 0 ? -1 : 1;
+  if (vt * S.dir < -0.12 * sp - 0.15 || (sp < 0.4 && !S.esc && S.dir < 0 && inp.brake < 0.1 && Math.abs(vt) < 0.1)) S.dir = vt < 0 ? -1 : 1;
   const D = S.dir, beta = sp > 0.3 ? Math.atan2(vr, vt * D) : 0, gr = dot(G, r);
 
   /* ---------- 人的意图 → 目标侧向力 ---------- */
@@ -175,7 +175,9 @@ export function rideStep(sim, S, inp, dt) {
   else if (Math.abs(S.steer) < 0.12 && slope > 0.03) wRest = A.fall * clamp(ang, -1.4, 1.4) * 1.2;
   if (inp.push > 0 && slope < 0.09) wRest = S.steer * 1.9;
   wDes = lerp(wRest, wDes, moving);
-  const tq = clamp((wDes - S.w) * BD.yawInertia * 22, -B.twist * A.twistK, B.twist * A.twistK) * (0.25 + 0.75 * load);
+  const esc = S.esc; if (esc) wDes = lerp(wDes, esc.rate, esc.w); // 低速脱困：把板拧向出得去的方向，见 walk.js
+  const TK = esc ? 2 + 2.8 * esc.k * smooth(0.05, 0.4, sn.depth) : 1; // 深雪里要拧得更使劲
+  const tq = clamp((wDes - S.w) * BD.yawInertia * 22 * TK, -B.twist * A.twistK * TK, B.twist * A.twistK * TK) * (0.25 + 0.75 * load);
   S.pivot += (clamp(Math.abs(wDes - S.w) / 1.6 - 0.15, 0, 1) - S.pivot) * (1 - Math.exp(-dt * 12));
 
   /* ---------- 分段受力：关于 (vr, w) 的隐式解，力永远与滑动方向相反，只会耗能 ---------- */
@@ -188,7 +190,7 @@ export function rideStep(sim, S, inp, dt) {
     w = Math.max(0, w) * Math.exp(-q * q * 5 * S.pivot); seg[i].w = w; sum += w;
   }
   const settle = 1 - A.guard * smooth(0.5, 0.15, S.time - S.landT); // 落地瞬间板会先滑一下再吃住
-  const lift = 1 - 0.85 * S.pivot * smooth(0.05, 0.25, sn.depth) * lerp(1, 0.45, smooth(5, 11, sp)); // 松雪里换向：起身减重、小跳，把板从雪里提出来再拧，雪对板侧面的阻力小很多
+  const lift = 1 - 0.85 * S.pivot * smooth(0.05, 0.25, sn.depth) * lerp(1, 0.45, smooth(5, 11, sp)) * (esc ? 1 - esc.k * esc.lift : 1); // 松雪里换向：起身减重、小跳，把板从雪里提出来再拧，雪对板侧面的阻力小很多
   let cap = 0, eA = 0, mean = 0, mu = 0, lo = 0;
   for (let i = 0; i < K; i++) {
     const q = N * seg[i].w / (sum || 1), ct = contact(P, sn, q / (L / K), L / K, S.th, W, sp), f = q / (N || 1); ct.cap *= lift;
@@ -221,12 +223,12 @@ export function rideStep(sim, S, inp, dt) {
   /* 站着滑陡坡：微微搓着控速。蹲下、起跳蓄力、正在刹车时不管 */
   S.fallS += (-S.v.y / Math.max(3, sp2) - S.fallS) * (1 - Math.exp(-dt / 1.6)); // 看的是一两秒里的平均坡度，过弧面、过包不算陡坡
   if (A.cruise) { const C = P.cruise; snowF += m * g * Math.min(1, A.cruise * C.k) * Math.max(0, S.fallS - Math.sin(C.from)) * smooth(C.v[0], C.v[1], sp2) * (1 - inp.crouch) * (S.held ? 0 : 1) * (1 - br) * load; if (S.guard) snowF += m * A.avoid * P.guard.crowdAcc * smooth(0.25, 1, S.guard.crowd) * smooth(P.guard.crowdV[0], P.guard.crowdV[1], sp2) * (1 - 0.35 * inp.crouch) * load + m * P.guard.dropAcc * (S.guard.slow || 0) * smooth(4, 9, sp2) * load; }
-  snowF *= 1 + 1.5 * S.dive; snowF += Math.abs(Fr) * Math.abs(Math.sin(S.drift)); // 漂的那点角度要推雪，耗的功算进阻力
+  if (esc) snowF *= 1 - esc.k * esc.lift * 0.8; snowF *= 1 + 1.5 * S.dive; snowF += Math.abs(Fr) * Math.abs(Math.sin(S.drift)); // 漂的那点角度要推雪，耗的功算进阻力
   const fr = sp2 > 1e-6 ? Math.min(1, snowF / m * dt / sp2) : 0;
   /* 压弯攒的劲在换刃时放出来：只在真的压出过载、并且换到另一侧时才有 */
   { const F = P.flow, c = Math.sign(S.th), lat = Math.abs(S.aF); if (Math.abs(S.phi) > 0.2 && Math.abs(S.steer) > 0.2) S.flow = Math.min(1, (S.flow || 0) + Math.max(0, Math.hypot(aN, lat) / g - 1.05) * dt / F.full); else S.flow = Math.max(0, (S.flow || 0) - dt * 0.8);
     if (c && Math.abs(S.phi) > 0.12 && Math.sign(S.phi) !== S.flowS) { if (S.flowS && sp > 4) { S.flowW = S.flow; S.flowT = F.time; } S.flowS = Math.sign(S.phi); S.flow = 0; } }
-  let Fsk = S.skateF; if (S.flowT > 0) { S.flowT -= dt; Fsk += m * P.flow.work * S.flowW / (P.flow.time * Math.max(4, sp2)) * load; } vt = vt * (1 - fr) + Fsk * D / m * dt; vr *= 1 - fr;
+  let Fsk = S.skateF * (esc ? 1 - esc.k * smooth(25 * DEG, 60 * DEG, Math.abs(esc.err)) : 1) + (S.escF || 0); if (S.flowT > 0) { S.flowT -= dt; Fsk += m * P.flow.work * S.flowW / (P.flow.time * Math.max(4, sp2)) * load; } vt = vt * (1 - fr) + Fsk * D / m * dt; vr *= 1 - fr;
   S.v = add(add(mul(tm, vt), mul(r, vr)), mul(n, vn + (aN - gn) * dt));
   const wind = sim.windAt(S), rel = V(wind.x - S.v.x, -S.v.y, wind.z - S.v.z), rl = len(rel);
   const cda = lerp(lerp(B.cdaStand, B.cdaTuck, clamp(inp.crouch, 0, 1)), B.cdaBrake, br * Math.abs(Math.sin(beta)));

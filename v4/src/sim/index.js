@@ -9,6 +9,7 @@ import { bends } from './guard.js';
 import { startCrash, crashStep, getupStep } from './crash.js';
 import { poseStep } from './pose.js';
 import { lookStep } from './look.js';
+import { escapeStep } from './walk.js';
 
 export { makeParams, PARAMS } from './params.js';
 export { Autopilot } from './autopilot.js';
@@ -133,6 +134,7 @@ export class Sim {
       if (S.free < 0.12) { S.pushT = 0.5; S.pushK = k; S.leg0 = S.h; S.popV = J.speed * (1 + J.fast * smooth(4, 13, S.sp)); this.emit('pop', { charge: S.charge }); }
       S.charge = 0; S.chargeT = 0; S.keepC = 0; S.fired = i.jump;
     } else if (!i.jump && !(S.popT > 0)) { S.charge = Math.max(0, S.charge - 5 * dt); S.chargeT = 0; }
+    escapeStep(this, S, i, dt);
     /* 单脚蹬行 */
     S.skateF = 0; const M = P.move;
     /* 新手不知道要蹬：几乎停在缓处又按着方向或前倾，就替他蹬几脚 */
@@ -185,7 +187,7 @@ export class Sim {
     S.hikeYaw = wrap(S.hikeYaw + i.steer * M.hikeTurn * dt);
     const fx = Math.sin(S.hikeYaw), fz = -Math.cos(S.hikeYaw), x = S.p.x, z = S.p.z, up = (T.height(x + fx * 0.6, z + fz * 0.6) - T.height(x, z)) / 0.6, a = Math.atan(up), deep = Math.min(0.6, this._landSnow(S).depth);
     // 爬坡速度随坡度近似线性下降：平地约 1.35 m/s，30° 约 0.5 m/s；深雪更慢
-    let vmax = a > 0 ? M.hikeFlat * Math.max(0.2, 1 - a / (48 * DEG)) : M.hikeFlat * Math.max(0.45, 1 + a * 0.6); vmax *= 1 - 0.55 * deep; if (a > 48 * DEG) vmax = a > M.hikeMaxSlope ? 0 : 0.18; // 很陡时手脚并用
+    let vmax = a > 0 ? M.hikeFlat * Math.max(0.25, 1 - a / (56 * DEG)) : M.hikeFlat * Math.max(0.45, 1 + a * 0.6); vmax *= 1 - 0.4 * deep; if (a > 48 * DEG) vmax = a > M.hikeMaxSlope ? 0 : 0.28; // 很陡时手脚并用
     const want = i.push > 0.1 ? vmax * i.push : i.brake > 0.1 ? -0.5 * i.brake : 0;
     S.hikeV += (want - S.hikeV) * (1 - Math.exp(-dt * 5)); S.p.x += fx * S.hikeV * dt; S.p.z += fz * S.hikeV * dt; S.p.y = T.height(S.p.x, S.p.z) + S.hy;
     const gd = groundNormal(T, S.p.x, S.p.z, fx, fz, 0.5), k = 1 - Math.exp(-dt * 8); S.n = norm(V(lerp(S.n.x, gd.n.x, k), lerp(S.n.y, gd.n.y, k), lerp(S.n.z, gd.n.z, k)));
@@ -289,6 +291,6 @@ export class Sim {
     const sn = S.sn, r = cross(S.t, S.n), vr = dot(S.v, r), len1 = P.board.effEdge * Math.abs(Math.sin(S.beta)) + P.board.waist * 0.5, rate = S.N > 0 && sn && ground ? (sn.depth > 0.03 ? sn.rhop : sn.rho) * S.e * len1 * S.sp * (0.12 + 0.88 * Math.abs(Math.sin(S.beta))) * 0.5 : 0;
     const sd = Math.abs(vr) > 0.3 ? Math.sign(vr) : -Math.sign(S.th) || 1; o.spray = { rate: Math.min(rate, 60), dir: norm(add(add(mul(S.v, 0.5 / Math.max(1, S.sp)), mul(r, sd * 0.7)), mul(S.n, 0.55))), side: sd };
     o.penetration = S.mode === 'ride' || S.mode === 'skate' ? S.e : 0; o.mode = S.finished && (S.mode === 'ride' || S.mode === 'skate') ? 'finish' : S.mode; o.crash = S.crash ? { kind: S.crash.kind, why: S.crash.why, impulse: S.crash.impulse, dir: S.crash.dir, t: S.crash.t, speed: S.crash.speed, side: S.crash.side } : null;
-    o.speed = S.sp; o.time = S.time; o.look = { yaw: S.look.yaw, pitch: S.look.pitch }; o.surface = S.surf; o.normal = S.mode === 'air' ? { ...this.T.normal(S.p.x, S.p.z, V()) } : { ...S.n }; /* 空中给板正下方雪面的朝向 */ o.heading = Math.atan2(S.t.x, -S.t.z); o.charge = S.charge; o.windup = { spin: S.wind, flip: S.windF }; o.catchRisk = S.mode === 'ride' ? S.catchRisk : 0; o.dive = S.dive; o.hand = S.hand > 0; o.balance = S.bal; o.brake = S.brk; o.crouch = S.leg0; o.radius = S.sp > 1 && Math.abs(S.aP) > 0.3 ? S.sp * S.sp / S.aP : Infinity; o.skate = S.mode === 'skate' ? { phase: (S.skateT / P.move.skatePeriod) % 1, push: S.skateF > 0 } : null; o.hike = S.mode === 'hike' ? { speed: S.hikeV, strap: S.strapT > 0 ? S.strapT / P.move.strap : 0 } : null; o.lift = S.lift && S.mode === 'lift' ? { id: S.lift.id, d: S.lift.d } : null; o.waiting = !S.wasReady; o.odometer = S.odo; o.up = S.mode === 'getup' ? S.modeT / S.up.D : 0; o.wind = this.windAt(S);
+    o.speed = S.sp; o.time = S.time; o.look = { yaw: S.look.yaw, pitch: S.look.pitch }; o.surface = S.surf; o.normal = S.mode === 'air' ? { ...this.T.normal(S.p.x, S.p.z, V()) } : { ...S.n }; /* 空中给板正下方雪面的朝向 */ o.heading = Math.atan2(S.t.x, -S.t.z); o.charge = S.charge; o.windup = { spin: S.wind, flip: S.windF }; o.catchRisk = S.mode === 'ride' ? S.catchRisk : 0; o.dive = S.dive; o.hand = S.hand > 0; o.balance = S.bal; o.brake = S.brk; o.crouch = S.leg0; o.radius = S.sp > 1 && Math.abs(S.aP) > 0.3 ? S.sp * S.sp / S.aP : Infinity; o.skate = S.mode === 'skate' ? { phase: (S.skateT / P.move.skatePeriod) % 1, push: S.skateF > 0 } : null; o.hint = (S.mode === 'ride' || S.mode === 'skate' || S.mode === 'ready') && S.hintT > 0 && !S.finished ? 'walk' : null; o.hike = S.mode === 'hike' ? { speed: S.hikeV, strap: S.strapT > 0 ? S.strapT / P.move.strap : 0 } : null; o.lift = S.lift && S.mode === 'lift' ? { id: S.lift.id, d: S.lift.d } : null; o.waiting = !S.wasReady; o.odometer = S.odo; o.up = S.mode === 'getup' ? S.modeT / S.up.D : 0; o.wind = this.windAt(S);
   }
 }
