@@ -35,6 +35,10 @@ export function airtimeAt(sim, S, tau, vp) {
   for (let t = 0.1; t < 2.6; t += 0.08) if (y0 + vy * t - g * t * t / 2 < at(s0 + vh * t)) return t - 0.04; return 2.6;
 }
 
+/* 收紧身体最多能转 hi，打算转多少。转得完半圈就补到刚好半圈；再短一点，差多少落地时板身再拧回来；离半圈太远就顺着朝前收住。
+   中间那一小段过渡得快，因为停在 90° 上下就是横着落地 */
+const spinAim = (hi) => hi < 50 * DEG ? hi : lerp(lerp(50, 60, smooth(50 * DEG, 75 * DEG, hi)), lerp(140, 183.6, smooth(85 * DEG, 120 * DEG, hi)), smooth(72 * DEG, 86 * DEG, hi)) * DEG;
+
 export function takeoff(sim, S, inp, jumped) {
   const { P, A } = sim, n = S.n, t = S.t, r = cross(t, n);
   const far = S.out && S.off && len(S.off.c) > 0.2, com = far ? mad(S.out.c, S.v, P.step) : comOf(S), q = boardQuat(S); S.p = boardPos(sim, S);
@@ -49,9 +53,9 @@ export function takeoff(sim, S, inp, jumped) {
   let Lfl = S.windF * P.push.Lflip * k; // 正 = 前空翻
   // 没有翻的意图时，起跳瞬间踩出一点转动，让身体到落点时正好垂直于坡面（借地面反力，属于真实动作）
   const pr = predictLanding(sim, S, jumped && dot(S.v, n) > 0.8 ? 0.15 : 0); S.pred = pr; let match = V();
-  // 滞空明显不够翻完一圈、转完半圈，人就不会使那么大的劲：翻改成不翻，转收到落地前转得完的角度；差一点就能转够半圈的，补到刚好半圈（写实档不管）
+  // 滞空明显不够翻完一圈、转完半圈，人就不会使那么大的劲：翻改成不翻，转多少见 spinAim（写实档不管）
   if (A.air > 0.5) { const tf = pr.t * 0.93, need = 2 * Math.PI * inertia(P, 1)[0], can = Math.abs(Lfl) * tf; if (can < need * 0.92) { Lfl = 0; S.windF = 0; }
-    const w0 = Math.abs(Lsp) / inertia(P, 0.6)[1] * tf, hi = Math.abs(Lsp) / inertia(P, 1)[1] * tf; if (Math.abs(S.wind) > 0.15 && hi < Math.PI) Lsp *= hi > 120 * DEG ? 1.02 * Math.PI / hi : smooth(0.2, 0.9, w0) * Math.min(1, 25 * DEG / Math.max(w0, 0.01)); }
+    const hi = Math.abs(Lsp) / inertia(P, 1)[1] * tf; if (Math.abs(S.wind) > 0.15 && hi < Math.PI) Lsp *= spinAim(hi) / Math.max(hi, 0.01); }
   const outw = -((pr.x - S.p.x) * n.x + (pr.z - S.p.z) * n.z) / Math.max(0.1, Math.hypot(n.x, n.z)), ln = pr.n.y > 0.8 && outw > -0.8 && outw < 1 ? n : pr.n; // 预测点只是擦着沿口的，也按落回墙上准备
   const back = n.y < 0.75 && outw < 1;
   if (Math.abs(S.windF) < 0.15) {
@@ -67,6 +71,7 @@ export function takeoff(sim, S, inp, jumped) {
   S.L = add(add(mul(n, -Lsp), mul(side, -Lfl)), match);
   if (Math.abs(S.windF) >= 0.15 && Math.abs(S.wind) > 0.15) S.L = rot(S.L, lead, 0.25 * Math.sign(S.wind) * Math.abs(S.windF)); // 同时预转和翻：离轴
   // 腿接着离地前的伸缩速度走：板相对重心的速度，减去身体转动带来的那部分
+  if (S.relR && S.time - S.hitT < 0.03) { const l = len(S.relR); if (l > 3) S.relR = mul(S.relR, 3 / l); } // 板刚被石头挤开的那一下，位置差算出来的速度会很大，腿收不了这么快
   S.om = omegaOf(P, S); S.legV = mul(qrot(qconj(q), sub(mul(S.relR || V(), -1), cross(S.om, sub(com, S.p)))), 1);
   S.w = 0; S.phiV = S.zetaV = 0; S.free = 0; S.pushK = 0; S.launch = false; S.pushT = 0; S.keepC = !jumped && inp && inp.jump ? Math.max(S.charge, S.peakC) : 0; S.holdW = S.peakC = 0; S.keepW = S.wind; S.keepF = S.windF; S.wind = S.windF = 0; S.charge = 0; // 蓄着力被小包颠起来：落地接着用。腿一伸蓄力就掉，所以记的是最近的峰值
   sim.emit('takeoff', { speed: S.air.v0, vy: S.v.y, jumped: !!jumped, charge: S.air.charge, x: S.p.x, z: S.p.z, pred: pr.t });
@@ -171,7 +176,7 @@ export function land(sim, S, bq, f, inp) {
   const sv = (x, c, h, k) => x <= c ? 0 : x <= h ? (x - c) / (h - c) : 1 + (x - h) / (k - h); // 0 干净，1 扶地界线，2 摔倒界线
   const sevT = sv(tilt / (tol * soft), L.tiltClean, L.tiltHand, L.tiltCrash), sevY = sv(yaw / (tol * soft), L.yawClean, L.yawHand, L.yawCrash) * smooth(2, 6, sp) * (1 - 0.65 * smooth(3 * DEG, 12 * DEG, Math.sign(dot(vt, r)) * Math.asin(clamp(dot(qrot(bq, V(1, 0, 0)), n), -1, 1))) * smooth(6, 3.5, vn)); // 横着落但拖后的那条刃先着雪（刹车时颠起来的小跳），接着搓就行，不算卡刃
   const sevR = sv(vn / vcap, 1, L.legHand, L.legCrash), sevB = sv(Math.abs(bz) / tol, 18 * DEG, 36 * DEG, 58 * DEG), sevW = sv(rate / tol, 2.6, 5, 8.5), sevL = sv(Math.abs(bl) / Math.min(tol, 1.1), 34 * DEG, 48 * DEG, 60 * DEG);
-  const lite = A.buffer * smooth(0.75, 0.45, vn / vcap) * smooth(0.55, 0.3, a.t) /* 小颠、小落差：脚踝和膝盖自己就把角度找平了 */, small = a.t < 0.28 && !a.jumped, worst = Math.max(sevT, sevY, sevR, sevB, sevW, sevL), sev = lite > 0 && worst > 1 ? lerp(Math.max(worst, small ? 2 : 0), Math.min(worst, 1.3), lite) : small && tilt < 60 * DEG && Math.abs(bl) < 55 * DEG && Math.abs(bz) < 45 * DEG ? worst * 0.5 : small ? Math.max(worst, 2) : worst;
+  const lite = A.buffer * smooth(0.75, 0.45, vn / vcap) * smooth(0.55, 0.3, a.t) /* 小颠、小落差：脚踝和膝盖自己就把角度找平了 */, small = a.t < 0.28 && !a.jumped, worst = Math.max(sevT, sevY, sevR, sevB, sevW, sevL), sev0 = lite > 0 && worst > 1 ? lerp(Math.max(worst, small ? 2 : 0), Math.min(worst, 1.3), lite) : small && tilt < 60 * DEG && Math.abs(bl) < 55 * DEG && Math.abs(bz) < 45 * DEG ? worst * 0.5 : small ? Math.max(worst, 2) : worst, slow = !a.jumped && len(S.v) < A.slowSafe * 0.75 && vn < vcap && tilt < 80 * DEG && Math.abs(bl) < 75 * DEG && Math.abs(bz) < 70 * DEG, sev = slow ? Math.min(sev0, 1.6) : sev0; // 走路一样快地磕下来，手一撑就回来了
   const kind = sev >= 2 ? 'crash' : sev >= 1 ? 'hand' : sev > 0.45 ? 'sketchy' : 'clean';
   const why = sevR === worst ? 'bottom' : sevL === worst ? 'tilt' : sevY >= Math.max(sevT, sevB, sevW) ? 'yaw' : sevB >= Math.max(sevT, sevW) ? (bz > 0 ? 'forward' : 'backward') : sevW >= sevT ? 'spin' : 'tilt';
   const quality = clamp(1 - sev / 2, 0, 1), air = { time: a.t, height: a.top, dist: Math.hypot(S.p.x - a.x0, S.p.z - a.z0), spin: a.spin, flip: a.flip, roll: a.roll, grab: a.grabs.indexOf(Math.max(...a.grabs)) * (a.grabT > 0.15 ? 1 : 0), grabTime: a.grabT, jumped: a.jumped, takeSwitch: a.d0 < 0, minor: a.t < 0.3 && !a.jumped };
@@ -185,7 +190,7 @@ export function land(sim, S, bq, f, inp) {
   const d = sub(S.c, S.p), h = clamp(dot(d, n), 0.3, B.legMax); S.h = h; S.pen = S.mean = 0; S.leg0 = Math.max(B.legStand * 0.98, Math.min(h, B.legMax));
   S.hT = undefined; S.phi = clamp(Math.atan2(dot(d, r), h), -1, 1); S.zeta = clamp(Math.atan2(dot(d, t), h), -0.7, 0.7); S.phiV = S.zetaV = 0;
   const rb = qrot(bq, V(1, 0, 0)); S.th = clamp(-Math.asin(clamp(dot(rb, n), -1, 1)), -0.7, 0.7); S.thV = 0;
-  S.w = clamp(-0.4 * dot(S.om || V(), n), -2.2, 2.2); S.bal = kind === 'hand' ? 0.4 : 1; S.c = mad(S.p, n, h); S.hv = Math.max(0, -dot(S.legV || V(), V(0, 1, 0))) * 0; S.free = 0; S.slam = 0; S.e = 0; S.beta = S.drift = 0; S.launch = false; S.brkSide = 0; S.pred = null; S.sn = null; S.landT = S.time; S.modeT = 0; S.mode = 'ride';
+  S.w = clamp(-0.4 * dot(S.om || V(), n), -2.2, 2.2); S.bal = kind === 'hand' ? 0.4 : 1; S.c = mad(S.p, n, h); S.hv = Math.max(0, -dot(S.legV || V(), V(0, 1, 0))) * 0; S.free = 0; S.slam = 0; S.e = 0; S.beta = S.drift = S.tw = S.twV = 0; S.launch = false; S.brkSide = 0; S.pred = null; S.sn = null; S.landT = S.time; S.modeT = 0; S.mode = 'ride';
   // 板横着落地会被推着摆正，辅助档容许度更高：给一点初始立刃，避免立刻卡刃
   if (yaw > 6 * DEG && Math.abs(S.th) < 7 * DEG) S.th = -Math.sign(dot(vt, r)) * Math.max(Math.abs(S.th), 7 * DEG);
   S.air.on = false; S.lastAir = air;

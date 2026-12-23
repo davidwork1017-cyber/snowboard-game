@@ -9,13 +9,18 @@ export const PARAMS = {
   stance: 'regular', // regular 左脚在前（右侧刃 = 脚尖刃）| goofy 右脚在前
 
   keys: { slow: 3, slowV: [4, 9], // 键盘（开关量）→ 转向强度。单位 1/s 的都是“每秒走多少满舵”
-    start: 4.4, fast: 5, // 刚按下时的速度，按住 0.3 s 后的速度：轻点 0.1 s 约四成舵，只修一点方向
-    first: 0.7, full: 1.0, // 按住先到七成，按满 1 s 才给满舵：轻点微调、长按深弯
+    start: 6, fast: 6, // 刚按下时的速度，按住 0.3 s 后的速度：轻点 0.1 s 约七成舵，只修一点方向
+    first: 0.8, full: 1.0, // 按住先到八成，按满 1 s 才给满舵：轻点微调、长按深弯
     kick: 0.16, // 按下的瞬间先给这么多，省掉从零爬起来的那几十毫秒
     follow: 60, // 身体跟上按键的快慢 1/s
-    release: 4.5, cross: 8, // 松开回中；按反方向时先回中
+    release: 12, cross: 16, // 松开回中；按反方向时先回中
     analog: 22, // 手柄只做很轻的平滑 1/s
   },
+
+  keysWall: { start: 4.4, fast: 5, first: 0.7, full: 1, kick: 0.16, release: 4.5, cross: 8, analog: 22 }, // 半管墙上用的按键曲线，慢一点
+
+  // 两脚拧板（起弯、松手、换向的头几百毫秒）：angle / slow 中速、低速时板头最多先拧过去多少；fast 高速时剩几成；freq 拧的快慢 rad/s；fade 按住不放时多久收掉 s；press 起弯、换刃时伸腿压住刃，身体往下落最多用掉几成体重（平时 0.42）；edge 拧板时刃角跟着多立几倍；out 松手和换刃时刃比身子先放平多少（膝踝往外让，重心随后从板上越过去）；flat 反向拧要等刃放平到多少才开始、才放开
+  snap: { angle: 13 * DEG, slow: 9.5 * DEG, fast: 1.1, freq: 15, fade: 0.3, press: 0.42, edge: 2.2, out: 0.85, flat: [4 * DEG, 14 * DEG] },
 
   board: { // 一块 156 cm 全能板【估计，取常见产品规格的中间值】
     length: 1.56, // 总长
@@ -50,6 +55,7 @@ export const PARAMS = {
     copLat: 0.1, copFore: 0.27, // 脚下压力中心能横向 / 前后移动的距离 m（板宽一半、站距一半）
     ankle: 0.4, // 按键刚按下时，脚踝先压刃占多少：重心还没倒过去，刃和板已经开始动【估计，按 80 ms 内看得见反应校准】
     soft: 2.8, give: 0.05, // 支持力超过几倍重力后，腿有行程就顺着压，超出部分只剩几成（assists.soak 决定做到几成）【校准：半管落回弧面 3–3.8 g】
+    fold: 12 * DEG, early: 5 * DEG, lead2: 14 * DEG, // 弯里踝膝胯往弯里折，立刃比身体多几度；换刃、松手时刃最多比身体早走几度；起弯时刃最多领先身体几度；身体倒的速度有几成直接带着板转
     lead: 0.8, // 板向的前馈：立刃后先按目标弧线转到几成
     twist: 75, // 上下身反拧能给板的最大力矩 N·m
     maxLean: 66 * DEG, // 主动倾身上限
@@ -98,7 +104,7 @@ export const PARAMS = {
     kinetic: 0.74, // 打滑后剪切力相对临界值的比例【文献只说动态小于静态，数值为估计】
     kShear: 3.2, // 刃槽压实后等效剪切面积的放大系数【校准】
     catchGain: 2.6, // 迎着滑动方向的刃吃雪时，力的放大倍数
-    iceScrape: 0.7, // 冰上整条刃横着刮，比走弯时多出来的阻力比例【校准：13° 冰坡 12 m/s 约 90 m 基本刹住】
+    iceScrape: 0.3, // 冰上整条刃横着刮，比走弯时多出来的阻力比例【校准：13° 冰坡 12 m/s 约 90 m 基本刹住】
     catchMin: 0.9, // 侧滑速度超过它才可能卡刃 m/s
   },
 
@@ -106,14 +112,16 @@ export const PARAMS = {
   // lat 板底平放时的横向摩擦角；rho 密度；hRef 是 terrain.surface().hardness 的参考值
   snow: {
     groomed: { H: 1.6e8, S: 1.25e5, mu: 0.034, lat: 8 * DEG, rho: 480, hRef: 0.65 }, // 【实测】休闲压雪道 H 0.16 N/mm³
-    windpack: { H: 6e7, S: 7e4, mu: 0.044, lat: 8 * DEG, rho: 380, hRef: 0.55 },
+    windpack: { H: 6e7, S: 7e4, mu: 0.047, turn: 0.55, lat: 8 * DEG, rho: 380, hRef: 0.55 },
     crust: { H: 4e7, S: 5.5e4, mu: 0.042, lat: 6 * DEG, rho: 350, hRef: 0.6 },
-    powder: { H: 9.5e3, S: 2.6e3, mu: 0.05, lat: 12 * DEG, rho: 110, hRef: 0.15 },
-    ice: { H: 3e10, S: 2.0e5, mu: 0.02, lat: 2.5 * DEG, rho: 900, hRef: 0.95 },
+    powder: { H: 9.5e3, S: 2.6e3, mu: 0.033, lat: 12 * DEG, rho: 110, hRef: 0.15 },
+    ice: { H: 3e10, S: 2.0e5, mu: 0.002, lat: 8 * DEG, rho: 900, hRef: 0.95 },
     lake: { H: 6e10, S: 2.4e5, mu: 0.012, lat: 1.5 * DEG, rho: 917, hRef: 1 },
     rock: { H: 1e12, S: 0, mu: 0.38, lat: 20 * DEG, rho: 0, hRef: 1 },
     wood: { H: 1e12, S: 0, mu: 0.09, lat: 5 * DEG, rho: 0, hRef: 1 },
   },
+  // 雪的厚薄对速度和转弯的影响，按真实雪深连续变化 [厚度 m, 值]。drag：每 (m/s)² 多出来的减速度；turn：同样打满舵，弯能压多急
+  depth: { drag: [[0, 0], [0.1, 0], [0.15, 0.0006], [0.3, 0.0026], [0.6, 0.0056], [1.2, 0.0095]], turn: [[0, 1], [0.05, 0.78], [0.15, 0.47], [0.3, 0.39], [0.6, 0.3], [1.2, 0.24]] },
   powder: {
     lift: 9.5, // 达到这个速度时，雪的动升力让陷深减半左右 m/s
     pack: 0.7, // 低速时压实松雪耗的功，按“载荷 × 陷深 ÷ 板长”的几成算【估计】
@@ -122,7 +130,7 @@ export const PARAMS = {
     backLean: 9 * DEG, // 粉雪里需要的后坐角
     dive: 0.10, // 陷深超过它才会板头扎雪 m
   },
-  friction: { tBest: -3, tCold: 0.0021, tWet: 0.006, vUp: 0.0065 }, // 最低点温度 °C、每 °C² 变冷增量比例、每 °C 融雪增量、每 m/s 增量比例
+  friction: { tBest: -3, tCold: 0.0021, tWet: 0.006, vUp: 0.0065, glide: 0.74, glideV: [6, 16] }, // 最低点温度 °C、每 °C² 变冷增量比例、每 °C 融雪增量、每 m/s 增量比例；慢速滑行时打几折、从多快到多快恢复原值（平地松手能溜得远一点）
   rhoAir: 1.12, // 约 1500 m、−5 °C
 
   crash: {
@@ -136,10 +144,15 @@ export const PARAMS = {
   },
   hit: { rider: 0.27, look: 9, sapling: 3.4, brush: 0.16 }, // 碰撞半径；障碍缓存半径；低于这个高度的幼树会被压弯 m；从幼树里穿过去的阻力（每米、每米树高掉多少比例的速度）
   /* 看路避让（只有休闲、标准档）：最多看多远 m、提前几秒、反应滞后 s、最大侧向偏置 g、按着键时最多把弯放宽几成、想留的净空 m、离撞上还有几秒时开始和完全起作用、偏置变化的快慢 1/s */
-  guard: { vMin: 3, far: 42, ahead: 2.1, lag: 0.24, acc: 0.75, ease: 0.45, margin: 0.7, ttc: [2.8, 1.5], rate: 9, crowdV: [5.5, 9.5], crowdAcc: 6.5, // crowd：障碍密的地方，从多快开始自动收着滑
-    load: [0.9, 1.1], side: 0.45, dropAcc: 9, straight: 0.8 }, // 前方大落差：预计落地负荷到多少开始管、到多少全力管；往旁边偏多少 g；收速的减速度 m/s²
+  guard: { vMin: 3, far: 42, ahead: 2.1, lag: 0.15, acc: 0.75, ease: 0.45, margin: 0.7, ttc: [2.8, 1.5], rate: 9, crowdV: [5.5, 9.5], crowdAcc: 6.5, // crowd：障碍密的地方，从多快开始自动收着滑
+    load: [0.9, 1.1], side: 0.28, dropAcc: 9, straight: 0.8 }, // 前方大落差：预计落地负荷到多少开始管、到多少全力管；往旁边偏多少 g；收速的减速度 m/s²
+  // 按住 W 主动发力（drive.js）。acc：平地上各速度的平均推进加速度 [m/s, m/s²]；坡上往下扑另加 dive，过了 fade 里的速度逐渐没有；上坡另加 climb；软雪里再抵掉 res 成雪阻
+  drive: {
+    acc: [[0, 2.6], [3, 2.5], [5, 1.9], [7, 1.15], [8.7, 0.45], [10, 0.12], [12, 0]], dive: 1, slope: [0.04, 0.068], fade: [9, 15.5, 27], climb: 0.8, res: 0.28, resMax: 2.6, resV: [6, 12],
+    up: 5, off: 5, skate: [4.2, 5.2], tuck: [10, 12], steep: [0.11, 0.16], period: [0.9, 0.7, 1.05], auto: [1.6, 3], // 发力和收力多快 1/s；蹬行的上限（带回差）；多快、多陡改成俯身；蹬行周期（慢、快）和压板周期；自动蹬的速度
+  },
   move: {
-    skateForce: 165, skatePeriod: 0.85, skateDuty: 0.45, skateMax: 3.4, autoPush: 1.6, // 单脚蹬行：蹬地力、周期、占比、最高速度；低于 autoPush 又按着方向或前倾时自动蹬（休闲、标准档）
+    skateMax: 3.4, // 领航员估算用：蹬着走大约多快
     hikeFlat: 1.35, hikeTurn: 2.2, hikeMaxSlope: 63 * DEG, strap: 1.8, strapHurry: 2.5, // 徒步：平地速度、转身速度、能走的最陡坡、穿脱板时间、按着操作键时加快几倍
     liftSpeed: 5,
   },
@@ -155,13 +168,13 @@ export const PARAMS = {
   cruise: { from: 14 * DEG, v: [17, 26], k: 0.95 },
   look: { ahead: 0.75, freq: 5.5, maxRate: 4.2, maxYaw: 62 * DEG },
 
-  // 辅助三档。leanAcc 倾身可用的角加速度，bal 平衡余量（rad/s），hold 能长期维持的纠正角加速度（超出部分消耗余量）；travMax 一直按着时最多横到偏离滚落线多少度；glide 横到这个角度时还要剩多少下滑加速度（g）；rmin 低速时最紧的弯半径 m；cruise 站着滑陡坡时自动控速的力度；lean 倾身跟手的快慢；feel 感觉到打滑后自动减小倾身的比例；guard 防卡刃；
+  // 辅助三档。leanAcc 倾身可用的角加速度。steady：平衡余量平时每秒恢复几成，快速连着换刃时不会一直亏着（leanWall、lean0、balWall、quickWall 是在半管里的，wallMem 离开陡墙多少秒后才换回平地那套），bal 平衡余量（rad/s），hold 能长期维持的纠正角加速度（超出部分消耗余量）；travMax 一直按着时最多横到偏离滚落线多少度；glide 横到这个角度时还要剩多少下滑加速度（g）；rmin 低速时最紧的弯半径 m；cruise 站着滑陡坡时自动控速的力度；lean 倾身跟手的快慢；feel 感觉到打滑后自动减小倾身的比例；guard 防卡刃；
   // grip 主动限制在雪面抓地能力内的比例；back 粉雪自动后坐；leg 腿能扛的力（体重倍数）；tol 落地与碰撞容忍；
-  // gmax 满舵时目标侧向加速度（g）；fall 静止时自动转向下坡；trav 一直按住转向时，转到横切山坡就不再往山上拐；air 空中自动调整收展和板面；twistK 反拧力矩倍数；hit 正面撞上障碍会摔的速度 m/s，graze 只是擦到边时这个速度放宽几倍；lip 出沿后落回墙内多深的倍数（落得越靠近沿口，过底时越轻）；quick 刚按下时脚踝先压刃、板先转的程度；soak 重落地时顺势屈腿摊平峰值的程度；slam 贴着雪冲进沟底、陡壁，腿压到底后还剩多少速度会摔 m/s；buffer 小颠小落差时自动找平脚下角度的程度；timing 帮忙挑起跳时机的程度；avoid 看路避让的力度；cliff 前方落差必摔时收速的力度；stone 在露岩上擦多久会摔 s（按 8 m/s 折算）；glideK 松雪压实、推雪的阻力打几折；rise 摔倒后：至少躺多久 s、滑到多慢就能顺势站起来 m/s、之后每秒放宽多少、站起来用多久 s、手脚刨雪止滑的力度；slowSafe 低于这个速度失去平衡时手撑一下就能站住 m/s
+  // gmax 满舵时目标侧向加速度（g）；fall 静止时自动转向下坡；trav 一直按住转向时，转到横切山坡就不再往山上拐；air 空中自动调整收展和板面；twistK 反拧力矩倍数；hit 正面撞上障碍会摔的速度 m/s，graze 只是擦到边时这个速度放宽几倍；lip 出沿后落回墙内多深的倍数（落得越靠近沿口，过底时越轻）；snap 两脚拧板的力度；quick 刚按下时脚踝先压刃、板先转的程度；soak 重落地时顺势屈腿摊平峰值的程度；slam 贴着雪冲进沟底、陡壁，腿压到底后还剩多少速度会摔 m/s；buffer 小颠小落差时自动找平脚下角度的程度；timing 帮忙挑起跳时机的程度；avoid 看路避让的力度；cliff 前方落差必摔时收速的力度；stone 在露岩上擦多久会摔 s（按 8 m/s 折算）；glideK 松雪压实、推雪的阻力打几折；rise 摔倒后：至少躺多久 s、滑到多慢就能顺势站起来 m/s、之后每秒放宽多少、站起来用多久 s、手脚刨雪止滑的力度；slowSafe 低于这个速度失去平衡时手撑一下就能站住 m/s
   assists: {
-    casual: { key: 1, push: 1, leanAcc: 22, bal: 30, hold: 7, feel: 0.95, guard: 1, grip: 1, back: 1, leg: 8, tol: 1.4, gmax: 1.05, fall: 1.4, trav: 1, travMax: 42 * DEG, rmin: 9.5, glide: 0.14, cruise: 1.25, lean: 1.15, air: 1, twistK: 1.25, hit: 8.5, graze: 1.9, slam: 9, lip: 0.43, quick: 1, soak: 1, buffer: 1, timing: 1, avoid: 1.15, cliff: 1, stone: 4.5, glideK: 0.5, slowSafe: 9, rise: { min: 0.4, v: 5.5, grow: 3.5, up: 1.0, dig: 3.5 } },
-    standard: { key: 1, push: 1, leanAcc: 16, bal: 16, hold: 4, feel: 0.85, guard: 1, grip: 0.92, back: 0.9, leg: 6.2, tol: 1.0, gmax: 1.05, gwall: 1.15, fall: 1.1, trav: 0.95, travMax: 44 * DEG, rmin: 9, glide: 0.12, cruise: 1, lean: 1.15, air: 0.8, twistK: 1, hit: 7, graze: 1.7, slam: 7, lip: 0.46, quick: 1, soak: 1, buffer: 1, timing: 1, avoid: 1, cliff: 1, stone: 3.2, glideK: 0.35, slowSafe: 8, rise: { min: 0.45, v: 6.4, grow: 3.9, up: 1.05, dig: 3 } },
-    real: { key: 0.7, push: 0, leanAcc: 10, bal: 7, hold: 1.8, feel: 0.25, guard: 0.12, grip: 0.2, back: 0.3, leg: 5, tol: 0.78, gmax: 1.45, fall: 0.6, trav: 0, travMax: 74 * DEG, rmin: 3.1, glide: 0, cruise: 0, lean: 1, air: 0.15, twistK: 0.85, hit: 3.0, graze: 1.15, slam: 3.9, lip: 0.8, quick: 0, soak: 1, buffer: 0, timing: 0, avoid: 0, cliff: 0, stone: 1.5, glideK: 1, slowSafe: 1.5, rise: { min: 1.1, v: 0.7, grow: 0, up: 1.6, dig: 1 } },
+    casual: { drive: 1, snap: 1, key: 1, push: 1, leanAcc: 28, along: 0.9, leanWall: 22, bal: 45, steady: 0.8, hold: 7, feel: 0.95, guard: 1, grip: 1, back: 1, leg: 8, tol: 1.4, gmax: 1.0, fall: 1.4, trav: 1, travMax: 42 * DEG, rmin: 9.5, glide: 0.14, cruise: 1.25, lean: 1.9, air: 1, twistK: 1.25, hit: 8.5, graze: 1.9, slam: 9, lip: 0.43, quick: 1, soak: 1, buffer: 1, timing: 1, avoid: 1.15, cliff: 1, stone: 4.5, glideK: 0.5, slowSafe: 9, rise: { min: 0.4, v: 5.5, grow: 3.5, up: 1.0, dig: 3.5 } },
+    standard: { drive: 1, snap: 1, key: 1, push: 1, leanAcc: 24, along: 0.9, leanWall: 16, bal: 30, steady: 0.5, hold: 4, feel: 0.85, guard: 1, grip: 0.92, back: 0.9, leg: 6.2, tol: 1.0, gmax: 1.0, gwall: 1.15, fall: 1.1, trav: 0.95, travMax: 44 * DEG, rmin: 9, glide: 0.12, cruise: 1, lean: 1.9, air: 0.8, twistK: 1, hit: 7, graze: 1.7, slam: 7, lip: 0.46, quick: 1, soak: 1, buffer: 1, timing: 1, avoid: 1, cliff: 1, stone: 3.2, glideK: 0.35, slowSafe: 8, rise: { min: 0.45, v: 6.4, grow: 3.9, up: 1.05, dig: 3 } },
+    real: { drive: 0.6, snap: 0.8, key: 0.7, push: 0, leanAcc: 13, along: 0.2, leanWall: 10, wallMem: 3, lean0: 1, balWall: 7, bal: 4, hold: 1.8, feel: 0.4, guard: 0.12, grip: 0.2, back: 0.3, leg: 5, tol: 0.78, gmax: 1.45, fall: 0.6, trav: 0, travMax: 74 * DEG, rmin: 3.1, glide: 0, cruise: 0, lean: 1, air: 0.15, twistK: 0.85, hit: 3.0, graze: 1.15, slam: 3.9, lip: 0.8, quick: 0.3, quickWall: 0, soak: 1, buffer: 0, timing: 0, avoid: 0, cliff: 0, stone: 1.5, glideK: 1, slowSafe: 1.5, rise: { min: 1.1, v: 0.7, grow: 0, up: 1.6, dig: 1 } },
   },
 };
 

@@ -33,7 +33,6 @@ export class Tracks {
   }
   /* 落地、摔倒的那一下 */
   burst(st, k, n) {
-    const v = st.vel, p = st.pos, h = st.heading, m = Math.round(n / 7); /* 从板的两侧贴着雪面炸开，中间留空，看得见人 */
-    for (let i = 0; i < 7; i++) { const a = h + (i / 7) * Math.PI * 2 + 0.4, x = Math.sin(a), z = -Math.cos(a), o = 0.9 + k * 0.13; this.spray.emit({ x: p.x + x * 0.55, y: p.y, z: p.z + z * 0.55, vx: v.x * 0.42 + x * o * 1.7, vy: 0.9 + k * 0.13, vz: v.z * 0.42 + z * o * 1.7, n: m, spread: 1.6 + k * 0.16, puff: 0.14, w: 0.5, size: 0.2 }); }
+    const fx = this.f.__fx; if (!fx || !fx.st) return; fx.event(st.mode === 'crash' ? { type: 'crash' } : { type: 'land', vn: k }); void n; /* 一圈雪幕加细雪粒，松雪上还压出一个坑，见 src/fx/ride.js */
   }
 }

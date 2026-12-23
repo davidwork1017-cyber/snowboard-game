@@ -1,6 +1,6 @@
 /* 雪面力学：压入深度、横向抓地上限、摩擦、粉雪浮力和阻力。
    压入力与排开雪的体积成正比 Fn = H·V，剪切上限 Ft = S·e·L（Mössner 等 2013）。 */
-import { clamp } from './vec.js';
+import { clamp, lerp, smooth } from './vec.js';
 
 /* 把 terrain.surface() 和天气合成一组连续数值；类型突变由上层做时间平滑 */
 export function snowOf(P, surf, fresh, tempC) {
@@ -16,10 +16,10 @@ export function snowOf(P, surf, fresh, tempC) {
   const tf = 1 + (dT < 0 ? F.tCold * dT * dT : 0) + (tempC > 0 ? F.tWet * tempC * 10 : 0);
   return {
     H: base.H * Math.exp(dh * 3.2), S: base.S * Math.exp(dh * 1.4), mu: base.mu * (solid ? 1 : tf), lat: base.lat, rho: base.rho,
-    Hp: pw.H * (surf.type === 'powder' ? Math.exp(dh * 3) : 1.6), Sp: pw.S, mup: pw.mu * tf, latp: pw.lat, rhop: pw.rho, depth,
+    Hp: pw.H * (surf.type === 'powder' ? Math.exp(dh * 3) : 1.6), Sp: pw.S, mup: pw.mu * tf, latp: pw.lat, rhop: pw.rho, depth, turn: lerp(base.turn || 1, 1, smooth(0, 0.1, depth)),
   };
 }
-export const SNOW_KEYS = ['H', 'S', 'mu', 'lat', 'rho', 'Hp', 'Sp', 'mup', 'latp', 'rhop', 'depth'];
+export const SNOW_KEYS = ['H', 'S', 'mu', 'lat', 'rho', 'Hp', 'Sp', 'mup', 'latp', 'rhop', 'depth', 'turn'];
 
 /* 单位长度载荷 q (N/m)、刃角 th、板宽 W：反解压入深度。排开面积是三角形，压满板宽后变梯形 */
 export function sink(q, H, th, W) {
@@ -62,4 +62,4 @@ export function edgeFor(P, sn, F, N, L, W, v) {
   for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; if (contact(P, sn, q, L, m, W, v).cap < F) lo = m; else hi = m; }
   return hi;
 }
-export const speedMu = (P, mu, v) => mu * (1 + P.friction.vUp * v);
+export const speedMu = (P, mu, v, run = 1) => mu * (1 + P.friction.vUp * v) * lerp(1, P.friction.glide, run * smooth(P.friction.glideV[1], P.friction.glideV[0], v));

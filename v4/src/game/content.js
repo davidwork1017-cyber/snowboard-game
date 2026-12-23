@@ -93,7 +93,7 @@ export const ACT_DEFS = [
   { id: 'cliff-canyon', kind: 'cliff', region: 'canyon', name: '跳进峡谷', note: '从西墙跳到冻河上，谷底是硬雪，收好腿。', at: [-1545, -1663] },
   { id: 'cliff-canyon2', kind: 'cliff', region: 'canyon', name: '西墙', note: '起跳点窄，落点宽。', at: [-1590, -2319] },
   { id: 'trees-rim', kind: 'trees', region: 'canyon', name: '谷沿穿林', note: '穿过林子，从东侧的缺口滑进峡谷。', along: 'rim', from: 45, to: 700, step: 85, off: 0, half: 20 },
-  { id: 'cliff-small', kind: 'cliff', region: 'cliffs', name: '矮崖', note: '四五米高，落在斜坡上，练落地用。直着出去，落地前板头朝下坡，腿别绷直。', at: [-1920, 442] },
+  { id: 'cliff-small', kind: 'cliff', region: 'cliffs', name: '矮崖', note: '四五米高，落在斜坡上，练落地用。直着出去，落地前板头朝下坡，腿别绷直。', at: [-1386, 396] },
   { id: 'cliff-mid', kind: 'cliff', region: 'cliffs', name: '二级崖', note: '滞空两秒左右，来得及抓一下板。', at: [-2330, 625] },
   { id: 'cliff-big', kind: 'cliff', region: 'cliffs', name: '高崖', note: '先走到边上看一眼。', at: [-1320, 651] },
   { id: 'gs-lake', kind: 'gates', region: 'lake', name: '湖岸回转', note: '绕着树走，终点在冰面上，记得早点刹。', along: 'lakeside', from: 50, to: 780, step: 70, off: 4, half: 8 },

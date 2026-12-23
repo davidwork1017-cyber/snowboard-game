@@ -8,7 +8,7 @@ import { patchUniforms } from './patch.js';
 import { NH, NM, FAR_N, DET_N, NC } from './terrain.js';
 import { Bounds, select, NODES } from './cull.js';
 
-const LAYERS = ['snow_powder', 'snow_wind', 'snow_ice', 'rock1_n', 'rock1_c', 'rock2_n', 'rock2_c', 'snow_sast', 'ice_crack'];
+const LAYERS = ['snow_powder', 'snow_drift', 'snow_ice', 'rock1_n', 'rock1_c', 'rock2_n', 'rock2_c', 'snow_sast', 'ice_crack', 'snow_near'];
 /* 压雪车方向场：每条雪道一个通道，存到中线的有符号横向距离（米）；端头顺直延长。各道互不插值，交汇处才不会拧成漩涡 */
 function groomField(T) {
   const m = T.meta, L = m.pistes.slice(0, 3).map((p) => { const l = p.line, n = l.length, e = (a, b) => { const d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; return [a[0] + (a[0] - b[0]) / d * 90, a[1] + (a[1] - b[1]) / d * 90]; }; return [e(l[0], l[2]), ...l, e(l[n - 1], l[n - 3])]; }), xs = L.flat().map((q) => q[0]), zs = L.flat().map((q) => q[1]), x0 = Math.min(...xs), z0 = Math.min(...zs), w = Math.ceil((Math.max(...xs) - x0) / 4), h = Math.ceil((Math.max(...zs) - z0) / 4), d = new Float32Array(w * h * 4).fill(999), R = 64;

@@ -3,8 +3,8 @@
    判断方法：input.analog 为 true，或转向值不是 0 / ±1，就当模拟量。 */
 import { clamp, smooth } from './vec.js';
 
-export function shape(P, S, i, dt, top = 1) { // top：这一档按键最多给到几成舵（写实档没有模拟量可用，压满就滑倒）
-  const K = P.keys, s = i.steer, digital = !i.analog && (s === 0 || Math.abs(s) === 1);
+export function shape(P, S, i, dt, top = 1, flat = 1) { // top：这一档按键最多给到几成舵（写实档没有模拟量可用，压满就滑倒）
+  const K = flat > 0.5 ? P.keys : P.keysWall, s = i.steer, digital = !i.analog && (s === 0 || Math.abs(s) === 1);
   if (!digital) { S.key += (s - S.key) * (1 - Math.exp(-dt * K.analog)); S.keyT = Math.abs(s) > 0.6 ? S.keyT + dt : 0; S.keyD = Math.sign(s); }
   else if (s === 0) { S.keyD = 0; S.keyT = Math.max(0, S.keyT - 4 * dt); S.key -= clamp(S.key, -K.release * dt, K.release * dt); }
   else {
