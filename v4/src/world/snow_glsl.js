@@ -1,7 +1,7 @@
 import { LAMP_GLSL } from './kit.js';
 /* 雪 / 冰 / 岩一体的片元着色。微观贴图层：0 粉雪 1 风纹 2 冰粒 3–6 岩 7 雪蚀纹 8 冰裂纹 */
 export const SNOW_PARS = /* glsl */`
-uniform mediump sampler2DArray tX; uniform highp sampler2D tN, tNF, tFR; uniform highp sampler2D tGr; uniform vec4 uGr; uniform vec3 uGrHalf; uniform vec4 uPad; uniform highp sampler2D tDef2, tDef3; uniform highp vec4 uDef2; uniform vec4 uLake; uniform float uFresh, uTreeFar, uQual, uGlint, uScour; uniform vec3 uEye;
+uniform mediump sampler2DArray tX; uniform highp sampler2D tN, tNF; uniform highp sampler2D tGr; uniform vec4 uGr; uniform vec3 uGrHalf; uniform vec4 uPad; uniform highp sampler2DArray tDefB; uniform highp vec4 uDef2; uniform vec4 uLake; uniform float uFresh, uTreeFar, uQual, uGlint, uScour; uniform vec3 uEye;
 uniform vec4 uSpr[8]; uniform float uNight; varying float vMorph;
 float hh(vec2 p){ p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
 vec3 hh3(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yxz + 33.33); return fract((q.xxy + q.yzz) * q.zyx); }
@@ -15,7 +15,7 @@ float glintL(vec2 p, float cell, vec3 h, float sharp){ vec2 q = p / cell, i = fl
 float glints(vec2 p, vec3 h, float px){ float l = log2(max(px * 1.9, .0022) / .0022), f = fract(l), b = floor(l); float c = .0022 * exp2(b); float sh = .9965 - .0016 * b; return (glintL(p, c, h, sh) * (1. - f) + glintL(p, c * 2., h, sh - .0016) * f); }
 /* 压雪车方向场：每条雪道一个连续的横向坐标，互不混合；返回 (横向米数, 方向 xz) */
 vec3 lane(vec2 P, int c){ vec2 f = (P - uGr.xy) / 4. - .5; ivec2 sz = textureSize(tGr, 0); f = clamp(f, vec2(0.), vec2(sz) - 1.001); ivec2 i = ivec2(floor(f)); f -= vec2(i); float a = texelFetch(tGr, i, 0)[c], b = texelFetch(tGr, i + ivec2(1, 0), 0)[c], d = texelFetch(tGr, i + ivec2(0, 1), 0)[c], e = texelFetch(tGr, i + ivec2(1, 1), 0)[c]; vec2 g = vec2(mix(b - a, e - d, f.y), mix(d - a, e - b, f.x)); return vec3(mix(mix(a, b, f.x), mix(d, e, f.x), f.y), normalize(g + 1e-6)); }
-float trackFar(vec2 P, out float cov){ vec2 q = abs(P - uDef.xy); float m = max(q.x, q.y); cov = 0.; if (m > uDef2.y * .46) return 0.; float k = smoothstep(uDef2.x * .46, uDef2.x * .38, m); vec2 a = texture2D(tDef2, P / uDef2.x).rg, b = texture2D(tDef3, P / uDef2.y).rg; vec2 v = mix(b, a, k); cov = v.r; return -v.r * .5 + v.g * .25; }
+float trackFar(vec2 P, out float cov){ vec2 q = abs(P - uDef.xy); float m = max(q.x, q.y); cov = 0.; if (m > uDef2.y * .46) return 0.; float k = smoothstep(uDef2.x * .46, uDef2.x * .38, m); vec2 a = texture(tDefB, vec3(P / uDef2.x, 0.)).rg, b = texture(tDefB, vec3(P / uDef2.y, 1.)).rg; vec2 v = mix(b, a, k); cov = v.r; return -v.r * .5 + v.g * .25; }
 `;
 export const SNOW_PARS2 = LAMP_GLSL + /* glsl */`
 /* 冰面里看到的倒影：沿反射方向在高度图上步进，命中就按坡面着色，没命中取天空 */
@@ -25,7 +25,7 @@ vec3 iceReflect(vec3 o, vec3 r){ float t = 6.; vec3 sky = skyLut(normalize(vec3(
 export const SNOW_MAIN = /* glsl */`
   vec2 P = vWp.xz; float dist = length(vWp - uCam), ew = edgeW(P); vec4 m0 = vec4(0.), m1 = vec4(0., 0., 0., 1.); vec2 g = vec2(0.); vec2 mu = (P + 3072.) / 6144.; vec3 Vw = (uCam - vWp) / max(dist, 1e-3);
   if (ew < 1.) { m0 = texture(tM, vec3(mu, 0.)); m1 = texture(tM, vec3(mu, 1.)); g = texture2D(tN, mu).rg + kH(P).yz; }
-  vec2 fu = (P + 12288.) / 24576.; vec4 fr = texture2D(tFR, fu); if (ew > 0.) { g = mix(g, texture2D(tNF, fu).rg, ew); m1 = mix(m1, vec4(fr.r, fr.g, 0., 1.), ew); m0 = mix(m0, vec4(0., 0., .15, .3), ew); }
+  vec2 fu = (P + 12288.) / 24576.; vec4 fr = texture2D(tNF, fu).baba; if (ew > 0.) { g = mix(g, texture2D(tNF, fu).rg, ew); m1 = mix(m1, vec4(fr.r, fr.g, 0., 1.), ew); m0 = mix(m0, vec4(0., 0., .15, .3), ew); }
   float groom = m0.r, iceM = m0.g, wind = m0.b, pow_ = m0.a * 1.5, slope0 = length(g), px = max(length(dFdx(P)), length(dFdy(P)));
   // 细节层梯度（和几何同源）
   if (dist < 700. && ew < 1.) { float e = max(.25, dist * .0012); vec3 am = tAmp(m0, m1) * smoothstep(700., 350., dist); vec2 u = (P + .25) / 256.; vec3 c = texture2D(tD, u).rgb, a = texture2D(tD, u + vec2(e / 256., 0.)).rgb, b = texture2D(tD, u + vec2(0., e / 256.)).rgb; g += vec2(dot(am, a - c), dot(am, b - c)) / e; }
