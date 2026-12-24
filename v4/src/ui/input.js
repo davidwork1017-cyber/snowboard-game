@@ -1,6 +1,7 @@
 /* 输入：键盘、手柄、触屏合成一份给 sim 的输入，外加一次性动作（地图、倒带……）。
    动作名 → 键位可改；手柄按标准映射。device 记住最近用的是哪种，提示文字跟着换。 */
 /* 平时只有这些键。Q / E 做动作，E 兼互动；ADV 里的只在设置「进阶操作」打开时才有用，也才列出来 */
+import { L } from '../i18n/index.js';
 export const BIND = { left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], crouch: ['KeyW', 'ArrowUp'], brake: ['KeyS', 'ArrowDown'], jump: ['Space'], act1: ['KeyQ'], act2: ['KeyE'], walk: ['KeyF'], view: ['KeyC'], style: ['Tab'], map: ['KeyM'], rewind: ['KeyR'], retry: ['KeyG'], pause: ['Escape'], grab1: ['KeyJ'], grab2: ['KeyK'], grab3: ['KeyL'], grab4: ['KeyU'], grab5: ['KeyI'] };
 export const BIND_NAME = { left: '左转', right: '右转', crouch: '加速', brake: '刹车', jump: '起跳', act1: '动作一', act2: '动作二 / 互动', walk: '步行 / 上板', view: '切换视角', style: '换流派', map: '地图', rewind: '倒带', retry: '重来', pause: '暂停', grab1: '抓前刃', grab2: '抓后刃', grab3: '抓板头', grab4: '反手抓后刃', grab5: '抓板尾' };
 export const ADV = new Set(['grab1', 'grab2', 'grab3', 'grab4', 'grab5']);
@@ -10,7 +11,7 @@ const SPARE = { walk: ['KeyF', 'KeyG', 'KeyB', 'KeyN'], retry: ['KeyG', 'KeyB', 
 const PAD = { jump: 0, act1: 2, act2: 3, rewind: 4, style: 5, brake: 6, crouch: 7, map: 8, pause: 9, walk: 10, view: 11, retry: 15 };
 const PADN = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', '视图键', '菜单键', '按下左摇杆', '按下右摇杆', '上', '下', '左', '右'];
 const KEYN = { Space: '空格', Escape: 'Esc', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', ShiftLeft: '左 Shift', ShiftRight: '右 Shift', ControlLeft: '左 Ctrl', ControlRight: '右 Ctrl', AltLeft: '左 Alt', AltRight: '右 Alt', Enter: '回车', Tab: 'Tab', Backspace: '退格', Comma: '，', Period: '。', Slash: '/', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Backquote: '`', Minus: '-', Equal: '=' };
-export const keyName = (c) => KEYN[c] || c.replace(/^Key|^Digit/, '').replace(/^Numpad/, '小键盘 ');
+export const keyName = (c) => (KEYN[c] ? L(KEYN[c]) : /^Numpad/.test(c) ? L('小键盘 {k}', { k: c.slice(6) }) : c.replace(/^Key|^Digit/, ''));
 const dead = (v, d = 0.14) => (Math.abs(v) < d ? 0 : Math.sign(v) * (Math.abs(v) - d) / (1 - d)), clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 /* 进阶操作：手柄在空中用十字键和左摇杆按下抓板 */
@@ -19,8 +20,8 @@ export class Input {
   /* on(动作, 按下?)：一次性动作；look(dx, dy)：转视角的像素量 */
   constructor({ settings, on, look, target = window }) {
     this.set = settings; this.on = on; this.look = look; this.keys = new Set(); this.touch = { x: 0, y: 0, jump: false, on: false }; this.pad = null; this.padPrev = []; this.device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'key'; this.enabled = false; this.capture = null; this.steer = 0; this.out = { steer: 0, crouch: 0, brake: 0, jump: false, spin: 0, flip: 0, grab: 0, push: 0, act: 0, walk: false, move: null, face: null, interact: false }; this.mv = { x: 0, z: 0 }; this.yaw = 0; this.first = false; this.tap = new Set(); this.walkQ = false; this.actQ = 0; this.drag = null;
-    const L = (t, e, f, o) => t.addEventListener(e, f, o); L(target, 'keydown', (e) => this._down(e)); L(target, 'keyup', (e) => { this.keys.delete(e.code); const a = this.action(e.code); if (a) this.on(a, false, e); }); L(target, 'blur', () => this.release());
-    L(target, 'gamepaddisconnected', () => { this.pad = null; if (this.device === 'pad') this._dev('key'); }); L(target, 'pointerdown', (e) => { if (e.pointerType === 'touch') this._dev('touch'); else if (this.device === 'touch') this._dev('key'); }, true);
+    const on1 = (t, e, f, o) => t.addEventListener(e, f, o); on1(target, 'keydown', (e) => this._down(e)); on1(target, 'keyup', (e) => { this.keys.delete(e.code); const a = this.action(e.code); if (a) this.on(a, false, e); }); on1(target, 'blur', () => this.release());
+    on1(target, 'gamepaddisconnected', () => { this.pad = null; if (this.device === 'pad') this._dev('key'); }); on1(target, 'pointerdown', (e) => { if (e.pointerType === 'touch') this._dev('touch'); else if (this.device === 'touch') this._dev('key'); }, true);
   }
   _dev(d) { if (this.device !== d) { this.device = d; if (this.onDevice) this.onDevice(d); } }
   binds(a) {
@@ -55,7 +56,8 @@ export class Input {
   act(n) { this.actQ = n; } // Q / E：下一次采样时交给 sim，只送一次
   walk() { const mash = this.walkW > 0; this.walkW = 0.7; if (!mash) this.walkQ = true; } /* 连着点算一次：上板要一秒多，中途再收到一次会当成反悔、把板拿回来，心急的人就永远上不去 */ // F：下板、上板，只送一次
   /* 当前设备上某个动作叫什么 */
-  label(a) {
+  label(a) { return L(this._label(a)); }
+  _label(a) {
     if (a === 'interact') a = 'act2'; if (this.device === 'pad') return { steer: '左摇杆', look: '右摇杆', push: 'RT' }[a] || PADN[PAD[a]] || a; if (this.device === 'touch') return { steer: '左侧摇杆', look: '拖动画面', brake: '摇杆往下', crouch: '摇杆往上', push: '摇杆往上', jump: '跳跃', act1: '左边的动作按钮', act2: '右边的动作按钮', walk: this.hike ? '上板按钮' : '步行按钮' /* 这个钮步行时写的是「上板」 */, rewind: '倒带', retry: '结算里的重来', map: '地图', view: '暂停里的视角', style: '左下角的流派名', pause: '暂停' }[a] || a;
     const k = (q) => keyName(this.binds(q)[0] || '未设'); return { steer: k('left') + ' ' + k('right'), look: this.locked ? '移动鼠标' : '拖动鼠标', push: k('crouch') }[a] || k(a);
   }

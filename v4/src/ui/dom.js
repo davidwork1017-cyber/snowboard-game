@@ -1,10 +1,16 @@
-/* 小工具：建元素、图标、数字格式。图标全部自己画，24 格，线宽统一 */
+/* 小工具：建元素、图标、数字格式。图标全部自己画，24 格，线宽统一。
+   文字在这里统一换成当前语言（L），所以页面里直接写中文；元素记着原文，换语言时 relang() 就地重写。 */
+import { L, hasWord } from '../i18n/index.js';
 export function h(sel, props, ...kids) {
   const [tag, ...cls] = sel.split('.'), e = document.createElement(tag || 'div'); if (cls.length) e.className = cls.join(' '); if (props && (props.nodeType || typeof props !== 'object' || Array.isArray(props))) { kids.unshift(props); props = null; }
-  for (const k in props || {}) { const v = props[k]; if (v === undefined || v === null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'html') e.innerHTML = v; else if (k === 'style' && typeof v === 'object') for (const s in v) e.style.setProperty(s, v[s]); else if (k in e && k !== 'type' && typeof v !== 'string') e[k] = v; else e.setAttribute(k, v === true ? '' : v); }
+  for (const k in props || {}) { const v = props[k]; if (v === undefined || v === null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'html') e.innerHTML = v; else if (k === 'style' && typeof v === 'object') for (const s in v) e.style.setProperty(s, v[s]); else if (k in e && k !== 'type' && typeof v !== 'string') e[k] = v; else { if (k === 'aria-label' && hasWord(v)) e.zhLabel = v; e.setAttribute(k, v === true ? '' : k === 'aria-label' ? L(v) : v); } }
   put(e, kids); return e;
 }
-export function put(e, kids) { for (const c of [kids].flat(9)) if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : document.createTextNode(c)); return e; }
+export function put(e, kids) { for (const c of [kids].flat(9)) if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : word(c)); return e; }
+function word(c) { const n = document.createTextNode(L(c)); if (hasWord(c)) n.zh = c; return n; }
+/* index.html 里写死的文字：认得的记下原文，换成当前语言 */
+export function adopt(root) { const w = document.createTreeWalker(root, 4); for (let n; (n = w.nextNode());) if (hasWord(n.nodeValue)) { n.zh = n.nodeValue; n.nodeValue = L(n.zh); } }
+export function relang(root) { const go = (n) => { if (n.nodeType === 3) { if (n.zh) n.nodeValue = L(n.zh); return; } if (n.zhLabel) n.setAttribute('aria-label', L(n.zhLabel)); for (const c of n.childNodes) go(c); }; go(root); }
 export const swap = (e, ...kids) => { e.replaceChildren(); return put(e, kids); };
 const P = {
   peak: '<path d="M2.500 19.500 9.300 7l3.400 5.800L15 9.500l6.500 10z"/>', view: '<path d="M12 21V10M7 21l5-8 5 8"/><path d="M5 9.500 17.500 5l1.300 3.600L6.300 13z"/>', sign: '<path d="M11 21.500V3M11 4.500h7l2.500 2.250L18 9h-7M11 11H6l-2.500 2L6 15h5"/>', start: '<path d="M6 21V4M6 4.500h12l-3 4 3 4H6"/>', lift: '<path d="M2.500 6.800 21.500 2.700M12 4.800v5.700"/><path d="M5.500 10.500h13M6.500 10.500v5.500h11v-5.500M6.500 16l-1.500 4M17.500 16l1.500 4"/>', village: '<path d="M3 20V11l5-4.500 5 4.500v9zM13 20v-6.500l4-3.500 4 3.500V20M6.700 20v-4.500h2.600V20"/>', hut: '<path d="M2.500 12 12 4l9.500 8M5 10.500V20h14v-9.500M10 20v-5.500h4V20"/>', landmark: '<path d="M9 21 10.500 4h3L15 21M5.500 21h13M8 10h8"/>', secret: '<path d="M12 3.500l2.300 6.200L20.500 12l-6.200 2.300L12 20.500l-2.300-6.200L3.500 12l6.200-2.300z"/>',
@@ -24,8 +30,8 @@ export const medal = (g, text) => (g ? h('span.md.m' + g, h('i'), text === false
 
 export const clock = (t, d = 2) => { if (!Number.isFinite(t)) return '—'; const s = Math.max(0, t), m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (d ? r.toFixed(d).padStart(3 + d, '0') : String(Math.floor(r)).padStart(2, '0')); };
 export const delta = (t) => (t < 0 ? '−' : '+') + Math.abs(t).toFixed(1);
-export const UNITS = { kmh: ['公里/时', 3.6], mph: ['英里/时', 2.23694], ms: ['米/秒', 1] };
+export const UNITS = { kmh: { get 0() { return L('公里/时'); }, 1: 3.6 }, mph: { get 0() { return L('英里/时'); }, 1: 2.23694 }, ms: { get 0() { return L('米/秒'); }, 1: 1 } };
 export const speed = (v, u = 'kmh') => Math.round(v * UNITS[u][1]);
-export const dist = (m) => (m < 950 ? Math.round(m / 10) * 10 + ' 米' : (m / 1000).toFixed(1) + ' 公里');
+export const dist = (m) => (m < 950 ? L('{n} 米', { n: Math.round(m / 10) * 10 }) : L('{n} 公里', { n: (m / 1000).toFixed(1) }));
 export const int = (n) => Math.round(n).toLocaleString('en-US');
-export const ago = (min) => (min < 1.5 ? '约 1 分钟' : `约 ${Math.round(min)} 分钟`);
+export const ago = (min) => L('约 {n} 分钟', { n: min < 1.5 ? 1 : Math.round(min) });

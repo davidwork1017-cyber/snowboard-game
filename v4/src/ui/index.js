@@ -11,7 +11,7 @@ import { photoPage } from './photo.js';
 import { stylesPage, movesPage } from './styles.js';
 import { COURSES } from '../game/school.js';
 import { shown } from './prompt.js';
-import { t } from '../i18n/index.js';
+import { t, L } from '../i18n/index.js';
 import { ENV } from '../game/content.js';
 import { met } from '../game/rewards.js';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -26,7 +26,7 @@ export class UI {
     this.lock = new MouseLock({ el: root, want: () => this.playing && !this.page && !this.moving && this.set.lookMode === 'lock' && this.input.device === 'key', look: (x, y) => { const s = this.set, k = s.look; if (host.look) host.look(x * k, y * k * (s.invertY ? -1 : 1), 0.0022); }, lost: () => { if (!document.hidden) this.open('pause'); }, change: (on) => { this.input.locked = on; root.classList.toggle('locked', on); this.hud.tk0 = this.hud.gt = null; } });
   }
   get set() { return this.adv.data.settings; } get units() { return this.set.units; } get page() { return this.stack[this.stack.length - 1] || null; } get paused() { return !!this.page || this.moving || !this.playing; }
-  actBest(a, b) { return a.kind === 'gates' || a.kind === 'trees' ? clock(b.time, 1) : int(b.score || 0) + ' 分'; }
+  actBest(a, b) { return a.kind === 'gates' || a.kind === 'trees' ? clock(b.time, 1) : L('{n} 分', { n: int(b.score || 0) }); }
 
   /* ---------- 页面 ---------- */
   open(id, o = {}) { const P = this.pages[id]; if (this.page === id) { P.open(o); return; } this.stack.push(id); this.input.release(); this.input.enabled = false; this.adv.busy = true; this.layer.replaceChildren(P.el); P.el.classList.remove('in'); void P.el.offsetWidth; P.el.classList.add('in'); this.root.dataset.page = id; this.root.toggleAttribute('data-play', this.playing); P.open(o); if (id !== 'photo' && id !== 'map') this.nav.set(P.el); else this.nav.root = P.el; if (this.input.device === 'touch' && document.activeElement) document.activeElement.blur(); this.adv.lessons.opened_(id); this._scene(); }
@@ -47,7 +47,7 @@ export class UI {
   toTitle() { this.adv.save(); this.closeAll(); this.title(); }
   resetAll() { this.travel(() => this.adv.resetAll(), ''); if (this.host.setGear) this.host.setGear(this.adv.outfit); }
   /* 换地方：画面过渡成雪白，等地形到齐再淡回来 */
-  async travel(f, name) { if (this.moving) return; const p = f(); if (!p) return; this.moving = true; this.fade.firstChild.textContent = name || ''; this.fade.classList.add('on'); try { await Promise.all([p, sleep(this.reduced ? 200 : 620)]); this.adv.events.length && this.after(0); if (this.host.arrived) await this.host.arrived(); } catch (e) { console.error(e); } this.trail.push(null); this.moving = false; this.playing = true; this.closeAll(); this.fade.classList.remove('on'); }
+  async travel(f, name) { if (this.moving) return; const p = f(); if (!p) return; this.moving = true; this.fade.firstChild.textContent = L(name || ''); this.fade.classList.add('on'); try { await Promise.all([p, sleep(this.reduced ? 200 : 620)]); this.adv.events.length && this.after(0); if (this.host.arrived) await this.host.arrived(); } catch (e) { console.error(e); } this.trail.push(null); this.moving = false; this.playing = true; this.closeAll(); this.fade.classList.remove('on'); }
   retry() { if (this.adv.lastAct) this.travel(() => this.adv.retry(), ''); }
 
   /* ---------- 设置 ---------- */
