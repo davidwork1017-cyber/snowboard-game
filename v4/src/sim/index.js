@@ -40,7 +40,7 @@ export class Sim {
   _tune() {
     const st = STYLES[this.style].params, at = (o, path) => { const k = path.split('.'), l = k.pop(); for (const q of k) o = o[q]; return [o, l]; }; let P = this.P0, A = P.assists[this.assist];
     if (st.mul) { P = makeParams(clone(P)); A = { ...A }; const root = { ...P, assist: A }; for (const k in st.mul) { const [o, l] = at(root, k); if (o[l] !== undefined) o[l] *= st.mul[k]; } }
-    this.P = P; this.A = A; this._need = {}; this._Am = null;
+    this.P = P; this.A = A; this._need = {};
   }
 
   /* opt: {x, z, heading 弧度（0 = -z，向 +x 为正）, speed}。没给朝向就朝下坡 */

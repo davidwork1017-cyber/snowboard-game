@@ -14,21 +14,21 @@
 const DEG = Math.PI / 180;
 
 export const STYLES = {
-  free: { id: 'free', name: { zh: '自由滑', en: 'Freeride' }, line: { zh: '哪儿都能滑', en: 'Ride anywhere' }, board: 'allmtn', stance: { front: 15, rear: -9, width: 0.54 }, params: {} },
+  free: { id: 'free', name: { zh: '自由滑', en: 'Freeride' }, line: { zh: '哪儿都能滑', en: 'Ride anywhere' }, board: 'allmtn', stance: { front: 15, rear: -9, width: 0.55 }, params: {} },
   carve: {
-    id: 'carve', name: { zh: '刻滑', en: 'Carving' }, line: { zh: '高速立刃，身体贴着雪面拉弧', en: 'High edge, high speed, body to the snow' }, board: 'carve', stance: { front: 33, rear: 21, width: 0.48 },
+    id: 'carve', name: { zh: '刻滑', en: 'Carving' }, line: { zh: '高速立刃，身体贴着雪面拉弧', en: 'High edge, high speed, body to the snow' }, board: 'carve', stance: { front: 39, rear: 27, width: 0.48 },
     params: {
       mul: { 'board.sidecut': 1.28, 'board.EI': 1.375, 'board.length': 1.051, 'board.effEdge': 1.111, 'board.waist': 0.937, 'board.drift': 0.364, 'board.detwist': 0.72, 'assist.gmax': 1.3, 'assist.leanAcc': 1.3, 'assist.lean': 1.04, 'snap.angle': 1.14, 'snap.freq': 1.22, 'body.cdaTuck': 0.88, 'edge.kShear': 1.25, 'body.cdaStand': 0.88, 'assist.rmin': 1.15, 'assist.travMax': 1.12, 'push.speed': 0.8, 'push.Lspin': 0.72, 'push.Lflip': 0.7, 'body.twist': 0.85 },
     },
   },
   flat: {
-    id: 'flat', name: { zh: '平花', en: 'Butters' }, line: { zh: '慢速在板头板尾上转、按、弹', en: 'Slow presses, spins and pops' }, board: 'flat', stance: { front: 15, rear: -15, width: 0.56 },
+    id: 'flat', name: { zh: '平花', en: 'Butters' }, line: { zh: '慢速在板头板尾上转、按、弹', en: 'Slow presses, spins and pops' }, board: 'flat', stance: { front: 15, rear: -15, width: 0.51 },
     params: {
       mul: { 'board.sidecut': 0.841, 'board.EI': 0.542, 'board.length': 0.936, 'board.effEdge': 0.897, 'board.waist': 0.992, 'board.yawInertia': 0.731, 'assist.gmax': 1.06, 'assist.rmin': 0.6, 'push.Lspin': 1.15, 'snap.angle': 1.5, 'snap.slow': 1.5, 'snap.freq': 1.4, 'body.cdaTuck': 1.2, 'assist.twistK': 1.45, 'edge.kShear': 0.72, 'keys.start': 1.25, 'push.charge': 0.62, 'push.speed': 1.04, 'push.pop': 1.7, 'body.cdaStand': 1.25, 'assist.glide': 0.7 },
     },
   },
   park: {
-    id: 'park', name: { zh: '自由式', en: 'Freestyle' }, line: { zh: '跳台、半管、天然小包上翻和转', en: 'Spin and flip off anything' }, board: 'park', stance: { front: 15, rear: -12, width: 0.58 },
+    id: 'park', name: { zh: '自由式', en: 'Freestyle' }, line: { zh: '跳台、半管、天然小包上翻和转', en: 'Spin and flip off anything' }, board: 'park', stance: { front: 15, rear: -13, width: 0.6 },
     params: {
       mul: { 'board.sidecut': 0.951, 'board.length': 0.981, 'board.effEdge': 0.966, 'assist.gmax': 1.08, 'assist.rmin': 0.85, 'snap.angle': 1.25, 'snap.freq': 1.25, 'push.speed': 1.22, 'push.pop': 1.25, 'push.charge': 0.82, 'push.Lspin': 1.45, 'push.Lflip': 1.3, 'air.shapeRate': 1.2, 'assist.tol': 1.15, 'assist.leg': 1.12, 'assist.twistK': 1.15 },
     },
@@ -49,7 +49,7 @@ const T = [ // 流派、键、编号、名字、说明、批次、档位、解�
   ['free', 'E', 'sw360', ['倒滑 360', 'Switch 360'], ['倒滑起跳转一整圈', 'Take off switch, spin all the way round'], 2, 2, { task: 'switch', n: 100 }, air({ half: 2, min: 0.72, switch: true })],
   ['free', 'E', 'sp540', ['转体 540', '540'], ['跳起转一圈半', 'One and a half spins'], 1, 3, { lines: 3 }, air({ half: 3, min: 1.02 })],
   ['free', 'Q', 'stretch', ['崖跳大伸展', 'Laid-out air'], ['空中整个人舒展开', 'Stretch out and float the drop'], 2, 3, { act: 'cliff-small' }, air({ min: 0.95, open: true, tweak: { pitch: 8 } })],
-  ['free', 'E', 'slow360', ['慢转 360 抓板', 'Slow 360 melon'], ['抓着板慢慢转一圈', 'One lazy spin, holding the grab'], 2, 3, { act: 'cliff-mid' }, air({ half: 2, grab: 2, min: 1.1 })],
+  ['free', 'E', 'slow360', ['慢转 360 抓板', 'Slow 360 Stalefish'], ['抓着板慢慢转一圈', 'One lazy spin, holding the grab'], 2, 3, { act: 'cliff-mid' }, air({ half: 2, grab: 4, min: 1.1 })],
   ['free', 'Q', 'treesweep', ['树梢扫雪', 'Treetop tap'], ['擦过树顶，伸手扫雪', 'Clear a tree, brush snow off the top'], 2, 2, { id: 'old-tree' }, air({ grab: 1, min: 0.5, tree: true, tweak: { roll: 16 } })],
 
   ['carve', 'Q', 'toe_drag', ['前刃扫雪', 'Toeside hand drag'], ['前刃压弯，手扫过雪面', 'Toeside turn, hand skims the snow'], 1, 1, null, ground({ act: 'arc', side: 1, g: 1.3, low: 0.55, edge: 9, dur: [0.9, 1.7], v: 7 })],
@@ -82,14 +82,14 @@ const T = [ // 流派、键、编号、名字、说明、批次、档位、解�
   ['park', 'Q', 'frontflip', ['前空翻', 'Frontflip'], ['向前翻一整周', 'One full flip forward'], 1, 2, null, air({ flip: 1, min: 0.78 })],
   ['park', 'E', 'sp360g', ['转体 360 抓板', '360 Indy'], ['抓着前刃转一整圈', 'Full spin with an indy grab'], 1, 1, null, air({ half: 2, grab: 1, min: 0.64 })],
   ['park', 'E', 'sp540g', ['转体 540 抓板', '540 Melon'], ['抓着后刃转一圈半', 'One and a half spins with a melon'], 1, 2, null, air({ half: 3, grab: 2, min: 0.88 })],
-  ['park', 'Q', 'backflip_g', ['后空翻抓板', 'Backflip Indy'], ['后空翻，翻的时候抓板', 'Backflip, grab while upside down'], 1, 3, { act: 'bigair-park' }, air({ flip: -1, grab: 1, min: 0.95 })],
-  ['park', 'Q', 'cork540', ['偏轴 540', 'Corked 540'], ['身体斜着转一圈半', 'Off-axis, one and a half spins'], 1, 2, { id: 'tooth' }, air({ half: 3, tilt: 88, grab: 2, min: 1.0 })],
+  ['park', 'Q', 'backflip_g', ['后空翻抓板', 'Tail grab backflip'], ['后空翻，翻的时候抓板', 'Backflip, grab while upside down'], 1, 3, { act: 'bigair-park' }, air({ flip: -1, grab: 5, min: 0.95 })],
+  ['park', 'Q', 'cork540', ['偏轴 540', 'Corked 540'], ['身体斜着转一圈半', 'Off-axis, one and a half spins'], 1, 2, { id: 'tooth' }, air({ half: 3, tilt: 88, grab: 2, min: 1.0 }) /* 人物是前手抓前刃（mute），五种编号里没有它 */],
   ['park', 'Q', 'handplant', ['倒立翻转 180', 'Handplant 180'], ['在墙顶单手倒立，转身下来', 'One-hand stall on the lip, turn back in'], 2, 3, { task: 'pipe', n: 3 }, air({ half: 1, tilt: 128, plant: true, min: 0.5, wall: true })],
-  ['park', 'E', 'sp720', ['转体 720', '720 Mute'], ['抓着板转两整圈', 'Two full spins, holding the grab'], 1, 3, { act: 'fs-park' }, air({ half: 4, grab: 4, min: 1.12 })],
-  ['park', 'Q', 'cork720', ['偏轴 720', 'Corked 720'], ['斜着翻一周，转两圈', 'Off-axis, two full spins'], 2, 3, { id: 'icefall' }, air({ half: 4, tilt: 118, grab: 2, min: 1.25 })],
+  ['park', 'E', 'sp720', ['转体 720', '720 Stalefish'], ['抓着板转两整圈', 'Two full spins, holding the grab'], 1, 3, { act: 'fs-park' }, air({ half: 4, grab: 4, min: 1.12 })],
+  ['park', 'Q', 'cork720', ['偏轴 720', 'Corked 720'], ['斜着翻一周，转两圈', 'Off-axis, two full spins'], 2, 3, { id: 'icefall' }, air({ half: 4, tilt: 118, grab: 5, min: 1.25 })],
   ['park', 'E', 'sp900', ['转体 900', '900'], ['转两圈半，倒滑落地', 'Two and a half spins, land switch'], 2, 3, { id: 'narrows' }, air({ half: 5, grab: 1, min: 1.4 })],
   ['park', 'Q', 'dbackflip', ['双周后空翻', 'Double backflip'], ['向后连翻两周', 'Two flips backward'], 2, 3, { act: 'cliff-big' }, air({ flip: -2, min: 1.5 })],
-  ['park', 'E', 'dcork1080', ['双周偏轴 1080', 'Double cork 1080'], ['斜翻两周，转三圈', 'Two off-axis flips, three spins'], 2, 3, { id: 'east-ridge' }, air({ half: 2, flip: 2, count: 3, axis: 50, grab: 2, min: 1.7 }) /* 歪着轴翻两周、自转一圈，合起来看是 1080 */],
+  ['park', 'E', 'dcork1080', ['双周偏轴 1080', 'Double cork 1080'], ['斜翻两周，转三圈', 'Two off-axis flips, three spins'], 2, 3, { id: 'east-ridge' }, air({ half: 2, flip: 2, count: 3, axis: 50, grab: 3, min: 1.7 }) /* 歪着轴翻两周、自转一圈，合起来看是 1080 */],
 ];
 export const MOVES = T.map(([style, slot, id, name, what, batch, size, need, m]) => ({ id, style, slot, name: zhen(name), what: zhen(what), batch, size, need, clip: id, unlock: need ? null : 'start', ...m }));
 /* 顺手动作：不在 48 个里，不用解锁、不计分，地形或时机正好时给 */

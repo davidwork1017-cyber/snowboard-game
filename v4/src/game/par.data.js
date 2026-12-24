@@ -3,9 +3,9 @@ export const PAR = {
  "around": 136,
  "whiteedge": 93,
  "wander": 90,
- "parkrun": 85,
+ "parkrun": 90,
  "icefield": 149,
- "ridge": 87,
+ "ridge": 105,
  "gates-blue": 151,
  "gs-bowl": 99,
  "gs-glacier": 123,
@@ -19,11 +19,11 @@ export const PAR = {
  "gs-lake": 116,
  "northwood": 303,
  "lakeside": 109,
- "trees-rim": 168,
+ "trees-rim": 186,
  "oldwood": 322,
  "trees-west": 223,
  "trees-north": 256,
  "long": 367,
  "northface": 589,
- "rim": 170
+ "rim": 180
 };

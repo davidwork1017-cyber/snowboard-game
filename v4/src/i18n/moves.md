@@ -3,7 +3,7 @@
 由 `node tools/check/movenames.mjs --write` 从 `src/game/styles.data.js` 生成，不要手改。加动作时照下面的规矩起英文名，再跑一次这条命令。
 
 - 用滑雪圈通用的叫法，不逐字翻：Indy、Method、Nose press、Butter、Cork。圈里没有现成叫法的，用两三个词说清动作。
-- 只有第一个词和抓板名大写：Nose grab、360 Indy、Slow 360 Melon。
+- 只有第一个词和抓板名大写：Nose grab、360 Indy、Slow 360 Stalefish。
 - 转体直接写度数：540、Switch 360。偏轴写 Corked，两周写 Double cork。
 - 前刃写 Toeside，后刃写 Heelside，倒滑写 Switch。
 
@@ -21,7 +21,7 @@
 | `sw360` | 倒滑 360 | Switch 360 |
 | `sp540` | 转体 540 | 540 |
 | `stretch` | 崖跳大伸展 | Laid-out air |
-| `slow360` | 慢转 360 抓板 | Slow 360 melon |
+| `slow360` | 慢转 360 抓板 | Slow 360 Stalefish |
 | `treesweep` | 树梢扫雪 | Treetop tap |
 
 ## 刻滑 / Carving
@@ -66,10 +66,10 @@
 | `frontflip` | 前空翻 | Frontflip |
 | `sp360g` | 转体 360 抓板 | 360 Indy |
 | `sp540g` | 转体 540 抓板 | 540 Melon |
-| `backflip_g` | 后空翻抓板 | Backflip Indy |
+| `backflip_g` | 后空翻抓板 | Tail grab backflip |
 | `cork540` | 偏轴 540 | Corked 540 |
 | `handplant` | 倒立翻转 180 | Handplant 180 |
-| `sp720` | 转体 720 | 720 Mute |
+| `sp720` | 转体 720 | 720 Stalefish |
 | `cork720` | 偏轴 720 | Corked 720 |
 | `sp900` | 转体 900 | 900 |
 | `dbackflip` | 双周后空翻 | Double backflip |

@@ -9,11 +9,13 @@ import { MapData, MapView } from './map.js';
 import { titlePage, pausePage, linesPage, gearPage, envPage, settingsPage, lessonsPage, newsPage, sheet } from './pages.js';
 import { photoPage } from './photo.js';
 import { stylesPage, movesPage } from './styles.js';
+import { byTime } from '../game/activities.js';
 import { COURSES } from '../game/school.js';
 import { shown } from './prompt.js';
 import { t, L, lang, onLang } from '../i18n/index.js';
 import { ENV } from '../game/content.js';
 import { met } from '../game/rewards.js';
+import { canRetry } from './ekey.js';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 export class UI {
@@ -26,7 +28,7 @@ export class UI {
     this.lock = new MouseLock({ el: root, want: () => this.playing && !this.page && !this.moving && this.set.lookMode === 'lock' && this.input.device === 'key', look: (x, y) => { const s = this.set, k = s.look; if (host.look) host.look(x * k, y * k * (s.invertY ? -1 : 1), 0.0022); }, lost: () => { if (!document.hidden) this.open('pause'); }, change: (on) => { this.input.locked = on; root.classList.toggle('locked', on); this.hud.tk0 = this.hud.gt = null; } });
   }
   get set() { return this.adv.data.settings; } get units() { return this.set.units; } get page() { return this.stack[this.stack.length - 1] || null; } get paused() { return !!this.page || this.moving || !this.playing; }
-  actBest(a, b) { return a.kind === 'gates' || a.kind === 'trees' ? clock(b.time, 1) : L('{n} 分', { n: int(b.score || 0) }); }
+  actBest(a, b) { if (!Number.isFinite(b[byTime(a.kind) ? 'time' : 'score'])) return '—'; /* 旧版本存坏过的成绩 */ return byTime(a.kind) ? clock(b.time, 1) : L('{n} 分', { n: int(b.score) }); }
 
   /* ---------- 页面 ---------- */
   open(id, o = {}) { const P = this.pages[id]; if (this.page === id) { P.open(o); return; } this.stack.push(id); this.input.release(); this.input.enabled = false; this.adv.busy = true; this.layer.replaceChildren(P.el); P.el.classList.remove('in'); void P.el.offsetWidth; P.el.classList.add('in'); this.root.dataset.page = id; this.root.toggleAttribute('data-play', this.playing); P.open(o); if (id !== 'photo' && id !== 'map') this.nav.set(P.el); else this.nav.root = P.el; if (this.input.device === 'touch' && document.activeElement) document.activeElement.blur(); this.adv.lessons.opened_(id); this._scene(); }
@@ -45,10 +47,10 @@ export class UI {
   lesson(id) { this.closeAll(); return this.travel(() => this.adv.startLesson(id), t(id === 'basic' ? 'ls.basic' : 'ls.coach', id === 'basic' ? null : { style: this.hud.styleName(id) })); }
   schoolText(s) { return COURSES[s.id].steps[s.i].text; }
   toTitle() { this.adv.save(); this.closeAll(); this.title(); }
-  resetAll() { this.set.lang ||= lang(); /* 清了进度就看不出是老玩家了，先把语言记下 */ this.travel(() => this.adv.resetAll(), ''); if (this.host.setGear) this.host.setGear(this.adv.outfit); }
+  resetAll() { this.set.lang ||= lang(); /* 清了进度就看不出是老玩家了，先把语言记下 */ /* 清完就是新玩家：直接上基础课，和第一次点「开始」一样 */ this.hud.rs = null; const go = async () => { await this.adv.resetAll(); if (this.noSchool) return; this.adv.data.school.keys = 1; this.adv.touch(); if (this.wantBasic) await this.adv.startLesson('basic'); }; this.travel(go, this.noSchool ? '' : t('ls.basic')); if (this.host.setGear) this.host.setGear(this.adv.outfit); if (this.host.setEnv) this.host.setEnv({ ...this.adv.data.env }); }
   /* 换地方：画面过渡成雪白，等地形到齐再淡回来 */
   async travel(f, name) { if (this.moving) return; const p = f(); if (!p) return; this.moving = true; this.fade.firstChild.textContent = L(name || ''); this.fade.classList.add('on'); try { await Promise.all([p, sleep(this.reduced ? 200 : 620)]); this.adv.events.length && this.after(0); if (this.host.arrived) await this.host.arrived(); } catch (e) { console.error(e); } this.trail.push(null); this.moving = false; this.playing = true; this.closeAll(); this.fade.classList.remove('on'); }
-  retry() { if (this.adv.lastAct) this.travel(() => this.adv.retry(), ''); }
+  retry() { if (this.adv.lastAct && canRetry(this.adv.sim.state.mode, this.moving)) this.travel(() => this.adv.retry(), ''); }
 
   /* ---------- 设置 ---------- */
   applied(k) { const S = this.set; if (k === 'assist') this.adv.setAssist(S.assist); if (this.host.apply) this.host.apply(k, S[k], S); if (k === 'lookMode') this.lock.sync(); this.root.dataset.side = S.touchSide; this.adv.touch(); }
@@ -62,21 +64,21 @@ export class UI {
   _action(a, down, e, pad) {
     const P = this.page && this.pages[this.page]; if (P) {
       if (e && P.raw && P.raw(e, down)) { e.preventDefault(); return; } if (!down) return; const c = e && e.code; if (P.key && a !== 'back' && P.key(a, pad)) { if (e) e.preventDefault(); return; }
-      if (c === 'Escape' || (pad && (a === 'pause' || a === 'back')) || (a === 'pause' && !e) || (this.page === 'map' && a === 'map')) { if (e) e.preventDefault(); this.back(a === 'map'); return; } if (this.page === 'map' && e) { const k = { Equal: 0.6, NumpadAdd: 0.6, Minus: 1.67, NumpadSubtract: 1.67 }[c]; if (k) { P.zoom(k); return; } if ((c === 'Enter' || c === 'Space') && document.activeElement === document.body && P.enter()) { e.preventDefault(); return; } if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c) && !P.sel && !this.nav.cur) return; if (/^Key[WASD]$/.test(c)) { this.wasd = true; document.activeElement.blur(); return; } }
+      if (c === 'Escape' || (pad && a === 'back') || a === 'pause' /* 暂停改了键，页面上写的也是新键 */ || (this.page === 'map' && a === 'map')) { if (e) e.preventDefault(); this.back(a === 'map'); return; } if (this.page === 'map' && e) { const k = { Equal: 0.6, NumpadAdd: 0.6, Minus: 1.67, NumpadSubtract: 1.67 }[c]; if (k) { P.zoom(k); return; } if ((c === 'Enter' || c === 'Space') && document.activeElement === document.body && P.enter()) { e.preventDefault(); return; } if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c) && !P.sel && !this.nav.cur) return; if (/^Key[WASD]$/.test(c)) { this.wasd = true; document.activeElement.blur(); return; } }
       const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[c]; if (d) { if (e.target.type === 'range' && d[0]) return; e.preventDefault(); this.nav.move(...d); return; } if (pad && a === 'jump') { if (this.page === 'map' && P.kb) { P.enter(); return; } this.nav.press(); } return;
     }
     if (!this.playing || this.moving) return; if (a === 'rewind') { this.rwHeld = down; return; } if (down) this.act(a);
   }
-  /* E 同一时刻只做一件事：慢慢靠近教练、缆车时是说话、上车，动作提示让开；活动则等动作提示过去 */
-  get eBusy() { const o = this.adv.hud.offer, s = this.adv.sim.state; return !!o && o.type !== 'act' && s.speed < 8 && s.mode !== 'air'; }
-  /* Q / E。有动作提示时动作优先；慢下来（< 2 m/s）又有东西可做时 E 是互动；其余时候直接交给 sim，没提示也会就地来个小动作 */
+  /* E 同一时刻只做一件事：慢慢靠近教练、缆车时是说话、上车，成绩卡上写着「再来一次」时是重来，动作提示让开；活动则等动作提示过去 */
+  get eBusy() { if (this.hud.canE && this.input.device !== 'touch') return true; const o = this.adv.hud.offer, s = this.adv.sim.state; return !!o && o.type !== 'act' && s.speed < 8 && s.mode !== 'air'; }
+  /* Q / E。E 照画面上写的做；没写的时候，慢下来（< 2 m/s）又有东西可做就是互动，其余直接交给 sim，会就地来个小动作 */
   _press(n) {
-    const A = this.adv, st = A.sim.state, slot = n === 1 ? 'Q' : 'E', of = shown(st, this.hud.wk._v).some((o) => o.slot === slot), go = () => { this.input.act(n); this.hud.pressed(slot); }; if (st.mode === 'lift' || (st.mode === 'hike' && n === 1)) return; if (n === 2 && this.eBusy && A.interact()) return; if (of || n === 1) return go();
-    if (A.hud.offer && (st.speed < 2 || !st.offers || !st.offers.length) && A.interact()) return; if (st.speed < 2 && this.hud.retry()) return; if (st.mode !== 'hike') go();
+    const A = this.adv, st = A.sim.state, slot = n === 1 ? 'Q' : 'E', of = shown(st, this.hud.wk._v).some((o) => o.slot === slot), go = () => { this.input.act(n); this.hud.pressed(slot); }; if (st.mode === 'lift' || (st.mode === 'hike' && n === 1)) return; const e = n === 2 ? this.hud.eNow : ''; if (e === 'offer') { A.interact(); return; } if (e === 'retry') { this.hud.retry(); return; } if (of || e || n === 1) return go();
+    if (A.hud.offer && (st.speed < 2 || this.eBusy) && A.interact()) return; if (st.mode !== 'hike') go();
   }
   act(a) { const A = this.adv; if (a === 'walk') { if (['ride', 'skate', 'hike'].includes(A.sim.state.mode)) this.input.walk(); } else if (a === 'act1') this._press(1); else if (a === 'act2') this._press(2); else if (a === 'style') this.styles(); else if (a === 'pause') this.open('pause'); else if (a === 'map') this.open('map'); else if (a === 'photo') this.open('photo'); else if (a === 'view') this.setView(); else if (a === 'interact') { if (A.sim.state.mode !== 'lift') A.interact(); } else if (a === 'retry') { if (!this.hud.retry() && A.game.run) this.retry(); } else if (a === 'safe') { if (A.safePoint()) { this._blink(); this.trail.push(null); } } else if (a === 'skip') { if (A.guide.skip()) this.hud.push('skip', h('span', '那换一处')); } }
   /* 换流派的小面板，见 styles.js */
-  styles() { if (this.pages.styles) this.open('styles'); }
+  styles() { if (this.pages.styles && !this.adv.school.on) this.open('styles'); }
   _blink() { this.fade.firstChild.textContent = ''; this.fade.classList.add('on', 'fast'); setTimeout(() => this.fade.classList.remove('on', 'fast'), 160); }
   _holds() { const f = (on) => (e) => { const b = e.target.closest && e.target.closest('[data-hold]'); if (on && !b) return; if (on) e.preventDefault(); if (!on || b.dataset.hold === 'rewind') this.rwHeld = on; if (!on || b.dataset.hold === 'jump') this.skHeld = on; }; this.root.addEventListener('pointerdown', f(true)); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, f(false)); }
   /* 拖动画面转视角：按在界面控件上的不算 */
@@ -103,7 +105,7 @@ export class UI {
     const A = this.adv, st = A.sim.state, I = this.input; for (const e of A.game.events) if (!['result', 'record', 'turn'].includes(e.type)) this.hud.event(e); for (const e of A.sim.events) { if (['crash', 'stuck', 'bounds', 'rescue'].includes(e.type)) this.hud.event(e); if (e.type === 'land' && !e.minor) I.rumble(0.25 + (e.kind === 'clean' ? 0 : 0.35), 0.4, 130); if (e.type === 'crash') I.rumble(1, 0.8, 320); }
     for (const e of A.events) { this.hud.event(e); if (e.type === 'gear' && this.host.setGear) this.host.setGear(e.outfit); if (e.type === 'arrive' || e.type === 'replace') this.trail.push(null); if (e.type === 'replace' && !this.moving) this._blink(); if (e.type === 'wantLesson') this.lesson(e.id); if (e.type === 'style' && this.host.setStyle) this.host.setStyle(e.id); } if (st.mode === 'ride' && st.slip && Math.abs(st.slip) > 0.4 && st.speed > 6) { this.rm = (this.rm || 0) - dt; if (this.rm <= 0) { this.rm = 0.12; I.rumble(0, 0.12 + 0.2 * Math.min(1, st.speed / 25), 130); } }
     if (this.playing && !this.page && (this.trT -= dt) <= 0) { this.trT = 0.6; const l = this.trail[this.trail.length - 1]; if (!l || Math.hypot(l[0] - st.pos.x, l[1] - st.pos.z) > 5) this.trail.push([st.pos.x, st.pos.z]); if (this.trail.length > 1500) this.trail.splice(0, 200); }
-    const live = this.playing && !this.page && !this.moving; this.hud.frame(dt, live); this.touch.classList.toggle('on', live && I.device === 'touch'); if (I.device === 'touch') { this.touch.dataset.mode = st.mode; const of = (q) => shown(st, this.hud.wk._v).find((o) => o.slot === q), can = A.hud.offer && st.speed < 2 ? t('wk.use') : '', wk = st.mode === 'hike' ? t('wk.board') : ['ride', 'skate'].includes(st.mode) && st.speed < 3 ? t('wk.walk') : ''; if (this.bF._t !== wk) { this.bF._t = wk; this.bF.textContent = wk; this.bF.hidden = !wk; } for (const [b, q] of [[this.bQ, 'Q'], [this.bE, 'E']]) { const o = of(q), s = o ? this.hud.moveName(o.id) : q === 'E' ? can : ''; if (b._t !== s) { b._t = s; b.textContent = s; b.classList.toggle('lit', !!o); b.classList.toggle('dim', !s); b.setAttribute('aria-label', s || t('wk.small')); } } }
+    const live = this.playing && !this.page && !this.moving; this.hud.frame(dt, live); this.touch.classList.toggle('on', live && I.device === 'touch'); if (I.device === 'touch') { this.touch.dataset.mode = st.mode; const of = (q) => shown(st, this.hud.wk._v).find((o) => o.slot === q), can = this.hud.eNow === 'offer' ? t('wk.use') : '', wk = st.mode === 'hike' ? t('wk.board') : ['ride', 'skate'].includes(st.mode) && st.speed < 3 ? t('wk.walk') : ''; if (this.bF._t !== wk) { this.bF._t = wk; this.bF.textContent = wk; this.bF.hidden = !wk; } for (const [b, q] of [[this.bQ, 'Q'], [this.bE, 'E']]) { const o = of(q), s = o ? this.hud.moveName(o.id) : q === 'E' ? can : ''; if (b._t !== s) { b._t = s; b.textContent = s; b.classList.toggle('lit', !!o); b.classList.toggle('dim', !s); b.setAttribute('aria-label', s || t('wk.small')); } } }
   }
   envOk(k, id) { const e = ENV[k].find((q) => q.id === id); return !!e && met(e.need, this.adv.prog()); }
 }

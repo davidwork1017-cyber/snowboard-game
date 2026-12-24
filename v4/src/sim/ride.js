@@ -31,7 +31,7 @@ export function sampleSnow(sim, S, dt) { // 雪面参数随板走过平滑过渡
 
 /* 贴雪动作期间的骑手：肯压得更深、不收着转角。力还是雪面给，给不出就倒不下去 */
 function moveAssist(sim, mg) {
-  const A = sim.A, o = sim._Am ||= {}; Object.assign(o, A); if (mg.aim) { o.avoid = 0; return o; } if (mg.flat) { o.fall = 0; return o; } if (!mg.g) return o;
+  const A = sim.A, o = { ...A }; /* 每步从头取：沿用旧对象的话，上一个动作留下的 gwall 会混进来 */ if (mg.aim) { o.avoid = 0; return o; } if (mg.flat) { o.fall = 0; return o; } if (!mg.g) return o;
   o.gmax = o.gwall = mg.g; o.trav = 0; o.leanAcc = Math.max(A.leanAcc * 1.5, 22); o.lean = A.lean * 1.2; o.hold = A.hold * 2; o.rmin = Math.min(A.rmin, mg.loop ? 4.5 : 7); o.feel = Math.max(A.feel, 0.7); o.grip = Math.max(A.grip, 0.9); o.bal = Math.max(A.bal, 16); return o;
 }
 const br0 = (inp) => inp.brake > 0.2;

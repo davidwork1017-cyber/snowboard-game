@@ -29,7 +29,7 @@ export const POIS = [
   { id: 'summit', region: 'summit', kind: 'peak', r: 45, name: '主峰', note: '全山最高的地方。天气好的时候，能看见大半座山。', hint: '一直往高处走。' },
   { id: 'col', kind: 'view', cat: true, r: 45, name: '北肩雪原', note: '北边脚下是冰湖，西边一路缓下去能滑到山脚站。', hint: '主峰北侧的平肩。', say: '主峰旁边的一块平肩。' },
   { id: 'station', kind: 'landmark', r: 40, x: 1824, z: 648, name: '气象站', note: '仪器还在转，数据不知道发给了谁。风从这里分成两股。', hint: '主峰往北的山脊上，有东西在风里转。', say: '山脊上有东西在风里转。' },
-  { id: 'east-ridge', kind: 'peak', r: 38, x: 2401, z: 819, name: '东刀脊', note: '两边都是陡壁，脊顶只有几步宽。', hint: '冰川上缘往东北，看得见一道窄脊。', say: '从冰川上缘看得见，是一道窄脊。' },
+  { id: 'east-ridge', kind: 'peak', r: 38, x: 2401, z: 819, name: '东刀脊', note: '两边都是陡壁，脊顶只有几步宽。', hint: '冰川上缘往正北，看得见一道窄脊。', say: '从冰川上缘看得见，是一道窄脊。' },
   { id: 'eyrie', kind: 'view', r: 36, x: 1344, z: 24, name: '鹰台', note: '三面悬空，冰湖就在正下方。雪面上常有翅膀扫过的印子。', hint: '主峰北壁中段伸出去的一块平台。', say: '主峰壁上伸出去的一块平台。' },
   // 粉雪大碗
   { id: 'bowl', kind: 'start', cat: true, r: 45, name: '大碗上沿', note: '碗里的雪整个冬天都没人压过。从正中下去最深。', hint: '主峰往西，沿山脊走到开阔处。', say: '沿着山脊走，到开阔的地方。' },
@@ -82,10 +82,10 @@ export const LINE_DEFS = [
 
 /* 活动。along：沿某条线摆旗门（step 门距、off 摆幅、half 门宽的一半）；at：起点和朝向（跳崖、自由式） */
 export const ACT_DEFS = [
-  { id: 'gates-blue', kind: 'gates', region: 'resort', name: '绕山线旗门', note: '红蓝门交替，漏一个加 3 秒。' },
+  { id: 'gates-blue', kind: 'gates', region: 'resort', name: '绕山线旗门', note: '红蓝门交替，漏一个加 3 秒，漏得多就没有金牌。' },
   { id: 'bigair-park', kind: 'bigair', region: 'resort', name: '公园大跳', note: '三个跳台，三跳的分数加起来。', radius: 500 },
   { id: 'fs-park', kind: 'freestyle', region: 'resort', name: '公园自由式', note: '90 秒，动作不要重复。', at: [-1985, 226], time: 90, radius: 1200 },
-  { id: 'bigair-ridge', kind: 'bigair', region: 'resort', name: '云脊大跳', note: '只跳一次。按住 W 直着滑到台口，别拐弯，能在空中待两秒。', radius: 420, big: true },
+  { id: 'bigair-ridge', kind: 'bigair', region: 'resort', name: '云脊大跳', note: '只跳一次。按住 {crouch} 直着滑到台口，别拐弯，能在空中待两秒。', radius: 420, big: true },
   { id: 'pipe-run', kind: 'pipe', region: 'resort', name: '一管到底', note: '一趟里每落稳一个动作，下一个就多算一点。摔了从头累计，已得的分不丢。', pipe: true },
   { id: 'gs-summit', kind: 'gates', region: 'summit', name: '西肩大回转', note: '门距大，速度快，提前一个门看线。', along: 'westshoulder', from: 90, to: 1150, step: 96, off: 4, half: 10 },
   { id: 'cliff-cornice', kind: 'cliff', region: 'summit', name: '雪檐', note: '落地坡很陡，板头对准坡下。', at: [1500, 215] },
@@ -96,7 +96,7 @@ export const ACT_DEFS = [
   { id: 'gs-glacier', kind: 'gates', region: 'glacier', name: '冰川速降', note: '门少，坡直，压低身体。', along: 'icefield', from: 80, to: 1500, step: 120, off: 9, half: 9 },
   { id: 'fs-glacier', kind: 'freestyle', region: 'glacier', name: '白海自由式', note: '冰面的起伏就是跳台。', at: [1500, 1900], time: 90, radius: 1400 },
   { id: 'cliff-glacier', kind: 'cliff', region: 'glacier', name: '冰缘', note: '从冰川边上跳进下面的雪盆。', at: [2496, 1344] },
-  { id: 'trees-west', kind: 'trees', region: 'forest', name: '西坡穿林', note: '离树越近、速度越快，分越高。', along: 'oldwood', from: 60, to: 1250, step: 100, off: 0, half: 24 },
+  { id: 'trees-west', kind: 'trees', region: 'forest', name: '西坡穿林', note: '穿过老林滑到底，用时越短越好。', along: 'oldwood', from: 60, to: 1250, step: 100, off: 0, half: 24 },
   { id: 'trees-north', kind: 'trees', region: 'forest', name: '北林穿林', note: '林子更密，一路没有喘气的地方。', along: 'northwood', from: 50, to: 1050, step: 90, off: 0, half: 22 },
   { id: 'cliff-canyon', kind: 'cliff', region: 'canyon', name: '跳进峡谷', note: '从西墙跳到冻河上，谷底是硬雪，收好腿。', at: [-1545, -1663] },
   { id: 'cliff-canyon2', kind: 'cliff', region: 'canyon', name: '西墙', note: '起跳点窄，落点宽。', at: [-1590, -2319] },
@@ -141,7 +141,7 @@ export function polyline(p) {
   const raw = (d) => { d = Math.max(0, Math.min(len, d)); let lo = 0, hi = p.length - 2; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (s[m] <= d) lo = m; else hi = m - 1; } const f = (d - s[lo]) / (s[lo + 1] - s[lo] || 1), a = p[lo], b = p[lo + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
   return { len, at(d) { const [x, z] = raw(d), a = raw(d - 14), b = raw(d + 14), l = hyp(b[0] - a[0], b[1] - a[1]) || 1; return { x, z, tx: (b[0] - a[0]) / l, tz: (b[1] - a[1]) / l }; } };
 }
-export function gatesAlong(pts, { from, to, step, off, half }) { const L = polyline(pts), out = [], end = Math.min(to, L.len - 30); for (let d = from, i = 0; d <= end; d += step, i++) { const g = L.at(d), o = off * (i % 2 ? 1 : -1); out.push({ i, x: g.x - g.tz * o, z: g.z + g.tx * o, tx: g.tx, tz: g.tz, half, color: i % 2 ? 'blue' : 'red' }); } return { gates: out, start: L.at(Math.max(0, from - 36)), finish: { ...L.at(end + Math.min(step, L.len - end - 4)), half: Math.max(14, half) } }; }
+export function gatesAlong(pts, { from, to, step, off, half, end: wide = 0 /* 终点半宽，不写就是 14 和门宽里大的那个 */ }) { const L = polyline(pts), out = [], end = Math.min(to, L.len - 30); for (let d = from, i = 0; d <= end; d += step, i++) { const g = L.at(d), o = off * (i % 2 ? 1 : -1); out.push({ i, x: g.x - g.tz * o, z: g.z + g.tx * o, tx: g.tx, tz: g.tz, half, color: i % 2 ? 'blue' : 'red' }); } return { gates: out, start: L.at(Math.max(0, from - 36)), finish: { ...L.at(end + Math.min(step, L.len - end - 4)), half: wide || Math.max(14, half) } }; }
 
 /* 把内容接到地形上。不改 T；返回 {pois, lines, activities, lifts}，活动格式和 Game / Run 要的一致 */
 export function buildContent(T) {

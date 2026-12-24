@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Bag, C, V, STEEL, DARK, WOOD, WOODD, OLDW, RED, BLUE, ORANGE, WHITE, BLACK, YEL, RUST, STONE, WARM } from './kit.js';
 import { hash } from './scatter.js';
 import { POIS, buildContent } from '../game/content.js';
+import { YAW, GATE_Y } from './sitetable.js';
 const PI = Math.PI, ROCK = C(0x5d5852);
 /* 一块不规则的石头 */
 function stone(b, x, y, z, sx, sy, sz, s, col = STONE, seg = 1) { const g = new THREE.IcosahedronGeometry(1, seg), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), k = .78 + .44 * hash(Math.round(X * 9) + s * 31, Math.round(Y * 9), Math.round(Z * 9) + 5); p.setXYZ(i, X * k * sx, Y * k * sy, Z * k * sz); } g.computeVertexNormals(); b.geo(g, col, 3, new THREE.Matrix4().makeRotationY(hash(s, 3, 1) * 6).setPosition(x, y, z)); }
@@ -40,21 +41,21 @@ const P = {
   narrows: [-14, 4, ladder, [[0, 0, .4, 5], [1.8, .2, .12, 3]]], 'lake-view': [0, 6, frame, [[-2.3, -2.2, .2, 3.6], [2.3, -2.2, .2, 3.6], [0, .6, .9, .8]]], meadow: [14, 8, barn, [[-1.5, 0, 2.4, 4], [1.5, 0, 2.4, 4]]], tooth: [-9, -7, tooth, [[0, 0, 3.2, 6], [1, .3, 2, 11]]],
 };
 export function landmarks(T) {
-  const out = []; for (const [id, [dx, dz, f, col]] of Object.entries(P)) { const b = T.pois.find((q) => q.id === id), p = POIS.find((q) => q.id === id), x = b ? b.x : p && p.x, z = b ? b.z : p && p.z; if (x === undefined) continue; const g = T.fall(x, z); let yaw = Math.atan2(g.x, -g.z); if (id === 'lake-view') yaw = Math.atan2(1310 - x, -(-1290 - z)); if (id === 'narrows') yaw = PI / 2; /* 背靠西壁，正面朝谷底 */ out.push({ id, x: x + dx, z: z + dz, yaw, f, col, lamp: id === 'narrows' ? 2.6 : 0, far: 1600 }); } return out;
+  const out = []; for (const [id, [dx, dz, f, col]] of Object.entries(P)) { const b = T.pois.find((q) => q.id === id), p = POIS.find((q) => q.id === id), x = b ? b.x : p && p.x, z = b ? b.z : p && p.z; if (x === undefined) continue; let yaw = YAW[id]; if (id === 'lake-view') yaw = Math.atan2(1310 - x, -(-1290 - z)); if (id === 'narrows') yaw = PI / 2; /* 背靠西壁，正面朝谷底 */ out.push({ id, x: x + dx, z: z + dz, yaw, f, col, lamp: id === 'narrows' ? 2.6 : 0, far: 1600 }); } return out;
 }
-/* 旗门：每门两组双杆加旗布。旗布和绕山线用同一种会飘的材质 */
-export function gateBags(T, gates) {
-  const H = (x, z) => T.height(x, z), bag = new Bag(), fb = new Bag();
-  for (const g of gates) { const col = g.color === 'red' ? RED : BLUE, nx = -g.tz, nz = g.tx; for (const s of [-1, 1]) { const px = g.x + nx * g.half * s, pz = g.z + nz * g.half * s, x1 = px + nx * .9 * s, z1 = pz + nz * .9 * s; for (const [x, z] of [[px, pz], [x1, z1]]) { const y = H(x, z); bag.at(x, y, z).cyl(.018, .018, 2.3, 0, 1.1, 0, col, 2, 8).cyl(.024, .024, .12, 0, .05, 0, BLACK, 2, 8).cyl(.019, .019, .18, 0, 1.9, 0, WHITE, 2, 8); T.addCollider({ kind: 'pole', x, z, r: .03, top: y + 2.2 }); }
-    const f = [px, H(px, pz), pz, x1, H(x1, z1), z1], n = 6, l = Math.hypot(f[3] - f[0], f[5] - f[2]), nn = [(f[5] - f[2]) / l, 0, -(f[3] - f[0]) / l], q = (u, v) => [f[0] + (f[3] - f[0]) * u, f[1] + (f[4] - f[1]) * u + .95 + .75 * v, f[2] + (f[5] - f[2]) * u]; for (let a = 0; a < n; a++) for (let b = 0; b < 3; b++) { const A = q(a / n, b / 3), B = q((a + 1) / n, b / 3), D = q(a / n, (b + 1) / 3), E = q((a + 1) / n, (b + 1) / 3); for (const Q of [A, B, E, A, E, D]) { fb.p.push(...Q); fb.n.push(...nn); fb.c.push(...(b === 1 ? WHITE : col)); fb.k.push(2 + .04 * Math.sin(Math.hypot(Q[0] - f[0], Q[2] - f[2]) / l * PI)); } } } }
+/* 旗门：每门两组双杆加旗布。旗布和绕山线用同一种会飘的材质。杆不碰撞，原因见 resort.js */
+export function gateBags(T, gates, id) { /* 杆脚高度查表：一批旗门最远隔两百多米，那头的地形可能还没到 */
+  const Y = GATE_Y[id], bag = new Bag(), fb = new Bag();
+  for (const g of gates) { const col = g.color === 'red' ? RED : BLUE, nx = -g.tz, nz = g.tx; for (const s of [-1, 1]) { const k = g.i * 4 + (s > 0 ? 2 : 0), y0 = Y[k], y1 = Y[k + 1], px = g.x + nx * g.half * s, pz = g.z + nz * g.half * s, x1 = px + nx * .9 * s, z1 = pz + nz * .9 * s; for (const [x, z, y] of [[px, pz, y0], [x1, z1, y1]]) { bag.at(x, y, z).cyl(.018, .018, 2.3, 0, 1.1, 0, col, 2, 8).cyl(.024, .024, .12, 0, .05, 0, BLACK, 2, 8).cyl(.019, .019, .18, 0, 1.9, 0, WHITE, 2, 8); }
+    const f = [px, y0, pz, x1, y1, z1], n = 6, l = Math.hypot(f[3] - f[0], f[5] - f[2]), nn = [(f[5] - f[2]) / l, 0, -(f[3] - f[0]) / l], q = (u, v) => [f[0] + (f[3] - f[0]) * u, f[1] + (f[4] - f[1]) * u + .95 + .75 * v, f[2] + (f[5] - f[2]) * u]; for (let a = 0; a < n; a++) for (let b = 0; b < 3; b++) { const A = q(a / n, b / 3), B = q((a + 1) / n, b / 3), D = q(a / n, (b + 1) / 3), E = q((a + 1) / n, (b + 1) / 3); for (const Q of [A, B, E, A, E, D]) { fb.p.push(...Q); fb.n.push(...nn); fb.c.push(...(b === 1 ? WHITE : col)); fb.k.push(2 + .04 * Math.sin(Math.hypot(Q[0] - f[0], Q[2] - f[2]) / l * PI)); } } } }
   return [bag, fb];
 }
-/* 起点：两根立柱一条横幅；终点：同样的横幅，黑白格，宽一些 */
-function banner(b, w, fin) { for (const s of [-1, 1]) b.cyl(.07, .06, 4.6, s * w, 1.9, 0, fin ? DARK : WOOD, fin ? 0 : 1, 9).box(.7, 1.1, .7, s * w, .4, 0, fin ? RED : ORANGE, 2); b.box(w * 2, .8, .05, 0, 3.7, 0, fin ? WHITE : C(0x8c2018), 2); if (fin) for (let k = 0, n = Math.floor(w * 4); k < n; k++) for (const j of [0, 1]) if ((k + j) % 2) b.box(.5, .4, .07, -w + .25 + k * .5, 3.9 - j * .4, 0, BLACK, 2); }
+/* 起点：两根立柱一条横幅；终点：同样的横幅，黑白格，宽一些。ground(s) 是那条腿脚下的雪面比中间高多少：横坡上两条腿不一样长，都要踩到雪 */
+export function banner(b, w, fin, ground) { for (const s of [-1, 1]) { const g = ground(s); b.cyl(.07, .06, 4.6 - g, s * w, 1.9 + g / 2, 0, fin ? DARK : WOOD, fin ? 0 : 1, 9).box(.7, 1.1, .7, s * w, g + .4, 0, fin ? RED : ORANGE, 2); } b.box(w * 2, .8, .05, 0, 3.7, 0, fin ? WHITE : C(0x8c2018), 2); if (fin) for (let k = 0, n = Math.floor(w * 4); k < n; k++) for (const j of [0, 1]) if ((k + j) % 2) b.box(.5, .4, .07, -w + .25 + k * .5, 3.9 - j * .4, 0, BLACK, 2); }
 /* 除了 resort.js 已经立好的那条，每个旗门活动分批：{x, z, gates} 一批 8 门 */
 export function courses(T) {
   const out = []; let A = []; try { A = buildContent(T).activities; } catch { return out; }
   for (const a of A) { if (a.kind !== 'gates' || a.id === 'gates-blue') continue; for (let i = 0; i < a.checkpoints.length; i += 5) { const g = a.checkpoints.slice(i, i + 5), m = g[g.length >> 1]; out.push({ id: a.id, x: m.x, z: m.z, gates: g }); }
-    const g0 = a.checkpoints[0], g1 = a.checkpoints[a.checkpoints.length - 1]; for (const [p, q, w, fin] of [[a.start, g0, 3, false], [a.finish, null, 7, true]]) { if (!p) continue; const yaw = q ? Math.atan2(q.x - p.x, -(q.z - p.z)) : Math.atan2(p.x - g1.x, -(p.z - g1.z)); out.push({ id: a.id, x: p.x, z: p.z, yaw, f: (b) => banner(b, w, fin), col: [[-w, 0, .4, 4.2], [w, 0, .4, 4.2]], far: 1200 }); } }
+    const g0 = a.checkpoints[0], g1 = a.checkpoints[a.checkpoints.length - 1]; for (const [p, q, w, fin] of [[a.start, g0, 3, false], [a.finish, null, (a.finish && a.finish.half || 14) / 2, true]]) { if (!p) continue; const yaw = q ? Math.atan2(q.x - p.x, -(q.z - p.z)) : Math.atan2(p.x - g1.x, -(p.z - g1.z)); out.push({ id: a.id, x: p.x, z: p.z, yaw, f: (b) => banner(b, w, fin, (s) => T.height(p.x + Math.cos(yaw) * w * s, p.z + Math.sin(yaw) * w * s) - T.height(p.x, p.z)), col: [[-w, 0, .4, 4.2], [w, 0, .4, 4.2]], far: 1200 }); } }
   return out;
 }

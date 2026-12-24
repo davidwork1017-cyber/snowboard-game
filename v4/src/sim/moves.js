@@ -241,9 +241,10 @@ function think(sim, S, i) {
   if (mo.offers.length && mo.offers[0].wall) return wallKeep(sim, S);
   if (mo.offers.some((o) => young(S, o))) return spotKeep(sim, S); // 刚露面的先留够时间
   const up = wallOffers(sim, S); if (up) { twice(sim, S, 'wall', up); return; }
+  sim._pf = null; LP.i = -1; // 上一眼的剖面和台口不能留到这一眼：没重新看过就当没有
   const pd = mo.pend, lip = pipeTail(sim.T, S.p.x, S.p.z, -30, 62) /* 墙快没了，从这儿起跳会落在平地上 */ ? null : lipOffers(sim, S) || (pd && pd.kind === 'lip' && S.time - pd.t < 0.1 ? lipAgain(sim, S, pd.list) : null); if (lip) { twice(sim, S, 'lip', lip.list); return; } // 有台口就换成大的，不管小提示还在不在
   if (mo.offers.length) return spotKeep(sim, S);
-  if (blocked(sim, S)) { mo.no = 'blocked'; return; } mo.no = 'none'; const B = sim._pf, chainOpen = t - mo.chainT < PACE.chain && mo.chain < 3; if (!B || !B.n) return; const X = around(sim, S, B), vp = popSpeed(P, S.sp) * 0.96, L = LP, flat = 2 * vp / (g * Math.max(0.6, S.n.y));
+  if (blocked(sim, S)) { mo.no = 'blocked'; return; } mo.no = 'none'; const B = sim._pf || profile(sim, S), chainOpen = t - mo.chainT < PACE.chain && mo.chain < 3; if (!B.n) return; const X = around(sim, S, B), vp = popSpeed(P, S.sp) * 0.96, L = LP, flat = 2 * vp / (g * Math.max(0.6, S.n.y));
   /* 前面马上有台口但还不到时候：先不出小提示，免得挡住大的 */
   if (mo.held < PACE.wait && unseen(S) < PACE.dry && ((L.i > 0 && L.tp > 1.2 && L.t > Math.max(0.8, flat * 1.35)) || farLip(sim, B, vp, Math.max(0.85, flat * 1.35)))) { mo.held += PACE.every / 240; mo.no = 'held'; return; }
   if (cliffAhead(B, unseen(S) > 3.5 ? 1.1 : 1.8)) { /* 一道坎接一道坎时，隔得开就还是给 */ mo.no = 'cliff'; return; }
@@ -332,12 +333,12 @@ function settle(sim, S, o, m) {
   const X = around(sim, S, null); return spotStill(sim, S, o, X) ? { m } : null;
 }
 /* 就地挑这个键上最大的、做得成的；一个都没有就做最小的 */
-function best(sim, S, i, slot, chain, said) { const X = around(sim, S, null), m = S.sp > 1.5 && sim.moves ? pick(sim, S, slot, spotFits(sim, S, X), 0, true) : null; if (!m) return small(sim, S, i, slot, said); begin(sim, S, m, { why: 0, tier: m.size, perfect: false, err: 1, chain, turn: X.turn, dir: dirOf(S, i, 0), T: HO.t }); return true; }
+function best(sim, S, i, slot, chain, said) { const X = around(sim, S, null), m = S.sp > 1.5 && sim.moves ? pick(sim, S, slot, spotFits(sim, S, X), 0, true) : null; if (!m) return small(sim, S, i, slot, said); begin(sim, S, m, { why: 0, tier: m.size, perfect: false, err: 1, chain, turn: X.turn, dir: dirOf(S, i, 0), T: m.kind === 'air' ? HO.t : 0 }); return true; }
 /* 没有提示时按 Q / E：就地做一个本流派的小动作；实在没地方就只压一下板 */
 function small(sim, S, i, slot, said) {
   const mo = S.mo, id = sim.style, B = profile(sim, S, 0.9), X = around(sim, S, B), turn = Math.abs(i.steer) > 0.3 ? Math.sign(i.steer) : X.turn || 1; let list;
   if (S.sp < 1.5) list = slot === 'Q' ? ['press_nose'] : ['press_tail']; else if (id === 'carve') list = slot === 'Q' ? [sideOf(sim, S, turn) > 0 ? 'toe_drag' : 'heel_drag', 'indy'] : ['swap', 'sp180']; else if (id === 'flat') list = slot === 'Q' ? ['press_nose', 'indy'] : ['press_tail', 'sp180']; else list = slot === 'Q' ? ['indy', 'press_nose'] : ['sp180', 'press_tail'];
-  for (const k of list) { const m = MOVE[k]; const ok = S.sp < 1.5 || (m.kind === 'air' ? hopAt(sim, S, m, m.id === list[0] ? B : null).ok : groundOk(sim, S, m, { ...X, turn, link: true })); if (ok) { begin(sim, S, m, { why: 0, tier: 1, perfect: false, err: 1, chain: t0(S), turn, dir: dirOf(S, i, 0), small: true, T: HO.t }); return true; } }
+  for (const k of list) { const m = MOVE[k]; const ok = S.sp < 1.5 || (m.kind === 'air' ? hopAt(sim, S, m, m.id === list[0] ? B : null).ok : groundOk(sim, S, m, { ...X, turn, link: true })); if (ok) { begin(sim, S, m, { why: 0, tier: 1, perfect: false, err: 1, chain: t0(S), turn, dir: dirOf(S, i, 0), small: true, T: m.kind === 'air' && S.sp >= 1.5 ? HO.t : 0 /* 没算过就不带，免得带上别处算的 */ }); return true; } }
   const d = escape(sim, S, 1.95); if (d !== null) { veer(sim, S, slot, said ? 0 : d); return true; } /* 前面有东西，不压板；提示上写着别的动作时只减速，不突然拐弯 */
   begin(sim, S, MOVE[slot === 'Q' ? 'press_nose' : 'press_tail'], { why: 0, tier: 1, perfect: false, err: 1, chain: 1, turn, dir: 0, small: true, idle: true }); return true;
 }

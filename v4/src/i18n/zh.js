@@ -4,11 +4,11 @@ export default {
   /* 提示和连段 */
   'q.perfect': '完美', 'q.combo': '连做 {n} 个', 'q.lost': '断了', 'q.miss': '没做成', 'q.new': '新动作',
   /* 流派 */
-  'st.title': '流派', 'st.now': '正在用', 'st.use': '换上', 'st.locked': '还没学', 'st.learn': '去{place}找教练', 'st.go': '去上课', 'st.again': '再上一次课', 'st.busy': '落地站稳再换', 'st.hint': '再按一次 {style} 换下一个，按 {pause} 关掉', 'st.on': '换成{name}', 'st.none': '条件够了就会出现',
+  'st.title': '流派', 'st.now': '正在用', 'st.use': '换上', 'st.locked': '还没学', 'st.learn': '去{place}找教练', 'st.go': '去上课', 'st.again': '再上一次课', 'st.busy': '落地站稳再换', 'st.hint': '再按一次 {style} 换下一个，按 {pause} 关掉', 'st.hint1': '按 {pause} 关掉', 'st.on': '换成{name}', 'st.none': '条件够了就会出现',
   /* 解锁 */
   'un.move': '学会新动作', 'un.style': '学会新流派', 'un.when.air': '跳起来够高时出现', 'un.when.high': '够高的崖才做得出来', 'un.when.ground': '贴着雪滑时出现', 'gd.try': '试试看：{name}', 'un.later': '学会{style}后就能用', 'un.press': '{slot} 键', 'un.try': '试试看：前面就能做，看到提示按 {slot}', 'un.board': '雪里插着一块旧雪板',
   /* 动作册 */
-  'bk.where': '在地图上看哪里能做{name}', 'bk.spot': '这一带常能做出来。', 'bk.title': '动作册', 'bk.count': '会 {a} 个，共 {b} 个', 'bk.fav': '常用', 'bk.off': '不要出现', 'bk.on': '重新启用', 'bk.never': '还没做过', 'bk.done': '做成 {n} 次', 'bk.perfect': '完美 {n} 次', 'bk.start': '学会{style}就有', 'bk.stylelock': '先学会{style}', 'bk.show': '在地图上看', 'bk.how': '怎么拿到', 'bk.tip': '按提示时带着 A 或 D，决定往哪边转；带着 W 偏前翻，S 偏后翻。', 'bk.air': '腾空', 'bk.ground': '贴雪',
+  'bk.where': '在地图上看哪里能做{name}', 'bk.spot': '这一带常能做出来。', 'bk.title': '动作册', 'bk.count': '会 {a} 个，共 {b} 个', 'bk.fav': '常用', 'bk.off': '不要出现', 'bk.on': '重新启用', 'bk.never': '还没做过', 'bk.done': '做成 {n} 次', 'bk.perfect': '完美 {n} 次', 'bk.start': '学会{style}就有', 'bk.stylelock': '先学会{style}', 'bk.show': '在地图上看', 'bk.how': '怎么拿到', 'bk.tip': '按提示时带着 {left} 或 {right}，决定往哪边转。', 'bk.tipv': '带着 {crouch} 优先前翻，{brake} 优先后翻。', 'bk.tips': '按提示时把{steer}推向一边，决定往哪边转。', 'bk.tipvs': '往上推优先前翻，往下推优先后翻。', 'bk.air': '腾空', 'bk.ground': '贴雪',
   /* 怎么拿到 */
   'nd.poi': '去{name}看看', 'nd.act': '完成活动「{name}」', 'nd.lines': '滑完 {n} 条线路', 'nd.switch': '倒滑着连续滑 {n} 米', 'nd.carve': '连着刻 {n} 个弯', 'nd.flat': '用平花连着做 {n} 个动作', 'nd.pipe': '在半管里连跳 {n} 次', 'nd.bowl': '在大碗里拉 {n} 个大弯',
   'tk.switch': '倒滑 {a} / {n} 米', 'tk.carve': '刻弯 {a} / {n}', 'tk.flat': '平花 {a} / {n}', 'tk.pipe': '半管 {a} / {n}', 'tk.bowl': '大弯 {a} / {n}',

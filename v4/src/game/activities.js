@@ -8,10 +8,10 @@ export const RULES = {
   freestyle: 90, bigairJumps: 3, bigairDist: 4, /* 大跳：每米几分，再乘落地质量 */ away: 260, lost: 25, lostD: 70, // 自由式时长 s；大跳取前几跳；离开场地多远算放弃 m；旗门：离下一道门 lostD 米以外、又这么多秒没过门，算不玩了
   link: { carve: 0.35, angle: 0.42, pts: 70, slack: 1, step: 0.1, max: 2 }, // 连弯：刻过去的比例、拐够的角度、每弧度几分、中间允许搓几下、每接一个加多少倍、封顶
   butter: { window: 3.5, step: 0.25, max: 3 }, // 平花：几秒内接上、每接一个加多少倍、封顶
+  miss: { gold: 0.2, silver: 0.3 }, // 旗门：漏门不超过几成才给金牌、银牌（向下取整，至少一道）。金牌定一成的话，熟练玩家在绕山线拿金的趟数从 14 掉到 4（30 趟）
   near: { d: 0.9, v: 6, pts: 25 }, // 擦着树过：净距、最低速度、得分
   cliffWait: 5, // 跳崖：第一次落差后再等几秒，取最大的一跳，崖前小颠一下不算完
   pipe: { step: 0.25, max: 3, time: 100 }, // 半管：连着落稳一个，下一个多算几成、封顶几倍；最长多少秒
-  grade: [1, 1.12, 1.3], // 用时 ÷ 参考时间：金、银、铜
 };
 
 /* p→q 是否穿过门；返回 null 没过线，否则 {f 过线时刻比例, off 偏离门中心的横向距离} */
@@ -33,7 +33,7 @@ export class Run {
     this.def = def; this.kind = def.kind; this.phase = 'armed'; this.t = 0; this.score = 0; this.valid = true; this.gates = def.kind === 'gates' || def.kind === 'trees' ? gates(def) : (def.checkpoints || []); this.i = 0; this.missed = 0; this.penalty = 0; this.jumps = []; this.seen = {}; this.crashes = 0; this.last = { ...st.pos }; this.best = 0; this.splits = []; this.chain = 0; this.top = 0; this.bad = 0; this.cT = 0; this.fin = def.kind === 'pipe' ? gates({ ...def, checkpoints: [] })[0] : null;
   }
   get target() { const g = this.phase === 'armed' && !this.gates.length ? this.def.start : this.gates[Math.min(this.i, this.gates.length - 1)]; return g ? { x: g.x, z: g.z } : null; }
-  get public() { return { id: this.def.id, kind: this.kind, name: this.def.name, phase: this.phase, time: this.t + this.penalty, score: Math.round(this.score), gate: this.i, gates: this.gates.length, missed: this.missed, jumps: this.jumps.length, chain: this.chain, only: this.def.only || null, left: TIMED.has(this.kind) ? Math.max(0, (this.def.time || RULES.freestyle) - this.t) : null, valid: this.valid, target: this.target }; }
+  get public() { return { id: this.def.id, kind: this.kind, name: this.def.name, phase: this.phase, time: this.t + this.penalty, score: Math.round(this.score), trees: this.trees || 0, gate: this.i, gates: this.gates.length - (this.gates.length && this.gates[this.gates.length - 1].finish ? 1 : 0) /* 终点不算一道门 */, missed: this.missed, jumps: this.jumps.length, chain: this.chain, only: this.def.only || null, left: TIMED.has(this.kind) ? Math.max(0, (this.def.time || RULES.freestyle) - this.t) : null, valid: this.valid, target: this.target }; }
 
   /* emit(type, data) 发给界面；返回结果对象表示结束 */
   step(dt, st, events, tricks, T, emit, turn = null) {
@@ -45,7 +45,7 @@ export class Run {
     return this['_' + this.kind] ? this['_' + this.kind](dt, st, p, q, events, tricks, T, emit) : this._quit(emit, '未知活动');
   }
   _quit(emit, why) { this.phase = 'done'; emit('abort', { id: this.def.id, why }); return { id: this.def.id, kind: this.kind, aborted: true, why }; }
-  _done(emit, o) { this.phase = 'done'; const par = this.def.par, r = { id: this.def.id, kind: this.kind, name: this.def.name, valid: this.valid, crashes: this.crashes, ...o }; if (par && r.time) { const k = r.time / par; r.grade = k <= RULES.grade[0] ? 3 : k <= RULES.grade[1] ? 2 : k <= RULES.grade[2] ? 1 : 0; } emit('result', r); return r; }
+  _done(emit, o) { this.phase = 'done'; const r = { id: this.def.id, kind: this.kind, name: this.def.name, valid: this.valid, crashes: this.crashes, ...o }; emit('result', r); return r; }
   _far(q) { let m = hyp(q.x - this.def.start.x, q.z - this.def.start.z); for (const g of this.gates) m = Math.min(m, hyp(q.x - g.x, q.z - g.z)); return m > (this.def.radius || 0) + RULES.away; }
   /* 往别处滑了：离下一道门越来越远，不用等跑出整个场地 */
   _stray(dt, q) { const g = this.gates[this.i], d = g ? hyp(q.x - g.x, q.z - g.z) : 0; if (this.i !== this.li) { this.li = this.i; this.sd = d; this.st = 0; } if (d < this.sd - 1) { this.sd = d; this.st = 0; } else this.st = d > RULES.lostD ? this.st + dt : 0; return this.st > RULES.lost || (d > this.sd + 140 && d > 180); }
@@ -60,13 +60,13 @@ export class Run {
   _miss(i, emit) { this.missed++; this.penalty += RULES.missPenalty; emit('miss', { i, penalty: RULES.missPenalty }); }
   _gates(dt, st, p, q, ev, tr, T, emit) { if (this._pass(dt, p, q, emit)) return this._done(emit, { time: this.t + this.penalty, raw: this.t, missed: this.missed, splits: this.splits }); return this._far(q) || this._stray(dt, q) ? this._quit(emit, '离开场地') : null; }
   _trees(dt, st, p, q, ev, tr, T, emit) {
-    if (st.mode === 'ride' && st.speed > RULES.near.v && T.collidersNear) for (const o of T.collidersNear(q.x, q.z, 1.8)) { const k = o.x.toFixed(1) + ',' + o.z.toFixed(1), d = hyp(o.x - q.x, o.z - q.z) - o.r; if (o.kind === 'tree' && d < RULES.near.d && !this.seen[k]) { this.seen[k] = 1; const pts = Math.round(RULES.near.pts * clamp(st.speed / 10, 0.6, 2)); this.score += pts; emit('near', { pts, d }); } }
+    if (st.mode === 'ride' && st.speed > RULES.near.v && T.collidersNear) for (const o of T.collidersNear(q.x, q.z, 1.8)) { const k = o.x.toFixed(1) + ',' + o.z.toFixed(1), d = hyp(o.x - q.x, o.z - q.z) - o.r; if (o.kind === 'tree' && d < RULES.near.d && !this.seen[k]) { this.seen[k] = 1; const pts = Math.round(RULES.near.pts * clamp(st.speed / 10, 0.6, 2)); this.score += pts; this.trees = (this.trees || 0) + 1; emit('near', { pts, d, n: this.trees }); } }
     this.score = Math.max(0, this.score - 80 * ev.filter((e) => e.type === 'crash').length);
-    if (this._pass(dt, p, q, emit)) return this._done(emit, { time: this.t + this.penalty, raw: this.t, missed: this.missed, score: Math.round(this.score) }); return this._far(q) || this._stray(dt, q) ? this._quit(emit, '离开场地') : null;
+    if (this._pass(dt, p, q, emit)) return this._done(emit, { time: this.t + this.penalty, raw: this.t, missed: this.missed, trees: this.trees || 0, score: Math.round(this.score) }); return this._far(q) || this._stray(dt, q) ? this._quit(emit, '离开场地') : null;
   }
   _bigair(dt, st, p, q, ev, tr, T, emit) {
     for (const e of ev) if (e.type === 'takeoff') { let bi = -1, bd = 14; this.gates.forEach((g, i) => { const d = hyp(e.x - g.x, e.z - g.z); if (d < bd) { bd = d; bi = i; } }); this.from = this.gates.length ? bi : 0; } // 只算从台子上起跳的
-    for (const t of tr) if (this.from >= 0 && this.from !== undefined) { const pts = t.kind === 'crash' ? 0 : t.score + Math.round(RULES.bigairDist * t.dist * (t.quality ?? 1)); this.jumps.push({ kicker: this.from, name: t.name, pts, dist: t.dist, height: t.height }); this.best = Math.max(this.best, pts); emit('jump', this.jumps[this.jumps.length - 1]); this.i = Math.min(this.gates.length - 1, this.from + 1); this.from = -1; }
+    for (const t of tr) if (t.kind !== 'bank' /* 连段入账不是一跳，没有得分 */ && this.from >= 0 && this.from !== undefined) { const pts = t.kind === 'crash' ? 0 : t.score + Math.round(RULES.bigairDist * t.dist * (t.quality ?? 1)); this.jumps.push({ kicker: this.from, name: t.name, pts, dist: t.dist, height: t.height }); this.best = Math.max(this.best, pts); emit('jump', this.jumps[this.jumps.length - 1]); this.i = Math.min(this.gates.length - 1, this.from + 1); this.from = -1; }
     /* 滑过了没跳的台子不再等；下面没有台子了就按已有的跳结算 */
     let over = false; if (st.mode !== 'air' && !(this.from >= 0) && T.height) while (this.i < this.gates.length && T.height(this.gates[this.i].x, this.gates[this.i].z) > q.y + 22) { if (this.i === this.gates.length - 1) { over = T.height(this.gates[this.i].x, this.gates[this.i].z) > q.y + 45; break; } this.i++; }
     /* 从最后一个台子旁边滑过去了：到过四十米以内，又往下离开了八十米 */ const g = this.gates[this.gates.length - 1]; if (g && st.mode !== 'air' && !(this.from >= 0)) { const d = hyp(q.x - g.x, q.z - g.z); this.near = Math.min(this.near ?? 1e9, d); if (this.near < 40 && d > 80 && T.height && T.height(g.x, g.z) > q.y + 3) over = true; }
@@ -97,8 +97,14 @@ export class Run {
   }
 }
 
-/* 是否刷新纪录：计时类比用时，其余比分数 */
+/* 比用时的活动：判最佳、发奖牌、界面显示都看用时；其余三样都看分数 */
+export const byTime = (kind) => kind === 'gates' || kind === 'trees';
 /* 计分版本。2：Q / E 做的一跳只算一次分，连段只加一。3：落地质量管所有空中动作，没做动作的跳减半，大跳的距离分降低。规则改到旧分数没法比时加一；只管有空中动作的：自由式、大跳台、半管、平花。计时、穿林、跳崖、连弯不变 */
 export const SCORE_V = 3; const TRICKY = new Set(['freestyle', 'bigair', 'pipe', 'butter']);
 export const outdated = (kind, best) => !!best && TRICKY.has(kind) && (best.sv || 1) < SCORE_V;
-export function better(kind, a, b) { if (!b) return true; return kind === 'gates' ? a.time < b.time : (a.score || 0) > (b.score || 0); }
+/* 旗门最多漏几道还能拿金牌、银牌；别的活动不管。终点不计入门数 */
+export const missMax = (def) => { const n = def && def.kind === 'gates' ? (def.checkpoints || []).length : 0; return n ? { gold: Math.max(1, Math.floor(n * RULES.miss.gold + 1e-9)), silver: Math.max(1, Math.floor(n * RULES.miss.silver + 1e-9)) } : null; };
+/* 漏了这么多道，最好能拿几等：3 金 2 银 1 铜 */
+export const missCap = (def, missed) => { const m = missMax(def); return !m || !(missed > m.gold) ? 3 : missed > m.silver ? 1 : 2; };
+/* 是否刷新纪录。穿林早先按擦树得分选最佳，那种旧成绩会被更快的一趟换掉。旗门漏过三成的排在没漏过的后面，再快也不顶，反过来慢一点也能换掉它 */
+export function better(kind, a, b, def) { if (!b) return true; const x = missCap(def, a.missed) < 2, y = missCap(def, b.missed) < 2; if (x !== y) return y; return byTime(kind) ? !(b.time > 0) || a.time < b.time : !Number.isFinite(b.score) /* 存坏过的成绩当作没有 */ || (a.score || 0) > b.score; }

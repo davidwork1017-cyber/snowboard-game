@@ -21,7 +21,7 @@ const decay = (x, v, w, dt) => { const e = Math.exp(-w * dt), t = add(v, mul(x, 
 
 export function poseStep(sim, S, dt, switched) {
   const r = rawPose(sim, S), O = S.out;
-  if (!O) { S.out = { p: r.p, q: r.q, c: r.c }; S.off = { p: V(), pv: V(), c: V(), cv: V(), r: V(), rv: V() }; return; }
+  if (!O) { S.out = { p: { ...r.p }, q: { ...r.q }, c: { ...r.c } }; /* 要复制：S.p、S.c 有的地方就地改，共用一份会把上一步的位置也改掉 */ S.off = { p: V(), pv: V(), c: V(), cv: V(), r: V(), rv: V() }; return; }
   const f = S.off; [f.p, f.pv] = decay(f.p, f.pv, S.mode === 'air' ? 7 : 13, dt); // 空中腿本来就在动，偏移收得慢些，不叠出太大的加速度
   [f.c, f.cv] = decay(f.c, f.cv, 11, dt); [f.r, f.rv] = decay(f.r, f.rv, 11, dt);
   /* 重心：应该正好走 vel·dt */

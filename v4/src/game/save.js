@@ -50,7 +50,7 @@ export class Store {
   }
   /* 玩过没有：找到过地方、滑过、上过课都算 */
   get played() { const d = this.data; return Object.keys(d.seen).length > 0 || d.stats.dist > 0 || Object.keys(d.lines).length > 0 || Object.keys(d.acts).length > 0 || !!d.school.keys || !!d.school.basic; }
-  reset() { const s = this.data.settings, pf = this.data.perf; for (const g of this.ghosts()) this.dropGhost(g.id); this.data = blank(); this.data.settings = s; this.data.perf = pf; this.save(); this.save(); }
+  reset() { this.status.recovered = null; const s = this.data.settings, pf = this.data.perf; for (const g of this.ghosts()) this.dropGhost(g.id); this.data = blank(); this.data.settings = s; this.data.perf = pf; this.save(); this.save(); }
   export() { return JSON.stringify({ v: VERSION, data: this.data }); }
   import(txt) { const o = JSON.parse(txt); if (!isObj(o) || !num(o.v) || !isObj(o.data)) throw new Error('不是存档文件'); let d = o.data; for (let v = o.v; v < VERSION && MIGRATE[v]; v++) d = MIGRATE[v](d); this.data = clean(d); return this.save(); }
 

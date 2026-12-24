@@ -18,7 +18,7 @@ export class Gate {
   _compile(o, mat) { const m = o.material; o.material = mat; try { this.r.compile(o, this.cam, this.W.scene); } finally { o.material = m; } }
   /* 在真正画的状态下编；返回这次新造的程序 */
   _build(list, both) {
-    const r = this.r, old = new Set(r.info.programs), t = r.getRenderTarget(), L = this.W.csm.slice(1).map((c) => c.l), run = () => { const done = new Set(); for (const o of list) { if (Array.isArray(o.material)) continue; this._compile(o, o.material); if (!o.castShadow) continue; const d = this._shadow(o), k = [d.uuid, d.side, !!o.isInstancedMesh, !!(o.isInstancedMesh && o.instanceColor), !!o.isSkinnedMesh, !!o.geometry.attributes.normal].join(); if (!done.has(k)) { done.add(k); this._compile(o, d); } } };
+    const r = this.r, old = new Set(r.info.programs), t = r.getRenderTarget(), L = this.W.csm.slice(1).map((c) => c.l), run = () => { const done = new Set(); for (const o of list) { if (Array.isArray(o.material)) continue; this._compile(o, o.material); if (!o.castShadow) continue; const d = this._shadow(o), k = [d.uuid, d.side, !!o.isInstancedMesh, !!(o.isInstancedMesh && o.instanceColor), !!o.isSkinnedMesh, !!o.geometry.attributes.normal, !!d.map].join(); if (!done.has(k)) { done.add(k); this._compile(o, d); } } };
     r.setRenderTarget(this.W.post.scene); run(); if (both || r.info.programs.length !== old.size) { for (const l of L) l.visible = !l.visible; run(); for (const l of L) l.visible = !l.visible; } r.setRenderTarget(t); return r.info.programs.filter((p) => !old.has(p));
   }
   /* 第一次更新画面之前：天空、云、后期这些全屏计算都编好了再开始 */
@@ -30,7 +30,8 @@ export class Gate {
   /* 第一次用一个程序时库里要查一遍它的变量，先查掉，隔一会儿让一次主线程 */
   async _ask() { let t = performance.now(); for (const p of [...this.r.info.programs]) { p.getUniforms(); if (performance.now() - t > 12) { await wait(0); t = performance.now(); } } }
   /* 编好不等于能马上用：驱动常在第一次画的时候才真正生成。太阳一落山灯数就变，二十多个程序会挤在同一帧第一次用，所以这里把两种灯数都画一遍。
-     每种材质加顶点格式出一个替身，只有三个顶点，画到真正的渲染目标的一个小角上：目标格式、顶点格式都和正式画的时候一样，又不用提前把大模型传上去 */
+     每种材质加顶点格式出一个替身，只有三个顶点，画到真正的渲染目标的一个小角上：目标格式、顶点格式都和正式画的时候一样，又不用提前把大模型传上去。
+     不吃灯光的材质（深度、天空、雪粒）灯数变了库里也不给它换程序，一直用手上那一份，另一份编了却画不到，等教练这类后来的新材质拿到它才第一次画。所以替身每次画之前都让材质按当时的灯数重新选一次；程序早编好了，只是查表 */
   draw(list) {
     const { r, W } = this, S = W.scene, T = W.post.scene, seen = new Set(), g = new THREE.Group(), geo = new Map(), kids = S.children.filter((o) => o.visible && !o.isLight), L = W.csm.slice(1).map((c) => c.l), t = r.getRenderTarget(), all = 0xffffffff | 0;
     for (const o of list) { if (Array.isArray(o.material) || !o.geometry.attributes.position) continue; const A = o.geometry.attributes, k = [o.material.uuid, o.castShadow, o.customDepthMaterial && o.customDepthMaterial.uuid, !!o.isInstancedMesh, !!o.instanceColor, !!o.isSkinnedMesh, Object.keys(A).sort().map((n) => [n, A[n].itemSize, A[n].array ? A[n].array.constructor.name : A[n].data.array.constructor.name, A[n].normalized].join(':'))].join(); if (seen.has(k)) continue; seen.add(k); const m = this._twin(o, geo); m.layers.mask = all; g.add(m); }
@@ -43,7 +44,7 @@ export class Gate {
       const buf = (d) => { if (!data.has(d)) { const e = new d.constructor(d.array.slice(0, d.stride * 3), d.stride); if (d.meshPerAttribute) e.meshPerAttribute = d.meshPerAttribute; data.set(d, e); } return data.get(d); };
       for (const n in A) { const a = A[n]; let e; if (a.isInterleavedBufferAttribute) e = new THREE.InterleavedBufferAttribute(buf(a.data), a.itemSize, a.offset, a.normalized); else { const c = a.array.slice(0, a.itemSize * 3); e = a.isInstancedBufferAttribute ? new THREE.InstancedBufferAttribute(c, a.itemSize, a.normalized, a.meshPerAttribute) : new THREE.BufferAttribute(c, a.itemSize, a.normalized); e.gpuType = a.gpuType; } g.setAttribute(n, e); } g.setDrawRange(0, 3); }
     let m; if (o.isInstancedMesh) { m = new THREE.InstancedMesh(g, o.material, 1); if (o.instanceColor) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(o.instanceColor.itemSize), o.instanceColor.itemSize); } else if (o.isSkinnedMesh) { m = new THREE.SkinnedMesh(g, o.material); m.bindMode = o.bindMode; m.bind(o.skeleton, o.bindMatrix); } else m = new (o.isPoints ? THREE.Points : o.isLineSegments ? THREE.LineSegments : o.isLine ? THREE.Line : THREE.Mesh)(g, o.material);
-    m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; m.customDepthMaterial = o.customDepthMaterial; m.frustumCulled = false; m.renderOrder = o.renderOrder; m.name = o.name; return m;
+    m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; m.customDepthMaterial = o.customDepthMaterial; m.frustumCulled = false; m.renderOrder = o.renderOrder; m.name = o.name; m.onBeforeRender = (r, s, c, g, q) => { q.needsUpdate = true; }; m.onBeforeShadow = (r, o, c, s, g, q) => { q.needsUpdate = true; }; return m;
   }
   /* 平常游玩关掉了逐个程序的报错查询（每次都要等显卡），改成这里统一问一遍有没有链接成功；失败的照样走原来的提示 */
   _verify(list) { const r = this.r, gl = r.getContext(), f = r.debug.onShaderError; for (const p of list) if (!r.debug.checkShaderErrors && gl.getProgramParameter(p.program, gl.LINK_STATUS) === false && f) f(gl, p.program, p.vertexShader, p.fragmentShader); }

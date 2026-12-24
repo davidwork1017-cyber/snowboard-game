@@ -64,6 +64,8 @@ export class Deform {
   }
   clear() { this.hist = new Float32Array(HIST * REC); this.birth = new Float32Array(HIST); this.hn = 0; this.hcell = new Map(); this.q = []; this.line = new Map(); this.acc = 0; this.fk = [0, 0, 0, 0]; this.dirtyAll = true; }
   reset() { this.line.clear(); }
+  /* 加载时把「慢慢填平」那一遍在两种贴图的一个角上各画一次，系数 1，内容不变；不然要等下雪刮风才第一次用到 */
+  warm() { const r = this.r, a = r.autoClear, t = r.getRenderTarget(); r.autoClear = false; this.fm.material.uniforms.k.value = 1; for (const T of new Set(this.L.map((l) => l.t))) { T.scissorTest = true; T.scissor.set(0, 0, 1, 1); r.setRenderTarget(T, 0); r.render(this.fs, this.cam); T.scissorTest = false; T.scissor.set(0, 0, T.width, T.height); } r.setRenderTarget(t); r.autoClear = a; }
   stamp(s) {
     if (this.q.length > 6000) return; const dx = s.x1 - s.x0, dz = s.z1 - s.z0, l = Math.hypot(dx, dz); if (l < 1e-4) return; const nx = -dz / l, nz = dx / l, id = s.id || 0, p = this.line.get(id), rim = s.rim || 0, sd = s.side || 0, pw = s.pow === undefined ? Math.min(1, s.depth / .10) : s.pow;
     /* 雪沿：偏向的一侧抛出 1.8 倍，另一侧只剩薄薄一层 */

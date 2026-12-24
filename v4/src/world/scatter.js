@@ -6,6 +6,8 @@ function vnoise(x, y, k) { const i = Math.floor(x), j = Math.floor(y), u = x - i
 
 /* 单独点名的树：地点里写到的「独松」和「老树」。clear 半径内不长别的树 */
 const SOLO = [{ x: -1888, z: 1746, h: 19, r: 0.42, v: 2, clear: 150 }, { x: -641, z: -1158, h: 43, r: 1.15, v: 5, clear: 9 }];
+/* 不放石头的地方 [x, z, 半径]：岔路小回转第二道门，给新手的路线正中间 */
+const BARE = [[-1891.4, 38.7, 7]];
 export function makeScatter(T) {
   const RG = {};
   const cache = new Map(), statics = new Map(), key = (i, j) => i * 4096 + j;
@@ -28,7 +30,7 @@ export function makeScatter(T) {
     for (let j = Math.floor(z0 / RC); j <= Math.floor((z0 + BLK) / RC); j++) for (let i = Math.floor(x0 / RC); i <= Math.floor((x0 + BLK) / RC); i++) {
       const x = (i + hash(i, j, 21)) * RC, z = (j + hash(i, j, 22)) * RC; if (x < x0 || x >= x0 + BLK || z < z0 || z >= z0 + BLK || Math.abs(x) > 3040 || Math.abs(z) > 3040) continue;
       const g = T.mask(0, x, z), e = 14, o = T.fall(x, z), rk = Math.max(T.mask(4, x, z) * 0.6, T.mask(4, x - o.x * e, z - o.z * e), 0.8 * T.mask(4, x - o.x * e * 2.6, z - o.z * e * 2.6)); // 崖下滚石多
-      if (T.meta.canyon && Math.abs(x + 1400) < 420 && z < -700 && T.meta.canyon.some((c) => Math.hypot(c[0] - x, c[1] - z) < 46)) continue; if (g > 0.02 || T.mask(1, x, z) > 0.4 || T.lakeAt(x, z)) continue; const p = 0.012 + 0.32 * rk; if (hash(i, j, 23) > p || o.slope > 0.95) continue;
+      if (T.meta.canyon && Math.abs(x + 1400) < 420 && z < -700 && T.meta.canyon.some((c) => Math.hypot(c[0] - x, c[1] - z) < 46)) continue; if (g > 0.02 || T.mask(1, x, z) > 0.4 || T.lakeAt(x, z)) continue; const p = 0.012 + 0.32 * rk; if (hash(i, j, 23) > p || o.slope > 0.95 || BARE.some((c) => Math.hypot(c[0] - x, c[1] - z) < c[2])) continue;
       const q = hash(i, j, 24), k = 0.55 + 2.6 * q * q * (0.35 + rk), y = T.height(x, z); const ro = { x, z, y, k, rot: hash(i, j, 25) * 6.2832, v: Math.floor(hash(i, j, 26) * 8), tilt: (hash(i, j, 27) - 0.5) * 0.7, sq: 0.7 + 0.5 * hash(i, j, 28) };
       b.rocks.push(ro); b.col.push({ kind: 'rock', x, z, r: 0.78 * k, top: y + 0.62 * k * ro.sq });
     }
