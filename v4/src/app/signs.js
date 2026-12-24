@@ -2,6 +2,7 @@
    全部牌子一次绘制；地形还没到的先不立。 */
 import * as THREE from 'three';
 import { lit } from '../render/common.js';
+import { L, onLang } from '../i18n/index.js';
 const SEE = 1300;
 /* 收集带颜色和部位编号的几何。k：0 木桩 1 木板 2 雪 3 旗布 4 竹竿 5 红漆 */
 class Parts {
@@ -16,14 +17,14 @@ function plank(len, h, seed) { const r = (i) => ((Math.sin(seed * 12.9 + i * 78.
 /* 板上的字：所有牌子共用一张图，一行一句，每块牌子按行号取 */
 const ROWS = 32, RW = 320, RH = 48, SAYS = ['往下都是路', '慢点滑', '看脚下', '缆车不等人', '有树，看着点', '别赶', '雪软，摔不疼', '天黑前下山'];
 function letters(list) {
-  const c = document.createElement('canvas'); c.width = RW; c.height = RH * ROWS; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'center'; const say = SAYS.slice(0, Math.max(0, ROWS - list.length));
-  [...list.map((p) => p.name), ...say].slice(0, ROWS).forEach((t, k) => { g.save(); g.translate(RW / 2, RH * (k + 0.5) + 1); g.rotate(((k * 37) % 7 - 3) * 0.004); let z = 38; do { g.font = `600 ${z}px "Kaiti SC", KaiTi, "Noto Serif CJK SC", "Songti SC", serif`; z -= 2; } while (g.measureText(t).width > RW - 24 && z > 16); g.fillText(t, 0, 0); g.restore(); });
-  const x = new THREE.CanvasTexture(c); x.generateMipmaps = true; x.minFilter = THREE.LinearMipmapLinearFilter; x.anisotropy = 4; return { x, row: (i) => [i, list.length + (i * 2) % say.length, list.length + (i * 2 + 1) % say.length] };
+  const c = document.createElement('canvas'); c.width = RW; c.height = RH * ROWS; const g = c.getContext('2d'); g.textBaseline = 'middle'; g.textAlign = 'center'; const say = SAYS.slice(0, Math.max(0, ROWS - list.length));
+  const draw = () => { g.clearRect(0, 0, RW, RH * ROWS); g.fillStyle = '#fff'; [...list.map((p) => p.name), ...say].slice(0, ROWS).map((s) => L(s)).forEach((t, k) => { g.save(); g.translate(RW / 2, RH * (k + 0.5) + 1); g.rotate(((k * 37) % 7 - 3) * 0.004); let z = 38; do { g.font = `600 ${z}px "Kaiti SC", KaiTi, "Noto Serif CJK SC", "Songti SC", serif`; z -= 2; } while (g.measureText(t).width > RW - 24 && z > 16); g.fillText(t, 0, 0); g.restore(); }); }; draw();
+  const x = new THREE.CanvasTexture(c); x.generateMipmaps = true; x.minFilter = THREE.LinearMipmapLinearFilter; x.anisotropy = 4; onLang(() => { draw(); x.needsUpdate = true; }); return { x, row: (i) => [i, list.length + (i * 2) % say.length, list.length + (i * 2 + 1) % say.length] };
 }
 function model() {
   const b = new Parts(), post = new THREE.CylinderGeometry(0.058, 0.075, 2.9, 9, 4); { const p = post.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + 0.08 * Math.sin(a * 3 + p.getY(i) * 2); p.setX(i, p.getX(i) * k + 0.018 * Math.sin(p.getY(i) * 1.7)); p.setZ(i, p.getZ(i) * k); } post.computeVertexNormals(); }
   b.add(post, M(0, 0.95, 0, 0.03, 0, -0.035), 0x6a5a49, 0);
-  [[1.02, 0.235, 2.02, 0.10, 0.05, 0x7a5f43, 1], [0.86, 0.205, 1.72, -0.55, -0.06, 0x857058, 2], [0.78, 0.19, 1.45, Math.PI + 0.35, 0.03, 0x6f5a46, 3]].forEach(([l, h, y, ry, rz, col, s]) => { const m = M(0, y, 0, 0, ry, rz), o = new THREE.Matrix4().makeTranslation(0.05, 0, 0.066); b.add(plank(l, h, s), m.clone().multiply(o), col, 1); b.add(new THREE.PlaneGeometry(l * 0.80, l * 0.80 * RH / RW), m.clone().multiply(new THREE.Matrix4().makeTranslation(0.05, 0, 0.066 + 0.0385)), s === 1 ? 0xc23a1e : 0xe4e0d4, 5, s - 1); const cap = new THREE.CapsuleGeometry(0.030, l * 0.72, 3, 8); cap.rotateZ(Math.PI / 2).scale(1, 0.75, 1.25); b.add(cap, m.clone().multiply(new THREE.Matrix4().makeTranslation(0.02, h / 2 + 0.012, 0.08)), 0xe9eef2, 2); });
+  [[1.02, 0.235, 2.02, 0.10, 0.05, 0x7a5f43, 1], [0.86, 0.205, 1.72, -0.55, -0.06, 0x857058, 2], [0.78, 0.19, 1.45, Math.PI + 0.35, 0.03, 0x6f5a46, 3]].forEach(([l, h, y, ry, rz, col, s]) => { const m = M(0, y, 0, 0, ry, rz), o = new THREE.Matrix4().makeTranslation(0.05, 0, 0.066); b.add(plank(l, h, s), m.clone().multiply(o), col, 1); b.add(new THREE.PlaneGeometry(l * 0.80, l * 0.80 * RH / RW), m.clone().multiply(new THREE.Matrix4().makeTranslation(0.05, 0, 0.066 + 0.0385)), s === 1 ? 0xf25a32 : 0xe4e0d4, 5, s - 1); const cap = new THREE.CapsuleGeometry(0.030, l * 0.72, 3, 8); cap.rotateZ(Math.PI / 2).scale(1, 0.75, 1.25); b.add(cap, m.clone().multiply(new THREE.Matrix4().makeTranslation(0.02, h / 2 + 0.012, 0.08)), 0xe9eef2, 2); });
   /* 柱顶一小坨雪；柱脚的雪被风吹成一圈不规则的缓坡 */
   const cap = new THREE.SphereGeometry(0.078, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.6); cap.scale(1, 0.62, 1); b.add(cap, M(0.052, 2.385, 0.043), 0xe9eef2, 2);
   const mound = new THREE.CylinderGeometry(0.06, 1.15, 1, 28, 7, true), q = mound.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), d = Math.hypot(x, z), a = Math.atan2(z, x), e = 1 + 0.16 * Math.sin(a * 2 + 0.7) + 0.09 * Math.sin(a * 5 + 2); q.setXYZ(i, x * e, 0.21 * Math.exp(-d * d * 5.5) - 0.045 - 0.05 * Math.max(0, d - 0.8), z * e); } mound.computeVertexNormals(); b.add(mound, M(0.03, 0, 0), 0xe9eef2, 2);

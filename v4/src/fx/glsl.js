@@ -9,7 +9,7 @@ export const SUNV = /* glsl */`
 uniform sampler2D uTSun; uniform vec4 uLamp[12]; uniform float uNight;
 float sunAt(vec3 p){ if (max(abs(p.x), abs(p.z)) > 3060.) return 1.; vec2 s = textureLod(uTSun, p.xz / 6144. + .5, 0.).rg; return smoothstep(-s.g, s.g, p.y - s.r + s.g * .35); }
 /* 夜里只在灯光里亮：到各盏灯的距离平方衰减，雪粒四面受光所以不看朝向 */
-float lampAt(vec3 p){ if (uNight < .02) return 0.; float s = 0.; for (int i = 0; i < 12; i++) { vec3 d = uLamp[i].xyz - p; float r2 = dot(d, d); s += uLamp[i].w / (r2 + 1.2) * smoothstep(1600., 600., r2); } return s * uNight; }
+float lampAt(vec3 p){ if (uNight < .02) return 0.; float s = 0.; for (int i = 0; i < 12; i++) { vec3 d = uLamp[i].xyz - p; float r2 = dot(d, d); s += uLamp[i].w / (r2 + 1.2) * smoothstep(1600., 600., r2); } return s * uNight * 3. /* 飞起来的雪粒四面透光，比脚下的雪地亮一截，夜里才看得出雪墙 */; }
 `;
 /* 需要 uCam。镜头和人之间的雪让淡；第一人称里正前方的路让淡 */
 export const CLEAR = /* glsl */`

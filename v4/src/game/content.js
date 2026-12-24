@@ -19,7 +19,7 @@ export const POIS = [
   { id: 'base', kind: 'village', r: 45, name: '山脚站', note: '滑累了回这儿。缆车一直开着，随时能再上去。', hint: '顺着任何一条压雪道往下滑。' },
   { id: 'patrol', kind: 'hut', r: 40, x: -1632, z: 312, name: '巡山屋', note: '巡逻队的备用屋。门边挂着一卷旧绳子，墙上记着每年第一场雪的日期。', hint: '顶站东边的缓坡上，离压雪道不远。', say: '离压雪道不远，在一片缓坡上。' },
   { id: 'old-tower', kind: 'landmark', r: 38, x: -2568, z: 72, name: '老索塔', note: '第一代缆车只剩这座塔。上面的轮子早就冻住了。', hint: '顶站西边的山包上立着一座铁塔。', say: '山包上立着一座铁塔。' },
-  { id: 'halfpipe', kind: 'landmark', r: 34, pipe: true, name: '云脊半管', note: '一百五十米长，墙高五米半。直着上墙，直着下来；倒立、抓板、转体都来这儿练。管尾接绕山线，滑到底再坐缆车上来，或者沿着边上走回去。', hint: '顶站往西，绕山线外侧有一条挖出来的大槽。', say: '绕山线外侧，雪地里挖出来的一条大槽。', en: { name: 'Ridge Halfpipe', note: 'A hundred and fifty metres long, walls five and a half metres high. Go straight up, come straight down. The place for handplants, grabs and spins. The bottom joins Long Way Round: ride down to the lift, or walk back up beside the wall.', hint: 'West of the top station, a long trench cut into the snow beside Long Way Round.' } },
+  { id: 'halfpipe', kind: 'landmark', r: 34, pipe: true, name: '云脊半管', note: '一百五十米长，墙高五米半。直着上墙，直着下来；倒立、抓板、转体都来这儿练。管尾接绕山线，滑到底再坐缆车上来，或者沿着边上走回去。', hint: '顶站往西，绕山线外侧有一条挖出来的大槽。', say: '绕山线外侧，雪地里挖出来的一条大槽。' },
   // 悬崖带
   { id: 'cliffs', kind: 'start', cat: true, r: 40, name: '断崖顶', note: '站在边上先看落点，再决定跳不跳。往西有几处矮的，适合先练。', hint: '顶站往南，翻过山脊。', say: '和雪场隔着一道山脊。' },
   { id: 'tooth', kind: 'landmark', cat: true, r: 36, x: -1008, z: 864, name: '犬牙石', note: '山脊上最尖的一块石头。绕到南侧能看到整个大碗。', hint: '悬崖带最东头，山脊上有块尖石头。', say: '悬崖带尽头，山脊上有块尖石头。' },
@@ -84,7 +84,7 @@ export const ACT_DEFS = [
   { id: 'gates-blue', kind: 'gates', region: 'resort', name: '绕山线旗门', note: '红蓝门交替，漏一个加 3 秒。' },
   { id: 'bigair-park', kind: 'bigair', region: 'resort', name: '公园大跳', note: '三个跳台，三跳的分数加起来。', radius: 500 },
   { id: 'fs-park', kind: 'freestyle', region: 'resort', name: '公园自由式', note: '90 秒，动作不要重复。', at: [-1985, 226], time: 90, radius: 1200 },
-  { id: 'pipe-run', kind: 'pipe', region: 'resort', name: '一管到底', note: '一趟里每落稳一个动作，下一个就多算一点。摔了从头累计，已得的分不丢。', pipe: true, en: { name: 'Top to Bottom', note: 'Every trick you land makes the next one worth more. A fall resets the bonus but keeps your points.' } },
+  { id: 'pipe-run', kind: 'pipe', region: 'resort', name: '一管到底', note: '一趟里每落稳一个动作，下一个就多算一点。摔了从头累计，已得的分不丢。', pipe: true },
   { id: 'gs-summit', kind: 'gates', region: 'summit', name: '西肩大回转', note: '门距大，速度快，提前一个门看线。', along: 'westshoulder', from: 90, to: 1150, step: 96, off: 4, half: 10 },
   { id: 'cliff-cornice', kind: 'cliff', region: 'summit', name: '雪檐', note: '落地坡很陡，板头对准坡下。', at: [1500, 215] },
   { id: 'cliff-back', kind: 'cliff', region: 'summit', name: '背脊落差', note: '起跳前有一小段缓坡，别冲太快。', at: [462, 1020] },

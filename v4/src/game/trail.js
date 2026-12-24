@@ -11,7 +11,7 @@ export const SIGNS = [
   { id: 's-bend', kind: 'sign', r: 38, x: -2249, z: -45, name: '大弯牌', note: '绕山线从这儿往外兜。画了只兔子，耳朵特别长。', hint: '绕山线头一个大弯，坡最缓的地方。' },
   { id: 's-west', kind: 'sign', r: 38, x: -2209, z: -407, name: '西坡牌', note: '下午三点以后，这一面就晒不着太阳了。', hint: '绕山线最西边，弯折回来的地方。', say: '绕山线弯折回来的地方。' },
   { id: 's-east', kind: 'sign', r: 38, x: -1180, z: -120, name: '崖脚', note: '崖底下雪又深又缓，拐弯一多就停住了。牌子背后靠着一根旧滑雪杖，谁走累了谁拄。', hint: '雪场东边那道崖的底下，雪很深。', say: '一道崖的底下，雪很深。' },
-  { id: 's-open', kind: 'sign', r: 38, x: -985, z: -425, name: '空坡牌', note: '这面坡没有雪道，也没什么人来。往下看得见山脚站的灯。', hint: '崖脚再往下，那片空荡荡的雪坡快到底的地方。', en: { name: 'Open Slope Sign', note: 'No runs here and hardly anyone comes by. You can see the base station lights below.', hint: 'Below the foot of the cliff, near the bottom of the wide empty slope.' } },
+  { id: 's-open', kind: 'sign', r: 38, x: -985, z: -425, name: '空坡牌', note: '这面坡没有雪道，也没什么人来。往下看得见山脚站的灯。', hint: '崖脚再往下，那片空荡荡的雪坡快到底的地方。' },
   { id: 's-wild', kind: 'sign', r: 38, x: -1966, z: -352, name: '岔道牌', note: '两条雪道中间没人压过的坡，牌子上只写了两个字：随便。', hint: '云脊直下和绕山线中间，那片没压过的雪坡。' },
   { id: 's-far', kind: 'sign', r: 38, x: -1961, z: -547, name: '听风牌', note: '牌子上钻了一排小孔，风大的时候会响。', hint: '绕山线过了西坡，风口上。' },
   { id: 's-edge', kind: 'sign', r: 38, x: -1761, z: -236, name: '脊尾牌', note: '云脊到这儿变宽了，雪也软下来。', hint: '云脊直下的后半段，脊快到头的地方。' },
@@ -81,7 +81,7 @@ export const TRAIL_ACTS = [
   { id: 'gates-fork', kind: 'gates', region: 'resort', name: '岔路小回转', note: '六道门，坡缓，门宽，随便绕绕。', pts: [[-1920, 96], [-1910, 74], [-1898, 56], [-1876, 22], [-1853, -11], [-1834, -46], [-1821, -83], [-1806, -118], [-1770, -168], [-1736, -210], [-1700, -250]], from: 40, to: 365, step: 42, off: 4, half: 8, par: 34, wide: true },
   { id: 'gates-red', kind: 'gates', region: 'resort', name: '陡坡回转', note: '八道门，坡陡，早点转。', along: 'ridge', from: 285, to: 640, step: 48, off: 5, half: 8, par: 36, wide: true },
   { id: 'fs-mid', kind: 'freestyle', region: 'resort', name: '半坡自由式', note: '60 秒，跳一下、转半圈都算分。', at: [-1722, -128], time: 60, radius: 900, wide: true },
-  { id: 'fs-open', kind: 'freestyle', region: 'resort', name: '空坡自由式', note: '45 秒，雪厚，摔了不疼，想怎么跳都行。', at: [-1060, -320], time: 45, radius: 600, wide: true, en: { name: 'Open Slope Jam', note: '45 seconds in deep, soft snow. Try anything.' } },
+  { id: 'fs-open', kind: 'freestyle', region: 'resort', name: '空坡自由式', note: '45 秒，雪厚，摔了不疼，想怎么跳都行。', at: [-1060, -320], time: 45, radius: 600, wide: true },
 ];
 /* 路过时的招呼 */
 export const INVITE = { gates: '有一排旗门，靠过去就能开始', trees: '林子里有条穿林的路，靠过去就能开始', cliff: '前面有个能跳的崖，靠过去看看', bigair: '有跳台，靠过去就能开始', freestyle: '这片坡适合玩动作，靠过去就能开始', line: '一条线路从这儿开始，顺着滑就会计时' };

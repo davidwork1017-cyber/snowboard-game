@@ -13,9 +13,11 @@ export function t(k, v) { const s = TABLES[cur][k]; if (s === undefined) throw n
    dom.js 的 h()、put() 已经替所有静态文字和名字调过它，页面里直接写中文即可；只有拼接的句子要自己调。 */
 export const WORDS = words, MISS = new Set(), hasWord = (s) => Object.hasOwn(words, s);
 export function L(o, v) { if (o && typeof o === 'object') return o[cur]; let s = o; if (typeof s !== 'string') return s; if (cur !== 'zh') { if (hasWord(s)) s = words[s]; else if (/[\u4e00-\u9fff]/.test(s)) MISS.add(s); }
-  return v ? s.replace(/\{(\w+)(?:\|([^|}]*)\|([^}]*))?\}/g, (m, k, one, many) => (!(k in v) ? m : one !== undefined ? (Number(v[k]) === 1 ? one : many) : k === 'at' ? mid(L(v[k])) : L(v[k]))) : s; }
-/* 地名填进句子中间时，开头的 The 改成小写；句首的由整句自己写 */
+  return v ? s.replace(/\{(\w+)(?:\|([^|}]*)\|([^}]*))?\}/g, (m, k, one, many, at) => (!(k in v) ? m : one !== undefined ? (Number(v[k]) === 1 ? one : many) : /[a-z,] $/.test(s.slice(0, at)) ? mid(L(v[k])) : L(v[k]))) : s; }
+/* 填进英文句子中间的地名，开头的 The 改成小写；写在句首的照旧 */
 const mid = (s) => (cur === 'zh' ? s : String(s).replace(/^The (?=[A-Z])/, 'the '));
+/* 整句的头一个字母大写，给「方向和距离打头」的句子用 */
+export const cap = (s) => (cur === 'zh' ? s : s.replace(/^[a-z]/, (c) => c.toUpperCase()));
 /* 开局用哪种：地址栏 > 记住的 > 浏览器 */
 export function pickLang({ query, saved, nav } = {}) { if (TABLES[query]) return query; if (!READY) return 'zh'; if (TABLES[saved]) return saved; return /^zh/i.test(nav || '') ? 'zh' : 'en'; }
 export function setLang(l) { if (!TABLES[l]) return cur; const ch = l !== cur; cur = l; if (typeof document !== 'undefined') { document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; document.title = t('app.name'); const d = document.querySelector('meta[name=description]'); if (d) d.content = t('app.desc'); } if (ch) for (const f of subs) f(l); return cur; }

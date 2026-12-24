@@ -24,7 +24,7 @@ export class Game {
   nearby(r = RULES.startR) { const p = this.sim.state.pos; let b = null, bd = r; for (const a of this.acts) { const d = Math.hypot(a.start.x - p.x, a.start.z - p.z); if (d < bd) { bd = d; b = a; } } return b; }
   /* at：不在起点也能开始时（公园大跳从中间的跳台进、宽起点的活动），从 at 这里算起 */
   start(id, at) { let def = this.acts.find((a) => a.id === id); if (!def) return false; if (at) def = { ...def, start: { ...def.start, x: at.x, z: at.z } }; this.run = new Run(def, this.sim.state); this.emit('ready', { id, name: def.name, kind: def.kind }); this._look(); return true; }
-  stop() { if (this.run) { this.emit('abort', { id: this.run.def.id, why: '主动退出' }); this.run = null; this._look(); } }
+  stop() { if (this.run) { this.emit('abort', { id: this.run.def.id, why: 'quit' }); this.run = null; this._look(); } }
   _look() { this.sim.lookTarget = this.run ? this.run.target : null; }
 
   update(dt) {

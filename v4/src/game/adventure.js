@@ -17,7 +17,7 @@ import { INVITE, LIFT_TALK } from './trail.js';
 import { Styles, MOVE } from './styles.js';
 import { School, buildCoaches } from './school.js';
 import { nextMove } from './rewards.js';
-import { t as tr } from '../i18n/index.js';
+import { t as tr, L as L_ } from '../i18n/index.js';
 const hyp = Math.hypot;
 /* 建议给 sim 的参数。步行速度现在由物理按坡度和雪深定，这里不再改 */
 export const SIM_PARAMS = {};
@@ -120,7 +120,7 @@ export class Adventure {
     /* 指路、招呼、缆车上的闲聊 */
     const run = !!this.game.run, mk = this.data.marker; if (['ride', 'air'].includes(st.mode) && st.speed > 1.5) this.rode += dt; if (mk && hyp(mk.x - st.pos.x, mk.z - st.pos.z) < 30 && st.mode !== 'lift') { this.setMarker(null); emit('there', {}); }
     this.guide.on = this.data.settings.guide !== false; if ((this.nmT = (this.nmT || 0) - dt) <= 0) { this.nmT = 2; const q = nextMove(this.data, this.prog(), this.C, st.pos, (x, z) => this.T.height(x, z)), n = q && q.move.need; this.guide.prefer = n && (n.id || n.act) ? n.id || n.act : null; } this.guide.step(dt, st, { busy: run || this.busy || this.school.on, marker: !!this.data.marker }, emit); this._invite(dt, st, run, emit);
-    if (st.mode === 'lift') { this.liftT += dt; if (this.liftT > 9 + 26 * this.talkN) { this.talkN++; emit('talk', { text: LIFT_TALK[this.talk++ % LIFT_TALK.length] }); } } else { this.liftT = 0; this.talkN = 0; } for (const e of se) if (e.type === 'lift' && !e.on && e.id && !this.data.got['lift:' + e.id]) { this.data.got['lift:' + e.id] = 1; const l = this.C.lifts.find((q) => q.id === e.id); this.touch(); if (l) emit('unlock', { id: 'lift:' + e.id, type: 'start', slotName: '新出发点', name: l.name + '上站' }); }
+    if (st.mode === 'lift') { this.liftT += dt; if (this.liftT > 9 + 26 * this.talkN) { this.talkN++; emit('talk', { text: LIFT_TALK[this.talk++ % LIFT_TALK.length] }); } } else { this.liftT = 0; this.talkN = 0; } for (const e of se) if (e.type === 'lift' && !e.on && e.id && !this.data.got['lift:' + e.id]) { this.data.got['lift:' + e.id] = 1; const l = this.C.lifts.find((q) => q.id === e.id); this.touch(); if (l) emit('unlock', { id: 'lift:' + e.id, type: 'start', slotName: '新出发点', name: L_('{name}上站', { name: l.name }) }); }
     /* 上手提示 */
     if (this.data.settings.tips && !this.school.on) this.lessons.step(dt, st, input, se, { justFound: this.just, found: this.explorer.count, nearLift: !!this.liftNear() && st.mode !== 'lift' && !this.game.run, busy: this.busy || !!this.game.run || st.mode === 'air' }, emit);
     this.saveT += dt; if ((this.dirty && this.saveT > 3) || this.saveT > 30) this.save(); this._publish(dt);
