@@ -33,7 +33,7 @@ function run(ob, a0, a1, v, far, G) {
   return { c, t };
 }
 
-export function guardStep(sim, S, inp, aCmd) {
+export function guardStep(sim, S, inp, aCmd) { // aCmd 和返回值都以行进方向的右边为正
   const { A, P, T } = sim, G = P.guard; if (!A.avoid || !T.collidersNear) return 0;
   const gd = S.guard || (S.guard = { b: 0, want: 0, crowd: 0, list: null, x: 0, z: 0, ttc: 9 }), sp = S.sp, dt = P.step;
   if (sp < G.vMin || S.brk > 0.5) { gd.want = gd.jam = 0; gd.crowd *= 1 - 2 * dt; }
@@ -43,7 +43,7 @@ export function guardStep(sim, S, inp, aCmd) {
     const ob = []; let near = 0; // 换到“沿路 s、偏右 y”坐标
     for (const [x, z, r, top] of gd.list) { const s = (x - S.p.x) * dx + (z - S.p.z) * dz, y = -(x - S.p.x) * dz + (z - S.p.z) * dx; if (s < -1 || s > far || Math.abs(y) > 0.8 * far || top < S.p.y - 40) continue; ob.push([s, y, r + P.hit.rider]); if (s > 0.2 && Math.abs(y) < 5) near += 1 / (1 + s / 8); }
     gd.crowd += (clamp(near / 1.8, 0, 1) - gd.crowd) * 0.06;
-    const base = clamp(aCmd, -9, 9), bMax = G.acc * P.g, key = Math.abs(S.steer) > 0.15 ? Math.sign(S.steer) * S.dir : 0; let best = 1e9, bb = 0, ttc = 9;
+    const base = clamp(aCmd, -9, 9), bMax = G.acc * P.g, key = Math.abs(S.steer) > 0.15 ? Math.sign(S.steer) : 0; let best = 1e9, bb = 0, ttc = 9;
     if (ob.length) for (let i = -N; i <= N; i++) {
       const b = i / N * bMax; if (key && b * key < -G.ease * Math.abs(base)) continue; let c = 0.05 * Math.abs(i / N) + (gd.want && b * gd.want < 0 ? 0.08 + 0.3 * smooth(1.3, 0.7, gd.ttc) : 0); // 不来回换边
       const h = run(ob, S.aP || 0, base + b, sp, far, G); c += h.c; if (!i) ttc = h.t; if (c < best - 1e-9) { best = c; bb = b; }
@@ -53,7 +53,7 @@ export function guardStep(sim, S, inp, aCmd) {
   /* 前方的大落差：10 Hz */
   if (A.cliff && sp > 5 && !(S.n.y < 0.8 && S.v.y > 0) /* 正往弧面上冲，不管 */ && S.tick % 24 === 0) {
     const hv = Math.hypot(S.v.x, S.v.z) || 1, dx = S.v.x / hv, dz = S.v.z / hv, far = clamp(sp * 2.6, 14, 75), risk = (a, k) => { const c = Math.cos(a), s = Math.sin(a); return dropAhead(sim, S.p.x, S.p.z, dx * c - dz * s, dz * c + dx * s, hv, S.v.y, far, k); }, C = risk(0), K = clamp((S.aP || 0) / (hv * hv), -0.08, 0.08), C2 = Math.abs(K) > 0.004 ? risk(0, K) : C /* 正在走的弧线 */, bad = (r) => smooth(G.load[0], G.load[1], r.load) * smooth(3.2, 1.2, r.s / sp);
-    const c0 = Math.max(bad(C) * (C2 === C ? 1 : G.straight), bad(C2)); let side = 0; if (c0 > 0.05) { const kd = Math.abs(S.steer) > 0.15 ? Math.sign(S.steer) * S.dir : 0, L = kd > 0 ? 9 : Math.min(bad(risk(-0.35)), bad(risk(-0.75)) + 0.1), R = kd < 0 ? 9 : Math.min(bad(risk(0.35)), bad(risk(0.75)) + 0.1); if (Math.min(L, R) < c0 - 0.15) side = R < L ? 1 : -1; }
+    const c0 = Math.max(bad(C) * (C2 === C ? 1 : G.straight), bad(C2)); let side = 0; if (c0 > 0.05) { const kd = Math.abs(S.steer) > 0.15 ? Math.sign(S.steer) : 0, L = kd > 0 ? 9 : Math.min(bad(risk(-0.35)), bad(risk(-0.75)) + 0.1), R = kd < 0 ? 9 : Math.min(bad(risk(0.35)), bad(risk(0.75)) + 0.1); if (Math.min(L, R) < c0 - 0.15) side = R < L ? 1 : -1; }
     gd.drop = c0 * A.cliff * (S.held ? 0.6 : 1); gd.side = side * G.side * P.g * gd.drop;
   } else if (!(sp > 5) || (S.n.y < 0.8 && S.v.y > 0)) gd.drop = gd.side = 0;
   if (S.mv && S.mv.lip && !S.mv.idle && S.mv.stage === 'wind') gd.drop = gd.side = 0; // 已经决定从这儿起跳，落点也算过了：不再躲这个落差，树石照躲
@@ -61,6 +61,13 @@ export function guardStep(sim, S, inp, aCmd) {
   { const k = key0(S), m = G.ease * Math.abs(aCmd); if (k && gd.b * k < -m) gd.b += (-m * k - gd.b) * 14 * dt; } // 玩家往回按，马上让开
   gd.b += (clamp(gd.want + (gd.side || 0), -G.acc * P.g, G.acc * P.g) - gd.b) * (1 - Math.exp(-dt * G.rate)); return gd.b;
 }
-const key0 = (S) => (Math.abs(S.key) > 0.1 ? Math.sign(S.key) * S.dir : 0);
+const CLEAR = { t: 9, c: 0 };
+/* 前面有没有东西要撞上，往哪边拐让得开。a 是往右的侧向加速度，返回 { t 按它走多久后碰上（9 = 两秒内碰不到）, c 离得有多近 0..1 } */
+export function lookOut(sim, S) {
+  const { T, P } = sim, G = P.guard, sp = Math.max(S.sp, 1), hv = Math.hypot(S.v.x, S.v.z) || 1, dx = S.v.x / hv, dz = S.v.z / hv, far = 4 + sp * 2.1, c = far / 2, ob = [];
+  for (const o of (T.collidersNear && T.collidersNear(S.p.x + dx * c, S.p.z + dz * c, c + 4)) || []) { if (bends(P, o)) continue; const x = o.x - S.p.x, z = o.z - S.p.z, s = x * dx + z * dz; if (s > -1) ob.push([s, -x * dz + z * dx, o.r + P.hit.rider]); }
+  return (a) => (ob.length ? run(ob, S.aP || 0, a, sp, far, G) : CLEAR);
+}
+const key0 = (S) => (Math.abs(S.key) > 0.1 ? Math.sign(S.key) : 0);
 /* 幼树细，压弯了从身上扫过去，不会把人挡住 */
 export const bends = (P, o) => o.kind === 'tree' && !o.log && o.h !== undefined && o.h < P.hit.sapling;

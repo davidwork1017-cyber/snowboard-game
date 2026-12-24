@@ -99,6 +99,10 @@ export const EXTRA = [
   { id: 'kipup', slot: 'E', name: { zh: '弹起来', en: 'Kip-up' }, what: { zh: '从雪里一下弹起来接着滑', en: 'Snap back up and keep riding' }, kind: 'ground', ground: { act: 'kip', dur: 0.6 } },
   { id: 'pose_a', slot: 'Q', name: { zh: '看看风景', en: 'Take it in' }, what: { zh: '停下来站一会儿', en: 'Stop for the view' }, kind: 'ground', ground: { act: 'pose', dur: 3.2 } },
   { id: 'pose_b', slot: 'E', name: { zh: '摆个姿势', en: 'Strike a pose' }, what: { zh: '停下来摆个姿势', en: 'Stop and pose' }, kind: 'ground', ground: { act: 'pose', dur: 2.6 } },
+  /* 前面有树石、原来的动作做不成了：提示当场换成它。不计分，也不断连段 */
+  { id: 'dodge_l', slot: 'Q', clip: null, name: { zh: '← 闪开', en: '← Dodge' }, what: { zh: '往左拐，让开前面的东西', en: 'Cut left, clear of what’s ahead' }, kind: 'ground', ground: { act: 'dodge', side: -1, dur: 1.2 } },
+  { id: 'dodge_r', slot: 'E', clip: null, name: { zh: '闪开 →', en: 'Dodge →' }, what: { zh: '往右拐，让开前面的东西', en: 'Cut right, clear of what’s ahead' }, kind: 'ground', ground: { act: 'dodge', side: 1, dur: 1.2 } },
+  { id: 'check', slot: 'E', clip: null, name: { zh: '刹一下', en: 'Speed check' }, what: { zh: '两边都没空，横板减速', en: 'No way round: skid and slow down' }, kind: 'ground', ground: { act: 'check', dur: 0.7 } },
 ].map((m) => ({ style: 'free', size: 1, batch: 1, need: null, clip: m.id, extra: true, unlock: null, ...m }));
 export const EXTRAS = Object.fromEntries(EXTRA.map((m) => [m.id, m]));
 export const MOVE = Object.fromEntries(MOVES.map((m) => [m.id, m]));

@@ -4,9 +4,9 @@
    一个动作三段：wind 起手（贴雪蓄力）→ go 做动作 → out 收尾。空中部分的转动在 fly.js。 */
 import { V, clamp, lerp, smooth, wrap, cross } from './vec.js';
 import { MOVES, MOVE, STYLES, EXTRAS } from '../game/styles.data.js';
-import { profile, preview, flight, bestPush, landing, landSpot, landSafe, clearAhead, rough, popSpeed } from './predict.js';
+import { profile, preview, flight, bestPush, landing, landSpot, landSafe, clearAhead, pathClear, rough, popSpeed } from './predict.js';
 import { needTime, startFly } from './fly.js';
-import { bends } from './guard.js';
+import { bends, lookOut } from './guard.js';
 
 const DEG = Math.PI / 180, SLOT = ['', 'Q', 'E'];
 const DEF = { ...EXTRAS, ...MOVE }; // 正在做的动作可能是附带动作，按编号查它
@@ -24,6 +24,8 @@ export const PACE = {
   perfect: 0.12, // “完美”时机的半宽 s
   chain: 0.6, // 一个动作结束后多久内接上算连段 s
 gap: { 1: 3.4, 2: 1.6, 3: 0.4 }, home: { 1: 2.6, 2: 1.2, 3: 0.2 }, // 上一次提示出现后，隔多久才再给小 / 中 / 大。连段窗口里的接招不受限
+  after: 1.5, // 小动作做完、落地以后，还要有这么久的路是空的 s
+  dodge: 1.4, // 这么久之内会撞上，做不成的动作就换成“闪开” s
   dry: 5.5, // 这么久没有任何提示，就不再给大动作让位，小动作的条件也放宽 s
   wait: 3, // 前面 3 秒内有中、大机会时，小的先不给；最多让这么久 s
   idle: 7, // 一直没人理会时的间隔 s
@@ -76,8 +78,11 @@ function smoothArc(sim, S, g, turn) {
 /* 往这边还能拐多少弧度，才到“横得滑不动”的角度 */
 function room(sim, S, g, turn) { const s = Math.tan(fall(S)); if (s < 0.05) return 1.2; const lim = Math.min(82 * DEG, Math.acos(clamp(0.09 / s, 0.1, 0.95)) + 0.25), a = -offFall(S) * Math.sign(turn); return lim - a; }
 
+/* 小动作做完以后的路：直着走、照现在的弯走，都不能撞上。loose = 已经露面的，放宽一点 */
+const bendOf = (S) => { const v = Math.max(S.sp, 4), a = Math.abs(S.key) > 0.25 ? Math.sign(S.key) * 4.5 : clamp(S.aP || 0, -6, 6); return clamp(a / (v * v), -0.08, 0.08); };
+function after(sim, S, x, z, dx, dz, v, sec, loose) { const d = v * (loose ? sec * 0.75 : sec), h = loose ? 0.55 : 0.8, K = bendOf(S); return pathClear(sim, x, z, dx, dz, d, 0, h) && (Math.abs(K) < 0.004 || pathClear(sim, x, z, dx, dz, d, K, h)); }
 function groundOk(sim, S, m, X) {
-  const g = m.ground, v = S.sp; if (!X.clear) return false;
+  const g = m.ground, v = S.sp; if (!X.clear) return false; if (m.size < 3 && !m.extra && !X.dry) { /* 太久没有提示时照原来的尺度看，不然密林里一直没得按 */ const [dx, dz] = PATH(S), T = g.act === 'hop' ? 0.5 : g.act === 'arc' || g.act === 'loop' ? 0 : g.dur; if (!(T ? after(sim, S, S.p.x, S.p.z, dx, dz, v, T + PACE.after, X.loose) : pathClear(sim, S.p.x, S.p.z, dx, dz, v * (X.loose ? 1.2 : 1.6), X.turn * g.g * 0.85 * sim.P.g / Math.max(v * v, 30), 0.8))) return false; }
   switch (g.act) {
     case 'arc': return X.turn !== 0 && arcOk(sim, S, g, X.turn, X);
     case 'hop': return Math.abs(S.phi) < (sim.A.air < 0.5 ? 44 : 50) * DEG && X.link && v > g.v && v < 22 && X.rough < 0.4 && X.slope < 43 * DEG && X.open(1.2);
@@ -170,7 +175,7 @@ function lipOffers(sim, S) {
     L = bestPush(sim, S, B, k, Math.max(0.36, L.tp - 0.12), Math.min(1.5, L.tp + 0.12), LP); if (!(L.i > 0) || L.tp > 1.2 /* 更远的先等等：最好的点还没看全 */ || L.t < min) return null; if (landing(sim, S, B, L, sim.A.air < 0.5 ? 0.8 : 0.92) > 0) break; L = null;
   }
   if (!L || !quiet(S, sim, L.t > 0.94 ? 3 : 2)) return null;
-  const T = L.t, okA = lipFits(sim, S, B, L), q = again(S, 'lip', 'Q', okA) || pick(sim, S, 'Q', okA), e = again(S, 'lip', 'E', okA) || pick(sim, S, 'E', okA), why = place(sim, S, L) || (T > 1.25 ? WHY.lip : L.m < -0.12 && L.ml < L.m - 0.12 ? WHY.steep : WHY.roll), tier = T > 0.94 || (q && q.size > 2) || (e && e.size > 2) ? 3 : 2;
+  const T = L.t, okA = lipFits(sim, S, B, L), q = again(S, 'lip', 'Q', okA) || pick(sim, S, 'Q', okA), e = again(S, 'lip', 'E', okA) || pick(sim, S, 'E', okA), why = place(sim, S, L) || (T > 1.25 ? WHY.lip : L.m < -0.12 && L.ml < L.m - 0.12 ? WHY.steep : WHY.roll), tier = T > 0.94 || (q && q.size > 2) || (e && e.size > 2) ? 3 : 2; if (tier < 3) { const l = Math.hypot(B.dx, B.dz) || 1, dx = B.dx / l, dz = B.dz / l, d = L.vh * T; if (!after(sim, S, L.x + dx * d, L.z + dz * d, dx, dz, L.vh, PACE.after)) return null; } // 小跳落地后的路也要空着；大跳不管，落地自己能让
   const lead = L.tp - PACE.crouch, d = { tier, why, t: lead, lead, keep: PACE.perfect, x: L.x, z: L.z, lip: true, air: true, T, k, vh: L.vh, vy: L.vy }, list = []; if (q) list.push(offer(S, 'Q', q, { ...d, need: needTime(sim, q) })); if (e) list.push(offer(S, 'E', e, { ...d, need: needTime(sim, e) })); return list.length ? { list } : null;
 }
 
@@ -195,12 +200,25 @@ function scout(sim, S) {
 }
 
 /* 就地做，哪些动作成 */
-const spotFits = (sim, S, X) => (m) => (m.kind === 'ground' ? !(m.ground.act === 'hop' && sim.A.air < 0.5) /* 写实档弹起换刃容易滑脱，不主动提示，按了照做 */ && groundOk(sim, S, m, X) : m.air.half < 3 && !m.air.flip && !m.air.wall && !m.air.tree && (!m.air.switch || S.dir < 0) && hopAt(sim, S, m).ok);
+const spotFits = (sim, S, X) => (m) => (m.kind === 'ground' ? !(m.ground.act === 'hop' && sim.A.air < 0.5) /* 写实档弹起换刃容易滑脱，不主动提示，按了照做 */ && groundOk(sim, S, m, X) : m.air.half < 3 && !m.air.flip && !m.air.wall && !m.air.tree && (!m.air.switch || S.dir < 0) && hopAt(sim, S, m, null, 0, X.dry).ok);
 /* 已经露面的就地动作，照原样还做得成吗：条件比刚给的时候松一点 */
-function spotStill(sim, S, o, X) { const m = DEF[o.id], t = S.time; if (m.extra) return t <= o.end && extraOk(sim, S, m, X); return m.kind === 'ground' ? groundOk(sim, S, m, { ...X, link: X.link || t - o.from < 0.7, turn: X.turn || o.turn }) : hopAt(sim, S, m, null, 0.08).ok; }
+function spotStill(sim, S, o, X) { const m = DEF[o.id], t = S.time; if (m.extra) return t <= o.end && extraOk(sim, S, m, X); return m.kind === 'ground' ? groundOk(sim, S, m, { ...X, loose: true, link: X.link || t - o.from < 0.7, turn: X.turn || o.turn }) : hopAt(sim, S, m, null, 0.08, X.dry).ok; }
+/* 前面有树石：往哪边闪。按着方向就顺着玩家，没按才挑空的一边。返回 null = 不用闪，0 = 那边没有空，±1 = 往右 / 往左 */
+function escape(sim, S, near = PACE.dodge, now = 0) { // now：提示上正写着的那边，还让得开就不改
+  if (S.sp < 3) return null; const see = lookOut(sim, S), t = see(S.aP || 0).t; if (t > near) return null; const k = Math.abs(S.key) > 0.25 ? Math.sign(S.key) : 0;
+  const cost = (d) => { let b = 9; for (const q of TURN) { const r = see(d * q * sim.P.g); if (r.t > 8) b = Math.min(b, r.c + 0.3 * q); } return b; }; /* 拐得越少、离得越开越好 */ if (k) return cost(k) < 9 ? k : 0; if (now && cost(now) < 9) return now; const r = cost(1), l = cost(-1); return Math.min(r, l) > 8 ? 0 : Math.abs(r - l) < 0.02 ? Math.sign(S.guard?.want || S.aP || 1) : r < l ? 1 : -1;
+}
+const TURN = [0.4, 0.65, 0.9]; // 闪开时的侧向加速度 g，取让得开的最小一档
+const isDodge = (id) => id === 'dodge_l' || id === 'dodge_r';
+/* 原来的动作做不成了，而且是因为前面有东西：提示当场换成“闪开”；两边都没空就直接收掉。提示上写的和按下去做的始终是同一件事 */
+function turnAway(sim, S) {
+  const mo = S.mo, d = escape(sim, S); if (d === null) return false; if (!d) { drop(S, false, true); mo.no = 'shut'; return true; } const m = EXTRAS[d > 0 ? 'dodge_r' : 'dodge_l'];
+  mo.offers = mo.offers.map((o) => { const q = offer(S, o.slot, m, { tier: 1, why: o.why, t: 0.1, lead: o.lead, keep: PACE.hold, turn: d }); sim.emit('offer', { slot: q.slot, id: q.id, tier: 1, why: q.why, t0: q.t, link: true, swap: o.id }); return q; }); return true;
+}
+function dodgeKeep(sim, S) { const mo = S.mo, o = mo.offers[0], d = escape(sim, S, PACE.dodge, o.turn); if (S.time > o.end) return drop(S, false, true); if (d && d !== o.turn) turnAway(sim, S); else if (d) for (const q of mo.offers) q.end = Math.max(q.end, S.time + 0.2); else if (d === null && !young(S, o)) drop(S, false, true); }
 /* 就地动作的提示：条件没了就换同一个键上做得成的，一个都没有才收 */
 function spotKeep(sim, S) {
-  const mo = S.mo, t = S.time; if (t > mo.offers[0].end) return drop(S, true); const X = around(sim, S, null), L = []; for (const o of mo.offers) { if (spotStill(sim, S, o, X)) { o.weak = false; L.push(o); } else if (young(S, o)) { o.weak = true; L.push(o); } else if (!DEF[o.id].extra) { const m = pick(sim, S, o.slot, spotFits(sim, S, X), 0, true); if (m) L.push(swap(sim, S, o, m, { turn: X.turn, air: m.kind === 'air' })); } }
+  const mo = S.mo, t = S.time; if (t > mo.offers[0].end) return drop(S, true); const X = around(sim, S, null), L = []; if (!mo.offers.some((o) => spotStill(sim, S, o, X)) && turnAway(sim, S)) return; for (const o of mo.offers) { if (spotStill(sim, S, o, X)) { o.weak = false; L.push(o); } else if (young(S, o)) { o.weak = true; L.push(o); } else if (!DEF[o.id].extra) { const m = pick(sim, S, o.slot, spotFits(sim, S, X), 0, true); if (m) L.push(swap(sim, S, o, m, { turn: X.turn, air: m.kind === 'air' })); } }
   mo.offers = L; if (!L.length) mo.lastEnd = t;
 }
 /* 同一个键上换成另一个动作：键位、节奏都接着走，时间不够留满就往后延一点 */
@@ -212,6 +230,7 @@ function swap(sim, S, o, m, d = {}) {
 function think(sim, S, i) {
   if (sim.moves.scout) scout(sim, S);
   const mo = S.mo, P = sim.P, t = S.time, g = P.g;
+  if (mo.offers.length && isDodge(mo.offers[0].id)) return dodgeKeep(sim, S);
   if (mo.offers.length && mo.offers[0].lip) return refresh(sim, S);
   if (!mo.offers.length && extras(sim, S)) return;
   if (mo.offers.length && mo.offers[0].wall) return wallKeep(sim, S);
@@ -270,8 +289,8 @@ function overTree(sim, S, B, L) {
 
 /* 就地起跳：0.35 s 后蹬，能飞多久、落得住吗 */
 const HO = { ok: false, t: 0 };
-function hopAt(sim, S, m, B, slack = 0) { // slack：已经露面的，滞空和落地都放宽这么多
-  B = B || profile(sim, S, 0.9); HO.ok = false; if (!B.n || Math.abs(S.phi) > 40 * DEG) return HO; const p = B.pv ||= {}; if (B.pvT !== S.time) { preview(sim, S, B, 0, PACE.crouch * 1.05, 0.96, p); B.pvT = S.time; } HO.t = p.t; if (p.i < 0) return HO; HO.ok = p.t * ((m.air.half ? 0.91 : 0.95) + slack) > needTime(sim, m) && landing(sim, S, B, p, 0.8 + slack) > 0; return HO;
+function hopAt(sim, S, m, B, slack = 0, dry = false) { // slack：已经露面的，滞空和落地都放宽这么多
+  B = B || profile(sim, S, 0.9); HO.ok = false; if (!B.n || Math.abs(S.phi) > 40 * DEG) return HO; const p = B.pv ||= {}; if (B.pvT !== S.time) { preview(sim, S, B, 0, PACE.crouch * 1.05, 0.96, p); B.pvT = S.time; } HO.t = p.t; if (p.i < 0) return HO; HO.ok = p.t * ((m.air.half ? 0.91 : 0.95) + slack) > needTime(sim, m) && landing(sim, S, B, p, 0.8 + slack) > 0; if (HO.ok && m.size < 3 && !dry) { const l = Math.hypot(B.dx, B.dz) || 1, dx = B.dx / l, dz = B.dz / l, d = p.vh * p.t; HO.ok = after(sim, S, B.px[p.i] + dx * d, B.pz[p.i] + dz * d, dx, dz, p.vh, PACE.after, slack > 0); } return HO;
 }
 
 /* 台口提示：每次重看，台口位置跟着新的轨迹走。
@@ -284,7 +303,7 @@ function lipAgain(sim, S, list) {
 }
 function refresh(sim, S) {
   const mo = S.mo, t = S.time, o0 = mo.offers[0]; if (t > o0.end) return drop(S, true); const N = lipNow(sim, S, o0);
-  if (!N) { let k = 0; for (const o of mo.offers) k = Math.max(k, o.bad = (o.bad || 0) + 1); if (k < 2) return; if (mo.offers.some((o) => young(S, o))) return drop(S, false); const X = around(sim, S, null), fit = spotFits(sim, S, X), L = []; for (const o of mo.offers) { const m = pick(sim, S, o.slot, fit, 0, true); if (m) L.push(swap(sim, S, o, m, { turn: X.turn, air: m.kind === 'air' })); } mo.offers = L; if (!L.length) mo.lastEnd = t; return; }
+  if (!N && turnAway(sim, S)) return; if (!N) { let k = 0; for (const o of mo.offers) k = Math.max(k, o.bad = (o.bad || 0) + 1); if (k < 2) return; if (mo.offers.some((o) => young(S, o))) return drop(S, false); const X = around(sim, S, null), fit = spotFits(sim, S, X), L = []; for (const o of mo.offers) { const m = pick(sim, S, o.slot, fit, 0, true); if (m) L.push(swap(sim, S, o, m, { turn: X.turn, air: m.kind === 'air' })); } mo.offers = L; if (!L.length) mo.lastEnd = t; return; }
   const { B, L } = N, at = t + L.tp - PACE.crouch, l = { t: L.t, tf: L.tf, x: L.x, z: L.z, vh: L.vh, vy: L.vy }, out = []; for (const o of mo.offers) {
     const T = airT(DEF[o.id], L); o.at = Math.min(o.at + 0.05, Math.max(o.at - 0.05, at)); o.end = o.at + PACE.perfect; o.x = L.x; o.z = L.z; o.T = L.t; o.k = N.k; o.bad = T > o.need * PACE.slip ? 0 : (o.bad || 0) + 1; o.weak = o.bad > 1; if (!o.weak || young(S, o)) { out.push(o); continue; } /* 连着两次都明显不够才算 */
     const m = pick(sim, S, o.slot, lipFits(sim, S, B, L)); if (m) out.push(swap(sim, S, o, m, { lip: true, air: true, T: l.t, k: N.k, x: l.x, z: l.z, vh: l.vh, vy: l.vy, need: needTime(sim, m) })); }
@@ -294,9 +313,9 @@ function refresh(sim, S) {
 /* ---------- 按键 ---------- */
 const dirOf = (S, i, d) => (Math.abs(i.steer) > 0.3 ? Math.sign(i.steer) : d);
 function press(sim, S, i, slot) {
-  const mo = S.mo, t = S.time, o = mo.offers.find((q) => q.slot === slot), lean = Math.abs(i.lean) > 0.3 ? Math.sign(i.lean) : 0; if (S.mv && S.mv.stage !== 'out') return false; if (o) {
+  const mo = S.mo, t = S.time, o = mo.offers.find((q) => q.slot === slot), lean = Math.abs(i.lean) > 0.3 ? Math.sign(i.lean) : 0; if (S.mv && S.mv.stage !== 'out') return false; if (o && isDodge(o.id)) { mo.ignored = 0; drop(S, false, true); veer(sim, S, slot, o.turn); return true; } if (o) {
     let m = DEF[o.id]; if (lean && m.air && m.air.flip && m.air.flip * lean < 0) { const alt = pick(sim, S, slot, (q) => q.kind === 'air' && q.air.flip * lean > 0 && q.style === m.style && needTime(sim, q) < o.T * 0.95); if (alt) m = alt; }
-    const err = t - o.at, chain = t - mo.chainT < PACE.chain + o.lead ? mo.chain + 1 : 1; const d = settle(sim, S, o, m); mo.ignored = 0; drop(S, false, true); if (!d) return best(sim, S, i, slot, chain); begin(sim, S, d.m, { why: o.why, tier: d.m === m ? o.tier : Math.min(o.tier, d.m.size), perfect: Math.abs(err) <= PACE.perfect, err, chain, turn: d.turn ?? o.turn, lip: d.lip || o.id === 'bonk' ? { x: o.x, z: o.z, tp: o.at + PACE.crouch } : null, dir: dirOf(S, i, 0), T: d.T ?? o.T, k: o.k, wall: d.wall, x: o.x, z: o.z }); return true;
+    const err = t - o.at, chain = t - mo.chainT < PACE.chain + o.lead ? mo.chain + 1 : 1; const d = settle(sim, S, o, m); mo.ignored = 0; drop(S, false, true); if (!d) return best(sim, S, i, slot, chain, true); begin(sim, S, d.m, { why: o.why, tier: d.m === m ? o.tier : Math.min(o.tier, d.m.size), perfect: Math.abs(err) <= PACE.perfect, err, chain, turn: d.turn ?? o.turn, lip: d.lip || o.id === 'bonk' ? { x: o.x, z: o.z, tp: o.at + PACE.crouch } : null, dir: dirOf(S, i, 0), T: d.T ?? o.T, k: o.k, wall: d.wall, x: o.x, z: o.z }); return true;
   }
   return small(sim, S, i, slot);
 }
@@ -308,17 +327,19 @@ function settle(sim, S, o, m) {
   const X = around(sim, S, null); return spotStill(sim, S, o, X) ? { m } : null;
 }
 /* 就地挑这个键上最大的、做得成的；一个都没有就做最小的 */
-function best(sim, S, i, slot, chain) { const X = around(sim, S, null), m = S.sp > 1.5 && sim.moves ? pick(sim, S, slot, spotFits(sim, S, X), 0, true) : null; if (!m) return small(sim, S, i, slot); begin(sim, S, m, { why: 0, tier: m.size, perfect: false, err: 1, chain, turn: X.turn, dir: dirOf(S, i, 0), T: HO.t }); return true; }
+function best(sim, S, i, slot, chain, said) { const X = around(sim, S, null), m = S.sp > 1.5 && sim.moves ? pick(sim, S, slot, spotFits(sim, S, X), 0, true) : null; if (!m) return small(sim, S, i, slot, said); begin(sim, S, m, { why: 0, tier: m.size, perfect: false, err: 1, chain, turn: X.turn, dir: dirOf(S, i, 0), T: HO.t }); return true; }
 /* 没有提示时按 Q / E：就地做一个本流派的小动作；实在没地方就只压一下板 */
-function small(sim, S, i, slot) {
+function small(sim, S, i, slot, said) {
   const mo = S.mo, id = sim.style, B = profile(sim, S, 0.9), X = around(sim, S, B), turn = Math.abs(i.steer) > 0.3 ? Math.sign(i.steer) : X.turn || 1; let list;
   if (S.sp < 1.5) list = slot === 'Q' ? ['press_nose'] : ['press_tail']; else if (id === 'carve') list = slot === 'Q' ? [sideOf(sim, S, turn) > 0 ? 'toe_drag' : 'heel_drag', 'indy'] : ['swap', 'sp180']; else if (id === 'flat') list = slot === 'Q' ? ['press_nose', 'indy'] : ['press_tail', 'sp180']; else list = slot === 'Q' ? ['indy', 'press_nose'] : ['sp180', 'press_tail'];
   for (const k of list) { const m = MOVE[k]; const ok = S.sp < 1.5 || (m.kind === 'air' ? hopAt(sim, S, m, m.id === list[0] ? B : null).ok : groundOk(sim, S, m, { ...X, turn, link: true })); if (ok) { begin(sim, S, m, { why: 0, tier: 1, perfect: false, err: 1, chain: t0(S), turn, dir: dirOf(S, i, 0), small: true, T: HO.t }); return true; } }
+  const d = escape(sim, S, 1.95); if (d !== null) { veer(sim, S, slot, said ? 0 : d); return true; } /* 前面有东西，不压板；提示上写着别的动作时只减速，不突然拐弯 */
   begin(sim, S, MOVE[slot === 'Q' ? 'press_nose' : 'press_tail'], { why: 0, tier: 1, perfect: false, err: 1, chain: 1, turn, dir: 0, small: true, idle: true }); return true;
 }
+function veer(sim, S, slot, d) { begin(sim, S, EXTRAS[d > 0 ? 'dodge_r' : d ? 'dodge_l' : 'check'], { why: 0, tier: 1, perfect: false, err: 1, chain: S.mo.chain, turn: d, dir: d, small: true, idle: true }); }
 const t0 = (S) => (S.time - S.mo.chainT < PACE.chain ? S.mo.chain + 1 : 1);
 
-const CUT = { arc: [0.18, 0.82], loop: [0.08, 0.92], hop: [0.25, 0.78], press: [0.24, 0.78], spin: [0.2, 0.84], slide: [0.2, 0.8], layspin: [0.22, 0.82], kip: [0.2, 0.9], pose: [0.15, 0.85] };
+const CUT = { arc: [0.18, 0.82], loop: [0.08, 0.92], hop: [0.25, 0.78], press: [0.24, 0.78], spin: [0.2, 0.84], slide: [0.2, 0.8], layspin: [0.22, 0.82], kip: [0.2, 0.9], pose: [0.15, 0.85], dodge: [0.1, 0.9], check: [0.1, 0.9] };
 function begin(sim, S, m, o) {
   const a = m.air, g = m.ground, still = S.sp < 1.5, turns = a ? a.count || (a.flip ? Math.abs(a.flip) : a.half / 2) : g.half ? g.half / 2 : 0;
   const wd = o.dir || (o.turn && !a ? o.turn : S.mo.hist.length % 2 ? -1 : 1), dir = g && (g.act === 'arc' || g.act === 'loop') ? (Math.sign(o.turn) || 1) : wd;
@@ -377,6 +398,11 @@ function ground(sim, S, m, g, i, dt) {
     if (m.stage === 'go') { m.gt += dt; const left = a === 'loop' ? goal - m.ang : room(sim, S, g, D) - 0.12, end = a === 'loop' ? left < 0.08 : m.gt > hi || (left < 0 && m.gt > lo * 0.6); m.phase = Math.max(m.phase, a === 'loop' ? lerp(m.cut[0], m.cut[1], clamp(m.ang / goal, 0, 1)) : lerp(m.cut[0], m.cut[1], clamp(m.gt / hi, 0, 1))); if (end) finish(sim, S, m, a === 'loop' ? 1 : m.ang / 6.283); else if (a === 'loop' && (S.sp < 3 || m.gt > hi)) endMove(sim, S, false, 'speed'); } else m.phase = Math.max(m.phase, m.cut[0] * clamp(m.t / 0.5, 0, 1));
     return;
   }
+  if (a === 'dodge') { // 拐到刚好让开就停，马上把方向还给玩家；中途往回按也立刻停
+    const u = Math.sign(i.steer); m.stage = 'go'; m.phase = clamp(m.t / g.dur, 0, 1); S.mo.chainT = Math.max(S.mo.chainT, S.time - PACE.chain * 0.5 * (S.mo.chain > 0 ? 1 : 9)); if (Math.abs(i.steer) > 0.3 && u !== g.side) return finish(sim, S, m, 0);
+    if (m.next === undefined || m.t >= m.next) { m.next = m.t + 0.05; const see = lookOut(sim, S), G = sim.P.g; if (m.t > 0.2 && see(0).t > 8) return finish(sim, S, m, 0); m.pow = TURN.find((k) => see(g.side * k * G).t > 8) || 1; } if (m.t > g.dur) return finish(sim, S, m, 0); i.steer = g.side * m.pow; return;
+  }
+  if (a === 'check') { m.stage = 'go'; m.phase = clamp(m.t / g.dur, 0, 1); i.analog = false; i.brake = 1; if (m.t > g.dur) finish(sim, S, m, 0); return; }
   if (a === 'kip') { S.mg = null; i.analog = false; m.phase = Math.min(1, Math.max(m.phase, 0.9) + dt / 0.6); if (m.phase >= 1) finish(sim, S, m, 0); return; } // 已经站起来了
   if (a === 'pose') { if (Math.abs(m.steer0 ??= i.steer) !== Math.abs(i.steer) || m.t > g.dur || S.sp > 1.5) return finish(sim, S, m, 0); i.brake = 0.6; m.stage = 'go'; m.phase = clamp(m.t / g.dur, 0, 1); return; }
   if (a === 'hop') { // 弹起换刃：借弯底攒的劲离地，身子从一侧倒到另一侧

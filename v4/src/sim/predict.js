@@ -117,5 +117,12 @@ export function clearAhead(sim, S, sec, half = 1.6) {
   const T = sim.T, l = Math.hypot(S.v.x, S.v.z); if (l < 0.5) return true; const dx = S.v.x / l, dz = S.v.z / l, d = Math.max(4, l * sec); if (!T.collidersNear) return true;
   for (const o of T.collidersNear(S.p.x + dx * d / 2, S.p.z + dz * d / 2, d / 2 + half + 1) || []) { const u = (o.x - S.p.x) * dx + (o.z - S.p.z) * dz, w = Math.abs((o.x - S.p.x) * dz - (o.z - S.p.z) * dx) - o.r; if (u > 0 && u < d && w < half && !bends(sim.P, o)) return false; } return true;
 }
+/* 从 (x, z) 出发朝 (dx, dz) 走 d 米，每米往右拐 K 弧度，左右各 half 米内碰得到树石吗 */
+export function pathClear(sim, x, z, dx, dz, d, K, half) {
+  const T = sim.T; if (!T.collidersNear) return true; const R = Math.abs(K) > 1e-3 ? 1 / K : 0, a = R ? Math.min(Math.abs(d / R), 1.5) : 0, L = R ? a * Math.abs(R) : d, e = R ? Math.sign(R) * (1 - Math.cos(a / 2)) * Math.abs(R) : 0, u0 = R ? Math.sin(a / 2) * Math.abs(R) : d / 2; // 圆弧的中点
+  for (const o of T.collidersNear(x + dx * u0 - dz * e, z + dz * u0 + dx * e, L / 2 + half + 1) || []) {
+    const ox = o.x - x, oz = o.z - z, u = ox * dx + oz * dz, y = -ox * dz + oz * dx; let s = u, w = Math.abs(y); if (R) { const v = (R - y) * Math.sign(R); w = Math.abs(Math.hypot(u, v) - Math.abs(R)); s = Math.atan2(u, v) * Math.abs(R); }
+    if (s > 0 && s < L && w - o.r < half && !bends(sim.P, o)) return false; } return true;
+}
 /* 剖面在 t 秒内有多颠：相邻坡度的最大变化 */
 export function rough(B, sec) { let r = 0, m0 = null; for (let i = 4; i < B.n && B.t[i] < sec; i += 4) { const m = (B.h[i] - B.h[i - 4]) / Math.max(0.05, B.s[i] - B.s[i - 4]); if (m0 !== null) r = Math.max(r, Math.abs(m - m0)); m0 = m; } return r; }

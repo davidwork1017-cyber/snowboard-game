@@ -105,7 +105,7 @@ export function rideStep(sim, S, inp, dt) {
   const run = Math.acos(clamp((sn.mu + 0.05 + 0.13 * S.loose) / Math.max(slope, 0.01), 0.12, 0.95)), hold0 = Math.min(lerp(A.travMax, Math.max(A.travMax, 74 * DEG), free), Math.acos(clamp((sn.mu + 0.05 + (0.2 * A.glideK - 0.07) * S.loose + A.glide * (1 + P.keys.slow * smooth(P.keys.slowV[1], P.keys.slowV[0], sp)) * (1 - free)) / Math.max(slope, 0.01), 0.12, 0.95)));
   if (A.trav && slope > 0.05 && ang * S.steer < 0) aStar *= 1 - A.trav * smooth(hold0, hold0 + 26 * DEG, Math.abs(ang) + 0.3 * Math.abs(S.aP) / Math.max(sp, 3)) * smooth(0.05, 0.12, slope);
   { const k = lipEdge(sim, S); if (k > 0.01) { const q = Math.sign(-(S.lipO.x * r.x + S.lipO.z * r.z)) || 1, a = q * Math.max(P.lip.back * g + P.lip.brake * (1 + 2.5 * smooth(0.1, 0.7, S.lipD)) * Math.max(0, S.lipV), aStar * q); /* 贴着凹墙沿口横着滑：眼睛看得见沿口，不会再往外拐，板头往管里放 */ aStar = lerp(aStar, a, k); } } // 往外冲的速度够就不管，那是要起飞
-  { const b = guardStep(sim, S, inp, aStar); aStar = clamp(aStar + b * (S.held ? 0.8 : 1), -1.25 * A.gmax * g, 1.25 * A.gmax * g); S.avoid = b; } // 看路避让
+  { const b = guardStep(sim, S, inp, aStar * D) * D; /* 避让按行进方向分左右，倒滑时和板的左右相反 */ aStar = clamp(aStar + b * (S.held ? 0.8 : 1), -1.25 * A.gmax * g, 1.25 * A.gmax * g); S.avoid = b; } // 看路避让
   // 松手一会儿后，骑手把刃放平一点，不再把侧向重力全顶住：人和板慢慢被重力带向滚落线
   const eff = Math.max(Math.abs(S.steer), Math.min(1, Math.abs(S.avoid) / (0.5 * A.gmax * g))); // 玩家的舵和避让里大的那个：避让时也要真的转弯
   S.relax = eff < 0.05 && br < 0.05 && !S.held ? Math.min(1, (S.relax || 0) + dt / 0.6) : 0;
