@@ -8,7 +8,7 @@ import { qconj, qmul, qrot } from './vec.js';
 import { RiderMaterials } from './material.js';
 import { OUTFITS, COSMETICS, SETS, lookOf, merge } from './outfits.js';
 import { RIDE_STYLES, styleOf, reshape } from './styles.js';
-export { OUTFITS, COSMETICS, SETS, RIDE_STYLES };
+export { OUTFITS, COSMETICS, SETS, RIDE_STYLES, Rider };
 
 const LEVEL = { low: 0, medium: 1, mid: 1, high: 2, ultra: 3, 低: 0, 中: 1, 高: 2, 极高: 3 }, level = (q) => (typeof q === 'number' ? Math.min(3, Math.max(0, q | 0)) : LEVEL[q] ?? 2);
 const TEX = { cloth_color: 0, cloth_normal: 0, cloth_orm: 0, gear_color: 1, gear_normal: 0, gear_orm: 0, board_orm: 0 }, BOARD_ALIAS = { a: 'summit', b: 'raven' };
@@ -72,6 +72,8 @@ class Rider {
   /* 身体着雪。impacts：这一帧新发生的撞击；contacts：此刻压在雪上的部位（每帧更新）；也可以设 rider.onImpact = (hit) => {}。字段见 README */
   /* 头实际转了多少（弧度，右正、上正）：动作中会比传进来的小 */
   get lookApplied() { const m = this.motion, w = m.lkW || 0; return { yaw: (m.lkY || 0) * w * (this.goofy ? -1 : 1), pitch: (m.lkP || 0) * w }; }
+  /* 左右手此刻伸出去抓板、撑雪的程度 0–1，第一人称据此放手进画面 */
+  reach() { return this.motion.reach(); }
   get impacts() { return this.motion.rag.hits; }
   get contacts() { return this.motion.touches || []; }
   /* 上臂相对胸口放下了多少：0 = 绑定姿势或更高，1 = 垂在身侧 */
