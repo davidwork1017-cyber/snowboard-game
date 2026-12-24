@@ -1,0 +1,824 @@
+{
+ "format": 1,
+ "web": "49f31a4d3ad850e07b9b40d54b913ec8ac55c863",
+ "what": "人物骨架",
+ "convention": {
+  "quat": "xyzw",
+  "rotation": "local",
+  "unit": "m",
+  "axes": "右手系：+x 右（板的脚尖侧），+y 上，-z 前（板头）",
+  "ue": {
+   "pos_cm": [
+    "-z*100",
+    "x*100",
+    "y*100"
+   ],
+   "quat_xyzw": [
+    "z",
+    "-x",
+    "-y",
+    "w"
+   ]
+  },
+  "bindPose": "A 字站姿，脸朝 +z，人的左手在 +x。所有骨头的参考旋转都是单位四元数、缩放都是 1",
+  "root": "骨头、板、固定器都相对「根」：原点在板底中心，朝向跟板走。根不是骨头，它在世界里的运动写在动作文件的 path 里"
+ },
+ "bones": [
+  {
+   "name": "hips",
+   "parent": -1,
+   "parentName": null,
+   "pos": [0,0.98073,-0.00876],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0,0.98073,-0.00876]
+  },
+  {
+   "name": "spine1",
+   "parent": 0,
+   "parentName": "hips",
+   "pos": [0,-0.01453,0.01075],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0,0.9662,0.00199]
+  },
+  {
+   "name": "spine2",
+   "parent": 1,
+   "parentName": "spine1",
+   "pos": [0,0.08809,-0.0323],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0,1.05429,-0.03031]
+  },
+  {
+   "name": "spine3",
+   "parent": 2,
+   "parentName": "spine2",
+   "pos": [0,0.0662,0.00922],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0,1.12049,-0.02109]
+  },
+  {
+   "name": "spine4",
+   "parent": 3,
+   "parentName": "spine3",
+   "pos": [0,0.06247,-0.00866],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0,1.18296,-0.02975]
+  },
+  {
+   "name": "chest",
+   "parent": 4,
+   "parentName": "spine4",
+   "pos": [0,0.1396,-0.02202],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0,1.32256,-0.05177]
+  },
+  {
+   "name": "neck1",
+   "parent": 5,
+   "parentName": "chest",
+   "pos": [0,0.21009,0.0623],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0,1.53265,0.01053]
+  },
+  {
+   "name": "neck2",
+   "parent": 6,
+   "parentName": "neck1",
+   "pos": [0.00019,0.01968,0.00557],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.00019,1.55233,0.0161]
+  },
+  {
+   "name": "head",
+   "parent": 7,
+   "parentName": "neck2",
+   "pos": [-0.00019,0.07811,0.03124],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0,1.63044,0.04734]
+  },
+  {
+   "name": "clavicleL",
+   "parent": 5,
+   "parentName": "chest",
+   "pos": [0.02311,0.13452,0.07384],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.02311,1.45708,0.02207]
+  },
+  {
+   "name": "scapulaL",
+   "parent": 9,
+   "parentName": "clavicleL",
+   "pos": [0.09313,0.01458,-0.00034],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.11624,1.47166,0.02173]
+  },
+  {
+   "name": "upperarmL",
+   "parent": 10,
+   "parentName": "scapulaL",
+   "pos": [0.0899,-0.04481,-0.00436],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.20614,1.42685,0.01737]
+  },
+  {
+   "name": "upperarmTwL",
+   "parent": 11,
+   "parentName": "upperarmL",
+   "pos": [0.04099,-0.05901,-0.00053],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.24713,1.36784,0.01684]
+  },
+  {
+   "name": "forearmL",
+   "parent": 12,
+   "parentName": "upperarmTwL",
+   "pos": [0.12936,-0.13886,-0.00034],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.37649,1.22898,0.0165]
+  },
+  {
+   "name": "forearmTwL",
+   "parent": 13,
+   "parentName": "forearmL",
+   "pos": [0.06978,-0.06147,0.09667],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.44627,1.16751,0.11317]
+  },
+  {
+   "name": "handL",
+   "parent": 14,
+   "parentName": "forearmTwL",
+   "pos": [0.06548,-0.06731,0.09473],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.51175,1.1002,0.2079]
+  },
+  {
+   "name": "thumb1L",
+   "parent": 15,
+   "parentName": "handL",
+   "pos": [0.00134,-0.00683,0.05003],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.51309,1.09337,0.25793]
+  },
+  {
+   "name": "thumb2L",
+   "parent": 16,
+   "parentName": "thumb1L",
+   "pos": [-0.02342,-0.00887,0.02383],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.48967,1.0845,0.28176]
+  },
+  {
+   "name": "thumb3L",
+   "parent": 17,
+   "parentName": "thumb2L",
+   "pos": [-0.01411,-0.01412,0.03581],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.47556,1.07038,0.31757]
+  },
+  {
+   "name": "index1L",
+   "parent": 15,
+   "parentName": "handL",
+   "pos": [0.03093,-0.04165,0.10786],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.54268,1.05855,0.31576]
+  },
+  {
+   "name": "index2L",
+   "parent": 19,
+   "parentName": "index1L",
+   "pos": [0.00365,-0.01619,0.02391],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.54633,1.04236,0.33967]
+  },
+  {
+   "name": "index3L",
+   "parent": 20,
+   "parentName": "index2L",
+   "pos": [-0.00059,-0.0177,0.01927],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.54574,1.02466,0.35894]
+  },
+  {
+   "name": "middle1L",
+   "parent": 15,
+   "parentName": "handL",
+   "pos": [0.0491,-0.05482,0.08854],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.56085,1.04538,0.29644]
+  },
+  {
+   "name": "middle2L",
+   "parent": 22,
+   "parentName": "middle1L",
+   "pos": [0.00831,-0.02832,0.02415],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.56916,1.01706,0.32059]
+  },
+  {
+   "name": "middle3L",
+   "parent": 23,
+   "parentName": "middle2L",
+   "pos": [0.00296,-0.02316,0.01989],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.57212,0.9939,0.34048]
+  },
+  {
+   "name": "ring1L",
+   "parent": 15,
+   "parentName": "handL",
+   "pos": [0.05765,-0.0639,0.06944],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.5694,1.0363,0.27734]
+  },
+  {
+   "name": "ring2L",
+   "parent": 25,
+   "parentName": "ring1L",
+   "pos": [0.01051,-0.02702,0.01688],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.57991,1.00928,0.29422]
+  },
+  {
+   "name": "ring3L",
+   "parent": 26,
+   "parentName": "ring2L",
+   "pos": [0.00498,-0.02284,0.01515],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.58489,0.98644,0.30937]
+  },
+  {
+   "name": "pinky1L",
+   "parent": 15,
+   "parentName": "handL",
+   "pos": [0.05941,-0.07462,0.04799],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.57116,1.02558,0.25589]
+  },
+  {
+   "name": "pinky2L",
+   "parent": 28,
+   "parentName": "pinky1L",
+   "pos": [0.00666,-0.02101,0.00937],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.57782,1.00457,0.26526]
+  },
+  {
+   "name": "pinky3L",
+   "parent": 29,
+   "parentName": "pinky2L",
+   "pos": [0.00196,-0.01593,0.00697],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.57978,0.98864,0.27223]
+  },
+  {
+   "name": "thighL",
+   "parent": 0,
+   "parentName": "hips",
+   "pos": [0.11015,-0.02,0],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.11015,0.96073,-0.00876]
+  },
+  {
+   "name": "thighTwL",
+   "parent": 31,
+   "parentName": "thighL",
+   "pos": [0.0118,-0.09813,0.02501],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.12195,0.8626,0.01625]
+  },
+  {
+   "name": "shinL",
+   "parent": 32,
+   "parentName": "thighTwL",
+   "pos": [0.02865,-0.35231,0.00989],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.1506,0.51029,0.02614]
+  },
+  {
+   "name": "shinTwL",
+   "parent": 33,
+   "parentName": "shinL",
+   "pos": [0.02311,-0.20977,-0.00624],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.17371,0.30052,0.0199]
+  },
+  {
+   "name": "footL",
+   "parent": 34,
+   "parentName": "shinTwL",
+   "pos": [0.02265,-0.22711,-0.00769],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.19636,0.07341,0.01221]
+  },
+  {
+   "name": "toeL",
+   "parent": 35,
+   "parentName": "footL",
+   "pos": [0.0113,-0.04521,0.14032],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.20766,0.0282,0.15253]
+  },
+  {
+   "name": "clavicleR",
+   "parent": 5,
+   "parentName": "chest",
+   "pos": [-0.02311,0.13452,0.07384],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.02311,1.45708,0.02207]
+  },
+  {
+   "name": "scapulaR",
+   "parent": 37,
+   "parentName": "clavicleR",
+   "pos": [-0.09313,0.01458,-0.00034],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.11624,1.47166,0.02173]
+  },
+  {
+   "name": "upperarmR",
+   "parent": 38,
+   "parentName": "scapulaR",
+   "pos": [-0.0899,-0.04481,-0.00436],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.20614,1.42685,0.01737]
+  },
+  {
+   "name": "upperarmTwR",
+   "parent": 39,
+   "parentName": "upperarmR",
+   "pos": [-0.04099,-0.05901,-0.00053],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.24713,1.36784,0.01684]
+  },
+  {
+   "name": "forearmR",
+   "parent": 40,
+   "parentName": "upperarmTwR",
+   "pos": [-0.12936,-0.13886,-0.00034],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.37649,1.22898,0.0165]
+  },
+  {
+   "name": "forearmTwR",
+   "parent": 41,
+   "parentName": "forearmR",
+   "pos": [-0.06978,-0.06147,0.09667],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.44627,1.16751,0.11317]
+  },
+  {
+   "name": "handR",
+   "parent": 42,
+   "parentName": "forearmTwR",
+   "pos": [-0.06548,-0.06731,0.09473],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.51175,1.1002,0.2079]
+  },
+  {
+   "name": "thumb1R",
+   "parent": 43,
+   "parentName": "handR",
+   "pos": [-0.00134,-0.00683,0.05003],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.51309,1.09337,0.25793]
+  },
+  {
+   "name": "thumb2R",
+   "parent": 44,
+   "parentName": "thumb1R",
+   "pos": [0.02342,-0.00887,0.02383],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.48967,1.0845,0.28176]
+  },
+  {
+   "name": "thumb3R",
+   "parent": 45,
+   "parentName": "thumb2R",
+   "pos": [0.01411,-0.01412,0.03581],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.47556,1.07038,0.31757]
+  },
+  {
+   "name": "index1R",
+   "parent": 43,
+   "parentName": "handR",
+   "pos": [-0.03093,-0.04165,0.10786],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.54268,1.05855,0.31576]
+  },
+  {
+   "name": "index2R",
+   "parent": 47,
+   "parentName": "index1R",
+   "pos": [-0.00365,-0.01619,0.02391],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.54633,1.04236,0.33967]
+  },
+  {
+   "name": "index3R",
+   "parent": 48,
+   "parentName": "index2R",
+   "pos": [0.00059,-0.0177,0.01927],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.54574,1.02466,0.35894]
+  },
+  {
+   "name": "middle1R",
+   "parent": 43,
+   "parentName": "handR",
+   "pos": [-0.0491,-0.05482,0.08854],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.56085,1.04538,0.29644]
+  },
+  {
+   "name": "middle2R",
+   "parent": 50,
+   "parentName": "middle1R",
+   "pos": [-0.00831,-0.02832,0.02415],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.56916,1.01706,0.32059]
+  },
+  {
+   "name": "middle3R",
+   "parent": 51,
+   "parentName": "middle2R",
+   "pos": [-0.00296,-0.02316,0.01989],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.57212,0.9939,0.34048]
+  },
+  {
+   "name": "ring1R",
+   "parent": 43,
+   "parentName": "handR",
+   "pos": [-0.05765,-0.0639,0.06944],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.5694,1.0363,0.27734]
+  },
+  {
+   "name": "ring2R",
+   "parent": 53,
+   "parentName": "ring1R",
+   "pos": [-0.01051,-0.02702,0.01688],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.57991,1.00928,0.29422]
+  },
+  {
+   "name": "ring3R",
+   "parent": 54,
+   "parentName": "ring2R",
+   "pos": [-0.00498,-0.02284,0.01515],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.58489,0.98644,0.30937]
+  },
+  {
+   "name": "pinky1R",
+   "parent": 43,
+   "parentName": "handR",
+   "pos": [-0.05941,-0.07462,0.04799],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.57116,1.02558,0.25589]
+  },
+  {
+   "name": "pinky2R",
+   "parent": 56,
+   "parentName": "pinky1R",
+   "pos": [-0.00666,-0.02101,0.00937],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.57782,1.00457,0.26526]
+  },
+  {
+   "name": "pinky3R",
+   "parent": 57,
+   "parentName": "pinky2R",
+   "pos": [-0.00196,-0.01593,0.00697],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.57978,0.98864,0.27223]
+  },
+  {
+   "name": "thighR",
+   "parent": 0,
+   "parentName": "hips",
+   "pos": [-0.11015,-0.02,0],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.11015,0.96073,-0.00876]
+  },
+  {
+   "name": "thighTwR",
+   "parent": 59,
+   "parentName": "thighR",
+   "pos": [-0.0118,-0.09813,0.02501],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.12195,0.8626,0.01625]
+  },
+  {
+   "name": "shinR",
+   "parent": 60,
+   "parentName": "thighTwR",
+   "pos": [-0.02865,-0.35231,0.00989],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.1506,0.51029,0.02614]
+  },
+  {
+   "name": "shinTwR",
+   "parent": 61,
+   "parentName": "shinR",
+   "pos": [-0.02311,-0.20977,-0.00624],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.17371,0.30052,0.0199]
+  },
+  {
+   "name": "footR",
+   "parent": 62,
+   "parentName": "shinTwR",
+   "pos": [-0.02265,-0.22711,-0.00769],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.19636,0.07341,0.01221]
+  },
+  {
+   "name": "toeR",
+   "parent": 63,
+   "parentName": "footR",
+   "pos": [-0.0113,-0.04521,0.14032],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.20766,0.0282,0.15253]
+  },
+  {
+   "name": "hoodA",
+   "parent": 5,
+   "parentName": "chest",
+   "pos": [0,0.18244,-0.03323],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0,1.505,-0.085]
+  },
+  {
+   "name": "hoodB",
+   "parent": 65,
+   "parentName": "hoodA",
+   "pos": [0,-0.125,-0.075],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0,1.38,-0.16]
+  },
+  {
+   "name": "hem0",
+   "parent": 0,
+   "parentName": "hips",
+   "pos": [0,-0.01573,0.14876],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0,0.965,0.14]
+  },
+  {
+   "name": "hem1",
+   "parent": 0,
+   "parentName": "hips",
+   "pos": [0.12021,-0.01573,0.10775],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.12021,0.965,0.09899]
+  },
+  {
+   "name": "hem2",
+   "parent": 0,
+   "parentName": "hips",
+   "pos": [0.17,-0.01573,0.00876],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.17,0.965,0]
+  },
+  {
+   "name": "hem3",
+   "parent": 0,
+   "parentName": "hips",
+   "pos": [0.12021,-0.01573,-0.09023],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0.12021,0.965,-0.09899]
+  },
+  {
+   "name": "hem4",
+   "parent": 0,
+   "parentName": "hips",
+   "pos": [0,-0.01573,-0.13124],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [0,0.965,-0.14]
+  },
+  {
+   "name": "hem5",
+   "parent": 0,
+   "parentName": "hips",
+   "pos": [-0.12021,-0.01573,-0.09023],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.12021,0.965,-0.09899]
+  },
+  {
+   "name": "hem6",
+   "parent": 0,
+   "parentName": "hips",
+   "pos": [-0.17,-0.01573,0.00876],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.17,0.965,0]
+  },
+  {
+   "name": "hem7",
+   "parent": 0,
+   "parentName": "hips",
+   "pos": [-0.12021,-0.01573,0.10775],
+   "rot": [0,0,0,1],
+   "scale": [1,1,1],
+   "bindModelPos": [-0.12021,0.965,0.09899]
+  }
+ ],
+ "points": {
+  "palmL": [0.022659,-0.070261,0.081666],
+  "palmR": [-0.022659,-0.070261,0.081666],
+  "soleL": [0.000001,-0.07341,-0.000004],
+  "soleR": [-0.000001,-0.07341,-0.000004],
+  "note": "掌心、脚底中心在 hand、foot 骨头坐标里的位置，米"
+ },
+ "styles": {
+  "free": {
+   "frontDeg": 15,
+   "rearDeg": -9,
+   "half": 0.275,
+   "set": 0,
+   "boardFlex": 1,
+   "boardShape": {
+    "L": 1.56,
+    "wN": 0.297,
+    "wW": 0.252,
+    "wT": 0.297,
+    "cN": 0.585,
+    "cT": 0.585,
+    "pN": 2.35,
+    "pT": 2.35,
+    "rN": 0.058,
+    "rT": 0.052
+   },
+   "soleOnBoard": {
+    "L": [-0.070513,0.0545,-0.256106],
+    "R": [-0.072101,0.0545,0.26358]
+   },
+   "bindingZ": [-0.275,0.275]
+  },
+  "carve": {
+   "frontDeg": 39,
+   "rearDeg": 27,
+   "half": 0.24,
+   "set": 0.022,
+   "boardFlex": 0.62,
+   "boardShape": {
+    "L": 1.67,
+    "wN": 0.258,
+    "wW": 0.205,
+    "wT": 0.246,
+    "cN": 0.665,
+    "cT": 0.735,
+    "pN": 2.9,
+    "pT": 9,
+    "rN": 0.052,
+    "rT": 0.012
+   },
+   "soleOnBoard": {
+    "L": [-0.056732,0.0545,-0.17206],
+    "R": [-0.065043,0.0545,0.295141]
+   },
+   "bindingZ": [-0.218,0.262]
+  },
+  "flat": {
+   "frontDeg": 15,
+   "rearDeg": -15,
+   "half": 0.255,
+   "set": 0,
+   "boardFlex": 1.7,
+   "boardShape": {
+    "L": 1.45,
+    "wN": 0.3,
+    "wW": 0.25,
+    "wT": 0.3,
+    "cN": 0.53,
+    "cT": 0.53,
+    "pN": 2.05,
+    "pT": 2.05,
+    "rN": 0.075,
+    "rT": 0.075
+   },
+   "soleOnBoard": {
+    "L": [-0.070513,0.0545,-0.236106],
+    "R": [-0.070513,0.0545,0.236106]
+   },
+   "bindingZ": [-0.255,0.255]
+  },
+  "park": {
+   "frontDeg": 15,
+   "rearDeg": -13,
+   "half": 0.3,
+   "set": 0,
+   "boardFlex": 1.2,
+   "boardShape": {
+    "L": 1.53,
+    "wN": 0.298,
+    "wW": 0.252,
+    "wT": 0.298,
+    "cN": 0.585,
+    "cT": 0.585,
+    "pN": 3.1,
+    "pT": 3.1,
+    "rN": 0.06,
+    "rT": 0.06
+   },
+   "soleOnBoard": {
+    "L": [-0.070513,0.0545,-0.281106],
+    "R": [-0.071129,0.0545,0.283579]
+   },
+   "bindingZ": [-0.3,0.3]
+  }
+ },
+ "boardDeform": {
+  "inputs": [
+   "bend",
+   "twist",
+   "nose",
+   "tail"
+  ],
+  "formula": [
+   "n = max(0, -z - 0.42)；t = max(0, z - 0.42)；a = twist * z / 0.6",
+   "x' = x*cos(a) - y*sin(a)",
+   "y' = x*sin(a) + y*cos(a) + 0.5*bend*z*z + nose*n*n + tail*t*t",
+   "z' = z",
+   "固定器和脚按盘心那一处的朝向整体转：Rx(-atan(bend*z - 2*nose*n + 2*tail*t)) * Rz(a)"
+  ],
+  "bindingModelDeg": [15,-9]
+ }
+}

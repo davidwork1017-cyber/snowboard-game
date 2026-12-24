@@ -1,0 +1,66 @@
+/* C++ 核心和网页版逐步对数：[MODE=moves|pilot|rules] node tools/sim/corecheck.mjs [段数] [每段秒数] [起始编号] [sbtest 路径]
+   平时乱按；MODE=moves 时一段只学一个动作，看到它的提示就按，一半按完再捣乱，凑成功和失败。MODE=pilot 时自动滑行去随机目标或沿线路。MODE=rules 时挨个玩活动和线路，另外每 4 步比一次计分和规则。
+   网页版每走一步，就把输入、走完的完整状态、事件送给 sbtest replay。那边从网页版的状态走一步比一次，另外从头自己滑比一次。 */
+import { spawn, execFileSync } from 'node:child_process';
+import { once } from 'node:events';
+import { loadTerrain } from '../../src/world/terrain.js';
+import { Sim, Autopilot } from '../../src/sim/index.js';
+import { MOVES } from '../../src/game/styles.data.js';
+import { flattener, extra, input, events, view, rules, ruleState, header, all, starters, CALL } from './coreflat.mjs';
+import { Game } from '../../src/game/index.js';
+import { buildContent } from '../../src/game/content.js';
+import { LineTracker, gradeOf } from '../../src/game/lines.js';
+import { Styles } from '../../src/game/styles.js';
+import { scoreGrade } from '../../src/game/adventure.js';
+import { renamed } from '../../src/game/tricks.js';
+import { setLang } from '../../src/i18n/index.js';
+const [runs = 24, secs = 40, from = 0] = process.argv.slice(2, 5).map(Number), bin = process.argv[5] || 'out/build/sbtest', world = 'out/world.bin';
+const T = await loadTerrain(); await T.loadAll(); const missing = new Map(), F = flattener(execFileSync(bin, ['schema'], { encoding: 'utf8' }), missing);
+process.setMaxListeners?.(0); const child = spawn(bin, ['replay', world], { stdio: ['pipe', 'inherit', 'inherit'] }); child.stdin.setMaxListeners(0); child.stdin.on('error', () => {}); const done = once(child, 'exit').then((a) => { if (a[0] !== 0 && a[0] !== 1) console.log('sbtest exit', a); return a; });
+const send = async (op, a) => { const n = a.length, buf = Buffer.allocUnsafe(1 + n * 8), f = new Float64Array(n); f.set(a); buf[0] = op.charCodeAt(0); Buffer.from(f.buffer).copy(buf, 1); if (!child.stdin.write(buf)) await Promise.race([new Promise((f) => child.stdin.once('drain', f)), done]); };
+const full = (sim, p) => { const b = p.length; p.length = b + F.size; F.flat(sim.S, p, b); extra(sim, p); };
+/* 单练一个动作：起点、速度、输入都照它的需要来 */
+function solo(m, r) {
+  const a = m.air, g = m.ground, spoil = (r / 48 | 0) % 3 === 2; let on = 0, began = 0, dir = 1; return { m, kind: (rnd) => (a && a.wall ? 3 : a && a.min >= 0.6 && rnd() < 0.8 ? 1 : 0), speed: (rnd, k) => (k === 3 ? 7 + rnd() * 4 : k === 1 ? 9 + rnd() * 9 : (g ? g.v || 4 : 6) + 1 + rnd() * 6),
+    input(sim, t, rnd, i) { const S = sim.S, o = S.mo.offers.find((q) => q.id === m.id); if (t % 240 === 0) dir = g && g.side ? g.side * S.dir : rnd() < 0.5 ? 1 : -1; const go = o && o.at - S.time < 0.03; if (S.mode === 'hike') return { walk: t % 480 === 0, move: { x: 0, z: -1 } };
+      if (a && a.wall) return { steer: Math.sin(t / 240 * 1.7) > 0 ? 1 : -1, push: 0, act: go ? (m.slot === 'Q' ? 1 : 2) : 0 }; if (on && spoil) return { steer: rnd() < 0.5 ? -1 : 1, brake: 0, flip: 1, spin: -1, jump: t % 60 < 30 };
+      return { steer: on ? 0 : g && (g.act === 'arc' || g.act === 'loop') && S.sp > (g.v || 5) + 1 && t % 720 > 300 ? dir : g && g.act === 'hop' && S.sp > 7 ? (Math.floor(t / 220) % 2 ? 1 : -1) : 0, push: g && (g.act === 'press' || g.act === 'spin' || g.act === 'slide') && S.sp > 9 ? 0 : 1, act: go ? (m.slot === 'Q' ? 1 : 2) : 0 }; },
+    event(e, tally) { const q = tally[m.id] ||= [0, 0, 0]; if (e.type === 'move' && e.id === m.id) { q[0]++; on = 1; return 'b'; } else if (on && e.type === 'moveDone') { q[1]++; on = 0; return 'd'; } else if (on && e.type === 'moveMiss') { q[2]++; on = 0; return e.why === 'crash' ? 'c' : 'm'; } } };
+}
+const RULE = process.env.MODE === 'rules' ? buildContent(T) : null, told = new Map(), gk = {}, idx = RULE && { act: (id) => RULE.activities.findIndex((a) => a.id === id), line: (id) => RULE.lines.findIndex((a) => a.id === id), grade: (e) => { const a = RULE.activities.find((q) => q.id === e.id); return a.kind === 'gates' || a.kind === 'trees' ? gradeOf(e.time, a.par) : scoreGrade(a, e); }, names: (s) => { if (!told.has(s)) { setLang('en'); told.set(s, [s, renamed(s)]); setLang('zh'); } return told.get(s); } };
+/* 玩一个活动或一条线：有门的照门滑，其余乱滑，看到提示就按 */
+function play(sim, r, rnd) {
+  const nA = RULE.activities.length, k = r % (nA + RULE.lines.length), a = RULE.activities[k], l = a ? null : RULE.lines[k - nA], pts = l ? l.cps : [...a.checkpoints, ...(a.finish ? [a.finish] : [])], s = (a || l).start, yaw = s.yaw ?? (() => { const f = T.fall(s.x, s.z); return Math.atan2(f.x, -f.z); })();
+  const game = new Game({ sim, terrain: T, activities: RULE.activities }), lines = new LineTracker(RULE.lines), styles = new Styles({ data: { styles: { free: 1 }, got: {}, moves: {}, task: {}, fav: {}, off: {}, style: 'free' }, sim: {} }), log = []; let pilot = null;
+  return { at: { x: s.x, z: s.z, heading: yaw, speed: 4 }, a, begin() { if (pts.length && a?.kind !== 'cliff' && a?.kind !== 'freestyle') { pilot = new Autopilot(sim, { speed: a?.kind === 'bigair' ? 16 : 13, radius: 10 }); pilot.setRoute(pts); } },
+    input(t, i) { const S = sim.S, act = S.mo.offers.length && (t / 160 | 0) % 3 < 2 ? (S.mo.offers[0].slot === 'Q' ? 1 : 2) : 0; if (pilot) { const o = t % 4 ? this.o : (this.o = { ...pilot.input() }); if ((r / 54 | 0) % 2 === 0 && a?.kind !== 'pipe') return o; return { ...o, act, jump: t % 900 > 860, ...(r % 9 === 5 && t % 1200 > 1100 ? { flip: 1, jump: t % 1200 < 1150 } : {}), ...(S.mode === 'air' && r % 2 ? { spin: (r >> 1) % 2 ? 1 : -1, grab: 1 + r % 5 } : {}) }; } return { ...i, act, walk: false, interact: false, push: 1, brake: 0, ...(S.mode === 'air' && r % 4 > 1 ? { spin: r % 8 > 3 ? 1 : -1, grab: 1 + r % 5 } : {}) }; },
+    async frame(t) { if (t === 3) { if (a) { const p = [idx.act(a.id), r % 6 === 5 ? 1 : 0, sim.S.p.x, sim.S.p.z]; game.start(a.id, p[1] ? { x: p[2], z: p[3] } : undefined); await send('B', p); } } const p = [], lv = []; game.update(1 / 60); const st = sim.state, d = lines.step(1 / 60, st, log, game.total, (type, e) => lv.push({ type, t: st.time, ...e })); if (d) lv.push({ type: 'lineDone', t: st.time, ...d }); const bowl = T.region(st.pos.x, st.pos.z).id === 'bowl'; styles.step(1 / 60, st, log, game.events, bowl ? 'bowl' : ''); const all = [...game.events, ...lv]; for (const e of all) { const k = e.type + (e.type === 'abort' ? ':' + e.why : e.type === 'result' ? ':' + e.kind : ''); gk[k] = (gk[k] || 0) + 1; } p.push(b01(bowl)); rules(all, p, idx); ruleState(game, lines, styles.run, p, idx); game.events.length = 0; log.length = 0; await send('G', p); return a && !game.run && t > 3; }, game, log };
+}
+const b01 = (v) => (v ? 1 : 0);
+const K = T.meta.kickers, pipe = T.meta.pipe && T.meta.pipe.grid; let covered = {}; const calls = {}, tally = {}; let arrived = 0, failed = 0; const evs = {};
+const LIST = process.env.RUNS ? process.env.RUNS.split(',').map(Number) : Array.from({ length: runs }, (_, k) => from + k), DRY = !!process.env.DRY; // DRY：只跑网页版，报每段做成没有，用来挑段
+for (const r of LIST) {
+  let q = (r * 7919 + 13) >>> 0; const rnd = () => { q = (Math.imul(q, 1664525) + 1013904223) >>> 0; return q / 4294967296; }, pickOf = (a) => a[Math.floor(rnd() * a.length)];
+  const sim = new Sim({ terrain: T, weather: r % 5 === 4 ? { windX: 5, windZ: -3, gust: 0.8, tempC: -12, freshSnow: 0.7 } : null, params: { stance: r % 4 === 3 ? 'goofy' : 'regular' } }); sim.setAssist(['casual', 'standard', 'real'][r % 3]); sim.setStyle(['free', 'carve', 'flat', 'park'][(r >> 1) % 4], true);
+  const MOVE = process.env.MODE === 'moves' ? solo(MOVES[r % 48], r) : null; if (MOVE) sim.setStyle(MOVE.m.style, true);
+  const kind = MOVE ? MOVE.kind(rnd) : r % 8; let at; if (kind === 1 || kind === 5) { const k = K[Math.floor(rnd() * K.length)]; at = { x: k.x - k.dx * 70, z: k.z - k.dz * 70, heading: Math.atan2(k.dx, -k.dz), speed: 14 }; } else if (kind === 3 && pipe) at = { x: pipe.x + pipe.dx * 30, z: pipe.z + pipe.dz * 30, heading: Math.atan2(pipe.dx, -pipe.dz) + 0.3, speed: 12 }; else at = { x: (rnd() - 0.5) * 5200, z: (rnd() - 0.5) * 5200, speed: 3 };
+  const PLAY = RULE ? play(sim, r, rnd) : null; if (PLAY) { at = PLAY.at; if (PLAY.a?.style) sim.setStyle(PLAY.a.style, true); }
+  sim.reset(at); sim.setMoves(MOVE ? { owned: [MOVE.m.id] } : r % 7 === 6 ? null : { owned: r % 3 ? all : starters, fav: r % 5 === 1 ? ['method', 'sp360'] : [], off: r % 5 === 2 ? ['tail', 'nose'] : [], scout: r % 6 === 0 }); sim.start(MOVE ? MOVE.speed(rnd, kind) : kind === 1 ? 14 : 5); if (MOVE && MOVE.m.air?.switch) { const S = sim.S; S.t = { x: -S.t.x, y: -S.t.y, z: -S.t.z }; S.dir = -1; sim._publish(); }
+  if (kind === 7) sim.S.v.x += 0.001; sim._publish();
+  let got = ''; const head = [r]; header(sim, head); full(sim, head); await send('R', head); sim.events.length = 0; if (PLAY) PLAY.begin(); let left = 1;
+  const call = async (n, ...a) => { sim.events.length = 0; const g = CALL[n](sim, ...a), p = [g[0], g[1], ...g.slice(2)]; sim._publish(); full(sim, p); events(sim.events, p, sim.S.time); if (PLAY) PLAY.log.push(...sim.events); sim.events.length = 0; calls[n] = (calls[n] || 0) + 1; await send('A', p); };
+  let pilot = null; if (process.env.MODE === 'pilot') { const o = { radius: 12, speed: r % 3 === 1 ? 14 : undefined, budget: 500 }, route = r % 4 === 3, S = sim.S, p = []; pilot = new Autopilot(sim, o); if (route) { let x = S.p.x, z = S.p.z; for (let k = 0; k < 12; k++) { const e = 4, gx = T.height(x + e, z) - T.height(x - e, z), gz = T.height(x, z + e) - T.height(x, z - e), l = Math.hypot(gx, gz) || 1; x -= gx / l * 30 + (rnd() - 0.5) * 12; z -= gz / l * 30; p.push({ x, z }); } pilot.setRoute(p); } else { const a = rnd() * 6.283, d = 300 + rnd() * 900; p.push({ x: Math.max(-2700, Math.min(2700, S.p.x + Math.sin(a) * d)), z: Math.max(-2700, Math.min(2700, S.p.z - Math.cos(a) * d)) }); pilot.setTarget(p[0].x, p[0].z); } await send('P', [o.radius, o.speed || 0, o.budget, route ? 1 : 0, p.length, ...p.flatMap((q) => [q.x, q.z])]); }
+  const wild = kind === 7 ? 1 : 0.25; let i = {}; for (let t = 0; t < secs * 240; t++) {
+    if (!MOVE && t % 240 === 239 && r % 3 === 1 && (!PLAY || (r / 54 | 0) % 2)) { const u = rnd(), S = sim.S; if (u < 0.15) await call('setStyle', pickOf(['free', 'carve', 'flat', 'park']), rnd() < 0.3); else if (u < 0.22) await call('crash', 'catch', 'edge', 900); else if (u < 0.3) { const y = T.height(S.p.x, S.p.z), q = [[0, 0], [25, -40], [40, -80]].map(([x, z], k) => ({ x: S.p.x + x, y: T.height(S.p.x + x, S.p.z + z) + 4 * k, z: S.p.z + z })); await call('boardLift', { id: 3, points: q, speed: 14 }, 0); } else if (u < 0.36) await call('exitLift', rnd() < 0.5); else if (u < 0.42) await call('toSafePoint', rnd() < 0.5 ? 1 : 0); else if (u < 0.5) await call('rewind', rnd() * 5); else if (u < 0.6 && !PLAY) await call('look', rnd() < 0.7 ? { x: S.p.x + 60, z: S.p.z - 40 } : null); }
+    if (t % 45 === 0) { const S = sim.S, tree = rnd(); i = { steer: tree < 0.35 ? 0 : tree < 0.6 ? (rnd() < 0.5 ? 1 : -1) : rnd() * 2 - 1, push: rnd() < 0.5 ? 1 : 0, crouch: rnd() < 0.2 ? rnd() : 0, brake: rnd() < 0.1 ? rnd() : 0, jump: rnd() < 0.3, spin: rnd() < 0.3 * wild + 0.1 ? rnd() * 2 - 1 : 0, flip: rnd() < 0.2 * wild ? rnd() * 2 - 1 : 0, grab: rnd() < 0.25 ? 1 + Math.floor(rnd() * 5) : 0, act: sim.S.mo.offers.length && rnd() < 0.7 ? pickOf([1, 2]) : 0, walk: rnd() < (S.mode === 'hike' ? 0.06 : 0.012), interact: rnd() < 0.05, analog: r % 2 === 1 };
+      if (S.mode === 'hike') { const a = rnd() * 6.283; i.move = { x: Math.sin(a), z: Math.cos(a) }; if (rnd() < 0.3) i.face = a; } if (rnd() < 0.2) i.lean = rnd() * 2 - 1; }
+    if (t % 45 === 20) i.act = 0; if (MOVE) i = MOVE.input(sim, t, rnd, i); if (PLAY) i = PLAY.input(t, i);
+    if (pilot) { if (t % 4 === 0) { i = { ...pilot.input() }; const q = pilot.planner; await send('Q', [i.steer, i.crouch, i.brake, i.push, i.interact ? 1 : 0, pilot.arrived ? 1 : 0, q.path ? q.path.length : 0, pilot.replans, q.time || 0]); if (pilot.arrived && sim.S.sp < 0.5) { arrived++; break; } if (pilot.failed) failed++; } }
+    sim._sub(1 / 240, i); covered[sim.S.mode] = (covered[sim.S.mode] || 0) + 1; sim._publish(); for (const e of sim.events) { evs[e.type] = (evs[e.type] || 0) + 1; if (MOVE) got += MOVE.event(e, tally, sim) || ''; }
+    if (DRY) { sim.events.length = 0; if (got.length > 1) break; continue; }
+    const p = []; input(i, p); full(sim, p); events(sim.events, p, sim.S.time); if (PLAY) PLAY.log.push(...sim.events); sim.events.length = 0; await send('S', p); if (t % 5 === 0) { const v = view(sim.state, sim.S); await send('V', [v.length, ...v]); } if (PLAY && t % 4 === 3) { sim.events.push(...PLAY.log); const over = await PLAY.frame(t); sim.events.length = 0; if (over && (left -= 1 / 60) < 0) break; } if (child.exitCode !== null) break;
+  }
+  if (DRY && got.length > 1) console.log('got', r, MOVES[r % 48].id, got);
+}
+child.stdin.end(); await done; console.log('modes', JSON.stringify(covered)); console.log('events', JSON.stringify(evs)); if (Object.keys(calls).length) console.log('calls', JSON.stringify(calls)); if (process.env.MODE === 'pilot') console.log('到了', arrived, '没路可走（次）', failed); if (RULE) console.log('规则事件', JSON.stringify(gk)); if (process.env.MODE === 'moves') console.log('moves 按下/做成/没成', JSON.stringify(tally)); if (process.env.MISSING) console.log('never in the web state:', [...missing.keys()].join(' '));
+process.exitCode = child.exitCode;

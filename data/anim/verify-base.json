@@ -1,0 +1,870 @@
+{
+ "format": 1,
+ "web": "49f31a4d3ad850e07b9b40d54b913ec8ac55c863",
+ "what": "基础姿势的还原误差",
+ "note": "blend_cm 是两档正中间混合出来的关节位置离游戏多远，平均和最大，厘米，IK 修正之前",
+ "clips": {
+  "turns_free": {
+   "bone_mm": 0.0226,
+   "at": "ring3L@37",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0245,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "idle_flat": {
+   "bone_mm": 0.0223,
+   "at": "toeL@449",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0242,
+   "board_mm": 0.0033,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "flail": {
+   "bone_mm": 0.0212,
+   "at": "middle3R@156",
+   "rot_deg": 0,
+   "handWorld_mm": 0.023,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "pump_loop": {
+   "bone_mm": 0.0197,
+   "at": "ring3L@40",
+   "rot_deg": 0,
+   "handWorld_mm": 0.028,
+   "board_mm": 0.0049,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "walk_loop": {
+   "bone_mm": 0.0209,
+   "at": "thumb3R@25",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0186,
+   "board_mm": 0.0079,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "fall_tree": {
+   "bone_mm": 0.0212,
+   "at": "toeL@27",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0278,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "brake_free": {
+   "bone_mm": 0.0228,
+   "at": "ring3L@5",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0224,
+   "board_mm": 0.0047,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "turns_park": {
+   "bone_mm": 0.0212,
+   "at": "footR@122",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0298,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "jump": {
+   "bone_mm": 0.0184,
+   "at": "index3L@132",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0208,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "finish": {
+   "bone_mm": 0.0211,
+   "at": "middle2R@235",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0277,
+   "board_mm": 0.0049,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "jog_loop": {
+   "bone_mm": 0.0208,
+   "at": "middle3L@4",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0192,
+   "board_mm": 0.0076,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "fall_land": {
+   "bone_mm": 0.0212,
+   "at": "footL@117",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0291,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "idle_free": {
+   "bone_mm": 0.0226,
+   "at": "toeL@879",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0242,
+   "board_mm": 0.0038,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "brake_park": {
+   "bone_mm": 0.0236,
+   "at": "ring2L@16",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0224,
+   "board_mm": 0.0049,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "grab_indy": {
+   "bone_mm": 0.0209,
+   "at": "pinky3L@108",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0228,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "strap_off": {
+   "bone_mm": 0.022,
+   "at": "middle2L@9",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0166,
+   "board_mm": 0.0081,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "lift_sit": {
+   "bone_mm": 0.0205,
+   "at": "footR@165",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0168,
+   "board_mm": 0.0082,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "fall_slow": {
+   "bone_mm": 0.0243,
+   "at": "ring2L@132",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0247,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "turns_carve": {
+   "bone_mm": 0.02,
+   "at": "ring3L@150",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0235,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "idle_park": {
+   "bone_mm": 0.0245,
+   "at": "toeL@239",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0233,
+   "board_mm": 0.002,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "grab_melon": {
+   "bone_mm": 0.0209,
+   "at": "ring2R@131",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0213,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "strap_on": {
+   "bone_mm": 0.0244,
+   "at": "footR@134",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0177,
+   "board_mm": 0.0077,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "lift_ride": {
+   "bone_mm": 0.0226,
+   "at": "footR@2",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0177,
+   "board_mm": 0.0083,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "fall_powder": {
+   "bone_mm": 0.0219,
+   "at": "middle3R@268",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0279,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "brake_carve": {
+   "bone_mm": 0.0191,
+   "at": "toeL@5",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0227,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "straight": {
+   "bone_mm": 0.0228,
+   "at": "ring3L@1",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0217,
+   "board_mm": 0.0038,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "grab_nose": {
+   "bone_mm": 0.0189,
+   "at": "footR@59",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0214,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "strap_on_run": {
+   "bone_mm": 0.021,
+   "at": "toeR@62",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0167,
+   "board_mm": 0.0079,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "fall_toe": {
+   "bone_mm": 0.0216,
+   "at": "pinky3L@207",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0298,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "idle_carve": {
+   "bone_mm": 0.023,
+   "at": "footR@1318",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0244,
+   "board_mm": 0.0046,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "tuck": {
+   "bone_mm": 0.02,
+   "at": "toeL@220",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0222,
+   "board_mm": 0.0045,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "grab_stale": {
+   "bone_mm": 0.0215,
+   "at": "ring3L@108",
+   "rot_deg": 0,
+   "handWorld_mm": 0.021,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "walk_idle": {
+   "bone_mm": 0.0167,
+   "at": "toeL@0",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0061,
+   "board_mm": 0.0062,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "fall_heel": {
+   "bone_mm": 0.0215,
+   "at": "ring3R@204",
+   "rot_deg": 0,
+   "handWorld_mm": 0.03,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "turns_flat": {
+   "bone_mm": 0.0197,
+   "at": "ring3L@39",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0218,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "dive": {
+   "bone_mm": 0.0192,
+   "at": "pinky2R@277",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0192,
+   "board_mm": 0.0045,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "grab_tail": {
+   "bone_mm": 0.0194,
+   "at": "pinky2R@67",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0215,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "walk_start": {
+   "bone_mm": 0.0214,
+   "at": "toeL@40",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0182,
+   "board_mm": 0.0083,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "fall_over": {
+   "bone_mm": 0.0243,
+   "at": "toeL@177",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0259,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "brake_flat": {
+   "bone_mm": 0.0208,
+   "at": "middle3R@65",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0216,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "to_switch": {
+   "bone_mm": 0.0246,
+   "at": "footR@178",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0253,
+   "board_mm": 0.0045,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "push_loop": {
+   "bone_mm": 0.0208,
+   "at": "footL@26",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0189,
+   "board_mm": 0.0038,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "walk_stop": {
+   "bone_mm": 0.0226,
+   "at": "ring3L@58",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0161,
+   "board_mm": 0.0083,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "fall_side": {
+   "bone_mm": 0.0199,
+   "at": "footR@70",
+   "rot_deg": 0,
+   "handWorld_mm": 0.029,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  }
+ },
+ "poses": {
+  "free": {
+   "keyPose_mm": 0.022,
+   "worstAt": [
+    "15.5 m/s -58° 14.3 cm",
+    "8 m/s -58° 11.6 cm",
+    "8 m/s 58° 5.4 cm",
+    "8 m/s 54.4° 4.4 cm"
+   ],
+   "blend_cm": {
+    "hips": {
+     "mean": 0.71,
+     "max": 1.61
+    },
+    "chest": {
+     "mean": 1.07,
+     "max": 4.65
+    },
+    "head": {
+     "mean": 1.71,
+     "max": 11.44
+    },
+    "handL": {
+     "mean": 1.83,
+     "max": 7.41
+    },
+    "handR": {
+     "mean": 2.18,
+     "max": 14.31
+    },
+    "shinL": {
+     "mean": 0.44,
+     "max": 1.85
+    },
+    "shinR": {
+     "mean": 0.58,
+     "max": 2.48
+    },
+    "footL": {
+     "mean": 0.04,
+     "max": 0.18
+    },
+    "footR": {
+     "mean": 0.07,
+     "max": 0.32
+    }
+   }
+  },
+  "carve": {
+   "keyPose_mm": 0.0209,
+   "worstAt": [
+    "15.5 m/s -58° 14.1 cm",
+    "8 m/s -58° 13.7 cm",
+    "8 m/s -48.75° 9.8 cm",
+    "15.5 m/s -48.75° 5.3 cm"
+   ],
+   "blend_cm": {
+    "hips": {
+     "mean": 0.75,
+     "max": 2.04
+    },
+    "chest": {
+     "mean": 1.09,
+     "max": 5.15
+    },
+    "head": {
+     "mean": 1.75,
+     "max": 12.42
+    },
+    "handL": {
+     "mean": 1.62,
+     "max": 8.5
+    },
+    "handR": {
+     "mean": 2.35,
+     "max": 14.06
+    },
+    "shinL": {
+     "mean": 0.39,
+     "max": 1.23
+    },
+    "shinR": {
+     "mean": 0.74,
+     "max": 2.59
+    },
+    "footL": {
+     "mean": 0.05,
+     "max": 0.28
+    },
+    "footR": {
+     "mean": 0.07,
+     "max": 0.27
+    }
+   }
+  },
+  "flat": {
+   "keyPose_mm": 0.0225,
+   "worstAt": [
+    "15.5 m/s -58° 12.4 cm",
+    "8 m/s -33.75° 9.3 cm",
+    "8 m/s -58° 9.1 cm",
+    "15.5 m/s 58° 6.8 cm"
+   ],
+   "blend_cm": {
+    "hips": {
+     "mean": 0.68,
+     "max": 1.27
+    },
+    "chest": {
+     "mean": 1.11,
+     "max": 4.08
+    },
+    "head": {
+     "mean": 1.83,
+     "max": 9.75
+    },
+    "handL": {
+     "mean": 1.32,
+     "max": 4
+    },
+    "handR": {
+     "mean": 2.01,
+     "max": 12.39
+    },
+    "shinL": {
+     "mean": 0.42,
+     "max": 1.42
+    },
+    "shinR": {
+     "mean": 0.41,
+     "max": 1.35
+    },
+    "footL": {
+     "mean": 0.04,
+     "max": 0.08
+    },
+    "footR": {
+     "mean": 0.06,
+     "max": 0.26
+    }
+   }
+  },
+  "park": {
+   "keyPose_mm": 0.0226,
+   "worstAt": [
+    "15.5 m/s -58° 24.6 cm",
+    "8 m/s -58° 17.6 cm",
+    "15.5 m/s 58° 13.6 cm",
+    "8 m/s 58° 12.1 cm"
+   ],
+   "blend_cm": {
+    "hips": {
+     "mean": 0.83,
+     "max": 1.84
+    },
+    "chest": {
+     "mean": 1.14,
+     "max": 4.29
+    },
+    "head": {
+     "mean": 1.72,
+     "max": 10.52
+    },
+    "handL": {
+     "mean": 1.68,
+     "max": 7.59
+    },
+    "handR": {
+     "mean": 3.12,
+     "max": 24.61
+    },
+    "shinL": {
+     "mean": 0.48,
+     "max": 1.07
+    },
+    "shinR": {
+     "mean": 0.56,
+     "max": 1.76
+    },
+    "footL": {
+     "mean": 0.04,
+     "max": 0.12
+    },
+    "footR": {
+     "mean": 0.08,
+     "max": 0.34
+    }
+   }
+  },
+  "free.switch": {
+   "keyPose_mm": 0.0215,
+   "worstAt": [
+    "8 m/s 48.75° 17.0 cm",
+    "15.5 m/s -58° 14.9 cm",
+    "8 m/s -58° 11.6 cm",
+    "8 m/s 54.4° 11.3 cm"
+   ],
+   "blend_cm": {
+    "hips": {
+     "mean": 0.7,
+     "max": 1.39
+    },
+    "chest": {
+     "mean": 1.12,
+     "max": 3.39
+    },
+    "head": {
+     "mean": 1.71,
+     "max": 6.74
+    },
+    "handL": {
+     "mean": 1.65,
+     "max": 4.64
+    },
+    "handR": {
+     "mean": 3.92,
+     "max": 16.95
+    },
+    "shinL": {
+     "mean": 0.52,
+     "max": 2.56
+    },
+    "shinR": {
+     "mean": 0.48,
+     "max": 1.88
+    },
+    "footL": {
+     "mean": 0.06,
+     "max": 0.31
+    },
+    "footR": {
+     "mean": 0.04,
+     "max": 0.14
+    }
+   }
+  },
+  "carve.switch": {
+   "keyPose_mm": 0.0236,
+   "worstAt": [
+    "15.5 m/s -58° 12.0 cm",
+    "8 m/s -58° 9.8 cm",
+    "8 m/s 48.75° 9.4 cm",
+    "8 m/s 58° 9.2 cm"
+   ],
+   "blend_cm": {
+    "hips": {
+     "mean": 0.73,
+     "max": 1.42
+    },
+    "chest": {
+     "mean": 1.2,
+     "max": 4.13
+    },
+    "head": {
+     "mean": 1.86,
+     "max": 8.17
+    },
+    "handL": {
+     "mean": 2.11,
+     "max": 8.29
+    },
+    "handR": {
+     "mean": 2.47,
+     "max": 11.99
+    },
+    "shinL": {
+     "mean": 0.52,
+     "max": 1.79
+    },
+    "shinR": {
+     "mean": 0.76,
+     "max": 9.22
+    },
+    "footL": {
+     "mean": 0.08,
+     "max": 0.37
+    },
+    "footR": {
+     "mean": 0.09,
+     "max": 1.21
+    }
+   }
+  },
+  "flat.switch": {
+   "keyPose_mm": 0.0241,
+   "worstAt": [
+    "15.5 m/s 58° 35.4 cm",
+    "8 m/s 58° 27.1 cm",
+    "15.5 m/s -58° 14.8 cm",
+    "8 m/s -58° 10.5 cm"
+   ],
+   "blend_cm": {
+    "hips": {
+     "mean": 0.67,
+     "max": 1.27
+    },
+    "chest": {
+     "mean": 1.17,
+     "max": 4.21
+    },
+    "head": {
+     "mean": 1.92,
+     "max": 8.72
+    },
+    "handL": {
+     "mean": 1.32,
+     "max": 5.35
+    },
+    "handR": {
+     "mean": 3.5,
+     "max": 35.4
+    },
+    "shinL": {
+     "mean": 0.42,
+     "max": 1.03
+    },
+    "shinR": {
+     "mean": 0.44,
+     "max": 1.63
+    },
+    "footL": {
+     "mean": 0.06,
+     "max": 0.25
+    },
+    "footR": {
+     "mean": 0.04,
+     "max": 0.12
+    }
+   }
+  },
+  "park.switch": {
+   "keyPose_mm": 0.0213,
+   "worstAt": [
+    "15.5 m/s 58° 27.3 cm",
+    "8 m/s 58° 22.6 cm",
+    "15.5 m/s -58° 11.0 cm",
+    "8 m/s -58° 8.0 cm"
+   ],
+   "blend_cm": {
+    "hips": {
+     "mean": 0.81,
+     "max": 1.7
+    },
+    "chest": {
+     "mean": 1.08,
+     "max": 2.47
+    },
+    "head": {
+     "mean": 1.52,
+     "max": 4.45
+    },
+    "handL": {
+     "mean": 1.37,
+     "max": 3.12
+    },
+    "handR": {
+     "mean": 3.28,
+     "max": 27.25
+    },
+    "shinL": {
+     "mean": 0.54,
+     "max": 1.5
+    },
+    "shinR": {
+     "mean": 0.48,
+     "max": 1.05
+    },
+    "footL": {
+     "mean": 0.07,
+     "max": 0.32
+    },
+    "footR": {
+     "mean": 0.04,
+     "max": 0.12
+    }
+   }
+  }
+ }
+}

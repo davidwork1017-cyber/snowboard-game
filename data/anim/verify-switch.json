@@ -1,0 +1,6172 @@
+{
+ "format": 1,
+ "web": "49f31a4d3ad850e07b9b40d54b913ec8ac55c863",
+ "what": "倒滑动作：正滑数据镜像加手脚 IK 推出来的姿势，和游戏的倒滑差多少",
+ "note": "mean/max 是关节位置差，厘米；mirrorOnly 是只镜像、不解 IK；只算动作层权重 ≥ 0.9 的帧",
+ "moves": {
+  "indy": {
+   "switch.normal": {
+    "from": "normal",
+    "frames": 115,
+    "躯干": {
+     "mean_cm": 0.09,
+     "max_cm": 1.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "手": {
+     "mean_cm": 1.81,
+     "max_cm": 12.88,
+     "frame": 32,
+     "mirrorOnly_max_cm": 12.88
+    },
+    "肘": {
+     "mean_cm": 2.46,
+     "max_cm": 27.49,
+     "frame": 20,
+     "mirrorOnly_max_cm": 27.49
+    },
+    "膝": {
+     "mean_cm": 0.52,
+     "max_cm": 0.88,
+     "frame": 39,
+     "mirrorOnly_max_cm": 3.99
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 39,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 15.2
+   },
+   "switch.perfect": {
+    "from": "perfect",
+    "frames": 115,
+    "躯干": {
+     "mean_cm": 0.08,
+     "max_cm": 1.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "手": {
+     "mean_cm": 1.82,
+     "max_cm": 13.12,
+     "frame": 32,
+     "mirrorOnly_max_cm": 13.12
+    },
+    "肘": {
+     "mean_cm": 2.45,
+     "max_cm": 27.49,
+     "frame": 20,
+     "mirrorOnly_max_cm": 27.49
+    },
+    "膝": {
+     "mean_cm": 0.51,
+     "max_cm": 0.87,
+     "frame": 39,
+     "mirrorOnly_max_cm": 3.99
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 60,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 15.1
+   }
+  },
+  "melon": {
+   "switch.normal": {
+    "from": "normal",
+    "frames": 115,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "手": {
+     "mean_cm": 2.23,
+     "max_cm": 16.49,
+     "frame": 31,
+     "mirrorOnly_max_cm": 16.49
+    },
+    "肘": {
+     "mean_cm": 3.05,
+     "max_cm": 27.49,
+     "frame": 20,
+     "mirrorOnly_max_cm": 27.49
+    },
+    "膝": {
+     "mean_cm": 0.54,
+     "max_cm": 0.86,
+     "frame": 38,
+     "mirrorOnly_max_cm": 3.99
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 92,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 36
+   },
+   "switch.perfect": {
+    "from": "perfect",
+    "frames": 115,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "手": {
+     "mean_cm": 2.18,
+     "max_cm": 16.93,
+     "frame": 32,
+     "mirrorOnly_max_cm": 16.93
+    },
+    "肘": {
+     "mean_cm": 3.01,
+     "max_cm": 27.49,
+     "frame": 20,
+     "mirrorOnly_max_cm": 27.49
+    },
+    "膝": {
+     "mean_cm": 0.56,
+     "max_cm": 0.85,
+     "frame": 39,
+     "mirrorOnly_max_cm": 3.99
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 92,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 68.2
+   }
+  },
+  "sp180": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 106,
+    "躯干": {
+     "mean_cm": 0.07,
+     "max_cm": 1.87,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.87
+    },
+    "手": {
+     "mean_cm": 1.55,
+     "max_cm": 7.19,
+     "frame": 31,
+     "mirrorOnly_max_cm": 7.19
+    },
+    "肘": {
+     "mean_cm": 2.21,
+     "max_cm": 5.47,
+     "frame": 31,
+     "mirrorOnly_max_cm": 5.47
+    },
+    "膝": {
+     "mean_cm": 0.67,
+     "max_cm": 0.88,
+     "frame": 14,
+     "mirrorOnly_max_cm": 3.96
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 55,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 106,
+    "躯干": {
+     "mean_cm": 0.07,
+     "max_cm": 1.87,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.87
+    },
+    "手": {
+     "mean_cm": 1.58,
+     "max_cm": 7.2,
+     "frame": 31,
+     "mirrorOnly_max_cm": 7.2
+    },
+    "肘": {
+     "mean_cm": 1.99,
+     "max_cm": 5.58,
+     "frame": 31,
+     "mirrorOnly_max_cm": 5.58
+    },
+    "膝": {
+     "mean_cm": 0.65,
+     "max_cm": 0.88,
+     "frame": 14,
+     "mirrorOnly_max_cm": 3.96
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 16,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 106,
+    "躯干": {
+     "mean_cm": 0.07,
+     "max_cm": 1.8,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.8
+    },
+    "手": {
+     "mean_cm": 1.52,
+     "max_cm": 6.51,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.51
+    },
+    "肘": {
+     "mean_cm": 1.81,
+     "max_cm": 8.99,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.99
+    },
+    "膝": {
+     "mean_cm": 0.64,
+     "max_cm": 0.79,
+     "frame": 43,
+     "mirrorOnly_max_cm": 3.85
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 16,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 106,
+    "躯干": {
+     "mean_cm": 0.07,
+     "max_cm": 1.8,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.8
+    },
+    "手": {
+     "mean_cm": 1.57,
+     "max_cm": 6.51,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.51
+    },
+    "肘": {
+     "mean_cm": 1.83,
+     "max_cm": 8.99,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.99
+    },
+    "膝": {
+     "mean_cm": 0.63,
+     "max_cm": 0.77,
+     "frame": 81,
+     "mirrorOnly_max_cm": 3.85
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 16,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "sp360": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.87,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.87
+    },
+    "手": {
+     "mean_cm": 1.34,
+     "max_cm": 7.05,
+     "frame": 31,
+     "mirrorOnly_max_cm": 7.05
+    },
+    "肘": {
+     "mean_cm": 1.81,
+     "max_cm": 5.58,
+     "frame": 32,
+     "mirrorOnly_max_cm": 5.58
+    },
+    "膝": {
+     "mean_cm": 0.61,
+     "max_cm": 0.95,
+     "frame": 14,
+     "mirrorOnly_max_cm": 4.06
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 23,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.87,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.87
+    },
+    "手": {
+     "mean_cm": 1.37,
+     "max_cm": 7.12,
+     "frame": 31,
+     "mirrorOnly_max_cm": 7.12
+    },
+    "肘": {
+     "mean_cm": 1.89,
+     "max_cm": 5.52,
+     "frame": 31,
+     "mirrorOnly_max_cm": 5.52
+    },
+    "膝": {
+     "mean_cm": 0.61,
+     "max_cm": 0.95,
+     "frame": 14,
+     "mirrorOnly_max_cm": 4.06
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 23,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.79,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.79
+    },
+    "手": {
+     "mean_cm": 1.41,
+     "max_cm": 6.48,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.48
+    },
+    "肘": {
+     "mean_cm": 1.99,
+     "max_cm": 9,
+     "frame": 20,
+     "mirrorOnly_max_cm": 9
+    },
+    "膝": {
+     "mean_cm": 0.56,
+     "max_cm": 0.84,
+     "frame": 39,
+     "mirrorOnly_max_cm": 3.93
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 55,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.79,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.79
+    },
+    "手": {
+     "mean_cm": 1.4,
+     "max_cm": 6.48,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.48
+    },
+    "肘": {
+     "mean_cm": 2,
+     "max_cm": 9,
+     "frame": 20,
+     "mirrorOnly_max_cm": 9
+    },
+    "膝": {
+     "mean_cm": 0.57,
+     "max_cm": 0.82,
+     "frame": 39,
+     "mirrorOnly_max_cm": 3.93
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 37,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "nose": {
+   "switch.normal": {
+    "from": "normal",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.18,
+     "max_cm": 1.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "手": {
+     "mean_cm": 2.74,
+     "max_cm": 16.49,
+     "frame": 86,
+     "mirrorOnly_max_cm": 16.49
+    },
+    "肘": {
+     "mean_cm": 4.41,
+     "max_cm": 29.35,
+     "frame": 84,
+     "mirrorOnly_max_cm": 29.35
+    },
+    "膝": {
+     "mean_cm": 0.63,
+     "max_cm": 0.85,
+     "frame": 39,
+     "mirrorOnly_max_cm": 4
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 23,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 18.1
+   },
+   "switch.perfect": {
+    "from": "perfect",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.19,
+     "max_cm": 1.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "手": {
+     "mean_cm": 2.26,
+     "max_cm": 16.78,
+     "frame": 32,
+     "mirrorOnly_max_cm": 16.78
+    },
+    "肘": {
+     "mean_cm": 3.34,
+     "max_cm": 27.51,
+     "frame": 20,
+     "mirrorOnly_max_cm": 27.51
+    },
+    "膝": {
+     "mean_cm": 0.63,
+     "max_cm": 0.84,
+     "frame": 39,
+     "mirrorOnly_max_cm": 4
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 97,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 35.2
+   }
+  },
+  "tail": {
+   "switch.normal": {
+    "from": "normal",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.19,
+     "max_cm": 1.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "手": {
+     "mean_cm": 2.06,
+     "max_cm": 14.27,
+     "frame": 32,
+     "mirrorOnly_max_cm": 14.27
+    },
+    "肘": {
+     "mean_cm": 2.75,
+     "max_cm": 27.51,
+     "frame": 20,
+     "mirrorOnly_max_cm": 27.51
+    },
+    "膝": {
+     "mean_cm": 0.65,
+     "max_cm": 0.93,
+     "frame": 41,
+     "mirrorOnly_max_cm": 4
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 23,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 8.2
+   },
+   "switch.perfect": {
+    "from": "perfect",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.2,
+     "max_cm": 1.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "手": {
+     "mean_cm": 2.08,
+     "max_cm": 14.83,
+     "frame": 32,
+     "mirrorOnly_max_cm": 14.83
+    },
+    "肘": {
+     "mean_cm": 2.68,
+     "max_cm": 27.51,
+     "frame": 20,
+     "mirrorOnly_max_cm": 27.51
+    },
+    "膝": {
+     "mean_cm": 0.64,
+     "max_cm": 0.91,
+     "frame": 42,
+     "mirrorOnly_max_cm": 4
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 76,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 8.8
+   }
+  },
+  "method": {
+   "switch.normal": {
+    "from": "normal",
+    "frames": 124,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "手": {
+     "mean_cm": 2.21,
+     "max_cm": 16.45,
+     "frame": 31,
+     "mirrorOnly_max_cm": 16.45
+    },
+    "肘": {
+     "mean_cm": 2.99,
+     "max_cm": 27.43,
+     "frame": 20,
+     "mirrorOnly_max_cm": 27.43
+    },
+    "膝": {
+     "mean_cm": 0.64,
+     "max_cm": 1.48,
+     "frame": 64,
+     "mirrorOnly_max_cm": 3.99
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 73,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 54.3
+   },
+   "switch.perfect": {
+    "from": "perfect",
+    "frames": 124,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "手": {
+     "mean_cm": 2.12,
+     "max_cm": 16.8,
+     "frame": 31,
+     "mirrorOnly_max_cm": 16.8
+    },
+    "肘": {
+     "mean_cm": 2.71,
+     "max_cm": 27.43,
+     "frame": 20,
+     "mirrorOnly_max_cm": 27.43
+    },
+    "膝": {
+     "mean_cm": 0.61,
+     "max_cm": 1.23,
+     "frame": 64,
+     "mirrorOnly_max_cm": 3.99
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 40,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 45.7
+   }
+  },
+  "sw360": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.79,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.79
+    },
+    "手": {
+     "mean_cm": 1.19,
+     "max_cm": 7.28,
+     "frame": 34,
+     "mirrorOnly_max_cm": 7.28
+    },
+    "肘": {
+     "mean_cm": 1.68,
+     "max_cm": 9,
+     "frame": 20,
+     "mirrorOnly_max_cm": 9
+    },
+    "膝": {
+     "mean_cm": 0.67,
+     "max_cm": 0.79,
+     "frame": 14,
+     "mirrorOnly_max_cm": 3.93
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 85,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.79,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.79
+    },
+    "手": {
+     "mean_cm": 1.19,
+     "max_cm": 6.48,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.48
+    },
+    "肘": {
+     "mean_cm": 1.59,
+     "max_cm": 9,
+     "frame": 20,
+     "mirrorOnly_max_cm": 9
+    },
+    "膝": {
+     "mean_cm": 0.66,
+     "max_cm": 0.79,
+     "frame": 14,
+     "mirrorOnly_max_cm": 3.93
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 15,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.87,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.87
+    },
+    "手": {
+     "mean_cm": 1.09,
+     "max_cm": 7.02,
+     "frame": 31,
+     "mirrorOnly_max_cm": 7.02
+    },
+    "肘": {
+     "mean_cm": 1.36,
+     "max_cm": 5.58,
+     "frame": 32,
+     "mirrorOnly_max_cm": 5.58
+    },
+    "膝": {
+     "mean_cm": 0.7,
+     "max_cm": 1,
+     "frame": 14,
+     "mirrorOnly_max_cm": 4.06
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 86,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.87,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.87
+    },
+    "手": {
+     "mean_cm": 1.1,
+     "max_cm": 7.09,
+     "frame": 31,
+     "mirrorOnly_max_cm": 7.09
+    },
+    "肘": {
+     "mean_cm": 1.18,
+     "max_cm": 5.46,
+     "frame": 31,
+     "mirrorOnly_max_cm": 5.46
+    },
+    "膝": {
+     "mean_cm": 0.68,
+     "max_cm": 1,
+     "frame": 14,
+     "mirrorOnly_max_cm": 4.06
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 36,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "sp540": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 133,
+    "躯干": {
+     "mean_cm": 0.08,
+     "max_cm": 1.87,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.87
+    },
+    "手": {
+     "mean_cm": 1.18,
+     "max_cm": 7.19,
+     "frame": 31,
+     "mirrorOnly_max_cm": 7.19
+    },
+    "肘": {
+     "mean_cm": 1.16,
+     "max_cm": 5.53,
+     "frame": 31,
+     "mirrorOnly_max_cm": 5.53
+    },
+    "膝": {
+     "mean_cm": 0.46,
+     "max_cm": 0.93,
+     "frame": 14,
+     "mirrorOnly_max_cm": 4.03
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 81,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 13.8
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 133,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.87,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.87
+    },
+    "手": {
+     "mean_cm": 1.18,
+     "max_cm": 7.23,
+     "frame": 31,
+     "mirrorOnly_max_cm": 7.23
+    },
+    "肘": {
+     "mean_cm": 1.07,
+     "max_cm": 5.59,
+     "frame": 31,
+     "mirrorOnly_max_cm": 5.59
+    },
+    "膝": {
+     "mean_cm": 0.45,
+     "max_cm": 0.93,
+     "frame": 14,
+     "mirrorOnly_max_cm": 4.03
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 65,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 14.1
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 133,
+    "躯干": {
+     "mean_cm": 0.1,
+     "max_cm": 1.79,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.79
+    },
+    "手": {
+     "mean_cm": 1.24,
+     "max_cm": 6.5,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.5
+    },
+    "肘": {
+     "mean_cm": 1.7,
+     "max_cm": 9,
+     "frame": 20,
+     "mirrorOnly_max_cm": 9
+    },
+    "膝": {
+     "mean_cm": 0.47,
+     "max_cm": 0.86,
+     "frame": 40,
+     "mirrorOnly_max_cm": 3.92
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 17,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 15
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 133,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.79,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.79
+    },
+    "手": {
+     "mean_cm": 1.22,
+     "max_cm": 7.09,
+     "frame": 34,
+     "mirrorOnly_max_cm": 7.09
+    },
+    "肘": {
+     "mean_cm": 1.55,
+     "max_cm": 9,
+     "frame": 20,
+     "mirrorOnly_max_cm": 9
+    },
+    "膝": {
+     "mean_cm": 0.44,
+     "max_cm": 0.85,
+     "frame": 40,
+     "mirrorOnly_max_cm": 3.9
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 98,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 22.8
+   }
+  },
+  "stretch": {
+   "switch.normal": {
+    "from": "normal",
+    "frames": 136,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "手": {
+     "mean_cm": 1.74,
+     "max_cm": 16.29,
+     "frame": 31,
+     "mirrorOnly_max_cm": 16.29
+    },
+    "肘": {
+     "mean_cm": 2.25,
+     "max_cm": 27.3,
+     "frame": 20,
+     "mirrorOnly_max_cm": 27.3
+    },
+    "膝": {
+     "mean_cm": 0.58,
+     "max_cm": 0.81,
+     "frame": 14,
+     "mirrorOnly_max_cm": 3.97
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 36,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.perfect": {
+    "from": "perfect",
+    "frames": 136,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "手": {
+     "mean_cm": 1.78,
+     "max_cm": 16.77,
+     "frame": 32,
+     "mirrorOnly_max_cm": 16.77
+    },
+    "肘": {
+     "mean_cm": 2.16,
+     "max_cm": 27.3,
+     "frame": 20,
+     "mirrorOnly_max_cm": 27.3
+    },
+    "膝": {
+     "mean_cm": 0.55,
+     "max_cm": 0.81,
+     "frame": 14,
+     "mirrorOnly_max_cm": 3.97
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 54,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "slow360": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.87,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.87
+    },
+    "手": {
+     "mean_cm": 0.98,
+     "max_cm": 7.03,
+     "frame": 31,
+     "mirrorOnly_max_cm": 7.03
+    },
+    "肘": {
+     "mean_cm": 1.32,
+     "max_cm": 5.87,
+     "frame": 32,
+     "mirrorOnly_max_cm": 5.87
+    },
+    "膝": {
+     "mean_cm": 0.64,
+     "max_cm": 0.93,
+     "frame": 47,
+     "mirrorOnly_max_cm": 4.02
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 50,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 16.2
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.87,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.87
+    },
+    "手": {
+     "mean_cm": 1.01,
+     "max_cm": 7.17,
+     "frame": 31,
+     "mirrorOnly_max_cm": 7.17
+    },
+    "肘": {
+     "mean_cm": 1.2,
+     "max_cm": 5.52,
+     "frame": 32,
+     "mirrorOnly_max_cm": 5.52
+    },
+    "膝": {
+     "mean_cm": 0.65,
+     "max_cm": 0.92,
+     "frame": 47,
+     "mirrorOnly_max_cm": 4.02
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 30,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 18.4
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.8,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.8
+    },
+    "手": {
+     "mean_cm": 1.06,
+     "max_cm": 6.5,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.5
+    },
+    "肘": {
+     "mean_cm": 1.49,
+     "max_cm": 8.99,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.99
+    },
+    "膝": {
+     "mean_cm": 0.68,
+     "max_cm": 1.02,
+     "frame": 52,
+     "mirrorOnly_max_cm": 3.89
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 85,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 17.2
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.8,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.8
+    },
+    "手": {
+     "mean_cm": 1.3,
+     "max_cm": 7.94,
+     "frame": 100,
+     "mirrorOnly_max_cm": 7.94
+    },
+    "肘": {
+     "mean_cm": 1.52,
+     "max_cm": 8.99,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.99
+    },
+    "膝": {
+     "mean_cm": 0.68,
+     "max_cm": 1,
+     "frame": 52,
+     "mirrorOnly_max_cm": 3.89
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 91,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 21
+   }
+  },
+  "treesweep": {
+   "switch.normal": {
+    "from": "normal",
+    "frames": 112,
+    "躯干": {
+     "mean_cm": 0.14,
+     "max_cm": 1.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "手": {
+     "mean_cm": 1.89,
+     "max_cm": 13.06,
+     "frame": 32,
+     "mirrorOnly_max_cm": 13.06
+    },
+    "肘": {
+     "mean_cm": 2.76,
+     "max_cm": 27.4,
+     "frame": 20,
+     "mirrorOnly_max_cm": 27.4
+    },
+    "膝": {
+     "mean_cm": 0.45,
+     "max_cm": 0.88,
+     "frame": 36,
+     "mirrorOnly_max_cm": 3.96
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 95,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 14.4
+   },
+   "switch.perfect": {
+    "from": "perfect",
+    "frames": 112,
+    "躯干": {
+     "mean_cm": 0.11,
+     "max_cm": 1.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "手": {
+     "mean_cm": 1.91,
+     "max_cm": 13.35,
+     "frame": 32,
+     "mirrorOnly_max_cm": 13.35
+    },
+    "肘": {
+     "mean_cm": 2.72,
+     "max_cm": 27.4,
+     "frame": 20,
+     "mirrorOnly_max_cm": 27.4
+    },
+    "膝": {
+     "mean_cm": 0.42,
+     "max_cm": 0.87,
+     "frame": 36,
+     "mirrorOnly_max_cm": 3.96
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 17,
+     "mirrorOnly_max_cm": 0.77
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 14.2
+   }
+  },
+  "toe_drag": {
+   "switch.normal": {
+    "from": "normal",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 0.92,
+     "max_cm": 6.09,
+     "frame": 34,
+     "mirrorOnly_max_cm": 6.09
+    },
+    "手": {
+     "mean_cm": 1.9,
+     "max_cm": 26.52,
+     "frame": 12,
+     "mirrorOnly_max_cm": 26.52
+    },
+    "肘": {
+     "mean_cm": 2.48,
+     "max_cm": 18.39,
+     "frame": 119,
+     "mirrorOnly_max_cm": 18.39
+    },
+    "膝": {
+     "mean_cm": 17.41,
+     "max_cm": 24.82,
+     "frame": 106,
+     "mirrorOnly_max_cm": 51.54
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.22,
+     "frame": 17,
+     "mirrorOnly_max_cm": 12.33
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.perfect": {
+    "from": "perfect",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 0.91,
+     "max_cm": 6.08,
+     "frame": 34,
+     "mirrorOnly_max_cm": 6.08
+    },
+    "手": {
+     "mean_cm": 1.68,
+     "max_cm": 26.52,
+     "frame": 12,
+     "mirrorOnly_max_cm": 26.52
+    },
+    "肘": {
+     "mean_cm": 2.4,
+     "max_cm": 21.55,
+     "frame": 119,
+     "mirrorOnly_max_cm": 21.55
+    },
+    "膝": {
+     "mean_cm": 17.39,
+     "max_cm": 25.2,
+     "frame": 106,
+     "mirrorOnly_max_cm": 50.99
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.22,
+     "frame": 17,
+     "mirrorOnly_max_cm": 12.33
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "heel_drag": {
+   "switch.normal": {
+    "from": "normal",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 0.59,
+     "max_cm": 2.58,
+     "frame": 64,
+     "mirrorOnly_max_cm": 2.58
+    },
+    "手": {
+     "mean_cm": 1.34,
+     "max_cm": 35.36,
+     "frame": 12,
+     "mirrorOnly_max_cm": 35.36
+    },
+    "肘": {
+     "mean_cm": 1.05,
+     "max_cm": 17.25,
+     "frame": 13,
+     "mirrorOnly_max_cm": 17.25
+    },
+    "膝": {
+     "mean_cm": 8.81,
+     "max_cm": 12.66,
+     "frame": 36,
+     "mirrorOnly_max_cm": 27.06
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.22,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.31
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.perfect": {
+    "from": "perfect",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 0.56,
+     "max_cm": 2.5,
+     "frame": 74,
+     "mirrorOnly_max_cm": 2.5
+    },
+    "手": {
+     "mean_cm": 1.32,
+     "max_cm": 35.36,
+     "frame": 12,
+     "mirrorOnly_max_cm": 35.36
+    },
+    "肘": {
+     "mean_cm": 1.08,
+     "max_cm": 17.25,
+     "frame": 13,
+     "mirrorOnly_max_cm": 17.25
+    },
+    "膝": {
+     "mean_cm": 9.16,
+     "max_cm": 12.96,
+     "frame": 52,
+     "mirrorOnly_max_cm": 27.06
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.22,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.31
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "swap": {
+   "switch.toToe.normal": {
+    "from": "toToe.normal",
+    "frames": 83,
+    "躯干": {
+     "mean_cm": 0.29,
+     "max_cm": 1.59,
+     "frame": 27,
+     "mirrorOnly_max_cm": 1.59
+    },
+    "手": {
+     "mean_cm": 1.97,
+     "max_cm": 26.49,
+     "frame": 14,
+     "mirrorOnly_max_cm": 26.49
+    },
+    "肘": {
+     "mean_cm": 2.06,
+     "max_cm": 14.04,
+     "frame": 14,
+     "mirrorOnly_max_cm": 14.04
+    },
+    "膝": {
+     "mean_cm": 6.94,
+     "max_cm": 12.11,
+     "frame": 40,
+     "mirrorOnly_max_cm": 29.84
+    },
+    "脚": {
+     "mean_cm": 0.05,
+     "max_cm": 0.35,
+     "frame": 56,
+     "mirrorOnly_max_cm": 12.29
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.toToe.perfect": {
+    "from": "toToe.perfect",
+    "frames": 83,
+    "躯干": {
+     "mean_cm": 0.29,
+     "max_cm": 1.59,
+     "frame": 27,
+     "mirrorOnly_max_cm": 1.59
+    },
+    "手": {
+     "mean_cm": 2.07,
+     "max_cm": 26.49,
+     "frame": 14,
+     "mirrorOnly_max_cm": 26.49
+    },
+    "肘": {
+     "mean_cm": 2.01,
+     "max_cm": 14.04,
+     "frame": 14,
+     "mirrorOnly_max_cm": 14.04
+    },
+    "膝": {
+     "mean_cm": 6.94,
+     "max_cm": 12.11,
+     "frame": 40,
+     "mirrorOnly_max_cm": 29.84
+    },
+    "脚": {
+     "mean_cm": 0.05,
+     "max_cm": 0.35,
+     "frame": 56,
+     "mirrorOnly_max_cm": 12.29
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.toHeel.normal": {
+    "from": "toHeel.normal",
+    "frames": 83,
+    "躯干": {
+     "mean_cm": 0.56,
+     "max_cm": 2.99,
+     "frame": 17,
+     "mirrorOnly_max_cm": 2.99
+    },
+    "手": {
+     "mean_cm": 1.85,
+     "max_cm": 26.33,
+     "frame": 14,
+     "mirrorOnly_max_cm": 26.33
+    },
+    "肘": {
+     "mean_cm": 1.92,
+     "max_cm": 17.05,
+     "frame": 14,
+     "mirrorOnly_max_cm": 17.05
+    },
+    "膝": {
+     "mean_cm": 6.3,
+     "max_cm": 11.97,
+     "frame": 40,
+     "mirrorOnly_max_cm": 36.88
+    },
+    "脚": {
+     "mean_cm": 0.05,
+     "max_cm": 0.35,
+     "frame": 56,
+     "mirrorOnly_max_cm": 12.29
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.toHeel.perfect": {
+    "from": "toHeel.perfect",
+    "frames": 83,
+    "躯干": {
+     "mean_cm": 0.56,
+     "max_cm": 2.99,
+     "frame": 17,
+     "mirrorOnly_max_cm": 2.99
+    },
+    "手": {
+     "mean_cm": 1.93,
+     "max_cm": 26.33,
+     "frame": 14,
+     "mirrorOnly_max_cm": 26.33
+    },
+    "肘": {
+     "mean_cm": 1.87,
+     "max_cm": 17.05,
+     "frame": 14,
+     "mirrorOnly_max_cm": 17.05
+    },
+    "膝": {
+     "mean_cm": 6.3,
+     "max_cm": 11.97,
+     "frame": 40,
+     "mirrorOnly_max_cm": 36.88
+    },
+    "脚": {
+     "mean_cm": 0.05,
+     "max_cm": 0.35,
+     "frame": 56,
+     "mirrorOnly_max_cm": 12.29
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "deep": {
+   "switch.toe.normal": {
+    "from": "toe.normal",
+    "frames": 148,
+    "躯干": {
+     "mean_cm": 0.88,
+     "max_cm": 3.13,
+     "frame": 23,
+     "mirrorOnly_max_cm": 3.13
+    },
+    "手": {
+     "mean_cm": 0.81,
+     "max_cm": 19.6,
+     "frame": 14,
+     "mirrorOnly_max_cm": 19.6
+    },
+    "肘": {
+     "mean_cm": 1.3,
+     "max_cm": 8.71,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.71
+    },
+    "膝": {
+     "mean_cm": 13.52,
+     "max_cm": 24.85,
+     "frame": 83,
+     "mirrorOnly_max_cm": 53.86
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.2,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.32
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.toe.perfect": {
+    "from": "toe.perfect",
+    "frames": 148,
+    "躯干": {
+     "mean_cm": 0.88,
+     "max_cm": 3.13,
+     "frame": 23,
+     "mirrorOnly_max_cm": 3.13
+    },
+    "手": {
+     "mean_cm": 0.8,
+     "max_cm": 19.6,
+     "frame": 14,
+     "mirrorOnly_max_cm": 19.6
+    },
+    "肘": {
+     "mean_cm": 1.23,
+     "max_cm": 8.71,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.71
+    },
+    "膝": {
+     "mean_cm": 13.52,
+     "max_cm": 24.85,
+     "frame": 83,
+     "mirrorOnly_max_cm": 53.86
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.2,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.32
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.heel.normal": {
+    "from": "heel.normal",
+    "frames": 148,
+    "躯干": {
+     "mean_cm": 0.68,
+     "max_cm": 2.19,
+     "frame": 119,
+     "mirrorOnly_max_cm": 2.19
+    },
+    "手": {
+     "mean_cm": 0.9,
+     "max_cm": 29.64,
+     "frame": 14,
+     "mirrorOnly_max_cm": 29.64
+    },
+    "肘": {
+     "mean_cm": 1.99,
+     "max_cm": 16.04,
+     "frame": 14,
+     "mirrorOnly_max_cm": 16.04
+    },
+    "膝": {
+     "mean_cm": 6.17,
+     "max_cm": 7.51,
+     "frame": 77,
+     "mirrorOnly_max_cm": 27.74
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.2,
+     "frame": 17,
+     "mirrorOnly_max_cm": 12.32
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.heel.perfect": {
+    "from": "heel.perfect",
+    "frames": 148,
+    "躯干": {
+     "mean_cm": 0.68,
+     "max_cm": 2.18,
+     "frame": 119,
+     "mirrorOnly_max_cm": 2.18
+    },
+    "手": {
+     "mean_cm": 0.89,
+     "max_cm": 29.64,
+     "frame": 14,
+     "mirrorOnly_max_cm": 29.64
+    },
+    "肘": {
+     "mean_cm": 1.78,
+     "max_cm": 16.04,
+     "frame": 14,
+     "mirrorOnly_max_cm": 16.04
+    },
+    "膝": {
+     "mean_cm": 6.17,
+     "max_cm": 7.51,
+     "frame": 77,
+     "mirrorOnly_max_cm": 27.74
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.2,
+     "frame": 17,
+     "mirrorOnly_max_cm": 12.32
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "toe_lay": {
+   "switch.normal": {
+    "from": "normal",
+    "frames": 148,
+    "躯干": {
+     "mean_cm": 1.16,
+     "max_cm": 6.88,
+     "frame": 29,
+     "mirrorOnly_max_cm": 6.88
+    },
+    "手": {
+     "mean_cm": 1.47,
+     "max_cm": 26.62,
+     "frame": 12,
+     "mirrorOnly_max_cm": 26.62
+    },
+    "肘": {
+     "mean_cm": 2.2,
+     "max_cm": 12.47,
+     "frame": 12,
+     "mirrorOnly_max_cm": 12.47
+    },
+    "膝": {
+     "mean_cm": 7.58,
+     "max_cm": 15.34,
+     "frame": 52,
+     "mirrorOnly_max_cm": 41.39
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.27,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.33
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.perfect": {
+    "from": "perfect",
+    "frames": 148,
+    "躯干": {
+     "mean_cm": 1.25,
+     "max_cm": 6.87,
+     "frame": 29,
+     "mirrorOnly_max_cm": 6.87
+    },
+    "手": {
+     "mean_cm": 1.52,
+     "max_cm": 26.62,
+     "frame": 12,
+     "mirrorOnly_max_cm": 26.62
+    },
+    "肘": {
+     "mean_cm": 2.35,
+     "max_cm": 12.47,
+     "frame": 12,
+     "mirrorOnly_max_cm": 12.47
+    },
+    "膝": {
+     "mean_cm": 7.57,
+     "max_cm": 15.3,
+     "frame": 52,
+     "mirrorOnly_max_cm": 41.39
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.27,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.33
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "heel_lay": {
+   "switch.normal": {
+    "from": "normal",
+    "frames": 148,
+    "躯干": {
+     "mean_cm": 0.62,
+     "max_cm": 2.72,
+     "frame": 121,
+     "mirrorOnly_max_cm": 2.72
+    },
+    "手": {
+     "mean_cm": 1.3,
+     "max_cm": 35.48,
+     "frame": 12,
+     "mirrorOnly_max_cm": 35.48
+    },
+    "肘": {
+     "mean_cm": 1.24,
+     "max_cm": 16.88,
+     "frame": 12,
+     "mirrorOnly_max_cm": 16.88
+    },
+    "膝": {
+     "mean_cm": 7.96,
+     "max_cm": 9.63,
+     "frame": 128,
+     "mirrorOnly_max_cm": 26.7
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.27,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.3
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.perfect": {
+    "from": "perfect",
+    "frames": 148,
+    "躯干": {
+     "mean_cm": 0.61,
+     "max_cm": 2.73,
+     "frame": 121,
+     "mirrorOnly_max_cm": 2.73
+    },
+    "手": {
+     "mean_cm": 1.31,
+     "max_cm": 35.48,
+     "frame": 12,
+     "mirrorOnly_max_cm": 35.48
+    },
+    "肘": {
+     "mean_cm": 1.16,
+     "max_cm": 16.88,
+     "frame": 12,
+     "mirrorOnly_max_cm": 16.88
+    },
+    "膝": {
+     "mean_cm": 7.94,
+     "max_cm": 9.63,
+     "frame": 128,
+     "mirrorOnly_max_cm": 26.7
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.27,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.3
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "push2": {
+   "switch.normal": {
+    "from": "normal",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 4.19,
+     "max_cm": 10.51,
+     "frame": 45,
+     "mirrorOnly_max_cm": 10.51
+    },
+    "手": {
+     "mean_cm": 2.24,
+     "max_cm": 26.55,
+     "frame": 12,
+     "mirrorOnly_max_cm": 26.55
+    },
+    "肘": {
+     "mean_cm": 7.07,
+     "max_cm": 27.06,
+     "frame": 37,
+     "mirrorOnly_max_cm": 27.06
+    },
+    "膝": {
+     "mean_cm": 9.65,
+     "max_cm": 18.17,
+     "frame": 19,
+     "mirrorOnly_max_cm": 43.81
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.22,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.33
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.perfect": {
+    "from": "perfect",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 4.34,
+     "max_cm": 10.9,
+     "frame": 49,
+     "mirrorOnly_max_cm": 10.9
+    },
+    "手": {
+     "mean_cm": 2.25,
+     "max_cm": 26.55,
+     "frame": 12,
+     "mirrorOnly_max_cm": 26.55
+    },
+    "肘": {
+     "mean_cm": 7.31,
+     "max_cm": 26.65,
+     "frame": 37,
+     "mirrorOnly_max_cm": 26.65
+    },
+    "膝": {
+     "mean_cm": 10.24,
+     "max_cm": 18.17,
+     "frame": 19,
+     "mirrorOnly_max_cm": 44.66
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.22,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.33
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "carve360": {
+   "switch.toe.normal": {
+    "from": "toe.normal",
+    "frames": 160,
+    "躯干": {
+     "mean_cm": 1.08,
+     "max_cm": 5.84,
+     "frame": 30,
+     "mirrorOnly_max_cm": 5.84
+    },
+    "手": {
+     "mean_cm": 1.26,
+     "max_cm": 31.72,
+     "frame": 12,
+     "mirrorOnly_max_cm": 31.72
+    },
+    "肘": {
+     "mean_cm": 1.27,
+     "max_cm": 15.98,
+     "frame": 12,
+     "mirrorOnly_max_cm": 15.98
+    },
+    "膝": {
+     "mean_cm": 18.1,
+     "max_cm": 27.78,
+     "frame": 95,
+     "mirrorOnly_max_cm": 52.85
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.24,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.33
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.toe.perfect": {
+    "from": "toe.perfect",
+    "frames": 160,
+    "躯干": {
+     "mean_cm": 1.1,
+     "max_cm": 5.85,
+     "frame": 30,
+     "mirrorOnly_max_cm": 5.85
+    },
+    "手": {
+     "mean_cm": 1.26,
+     "max_cm": 31.72,
+     "frame": 12,
+     "mirrorOnly_max_cm": 31.72
+    },
+    "肘": {
+     "mean_cm": 1.22,
+     "max_cm": 15.98,
+     "frame": 12,
+     "mirrorOnly_max_cm": 15.98
+    },
+    "膝": {
+     "mean_cm": 18.39,
+     "max_cm": 28.15,
+     "frame": 94,
+     "mirrorOnly_max_cm": 53.1
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.24,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.33
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.heel.normal": {
+    "from": "heel.normal",
+    "frames": 160,
+    "躯干": {
+     "mean_cm": 0.49,
+     "max_cm": 2.49,
+     "frame": 131,
+     "mirrorOnly_max_cm": 2.49
+    },
+    "手": {
+     "mean_cm": 1.02,
+     "max_cm": 32.07,
+     "frame": 12,
+     "mirrorOnly_max_cm": 32.07
+    },
+    "肘": {
+     "mean_cm": 1.03,
+     "max_cm": 15.4,
+     "frame": 12,
+     "mirrorOnly_max_cm": 15.4
+    },
+    "膝": {
+     "mean_cm": 8.09,
+     "max_cm": 12.35,
+     "frame": 44,
+     "mirrorOnly_max_cm": 26.56
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.24,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.31
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.heel.perfect": {
+    "from": "heel.perfect",
+    "frames": 160,
+    "躯干": {
+     "mean_cm": 0.5,
+     "max_cm": 2.49,
+     "frame": 131,
+     "mirrorOnly_max_cm": 2.49
+    },
+    "手": {
+     "mean_cm": 0.97,
+     "max_cm": 32.07,
+     "frame": 12,
+     "mirrorOnly_max_cm": 32.07
+    },
+    "肘": {
+     "mean_cm": 0.98,
+     "max_cm": 15.4,
+     "frame": 12,
+     "mirrorOnly_max_cm": 15.4
+    },
+    "膝": {
+     "mean_cm": 8.09,
+     "max_cm": 12.5,
+     "frame": 43,
+     "mirrorOnly_max_cm": 26.56
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.24,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.31
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "swap180": {
+   "switch.toToe.normal": {
+    "from": "toToe.normal",
+    "frames": 88,
+    "躯干": {
+     "mean_cm": 0.28,
+     "max_cm": 1.55,
+     "frame": 27,
+     "mirrorOnly_max_cm": 1.55
+    },
+    "手": {
+     "mean_cm": 2.73,
+     "max_cm": 27.46,
+     "frame": 14,
+     "mirrorOnly_max_cm": 27.46
+    },
+    "肘": {
+     "mean_cm": 2.56,
+     "max_cm": 18.41,
+     "frame": 14,
+     "mirrorOnly_max_cm": 18.41
+    },
+    "膝": {
+     "mean_cm": 7.05,
+     "max_cm": 10.64,
+     "frame": 47,
+     "mirrorOnly_max_cm": 30.12
+    },
+    "脚": {
+     "mean_cm": 0.05,
+     "max_cm": 0.35,
+     "frame": 61,
+     "mirrorOnly_max_cm": 12.35
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.toToe.perfect": {
+    "from": "toToe.perfect",
+    "frames": 88,
+    "躯干": {
+     "mean_cm": 0.29,
+     "max_cm": 1.55,
+     "frame": 27,
+     "mirrorOnly_max_cm": 1.55
+    },
+    "手": {
+     "mean_cm": 2.77,
+     "max_cm": 27.46,
+     "frame": 14,
+     "mirrorOnly_max_cm": 27.46
+    },
+    "肘": {
+     "mean_cm": 2.47,
+     "max_cm": 18.41,
+     "frame": 14,
+     "mirrorOnly_max_cm": 18.41
+    },
+    "膝": {
+     "mean_cm": 6.97,
+     "max_cm": 10.38,
+     "frame": 38,
+     "mirrorOnly_max_cm": 30.12
+    },
+    "脚": {
+     "mean_cm": 0.05,
+     "max_cm": 0.35,
+     "frame": 61,
+     "mirrorOnly_max_cm": 12.35
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.toHeel.normal": {
+    "from": "toHeel.normal",
+    "frames": 88,
+    "躯干": {
+     "mean_cm": 0.32,
+     "max_cm": 2.26,
+     "frame": 16,
+     "mirrorOnly_max_cm": 2.26
+    },
+    "手": {
+     "mean_cm": 1.76,
+     "max_cm": 24.95,
+     "frame": 14,
+     "mirrorOnly_max_cm": 24.95
+    },
+    "肘": {
+     "mean_cm": 2.09,
+     "max_cm": 11.42,
+     "frame": 14,
+     "mirrorOnly_max_cm": 11.42
+    },
+    "膝": {
+     "mean_cm": 6.87,
+     "max_cm": 12.56,
+     "frame": 17,
+     "mirrorOnly_max_cm": 35.66
+    },
+    "脚": {
+     "mean_cm": 0.05,
+     "max_cm": 0.35,
+     "frame": 61,
+     "mirrorOnly_max_cm": 12.35
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.toHeel.perfect": {
+    "from": "toHeel.perfect",
+    "frames": 88,
+    "躯干": {
+     "mean_cm": 0.32,
+     "max_cm": 2.26,
+     "frame": 16,
+     "mirrorOnly_max_cm": 2.26
+    },
+    "手": {
+     "mean_cm": 1.81,
+     "max_cm": 24.95,
+     "frame": 14,
+     "mirrorOnly_max_cm": 24.95
+    },
+    "肘": {
+     "mean_cm": 1.97,
+     "max_cm": 11.42,
+     "frame": 14,
+     "mirrorOnly_max_cm": 11.42
+    },
+    "膝": {
+     "mean_cm": 6.8,
+     "max_cm": 12.56,
+     "frame": 17,
+     "mirrorOnly_max_cm": 35.66
+    },
+    "脚": {
+     "mean_cm": 0.05,
+     "max_cm": 0.35,
+     "frame": 61,
+     "mirrorOnly_max_cm": 12.35
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "layspin": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 136,
+    "躯干": {
+     "mean_cm": 0.67,
+     "max_cm": 2.72,
+     "frame": 99,
+     "mirrorOnly_max_cm": 2.72
+    },
+    "手": {
+     "mean_cm": 1.46,
+     "max_cm": 31.94,
+     "frame": 12,
+     "mirrorOnly_max_cm": 31.94
+    },
+    "肘": {
+     "mean_cm": 2.59,
+     "max_cm": 16.45,
+     "frame": 110,
+     "mirrorOnly_max_cm": 16.45
+    },
+    "膝": {
+     "mean_cm": 9,
+     "max_cm": 11.61,
+     "frame": 116,
+     "mirrorOnly_max_cm": 26.82
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.25,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.31
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 136,
+    "躯干": {
+     "mean_cm": 0.68,
+     "max_cm": 2.72,
+     "frame": 99,
+     "mirrorOnly_max_cm": 2.72
+    },
+    "手": {
+     "mean_cm": 1.32,
+     "max_cm": 31.94,
+     "frame": 12,
+     "mirrorOnly_max_cm": 31.94
+    },
+    "肘": {
+     "mean_cm": 2.69,
+     "max_cm": 15.49,
+     "frame": 12,
+     "mirrorOnly_max_cm": 15.49
+    },
+    "膝": {
+     "mean_cm": 9,
+     "max_cm": 11.61,
+     "frame": 116,
+     "mirrorOnly_max_cm": 26.82
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.25,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.31
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 136,
+    "躯干": {
+     "mean_cm": 0.81,
+     "max_cm": 2.69,
+     "frame": 111,
+     "mirrorOnly_max_cm": 2.69
+    },
+    "手": {
+     "mean_cm": 1.51,
+     "max_cm": 31.94,
+     "frame": 12,
+     "mirrorOnly_max_cm": 31.94
+    },
+    "肘": {
+     "mean_cm": 2.53,
+     "max_cm": 15.49,
+     "frame": 12,
+     "mirrorOnly_max_cm": 15.49
+    },
+    "膝": {
+     "mean_cm": 9,
+     "max_cm": 11.61,
+     "frame": 116,
+     "mirrorOnly_max_cm": 26.82
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.25,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.31
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 136,
+    "躯干": {
+     "mean_cm": 0.81,
+     "max_cm": 2.69,
+     "frame": 111,
+     "mirrorOnly_max_cm": 2.69
+    },
+    "手": {
+     "mean_cm": 1.45,
+     "max_cm": 31.94,
+     "frame": 12,
+     "mirrorOnly_max_cm": 31.94
+    },
+    "肘": {
+     "mean_cm": 3.58,
+     "max_cm": 33.22,
+     "frame": 105,
+     "mirrorOnly_max_cm": 33.22
+    },
+    "膝": {
+     "mean_cm": 9.01,
+     "max_cm": 11.61,
+     "frame": 116,
+     "mirrorOnly_max_cm": 26.82
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.25,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.31
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "ice_arc": {
+   "switch.toe.normal": {
+    "from": "toe.normal",
+    "frames": 172,
+    "躯干": {
+     "mean_cm": 0.59,
+     "max_cm": 1.89,
+     "frame": 122,
+     "mirrorOnly_max_cm": 1.89
+    },
+    "手": {
+     "mean_cm": 0.6,
+     "max_cm": 19.64,
+     "frame": 14,
+     "mirrorOnly_max_cm": 19.64
+    },
+    "肘": {
+     "mean_cm": 1.29,
+     "max_cm": 8.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.85
+    },
+    "膝": {
+     "mean_cm": 6.09,
+     "max_cm": 8.93,
+     "frame": 154,
+     "mirrorOnly_max_cm": 25.61
+    },
+    "脚": {
+     "mean_cm": 0.02,
+     "max_cm": 0.16,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.32
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.toe.perfect": {
+    "from": "toe.perfect",
+    "frames": 172,
+    "躯干": {
+     "mean_cm": 0.59,
+     "max_cm": 1.91,
+     "frame": 122,
+     "mirrorOnly_max_cm": 1.91
+    },
+    "手": {
+     "mean_cm": 0.61,
+     "max_cm": 19.64,
+     "frame": 14,
+     "mirrorOnly_max_cm": 19.64
+    },
+    "肘": {
+     "mean_cm": 1.17,
+     "max_cm": 8.85,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.85
+    },
+    "膝": {
+     "mean_cm": 6.09,
+     "max_cm": 8.93,
+     "frame": 154,
+     "mirrorOnly_max_cm": 25.61
+    },
+    "脚": {
+     "mean_cm": 0.02,
+     "max_cm": 0.16,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.32
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.heel.normal": {
+    "from": "heel.normal",
+    "frames": 172,
+    "躯干": {
+     "mean_cm": 1.03,
+     "max_cm": 1.97,
+     "frame": 128,
+     "mirrorOnly_max_cm": 1.97
+    },
+    "手": {
+     "mean_cm": 1.41,
+     "max_cm": 30.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 30.29
+    },
+    "肘": {
+     "mean_cm": 2.15,
+     "max_cm": 17.44,
+     "frame": 14,
+     "mirrorOnly_max_cm": 17.44
+    },
+    "膝": {
+     "mean_cm": 5.64,
+     "max_cm": 6.73,
+     "frame": 154,
+     "mirrorOnly_max_cm": 24.74
+    },
+    "脚": {
+     "mean_cm": 0.02,
+     "max_cm": 0.16,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.31
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.heel.perfect": {
+    "from": "heel.perfect",
+    "frames": 172,
+    "躯干": {
+     "mean_cm": 1.03,
+     "max_cm": 1.96,
+     "frame": 128,
+     "mirrorOnly_max_cm": 1.96
+    },
+    "手": {
+     "mean_cm": 1.43,
+     "max_cm": 30.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 30.29
+    },
+    "肘": {
+     "mean_cm": 2,
+     "max_cm": 17.44,
+     "frame": 14,
+     "mirrorOnly_max_cm": 17.44
+    },
+    "膝": {
+     "mean_cm": 5.64,
+     "max_cm": 6.73,
+     "frame": 154,
+     "mirrorOnly_max_cm": 24.74
+    },
+    "脚": {
+     "mean_cm": 0.02,
+     "max_cm": 0.16,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.31
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "wall": {
+   "switch.toe.normal": {
+    "from": "toe.normal",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 1.86,
+     "max_cm": 8.27,
+     "frame": 44,
+     "mirrorOnly_max_cm": 8.27
+    },
+    "手": {
+     "mean_cm": 1.61,
+     "max_cm": 19.65,
+     "frame": 14,
+     "mirrorOnly_max_cm": 19.65
+    },
+    "肘": {
+     "mean_cm": 2.14,
+     "max_cm": 10.51,
+     "frame": 45,
+     "mirrorOnly_max_cm": 10.51
+    },
+    "膝": {
+     "mean_cm": 13.45,
+     "max_cm": 33.45,
+     "frame": 101,
+     "mirrorOnly_max_cm": 43.18
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.19,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.32
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.toe.perfect": {
+    "from": "toe.perfect",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 1.91,
+     "max_cm": 8.49,
+     "frame": 44,
+     "mirrorOnly_max_cm": 8.49
+    },
+    "手": {
+     "mean_cm": 1.65,
+     "max_cm": 19.65,
+     "frame": 14,
+     "mirrorOnly_max_cm": 19.65
+    },
+    "肘": {
+     "mean_cm": 2.16,
+     "max_cm": 10.59,
+     "frame": 45,
+     "mirrorOnly_max_cm": 10.59
+    },
+    "膝": {
+     "mean_cm": 13.48,
+     "max_cm": 33.51,
+     "frame": 101,
+     "mirrorOnly_max_cm": 43.34
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.19,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.32
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.heel.normal": {
+    "from": "heel.normal",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 0.49,
+     "max_cm": 2.16,
+     "frame": 113,
+     "mirrorOnly_max_cm": 2.16
+    },
+    "手": {
+     "mean_cm": 1.08,
+     "max_cm": 30.83,
+     "frame": 14,
+     "mirrorOnly_max_cm": 30.83
+    },
+    "肘": {
+     "mean_cm": 1.15,
+     "max_cm": 18.95,
+     "frame": 14,
+     "mirrorOnly_max_cm": 18.95
+    },
+    "膝": {
+     "mean_cm": 6.64,
+     "max_cm": 9.05,
+     "frame": 33,
+     "mirrorOnly_max_cm": 26.89
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.19,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.3
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.heel.perfect": {
+    "from": "heel.perfect",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 0.48,
+     "max_cm": 2.16,
+     "frame": 113,
+     "mirrorOnly_max_cm": 2.16
+    },
+    "手": {
+     "mean_cm": 1.08,
+     "max_cm": 30.83,
+     "frame": 14,
+     "mirrorOnly_max_cm": 30.83
+    },
+    "肘": {
+     "mean_cm": 1.13,
+     "max_cm": 18.95,
+     "frame": 14,
+     "mirrorOnly_max_cm": 18.95
+    },
+    "膝": {
+     "mean_cm": 6.63,
+     "max_cm": 9.03,
+     "frame": 33,
+     "mirrorOnly_max_cm": 26.89
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.19,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.3
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "press_nose": {
+   "switch.normal": {
+    "from": "normal",
+    "frames": 124,
+    "躯干": {
+     "mean_cm": 0.37,
+     "max_cm": 9.61,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.61
+    },
+    "手": {
+     "mean_cm": 1.24,
+     "max_cm": 18.77,
+     "frame": 10,
+     "mirrorOnly_max_cm": 18.77
+    },
+    "肘": {
+     "mean_cm": 1.91,
+     "max_cm": 12.51,
+     "frame": 10,
+     "mirrorOnly_max_cm": 12.51
+    },
+    "膝": {
+     "mean_cm": 0.33,
+     "max_cm": 4.31,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.31
+    },
+    "脚": {
+     "mean_cm": 0.28,
+     "max_cm": 0.61,
+     "frame": 92,
+     "mirrorOnly_max_cm": 0.61
+    },
+    "board_mm": 6.09,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.perfect": {
+    "from": "perfect",
+    "frames": 124,
+    "躯干": {
+     "mean_cm": 0.37,
+     "max_cm": 9.61,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.61
+    },
+    "手": {
+     "mean_cm": 1.26,
+     "max_cm": 18.77,
+     "frame": 10,
+     "mirrorOnly_max_cm": 18.77
+    },
+    "肘": {
+     "mean_cm": 1.62,
+     "max_cm": 12.51,
+     "frame": 10,
+     "mirrorOnly_max_cm": 12.51
+    },
+    "膝": {
+     "mean_cm": 0.33,
+     "max_cm": 4.31,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.31
+    },
+    "脚": {
+     "mean_cm": 0.28,
+     "max_cm": 0.61,
+     "frame": 92,
+     "mirrorOnly_max_cm": 0.61
+    },
+    "board_mm": 6.09,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "press_tail": {
+   "switch.normal": {
+    "from": "normal",
+    "frames": 124,
+    "躯干": {
+     "mean_cm": 0.31,
+     "max_cm": 9.59,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.59
+    },
+    "手": {
+     "mean_cm": 1.25,
+     "max_cm": 18.37,
+     "frame": 10,
+     "mirrorOnly_max_cm": 18.37
+    },
+    "肘": {
+     "mean_cm": 2.07,
+     "max_cm": 12.62,
+     "frame": 10,
+     "mirrorOnly_max_cm": 12.62
+    },
+    "膝": {
+     "mean_cm": 0.17,
+     "max_cm": 4.18,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.18
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 96,
+     "mirrorOnly_max_cm": 0
+    },
+    "board_mm": 0.02,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.perfect": {
+    "from": "perfect",
+    "frames": 124,
+    "躯干": {
+     "mean_cm": 0.31,
+     "max_cm": 9.59,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.59
+    },
+    "手": {
+     "mean_cm": 1.27,
+     "max_cm": 18.37,
+     "frame": 10,
+     "mirrorOnly_max_cm": 18.37
+    },
+    "肘": {
+     "mean_cm": 1.79,
+     "max_cm": 12.62,
+     "frame": 10,
+     "mirrorOnly_max_cm": 12.62
+    },
+    "膝": {
+     "mean_cm": 0.17,
+     "max_cm": 4.18,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.18
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 96,
+     "mirrorOnly_max_cm": 0
+    },
+    "board_mm": 0.02,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "nose180": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 109,
+    "躯干": {
+     "mean_cm": 0.36,
+     "max_cm": 9.67,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.67
+    },
+    "手": {
+     "mean_cm": 1.9,
+     "max_cm": 21.16,
+     "frame": 10,
+     "mirrorOnly_max_cm": 21.16
+    },
+    "肘": {
+     "mean_cm": 2.51,
+     "max_cm": 11.48,
+     "frame": 10,
+     "mirrorOnly_max_cm": 11.48
+    },
+    "膝": {
+     "mean_cm": 0.28,
+     "max_cm": 4.35,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.35
+    },
+    "脚": {
+     "mean_cm": 0.15,
+     "max_cm": 0.41,
+     "frame": 19,
+     "mirrorOnly_max_cm": 0.41
+    },
+    "board_mm": 4.12,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 109,
+    "躯干": {
+     "mean_cm": 0.36,
+     "max_cm": 9.67,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.67
+    },
+    "手": {
+     "mean_cm": 1.9,
+     "max_cm": 21.16,
+     "frame": 10,
+     "mirrorOnly_max_cm": 21.16
+    },
+    "肘": {
+     "mean_cm": 2.32,
+     "max_cm": 11.48,
+     "frame": 10,
+     "mirrorOnly_max_cm": 11.48
+    },
+    "膝": {
+     "mean_cm": 0.28,
+     "max_cm": 4.35,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.35
+    },
+    "脚": {
+     "mean_cm": 0.15,
+     "max_cm": 0.41,
+     "frame": 19,
+     "mirrorOnly_max_cm": 0.41
+    },
+    "board_mm": 4.12,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 109,
+    "躯干": {
+     "mean_cm": 0.36,
+     "max_cm": 9.54,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.54
+    },
+    "手": {
+     "mean_cm": 1.47,
+     "max_cm": 14.64,
+     "frame": 10,
+     "mirrorOnly_max_cm": 14.64
+    },
+    "肘": {
+     "mean_cm": 2.35,
+     "max_cm": 14.2,
+     "frame": 10,
+     "mirrorOnly_max_cm": 14.2
+    },
+    "膝": {
+     "mean_cm": 0.28,
+     "max_cm": 4.26,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.26
+    },
+    "脚": {
+     "mean_cm": 0.16,
+     "max_cm": 0.41,
+     "frame": 19,
+     "mirrorOnly_max_cm": 0.41
+    },
+    "board_mm": 4.12,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 109,
+    "躯干": {
+     "mean_cm": 0.36,
+     "max_cm": 9.54,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.54
+    },
+    "手": {
+     "mean_cm": 1.46,
+     "max_cm": 14.64,
+     "frame": 10,
+     "mirrorOnly_max_cm": 14.64
+    },
+    "肘": {
+     "mean_cm": 2.05,
+     "max_cm": 14.2,
+     "frame": 10,
+     "mirrorOnly_max_cm": 14.2
+    },
+    "膝": {
+     "mean_cm": 0.28,
+     "max_cm": 4.26,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.26
+    },
+    "脚": {
+     "mean_cm": 0.16,
+     "max_cm": 0.41,
+     "frame": 19,
+     "mirrorOnly_max_cm": 0.41
+    },
+    "board_mm": 4.12,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "tail180": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 91,
+    "躯干": {
+     "mean_cm": 0.31,
+     "max_cm": 7.46,
+     "frame": 10,
+     "mirrorOnly_max_cm": 7.46
+    },
+    "手": {
+     "mean_cm": 2.32,
+     "max_cm": 13.53,
+     "frame": 10,
+     "mirrorOnly_max_cm": 13.53
+    },
+    "肘": {
+     "mean_cm": 2.13,
+     "max_cm": 10.14,
+     "frame": 10,
+     "mirrorOnly_max_cm": 10.14
+    },
+    "膝": {
+     "mean_cm": 0.18,
+     "max_cm": 3.32,
+     "frame": 10,
+     "mirrorOnly_max_cm": 3.32
+    },
+    "脚": {
+     "mean_cm": 0.02,
+     "max_cm": 0.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 0.29
+    },
+    "board_mm": 2.86,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 91,
+    "躯干": {
+     "mean_cm": 0.31,
+     "max_cm": 7.46,
+     "frame": 10,
+     "mirrorOnly_max_cm": 7.46
+    },
+    "手": {
+     "mean_cm": 2.36,
+     "max_cm": 13.53,
+     "frame": 10,
+     "mirrorOnly_max_cm": 13.53
+    },
+    "肘": {
+     "mean_cm": 1.92,
+     "max_cm": 10.14,
+     "frame": 10,
+     "mirrorOnly_max_cm": 10.14
+    },
+    "膝": {
+     "mean_cm": 0.18,
+     "max_cm": 3.32,
+     "frame": 10,
+     "mirrorOnly_max_cm": 3.32
+    },
+    "脚": {
+     "mean_cm": 0.02,
+     "max_cm": 0.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 0.29
+    },
+    "board_mm": 2.86,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 91,
+    "躯干": {
+     "mean_cm": 0.31,
+     "max_cm": 7.36,
+     "frame": 10,
+     "mirrorOnly_max_cm": 7.36
+    },
+    "手": {
+     "mean_cm": 1.79,
+     "max_cm": 12.15,
+     "frame": 10,
+     "mirrorOnly_max_cm": 12.15
+    },
+    "肘": {
+     "mean_cm": 2.23,
+     "max_cm": 10.9,
+     "frame": 10,
+     "mirrorOnly_max_cm": 10.9
+    },
+    "膝": {
+     "mean_cm": 0.18,
+     "max_cm": 3.24,
+     "frame": 10,
+     "mirrorOnly_max_cm": 3.24
+    },
+    "脚": {
+     "mean_cm": 0.02,
+     "max_cm": 0.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 0.29
+    },
+    "board_mm": 2.86,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 91,
+    "躯干": {
+     "mean_cm": 0.31,
+     "max_cm": 7.36,
+     "frame": 10,
+     "mirrorOnly_max_cm": 7.36
+    },
+    "手": {
+     "mean_cm": 1.85,
+     "max_cm": 12.15,
+     "frame": 10,
+     "mirrorOnly_max_cm": 12.15
+    },
+    "肘": {
+     "mean_cm": 2.06,
+     "max_cm": 10.9,
+     "frame": 10,
+     "mirrorOnly_max_cm": 10.9
+    },
+    "膝": {
+     "mean_cm": 0.18,
+     "max_cm": 3.24,
+     "frame": 10,
+     "mirrorOnly_max_cm": 3.24
+    },
+    "脚": {
+     "mean_cm": 0.02,
+     "max_cm": 0.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 0.29
+    },
+    "board_mm": 2.86,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "nose360": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 139,
+    "躯干": {
+     "mean_cm": 0.32,
+     "max_cm": 9.67,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.67
+    },
+    "手": {
+     "mean_cm": 1.4,
+     "max_cm": 21.16,
+     "frame": 10,
+     "mirrorOnly_max_cm": 21.16
+    },
+    "肘": {
+     "mean_cm": 2.16,
+     "max_cm": 11.48,
+     "frame": 10,
+     "mirrorOnly_max_cm": 11.48
+    },
+    "膝": {
+     "mean_cm": 0.28,
+     "max_cm": 4.35,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.35
+    },
+    "脚": {
+     "mean_cm": 0.23,
+     "max_cm": 0.61,
+     "frame": 102,
+     "mirrorOnly_max_cm": 0.61
+    },
+    "board_mm": 6.11,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 139,
+    "躯干": {
+     "mean_cm": 0.32,
+     "max_cm": 9.67,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.67
+    },
+    "手": {
+     "mean_cm": 1.41,
+     "max_cm": 21.16,
+     "frame": 10,
+     "mirrorOnly_max_cm": 21.16
+    },
+    "肘": {
+     "mean_cm": 2.43,
+     "max_cm": 11.48,
+     "frame": 10,
+     "mirrorOnly_max_cm": 11.48
+    },
+    "膝": {
+     "mean_cm": 0.28,
+     "max_cm": 4.35,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.35
+    },
+    "脚": {
+     "mean_cm": 0.23,
+     "max_cm": 0.61,
+     "frame": 102,
+     "mirrorOnly_max_cm": 0.61
+    },
+    "board_mm": 6.11,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 139,
+    "躯干": {
+     "mean_cm": 0.32,
+     "max_cm": 9.54,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.54
+    },
+    "手": {
+     "mean_cm": 1.17,
+     "max_cm": 14.64,
+     "frame": 10,
+     "mirrorOnly_max_cm": 14.64
+    },
+    "肘": {
+     "mean_cm": 1.88,
+     "max_cm": 14.2,
+     "frame": 10,
+     "mirrorOnly_max_cm": 14.2
+    },
+    "膝": {
+     "mean_cm": 0.28,
+     "max_cm": 4.26,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.26
+    },
+    "脚": {
+     "mean_cm": 0.23,
+     "max_cm": 0.61,
+     "frame": 102,
+     "mirrorOnly_max_cm": 0.61
+    },
+    "board_mm": 6.11,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 139,
+    "躯干": {
+     "mean_cm": 0.32,
+     "max_cm": 9.54,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.54
+    },
+    "手": {
+     "mean_cm": 1.15,
+     "max_cm": 14.64,
+     "frame": 10,
+     "mirrorOnly_max_cm": 14.64
+    },
+    "肘": {
+     "mean_cm": 1.91,
+     "max_cm": 14.2,
+     "frame": 10,
+     "mirrorOnly_max_cm": 14.2
+    },
+    "膝": {
+     "mean_cm": 0.28,
+     "max_cm": 4.26,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.26
+    },
+    "脚": {
+     "mean_cm": 0.23,
+     "max_cm": 0.61,
+     "frame": 102,
+     "mirrorOnly_max_cm": 0.61
+    },
+    "board_mm": 6.11,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "tail360": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 139,
+    "躯干": {
+     "mean_cm": 0.26,
+     "max_cm": 9.65,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.65
+    },
+    "手": {
+     "mean_cm": 1.46,
+     "max_cm": 20.8,
+     "frame": 10,
+     "mirrorOnly_max_cm": 20.8
+    },
+    "肘": {
+     "mean_cm": 1.78,
+     "max_cm": 11.42,
+     "frame": 10,
+     "mirrorOnly_max_cm": 11.42
+    },
+    "膝": {
+     "mean_cm": 0.19,
+     "max_cm": 4.22,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.22
+    },
+    "脚": {
+     "mean_cm": 0.08,
+     "max_cm": 0.57,
+     "frame": 57,
+     "mirrorOnly_max_cm": 0.57
+    },
+    "board_mm": 5.7,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 139,
+    "躯干": {
+     "mean_cm": 0.26,
+     "max_cm": 9.65,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.65
+    },
+    "手": {
+     "mean_cm": 1.47,
+     "max_cm": 20.8,
+     "frame": 10,
+     "mirrorOnly_max_cm": 20.8
+    },
+    "肘": {
+     "mean_cm": 1.52,
+     "max_cm": 11.42,
+     "frame": 10,
+     "mirrorOnly_max_cm": 11.42
+    },
+    "膝": {
+     "mean_cm": 0.19,
+     "max_cm": 4.22,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.22
+    },
+    "脚": {
+     "mean_cm": 0.08,
+     "max_cm": 0.57,
+     "frame": 57,
+     "mirrorOnly_max_cm": 0.57
+    },
+    "board_mm": 5.7,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 139,
+    "躯干": {
+     "mean_cm": 0.26,
+     "max_cm": 9.53,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.53
+    },
+    "手": {
+     "mean_cm": 1.02,
+     "max_cm": 14.55,
+     "frame": 10,
+     "mirrorOnly_max_cm": 14.55
+    },
+    "肘": {
+     "mean_cm": 1.82,
+     "max_cm": 14.37,
+     "frame": 10,
+     "mirrorOnly_max_cm": 14.37
+    },
+    "膝": {
+     "mean_cm": 0.19,
+     "max_cm": 4.13,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.13
+    },
+    "脚": {
+     "mean_cm": 0.08,
+     "max_cm": 0.57,
+     "frame": 57,
+     "mirrorOnly_max_cm": 0.57
+    },
+    "board_mm": 5.7,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 139,
+    "躯干": {
+     "mean_cm": 0.26,
+     "max_cm": 9.53,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.53
+    },
+    "手": {
+     "mean_cm": 1.02,
+     "max_cm": 14.55,
+     "frame": 10,
+     "mirrorOnly_max_cm": 14.55
+    },
+    "肘": {
+     "mean_cm": 1.63,
+     "max_cm": 14.37,
+     "frame": 10,
+     "mirrorOnly_max_cm": 14.37
+    },
+    "膝": {
+     "mean_cm": 0.19,
+     "max_cm": 4.13,
+     "frame": 10,
+     "mirrorOnly_max_cm": 4.13
+    },
+    "脚": {
+     "mean_cm": 0.08,
+     "max_cm": 0.57,
+     "frame": 57,
+     "mirrorOnly_max_cm": 0.57
+    },
+    "board_mm": 5.7,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "nosepop360": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 103,
+    "躯干": {
+     "mean_cm": 0.26,
+     "max_cm": 7.46,
+     "frame": 10,
+     "mirrorOnly_max_cm": 7.46
+    },
+    "手": {
+     "mean_cm": 1.94,
+     "max_cm": 13.81,
+     "frame": 10,
+     "mirrorOnly_max_cm": 13.81
+    },
+    "肘": {
+     "mean_cm": 2.58,
+     "max_cm": 10.34,
+     "frame": 10,
+     "mirrorOnly_max_cm": 10.34
+    },
+    "膝": {
+     "mean_cm": 0.17,
+     "max_cm": 3.45,
+     "frame": 10,
+     "mirrorOnly_max_cm": 3.45
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.51,
+     "frame": 20,
+     "mirrorOnly_max_cm": 0.51
+    },
+    "board_mm": 5.09,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 103,
+    "躯干": {
+     "mean_cm": 0.26,
+     "max_cm": 7.46,
+     "frame": 10,
+     "mirrorOnly_max_cm": 7.46
+    },
+    "手": {
+     "mean_cm": 1.94,
+     "max_cm": 13.81,
+     "frame": 10,
+     "mirrorOnly_max_cm": 13.81
+    },
+    "肘": {
+     "mean_cm": 2.03,
+     "max_cm": 10.34,
+     "frame": 10,
+     "mirrorOnly_max_cm": 10.34
+    },
+    "膝": {
+     "mean_cm": 0.17,
+     "max_cm": 3.45,
+     "frame": 10,
+     "mirrorOnly_max_cm": 3.45
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.51,
+     "frame": 20,
+     "mirrorOnly_max_cm": 0.51
+    },
+    "board_mm": 5.09,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 103,
+    "躯干": {
+     "mean_cm": 0.26,
+     "max_cm": 7.36,
+     "frame": 10,
+     "mirrorOnly_max_cm": 7.36
+    },
+    "手": {
+     "mean_cm": 1.64,
+     "max_cm": 11.99,
+     "frame": 10,
+     "mirrorOnly_max_cm": 11.99
+    },
+    "肘": {
+     "mean_cm": 3.05,
+     "max_cm": 11.03,
+     "frame": 10,
+     "mirrorOnly_max_cm": 11.03
+    },
+    "膝": {
+     "mean_cm": 0.17,
+     "max_cm": 3.37,
+     "frame": 10,
+     "mirrorOnly_max_cm": 3.37
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.51,
+     "frame": 20,
+     "mirrorOnly_max_cm": 0.51
+    },
+    "board_mm": 5.09,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 103,
+    "躯干": {
+     "mean_cm": 0.26,
+     "max_cm": 7.36,
+     "frame": 10,
+     "mirrorOnly_max_cm": 7.36
+    },
+    "手": {
+     "mean_cm": 1.65,
+     "max_cm": 11.99,
+     "frame": 10,
+     "mirrorOnly_max_cm": 11.99
+    },
+    "肘": {
+     "mean_cm": 2.57,
+     "max_cm": 11.14,
+     "frame": 39,
+     "mirrorOnly_max_cm": 11.14
+    },
+    "膝": {
+     "mean_cm": 0.17,
+     "max_cm": 3.37,
+     "frame": 10,
+     "mirrorOnly_max_cm": 3.37
+    },
+    "脚": {
+     "mean_cm": 0.04,
+     "max_cm": 0.51,
+     "frame": 20,
+     "mirrorOnly_max_cm": 0.51
+    },
+    "board_mm": 5.09,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "swaproll": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 160,
+    "躯干": {
+     "mean_cm": 0.15,
+     "max_cm": 5.99,
+     "frame": 16,
+     "mirrorOnly_max_cm": 5.99
+    },
+    "手": {
+     "mean_cm": 0.8,
+     "max_cm": 12.09,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.09
+    },
+    "肘": {
+     "mean_cm": 1.31,
+     "max_cm": 3.85,
+     "frame": 16,
+     "mirrorOnly_max_cm": 3.85
+    },
+    "膝": {
+     "mean_cm": 0.11,
+     "max_cm": 2.54,
+     "frame": 16,
+     "mirrorOnly_max_cm": 2.54
+    },
+    "脚": {
+     "mean_cm": 0.08,
+     "max_cm": 0.29,
+     "frame": 30,
+     "mirrorOnly_max_cm": 0.29
+    },
+    "board_mm": 2.92,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 160,
+    "躯干": {
+     "mean_cm": 0.15,
+     "max_cm": 5.99,
+     "frame": 16,
+     "mirrorOnly_max_cm": 5.99
+    },
+    "手": {
+     "mean_cm": 0.81,
+     "max_cm": 12.09,
+     "frame": 16,
+     "mirrorOnly_max_cm": 12.09
+    },
+    "肘": {
+     "mean_cm": 1.27,
+     "max_cm": 3.85,
+     "frame": 16,
+     "mirrorOnly_max_cm": 3.85
+    },
+    "膝": {
+     "mean_cm": 0.11,
+     "max_cm": 2.54,
+     "frame": 16,
+     "mirrorOnly_max_cm": 2.54
+    },
+    "脚": {
+     "mean_cm": 0.08,
+     "max_cm": 0.29,
+     "frame": 30,
+     "mirrorOnly_max_cm": 0.29
+    },
+    "board_mm": 2.92,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 160,
+    "躯干": {
+     "mean_cm": 0.15,
+     "max_cm": 5.94,
+     "frame": 16,
+     "mirrorOnly_max_cm": 5.94
+    },
+    "手": {
+     "mean_cm": 0.89,
+     "max_cm": 11.45,
+     "frame": 16,
+     "mirrorOnly_max_cm": 11.45
+    },
+    "肘": {
+     "mean_cm": 1.09,
+     "max_cm": 5.25,
+     "frame": 16,
+     "mirrorOnly_max_cm": 5.25
+    },
+    "膝": {
+     "mean_cm": 0.11,
+     "max_cm": 2.54,
+     "frame": 16,
+     "mirrorOnly_max_cm": 2.54
+    },
+    "脚": {
+     "mean_cm": 0.08,
+     "max_cm": 0.29,
+     "frame": 30,
+     "mirrorOnly_max_cm": 0.29
+    },
+    "board_mm": 2.92,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 160,
+    "躯干": {
+     "mean_cm": 0.15,
+     "max_cm": 5.94,
+     "frame": 16,
+     "mirrorOnly_max_cm": 5.94
+    },
+    "手": {
+     "mean_cm": 0.9,
+     "max_cm": 11.45,
+     "frame": 16,
+     "mirrorOnly_max_cm": 11.45
+    },
+    "肘": {
+     "mean_cm": 1.1,
+     "max_cm": 5.25,
+     "frame": 16,
+     "mirrorOnly_max_cm": 5.25
+    },
+    "膝": {
+     "mean_cm": 0.11,
+     "max_cm": 2.54,
+     "frame": 16,
+     "mirrorOnly_max_cm": 2.54
+    },
+    "脚": {
+     "mean_cm": 0.08,
+     "max_cm": 0.29,
+     "frame": 30,
+     "mirrorOnly_max_cm": 0.29
+    },
+    "board_mm": 2.92,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "boardslide": {
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 136,
+    "躯干": {
+     "mean_cm": 0.26,
+     "max_cm": 6.4,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.4
+    },
+    "手": {
+     "mean_cm": 0.86,
+     "max_cm": 14.86,
+     "frame": 14,
+     "mirrorOnly_max_cm": 14.86
+    },
+    "肘": {
+     "mean_cm": 1.66,
+     "max_cm": 8.67,
+     "frame": 18,
+     "mirrorOnly_max_cm": 8.67
+    },
+    "膝": {
+     "mean_cm": 0.11,
+     "max_cm": 3.04,
+     "frame": 14,
+     "mirrorOnly_max_cm": 3.04
+    },
+    "脚": {
+     "mean_cm": 0.01,
+     "max_cm": 0.03,
+     "frame": 16,
+     "mirrorOnly_max_cm": 0.03
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 136,
+    "躯干": {
+     "mean_cm": 0.26,
+     "max_cm": 6.4,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.4
+    },
+    "手": {
+     "mean_cm": 0.86,
+     "max_cm": 14.86,
+     "frame": 14,
+     "mirrorOnly_max_cm": 14.86
+    },
+    "肘": {
+     "mean_cm": 1.42,
+     "max_cm": 8.67,
+     "frame": 18,
+     "mirrorOnly_max_cm": 8.67
+    },
+    "膝": {
+     "mean_cm": 0.11,
+     "max_cm": 3.04,
+     "frame": 14,
+     "mirrorOnly_max_cm": 3.04
+    },
+    "脚": {
+     "mean_cm": 0.01,
+     "max_cm": 0.03,
+     "frame": 16,
+     "mirrorOnly_max_cm": 0.03
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 136,
+    "躯干": {
+     "mean_cm": 0.26,
+     "max_cm": 6.42,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.42
+    },
+    "手": {
+     "mean_cm": 0.9,
+     "max_cm": 15.73,
+     "frame": 14,
+     "mirrorOnly_max_cm": 15.73
+    },
+    "肘": {
+     "mean_cm": 1.66,
+     "max_cm": 8.6,
+     "frame": 18,
+     "mirrorOnly_max_cm": 8.6
+    },
+    "膝": {
+     "mean_cm": 0.1,
+     "max_cm": 2.98,
+     "frame": 14,
+     "mirrorOnly_max_cm": 2.98
+    },
+    "脚": {
+     "mean_cm": 0.01,
+     "max_cm": 0.03,
+     "frame": 17,
+     "mirrorOnly_max_cm": 0.03
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 136,
+    "躯干": {
+     "mean_cm": 0.26,
+     "max_cm": 6.42,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.42
+    },
+    "手": {
+     "mean_cm": 0.89,
+     "max_cm": 15.73,
+     "frame": 14,
+     "mirrorOnly_max_cm": 15.73
+    },
+    "肘": {
+     "mean_cm": 1.43,
+     "max_cm": 8.6,
+     "frame": 18,
+     "mirrorOnly_max_cm": 8.6
+    },
+    "膝": {
+     "mean_cm": 0.1,
+     "max_cm": 2.98,
+     "frame": 14,
+     "mirrorOnly_max_cm": 2.98
+    },
+    "脚": {
+     "mean_cm": 0.01,
+     "max_cm": 0.03,
+     "frame": 17,
+     "mirrorOnly_max_cm": 0.03
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "hand_spin": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 136,
+    "躯干": {
+     "mean_cm": 0.38,
+     "max_cm": 8.23,
+     "frame": 12,
+     "mirrorOnly_max_cm": 8.23
+    },
+    "手": {
+     "mean_cm": 1.48,
+     "max_cm": 17.81,
+     "frame": 12,
+     "mirrorOnly_max_cm": 17.81
+    },
+    "肘": {
+     "mean_cm": 2.1,
+     "max_cm": 15.41,
+     "frame": 108,
+     "mirrorOnly_max_cm": 15.41
+    },
+    "膝": {
+     "mean_cm": 0.13,
+     "max_cm": 3.79,
+     "frame": 12,
+     "mirrorOnly_max_cm": 3.79
+    },
+    "脚": {
+     "mean_cm": 0.02,
+     "max_cm": 0.09,
+     "frame": 16,
+     "mirrorOnly_max_cm": 0.09
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 71.3
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 136,
+    "躯干": {
+     "mean_cm": 0.38,
+     "max_cm": 8.23,
+     "frame": 12,
+     "mirrorOnly_max_cm": 8.23
+    },
+    "手": {
+     "mean_cm": 1.46,
+     "max_cm": 17.81,
+     "frame": 12,
+     "mirrorOnly_max_cm": 17.81
+    },
+    "肘": {
+     "mean_cm": 1.77,
+     "max_cm": 8.66,
+     "frame": 12,
+     "mirrorOnly_max_cm": 8.66
+    },
+    "膝": {
+     "mean_cm": 0.13,
+     "max_cm": 3.79,
+     "frame": 12,
+     "mirrorOnly_max_cm": 3.79
+    },
+    "脚": {
+     "mean_cm": 0.02,
+     "max_cm": 0.09,
+     "frame": 16,
+     "mirrorOnly_max_cm": 0.09
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 69.1
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 136,
+    "躯干": {
+     "mean_cm": 0.39,
+     "max_cm": 8.23,
+     "frame": 12,
+     "mirrorOnly_max_cm": 8.23
+    },
+    "手": {
+     "mean_cm": 2.08,
+     "max_cm": 20.37,
+     "frame": 34,
+     "mirrorOnly_max_cm": 20.37
+    },
+    "肘": {
+     "mean_cm": 2.82,
+     "max_cm": 17.87,
+     "frame": 30,
+     "mirrorOnly_max_cm": 17.87
+    },
+    "膝": {
+     "mean_cm": 0.13,
+     "max_cm": 3.79,
+     "frame": 12,
+     "mirrorOnly_max_cm": 3.79
+    },
+    "脚": {
+     "mean_cm": 0.02,
+     "max_cm": 0.09,
+     "frame": 16,
+     "mirrorOnly_max_cm": 0.09
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 29.2
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 136,
+    "躯干": {
+     "mean_cm": 0.39,
+     "max_cm": 8.23,
+     "frame": 12,
+     "mirrorOnly_max_cm": 8.23
+    },
+    "手": {
+     "mean_cm": 2.06,
+     "max_cm": 20.05,
+     "frame": 34,
+     "mirrorOnly_max_cm": 20.05
+    },
+    "肘": {
+     "mean_cm": 2.58,
+     "max_cm": 17.9,
+     "frame": 30,
+     "mirrorOnly_max_cm": 17.9
+    },
+    "膝": {
+     "mean_cm": 0.13,
+     "max_cm": 3.79,
+     "frame": 12,
+     "mirrorOnly_max_cm": 3.79
+    },
+    "脚": {
+     "mean_cm": 0.02,
+     "max_cm": 0.09,
+     "frame": 16,
+     "mirrorOnly_max_cm": 0.09
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 29.6
+   }
+  },
+  "nose_flip": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 112,
+    "躯干": {
+     "mean_cm": 0.23,
+     "max_cm": 7.42,
+     "frame": 10,
+     "mirrorOnly_max_cm": 7.42
+    },
+    "手": {
+     "mean_cm": 1.42,
+     "max_cm": 12.62,
+     "frame": 10,
+     "mirrorOnly_max_cm": 12.62
+    },
+    "肘": {
+     "mean_cm": 1.69,
+     "max_cm": 9.95,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.95
+    },
+    "膝": {
+     "mean_cm": 0.15,
+     "max_cm": 3.47,
+     "frame": 10,
+     "mirrorOnly_max_cm": 3.47
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.51,
+     "frame": 20,
+     "mirrorOnly_max_cm": 0.51
+    },
+    "board_mm": 5.09,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 112,
+    "躯干": {
+     "mean_cm": 0.23,
+     "max_cm": 7.42,
+     "frame": 10,
+     "mirrorOnly_max_cm": 7.42
+    },
+    "手": {
+     "mean_cm": 1.42,
+     "max_cm": 12.62,
+     "frame": 10,
+     "mirrorOnly_max_cm": 12.62
+    },
+    "肘": {
+     "mean_cm": 1.54,
+     "max_cm": 9.95,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.95
+    },
+    "膝": {
+     "mean_cm": 0.15,
+     "max_cm": 3.47,
+     "frame": 10,
+     "mirrorOnly_max_cm": 3.47
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.51,
+     "frame": 20,
+     "mirrorOnly_max_cm": 0.51
+    },
+    "board_mm": 5.09,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 112,
+    "躯干": {
+     "mean_cm": 0.23,
+     "max_cm": 7.42,
+     "frame": 10,
+     "mirrorOnly_max_cm": 7.42
+    },
+    "手": {
+     "mean_cm": 1.43,
+     "max_cm": 12.62,
+     "frame": 10,
+     "mirrorOnly_max_cm": 12.62
+    },
+    "肘": {
+     "mean_cm": 1.68,
+     "max_cm": 9.95,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.95
+    },
+    "膝": {
+     "mean_cm": 0.15,
+     "max_cm": 3.47,
+     "frame": 10,
+     "mirrorOnly_max_cm": 3.47
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.51,
+     "frame": 20,
+     "mirrorOnly_max_cm": 0.51
+    },
+    "board_mm": 5.09,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 112,
+    "躯干": {
+     "mean_cm": 0.23,
+     "max_cm": 7.42,
+     "frame": 10,
+     "mirrorOnly_max_cm": 7.42
+    },
+    "手": {
+     "mean_cm": 1.43,
+     "max_cm": 12.62,
+     "frame": 10,
+     "mirrorOnly_max_cm": 12.62
+    },
+    "肘": {
+     "mean_cm": 1.54,
+     "max_cm": 9.95,
+     "frame": 10,
+     "mirrorOnly_max_cm": 9.95
+    },
+    "膝": {
+     "mean_cm": 0.15,
+     "max_cm": 3.47,
+     "frame": 10,
+     "mirrorOnly_max_cm": 3.47
+    },
+    "脚": {
+     "mean_cm": 0.03,
+     "max_cm": 0.51,
+     "frame": 20,
+     "mirrorOnly_max_cm": 0.51
+    },
+    "board_mm": 5.09,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "ice720": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 196,
+    "躯干": {
+     "mean_cm": 0.12,
+     "max_cm": 6.48,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.48
+    },
+    "手": {
+     "mean_cm": 0.91,
+     "max_cm": 18.76,
+     "frame": 14,
+     "mirrorOnly_max_cm": 18.76
+    },
+    "肘": {
+     "mean_cm": 1.58,
+     "max_cm": 11.23,
+     "frame": 17,
+     "mirrorOnly_max_cm": 11.23
+    },
+    "膝": {
+     "mean_cm": 0.07,
+     "max_cm": 3.24,
+     "frame": 14,
+     "mirrorOnly_max_cm": 3.24
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 151,
+     "mirrorOnly_max_cm": 0
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 196,
+    "躯干": {
+     "mean_cm": 0.12,
+     "max_cm": 6.48,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.48
+    },
+    "手": {
+     "mean_cm": 0.92,
+     "max_cm": 18.76,
+     "frame": 14,
+     "mirrorOnly_max_cm": 18.76
+    },
+    "肘": {
+     "mean_cm": 1.83,
+     "max_cm": 11.23,
+     "frame": 17,
+     "mirrorOnly_max_cm": 11.23
+    },
+    "膝": {
+     "mean_cm": 0.07,
+     "max_cm": 3.24,
+     "frame": 14,
+     "mirrorOnly_max_cm": 3.24
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 151,
+     "mirrorOnly_max_cm": 0
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 196,
+    "躯干": {
+     "mean_cm": 0.12,
+     "max_cm": 6.28,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.28
+    },
+    "手": {
+     "mean_cm": 0.95,
+     "max_cm": 10.23,
+     "frame": 14,
+     "mirrorOnly_max_cm": 10.23
+    },
+    "肘": {
+     "mean_cm": 1.47,
+     "max_cm": 10.1,
+     "frame": 14,
+     "mirrorOnly_max_cm": 10.1
+    },
+    "膝": {
+     "mean_cm": 0.07,
+     "max_cm": 3.1,
+     "frame": 14,
+     "mirrorOnly_max_cm": 3.1
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 130,
+     "mirrorOnly_max_cm": 0
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 196,
+    "躯干": {
+     "mean_cm": 0.12,
+     "max_cm": 6.28,
+     "frame": 14,
+     "mirrorOnly_max_cm": 6.28
+    },
+    "手": {
+     "mean_cm": 0.88,
+     "max_cm": 10.23,
+     "frame": 14,
+     "mirrorOnly_max_cm": 10.23
+    },
+    "肘": {
+     "mean_cm": 1.43,
+     "max_cm": 10.1,
+     "frame": 14,
+     "mirrorOnly_max_cm": 10.1
+    },
+    "膝": {
+     "mean_cm": 0.07,
+     "max_cm": 3.1,
+     "frame": 14,
+     "mirrorOnly_max_cm": 3.1
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 130,
+     "mirrorOnly_max_cm": 0
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "backflip": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 124,
+    "躯干": {
+     "mean_cm": 0.07,
+     "max_cm": 1.63,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.63
+    },
+    "手": {
+     "mean_cm": 1.86,
+     "max_cm": 15.18,
+     "frame": 18,
+     "mirrorOnly_max_cm": 15.18
+    },
+    "肘": {
+     "mean_cm": 2.32,
+     "max_cm": 22.07,
+     "frame": 14,
+     "mirrorOnly_max_cm": 22.07
+    },
+    "膝": {
+     "mean_cm": 0.2,
+     "max_cm": 0.83,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.76
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 45,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 124,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.63,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.63
+    },
+    "手": {
+     "mean_cm": 1.78,
+     "max_cm": 15.18,
+     "frame": 18,
+     "mirrorOnly_max_cm": 15.18
+    },
+    "肘": {
+     "mean_cm": 2.33,
+     "max_cm": 22.07,
+     "frame": 14,
+     "mirrorOnly_max_cm": 22.07
+    },
+    "膝": {
+     "mean_cm": 0.19,
+     "max_cm": 0.83,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.76
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 94,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 124,
+    "躯干": {
+     "mean_cm": 0.07,
+     "max_cm": 1.63,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.63
+    },
+    "手": {
+     "mean_cm": 1.84,
+     "max_cm": 15.18,
+     "frame": 18,
+     "mirrorOnly_max_cm": 15.18
+    },
+    "肘": {
+     "mean_cm": 2.3,
+     "max_cm": 22.07,
+     "frame": 14,
+     "mirrorOnly_max_cm": 22.07
+    },
+    "膝": {
+     "mean_cm": 0.2,
+     "max_cm": 0.83,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.76
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 45,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 124,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.63,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.63
+    },
+    "手": {
+     "mean_cm": 1.75,
+     "max_cm": 15.18,
+     "frame": 18,
+     "mirrorOnly_max_cm": 15.18
+    },
+    "肘": {
+     "mean_cm": 2.31,
+     "max_cm": 22.07,
+     "frame": 14,
+     "mirrorOnly_max_cm": 22.07
+    },
+    "膝": {
+     "mean_cm": 0.19,
+     "max_cm": 0.83,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.76
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 45,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "frontflip": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 124,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.64,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.64
+    },
+    "手": {
+     "mean_cm": 1.49,
+     "max_cm": 14.37,
+     "frame": 18,
+     "mirrorOnly_max_cm": 14.37
+    },
+    "肘": {
+     "mean_cm": 2.61,
+     "max_cm": 23.96,
+     "frame": 15,
+     "mirrorOnly_max_cm": 23.96
+    },
+    "膝": {
+     "mean_cm": 0.19,
+     "max_cm": 0.78,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.79
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 19,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 124,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.64,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.64
+    },
+    "手": {
+     "mean_cm": 1.53,
+     "max_cm": 14.37,
+     "frame": 18,
+     "mirrorOnly_max_cm": 14.37
+    },
+    "肘": {
+     "mean_cm": 2.56,
+     "max_cm": 23.96,
+     "frame": 15,
+     "mirrorOnly_max_cm": 23.96
+    },
+    "膝": {
+     "mean_cm": 0.19,
+     "max_cm": 0.78,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.79
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 19,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 124,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.64,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.64
+    },
+    "手": {
+     "mean_cm": 1.51,
+     "max_cm": 14.37,
+     "frame": 18,
+     "mirrorOnly_max_cm": 14.37
+    },
+    "肘": {
+     "mean_cm": 2.6,
+     "max_cm": 23.96,
+     "frame": 15,
+     "mirrorOnly_max_cm": 23.96
+    },
+    "膝": {
+     "mean_cm": 0.19,
+     "max_cm": 0.78,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.79
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 19,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 124,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.64,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.64
+    },
+    "手": {
+     "mean_cm": 1.55,
+     "max_cm": 14.37,
+     "frame": 18,
+     "mirrorOnly_max_cm": 14.37
+    },
+    "肘": {
+     "mean_cm": 2.56,
+     "max_cm": 23.96,
+     "frame": 15,
+     "mirrorOnly_max_cm": 23.96
+    },
+    "膝": {
+     "mean_cm": 0.19,
+     "max_cm": 0.78,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.79
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 19,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "sp360g": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.66,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.66
+    },
+    "手": {
+     "mean_cm": 1.28,
+     "max_cm": 11.42,
+     "frame": 14,
+     "mirrorOnly_max_cm": 11.42
+    },
+    "肘": {
+     "mean_cm": 1.18,
+     "max_cm": 6.09,
+     "frame": 32,
+     "mirrorOnly_max_cm": 6.09
+    },
+    "膝": {
+     "mean_cm": 0.17,
+     "max_cm": 0.91,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 49,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 14.8
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.66,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.66
+    },
+    "手": {
+     "mean_cm": 1.27,
+     "max_cm": 11.42,
+     "frame": 14,
+     "mirrorOnly_max_cm": 11.42
+    },
+    "肘": {
+     "mean_cm": 1.1,
+     "max_cm": 5.74,
+     "frame": 32,
+     "mirrorOnly_max_cm": 5.74
+    },
+    "膝": {
+     "mean_cm": 0.17,
+     "max_cm": 0.91,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.85
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 51,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 15
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.58,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.58
+    },
+    "手": {
+     "mean_cm": 1.29,
+     "max_cm": 8.28,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.28
+    },
+    "肘": {
+     "mean_cm": 1.43,
+     "max_cm": 8.52,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.52
+    },
+    "膝": {
+     "mean_cm": 0.17,
+     "max_cm": 0.81,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.78
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 63,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 16.7
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 118,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.58,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.58
+    },
+    "手": {
+     "mean_cm": 1.33,
+     "max_cm": 8.28,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.28
+    },
+    "肘": {
+     "mean_cm": 1.43,
+     "max_cm": 8.52,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.52
+    },
+    "膝": {
+     "mean_cm": 0.17,
+     "max_cm": 0.81,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.78
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 20,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 16.9
+   }
+  },
+  "sp540g": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 130,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.66,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.66
+    },
+    "手": {
+     "mean_cm": 1.29,
+     "max_cm": 11.4,
+     "frame": 14,
+     "mirrorOnly_max_cm": 11.4
+    },
+    "肘": {
+     "mean_cm": 1.4,
+     "max_cm": 5.46,
+     "frame": 31,
+     "mirrorOnly_max_cm": 5.46
+    },
+    "膝": {
+     "mean_cm": 0.2,
+     "max_cm": 0.9,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.84
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 25,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 19.3
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 130,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.66,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.66
+    },
+    "手": {
+     "mean_cm": 1.28,
+     "max_cm": 11.4,
+     "frame": 14,
+     "mirrorOnly_max_cm": 11.4
+    },
+    "肘": {
+     "mean_cm": 1.3,
+     "max_cm": 5.58,
+     "frame": 31,
+     "mirrorOnly_max_cm": 5.58
+    },
+    "膝": {
+     "mean_cm": 0.21,
+     "max_cm": 0.9,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.84
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 81,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 22.4
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 130,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.59,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.59
+    },
+    "手": {
+     "mean_cm": 1.26,
+     "max_cm": 8.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.29
+    },
+    "肘": {
+     "mean_cm": 1.7,
+     "max_cm": 8.55,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.55
+    },
+    "膝": {
+     "mean_cm": 0.17,
+     "max_cm": 0.8,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.77
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 29,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 31.2
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 130,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.59,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.59
+    },
+    "手": {
+     "mean_cm": 1.27,
+     "max_cm": 8.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.29
+    },
+    "肘": {
+     "mean_cm": 1.6,
+     "max_cm": 8.55,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.55
+    },
+    "膝": {
+     "mean_cm": 0.18,
+     "max_cm": 0.8,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.77
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 111,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 31.7
+   }
+  },
+  "backflip_g": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 130,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.63,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.63
+    },
+    "手": {
+     "mean_cm": 1.41,
+     "max_cm": 15.12,
+     "frame": 18,
+     "mirrorOnly_max_cm": 15.12
+    },
+    "肘": {
+     "mean_cm": 1.61,
+     "max_cm": 22.04,
+     "frame": 14,
+     "mirrorOnly_max_cm": 22.04
+    },
+    "膝": {
+     "mean_cm": 0.22,
+     "max_cm": 0.82,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.75
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 16,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 45.2
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 130,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.63,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.63
+    },
+    "手": {
+     "mean_cm": 1.39,
+     "max_cm": 15.12,
+     "frame": 18,
+     "mirrorOnly_max_cm": 15.12
+    },
+    "肘": {
+     "mean_cm": 1.51,
+     "max_cm": 22.04,
+     "frame": 14,
+     "mirrorOnly_max_cm": 22.04
+    },
+    "膝": {
+     "mean_cm": 0.22,
+     "max_cm": 0.82,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.75
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 16,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 59.8
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 130,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.63,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.63
+    },
+    "手": {
+     "mean_cm": 1.39,
+     "max_cm": 15.12,
+     "frame": 18,
+     "mirrorOnly_max_cm": 15.12
+    },
+    "肘": {
+     "mean_cm": 1.6,
+     "max_cm": 22.04,
+     "frame": 14,
+     "mirrorOnly_max_cm": 22.04
+    },
+    "膝": {
+     "mean_cm": 0.22,
+     "max_cm": 0.82,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.75
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 16,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 45.2
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 130,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.63,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.63
+    },
+    "手": {
+     "mean_cm": 1.36,
+     "max_cm": 15.12,
+     "frame": 18,
+     "mirrorOnly_max_cm": 15.12
+    },
+    "肘": {
+     "mean_cm": 1.5,
+     "max_cm": 22.04,
+     "frame": 14,
+     "mirrorOnly_max_cm": 22.04
+    },
+    "膝": {
+     "mean_cm": 0.22,
+     "max_cm": 0.82,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.75
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 106,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 59.8
+   }
+  },
+  "cork540": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 133,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.66,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.66
+    },
+    "手": {
+     "mean_cm": 1.16,
+     "max_cm": 11.4,
+     "frame": 14,
+     "mirrorOnly_max_cm": 11.4
+    },
+    "肘": {
+     "mean_cm": 1.17,
+     "max_cm": 5.46,
+     "frame": 31,
+     "mirrorOnly_max_cm": 5.46
+    },
+    "膝": {
+     "mean_cm": 0.16,
+     "max_cm": 0.9,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.84
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 115,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 13.5
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 133,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.66,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.66
+    },
+    "手": {
+     "mean_cm": 1.16,
+     "max_cm": 11.4,
+     "frame": 14,
+     "mirrorOnly_max_cm": 11.4
+    },
+    "肘": {
+     "mean_cm": 1.06,
+     "max_cm": 5.58,
+     "frame": 31,
+     "mirrorOnly_max_cm": 5.58
+    },
+    "膝": {
+     "mean_cm": 0.15,
+     "max_cm": 0.9,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.84
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 115,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 14.5
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 133,
+    "躯干": {
+     "mean_cm": 0.06,
+     "max_cm": 1.59,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.59
+    },
+    "手": {
+     "mean_cm": 1.19,
+     "max_cm": 8.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.29
+    },
+    "肘": {
+     "mean_cm": 1.68,
+     "max_cm": 8.55,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.55
+    },
+    "膝": {
+     "mean_cm": 0.15,
+     "max_cm": 0.8,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.77
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 24,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 33.7
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 133,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.59,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.59
+    },
+    "手": {
+     "mean_cm": 1.18,
+     "max_cm": 8.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.29
+    },
+    "肘": {
+     "mean_cm": 1.51,
+     "max_cm": 8.55,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.55
+    },
+    "膝": {
+     "mean_cm": 0.14,
+     "max_cm": 0.8,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.77
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 81,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 64.9
+   }
+  },
+  "handplant": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 130,
+    "躯干": {
+     "mean_cm": 0.17,
+     "max_cm": 4,
+     "frame": 44,
+     "mirrorOnly_max_cm": 4
+    },
+    "手": {
+     "mean_cm": 2.61,
+     "max_cm": 17.2,
+     "frame": 33,
+     "mirrorOnly_max_cm": 17.2
+    },
+    "肘": {
+     "mean_cm": 4.76,
+     "max_cm": 37.67,
+     "frame": 83,
+     "mirrorOnly_max_cm": 37.67
+    },
+    "膝": {
+     "mean_cm": 0.24,
+     "max_cm": 3.54,
+     "frame": 43,
+     "mirrorOnly_max_cm": 3.41
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 107,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 996.6
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 130,
+    "躯干": {
+     "mean_cm": 0.13,
+     "max_cm": 3.01,
+     "frame": 43,
+     "mirrorOnly_max_cm": 3.01
+    },
+    "手": {
+     "mean_cm": 2.42,
+     "max_cm": 16.56,
+     "frame": 32,
+     "mirrorOnly_max_cm": 16.56
+    },
+    "肘": {
+     "mean_cm": 3.28,
+     "max_cm": 26.86,
+     "frame": 20,
+     "mirrorOnly_max_cm": 26.86
+    },
+    "膝": {
+     "mean_cm": 0.23,
+     "max_cm": 3.34,
+     "frame": 43,
+     "mirrorOnly_max_cm": 3.21
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 75,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 901.7
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 130,
+    "躯干": {
+     "mean_cm": 0.12,
+     "max_cm": 1.66,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.66
+    },
+    "手": {
+     "mean_cm": 2.49,
+     "max_cm": 17.2,
+     "frame": 33,
+     "mirrorOnly_max_cm": 17.2
+    },
+    "肘": {
+     "mean_cm": 3.69,
+     "max_cm": 26.86,
+     "frame": 20,
+     "mirrorOnly_max_cm": 26.86
+    },
+    "膝": {
+     "mean_cm": 0.35,
+     "max_cm": 2.01,
+     "frame": 50,
+     "mirrorOnly_max_cm": 2.54
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 106,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 1068.3
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 130,
+    "躯干": {
+     "mean_cm": 0.11,
+     "max_cm": 1.66,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.66
+    },
+    "手": {
+     "mean_cm": 2.46,
+     "max_cm": 16.56,
+     "frame": 32,
+     "mirrorOnly_max_cm": 16.56
+    },
+    "肘": {
+     "mean_cm": 3.61,
+     "max_cm": 26.86,
+     "frame": 20,
+     "mirrorOnly_max_cm": 26.86
+    },
+    "膝": {
+     "mean_cm": 0.36,
+     "max_cm": 2.05,
+     "frame": 49,
+     "mirrorOnly_max_cm": 2.58
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 106,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 1049.5
+   }
+  },
+  "sp720": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 0.07,
+     "max_cm": 1.66,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.66
+    },
+    "手": {
+     "mean_cm": 0.97,
+     "max_cm": 11.39,
+     "frame": 14,
+     "mirrorOnly_max_cm": 11.39
+    },
+    "肘": {
+     "mean_cm": 1.42,
+     "max_cm": 5.88,
+     "frame": 32,
+     "mirrorOnly_max_cm": 5.88
+    },
+    "膝": {
+     "mean_cm": 0.23,
+     "max_cm": 0.89,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.84
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 124,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 17.7
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 0.04,
+     "max_cm": 1.66,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.66
+    },
+    "手": {
+     "mean_cm": 0.96,
+     "max_cm": 11.39,
+     "frame": 14,
+     "mirrorOnly_max_cm": 11.39
+    },
+    "肘": {
+     "mean_cm": 1.27,
+     "max_cm": 5.51,
+     "frame": 31,
+     "mirrorOnly_max_cm": 5.51
+    },
+    "膝": {
+     "mean_cm": 0.22,
+     "max_cm": 0.89,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.84
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 124,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 20.1
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 0.07,
+     "max_cm": 1.59,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.59
+    },
+    "手": {
+     "mean_cm": 1.09,
+     "max_cm": 8.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.29
+    },
+    "肘": {
+     "mean_cm": 1.69,
+     "max_cm": 8.56,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.56
+    },
+    "膝": {
+     "mean_cm": 0.24,
+     "max_cm": 0.8,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.77
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 87,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 22.8
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 142,
+    "躯干": {
+     "mean_cm": 0.04,
+     "max_cm": 1.59,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.59
+    },
+    "手": {
+     "mean_cm": 1.13,
+     "max_cm": 8.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.29
+    },
+    "肘": {
+     "mean_cm": 1.57,
+     "max_cm": 8.56,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.56
+    },
+    "膝": {
+     "mean_cm": 0.23,
+     "max_cm": 0.8,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.77
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 23,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 37.3
+   }
+  },
+  "cork720": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 145,
+    "躯干": {
+     "mean_cm": 0.04,
+     "max_cm": 1.66,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.66
+    },
+    "手": {
+     "mean_cm": 1.02,
+     "max_cm": 11.39,
+     "frame": 14,
+     "mirrorOnly_max_cm": 11.39
+    },
+    "肘": {
+     "mean_cm": 1.42,
+     "max_cm": 5.88,
+     "frame": 32,
+     "mirrorOnly_max_cm": 5.88
+    },
+    "膝": {
+     "mean_cm": 0.23,
+     "max_cm": 0.89,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.83
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 34,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 8.5
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 145,
+    "躯干": {
+     "mean_cm": 0.04,
+     "max_cm": 1.66,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.66
+    },
+    "手": {
+     "mean_cm": 1.01,
+     "max_cm": 11.39,
+     "frame": 14,
+     "mirrorOnly_max_cm": 11.39
+    },
+    "肘": {
+     "mean_cm": 1.24,
+     "max_cm": 5.52,
+     "frame": 31,
+     "mirrorOnly_max_cm": 5.52
+    },
+    "膝": {
+     "mean_cm": 0.23,
+     "max_cm": 0.89,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.83
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 42,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 11.2
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 145,
+    "躯干": {
+     "mean_cm": 0.04,
+     "max_cm": 1.59,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.59
+    },
+    "手": {
+     "mean_cm": 1.16,
+     "max_cm": 8.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.29
+    },
+    "肘": {
+     "mean_cm": 1.6,
+     "max_cm": 8.56,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.56
+    },
+    "膝": {
+     "mean_cm": 0.22,
+     "max_cm": 0.8,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.76
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 23,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 22.2
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 145,
+    "躯干": {
+     "mean_cm": 0.04,
+     "max_cm": 1.59,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.59
+    },
+    "手": {
+     "mean_cm": 1.2,
+     "max_cm": 8.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.29
+    },
+    "肘": {
+     "mean_cm": 1.46,
+     "max_cm": 8.56,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.56
+    },
+    "膝": {
+     "mean_cm": 0.22,
+     "max_cm": 0.8,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.76
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 85,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 30.1
+   }
+  },
+  "sp900": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 154,
+    "躯干": {
+     "mean_cm": 8.68,
+     "max_cm": 29.21,
+     "frame": 46,
+     "mirrorOnly_max_cm": 29.21
+    },
+    "手": {
+     "mean_cm": 2.44,
+     "max_cm": 12.68,
+     "frame": 113,
+     "mirrorOnly_max_cm": 12.67
+    },
+    "肘": {
+     "mean_cm": 10.53,
+     "max_cm": 26.99,
+     "frame": 47,
+     "mirrorOnly_max_cm": 26.99
+    },
+    "膝": {
+     "mean_cm": 6.5,
+     "max_cm": 14.99,
+     "frame": 47,
+     "mirrorOnly_max_cm": 14.83
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 123,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 24.8
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 154,
+    "躯干": {
+     "mean_cm": 10.48,
+     "max_cm": 40.76,
+     "frame": 110,
+     "mirrorOnly_max_cm": 40.76
+    },
+    "手": {
+     "mean_cm": 3.76,
+     "max_cm": 29.14,
+     "frame": 117,
+     "mirrorOnly_max_cm": 29.14
+    },
+    "肘": {
+     "mean_cm": 13.8,
+     "max_cm": 36.98,
+     "frame": 111,
+     "mirrorOnly_max_cm": 36.98
+    },
+    "膝": {
+     "mean_cm": 7.4,
+     "max_cm": 16.66,
+     "frame": 47,
+     "mirrorOnly_max_cm": 16.46
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 41,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 26.2
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 154,
+    "躯干": {
+     "mean_cm": 8.93,
+     "max_cm": 27.65,
+     "frame": 76,
+     "mirrorOnly_max_cm": 27.65
+    },
+    "手": {
+     "mean_cm": 2.16,
+     "max_cm": 10.68,
+     "frame": 112,
+     "mirrorOnly_max_cm": 10.68
+    },
+    "肘": {
+     "mean_cm": 10.67,
+     "max_cm": 26.8,
+     "frame": 97,
+     "mirrorOnly_max_cm": 26.8
+    },
+    "膝": {
+     "mean_cm": 8.96,
+     "max_cm": 22.27,
+     "frame": 46,
+     "mirrorOnly_max_cm": 22.22
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 51,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 20.8
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 154,
+    "躯干": {
+     "mean_cm": 11.04,
+     "max_cm": 41.93,
+     "frame": 110,
+     "mirrorOnly_max_cm": 41.93
+    },
+    "手": {
+     "mean_cm": 4.01,
+     "max_cm": 36.16,
+     "frame": 118,
+     "mirrorOnly_max_cm": 36.16
+    },
+    "肘": {
+     "mean_cm": 14.59,
+     "max_cm": 38.57,
+     "frame": 119,
+     "mirrorOnly_max_cm": 38.57
+    },
+    "膝": {
+     "mean_cm": 9.86,
+     "max_cm": 25.02,
+     "frame": 47,
+     "mirrorOnly_max_cm": 24.9
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 33,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 19.4
+   }
+  },
+  "dbackflip": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 160,
+    "躯干": {
+     "mean_cm": 0.1,
+     "max_cm": 1.64,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.64
+    },
+    "手": {
+     "mean_cm": 1.29,
+     "max_cm": 14.97,
+     "frame": 18,
+     "mirrorOnly_max_cm": 14.97
+    },
+    "肘": {
+     "mean_cm": 2.5,
+     "max_cm": 21.96,
+     "frame": 14,
+     "mirrorOnly_max_cm": 21.96
+    },
+    "膝": {
+     "mean_cm": 0.18,
+     "max_cm": 0.81,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.74
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 62,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 160,
+    "躯干": {
+     "mean_cm": 0.09,
+     "max_cm": 1.64,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.64
+    },
+    "手": {
+     "mean_cm": 1.41,
+     "max_cm": 14.97,
+     "frame": 18,
+     "mirrorOnly_max_cm": 14.97
+    },
+    "肘": {
+     "mean_cm": 2.5,
+     "max_cm": 21.96,
+     "frame": 14,
+     "mirrorOnly_max_cm": 21.96
+    },
+    "膝": {
+     "mean_cm": 0.18,
+     "max_cm": 0.81,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.74
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 18,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 160,
+    "躯干": {
+     "mean_cm": 0.1,
+     "max_cm": 1.64,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.64
+    },
+    "手": {
+     "mean_cm": 1.27,
+     "max_cm": 14.97,
+     "frame": 18,
+     "mirrorOnly_max_cm": 14.97
+    },
+    "肘": {
+     "mean_cm": 2.48,
+     "max_cm": 21.96,
+     "frame": 14,
+     "mirrorOnly_max_cm": 21.96
+    },
+    "膝": {
+     "mean_cm": 0.18,
+     "max_cm": 0.81,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.74
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 62,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 160,
+    "躯干": {
+     "mean_cm": 0.09,
+     "max_cm": 1.64,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.64
+    },
+    "手": {
+     "mean_cm": 1.39,
+     "max_cm": 14.97,
+     "frame": 18,
+     "mirrorOnly_max_cm": 14.97
+    },
+    "肘": {
+     "mean_cm": 2.49,
+     "max_cm": 21.96,
+     "frame": 14,
+     "mirrorOnly_max_cm": 21.96
+    },
+    "膝": {
+     "mean_cm": 0.18,
+     "max_cm": 0.81,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.74
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 18,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 0
+   }
+  },
+  "dcork1080": {
+   "switch.left.normal": {
+    "from": "right.normal",
+    "frames": 166,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.66,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.66
+    },
+    "手": {
+     "mean_cm": 0.96,
+     "max_cm": 11.37,
+     "frame": 14,
+     "mirrorOnly_max_cm": 11.37
+    },
+    "肘": {
+     "mean_cm": 1.25,
+     "max_cm": 5.51,
+     "frame": 31,
+     "mirrorOnly_max_cm": 5.51
+    },
+    "膝": {
+     "mean_cm": 0.18,
+     "max_cm": 0.88,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.82
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 120,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 6.6
+   },
+   "switch.left.perfect": {
+    "from": "right.perfect",
+    "frames": 166,
+    "躯干": {
+     "mean_cm": 0.04,
+     "max_cm": 1.66,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.66
+    },
+    "手": {
+     "mean_cm": 0.95,
+     "max_cm": 11.37,
+     "frame": 14,
+     "mirrorOnly_max_cm": 11.37
+    },
+    "肘": {
+     "mean_cm": 1.35,
+     "max_cm": 5.56,
+     "frame": 31,
+     "mirrorOnly_max_cm": 5.56
+    },
+    "膝": {
+     "mean_cm": 0.19,
+     "max_cm": 0.88,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.82
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 32,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 7.4
+   },
+   "switch.right.normal": {
+    "from": "left.normal",
+    "frames": 166,
+    "躯干": {
+     "mean_cm": 0.05,
+     "max_cm": 1.59,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.59
+    },
+    "手": {
+     "mean_cm": 1.01,
+     "max_cm": 8.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.29
+    },
+    "肘": {
+     "mean_cm": 1.36,
+     "max_cm": 8.55,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.55
+    },
+    "膝": {
+     "mean_cm": 0.17,
+     "max_cm": 0.79,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.76
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 38,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 40.4
+   },
+   "switch.right.perfect": {
+    "from": "left.perfect",
+    "frames": 166,
+    "躯干": {
+     "mean_cm": 0.04,
+     "max_cm": 1.59,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.59
+    },
+    "手": {
+     "mean_cm": 0.96,
+     "max_cm": 8.29,
+     "frame": 14,
+     "mirrorOnly_max_cm": 8.29
+    },
+    "肘": {
+     "mean_cm": 1.27,
+     "max_cm": 8.55,
+     "frame": 20,
+     "mirrorOnly_max_cm": 8.55
+    },
+    "膝": {
+     "mean_cm": 0.16,
+     "max_cm": 0.79,
+     "frame": 14,
+     "mirrorOnly_max_cm": 1.76
+    },
+    "脚": {
+     "mean_cm": 0,
+     "max_cm": 0,
+     "frame": 114,
+     "mirrorOnly_max_cm": 0.26
+    },
+    "board_mm": 0,
+    "legShort_mm": 0,
+    "palmToTarget_mm": 59
+   }
+  }
+ }
+}

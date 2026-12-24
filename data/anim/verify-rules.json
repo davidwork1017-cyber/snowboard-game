@@ -1,0 +1,50 @@
+{
+ "format": 1,
+ "web": "49f31a4d3ad850e07b9b40d54b913ec8ac55c863",
+ "what": "镜像规则和游戏的差",
+ "goofy.indy": {
+  "mm": 0.0203,
+  "deg": 0.004,
+  "frames": [115,115]
+ },
+ "goofy.sp540": {
+  "mm": 0.0191,
+  "deg": 0.003,
+  "frames": [133,133]
+ },
+ "goofy.toe_lay": {
+  "mm": 0.0198,
+  "deg": 0.003,
+  "frames": [148,148]
+ },
+ "goofy.nose360": {
+  "mm": 0.0221,
+  "deg": 0.003,
+  "frames": [139,139]
+ },
+ "goofy.handplant": {
+  "mm": 0.0199,
+  "deg": 0.004,
+  "frames": [130,130]
+ },
+ "switch.free": {
+  "mean_cm": 5.7,
+  "max_cm": 27.3,
+  "at": "handL -45°"
+ },
+ "switch.carve": {
+  "mean_cm": 14.5,
+  "max_cm": 45.9,
+  "at": "shinL 45°"
+ },
+ "switch.flat": {
+  "mean_cm": 5.3,
+  "max_cm": 29.4,
+  "at": "handL -45°"
+ },
+ "switch.park": {
+  "mean_cm": 5.2,
+  "max_cm": 26.5,
+  "at": "handL -45°"
+ }
+}
