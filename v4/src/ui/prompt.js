@@ -66,6 +66,8 @@ export class ComboView {
 export class UnlockCard {
   constructor(ui) { this.ui = ui; this.q = []; this.el = h('div.unlock', { role: 'status' }); this.t = 0; }
   add(o) { this.q.push(o); }
-  frame(dt, st, hold) { if (this.t > 0) { this.t -= dt; if (this.t <= 0) { this.el.classList.remove('on'); this.gap = 0.35; } return; } if ((this.gap = Math.max(0, (this.gap || 0) - dt)) > 0 || !this.q.length || hold || ['air', 'crash', 'getup', 'lift'].includes(st.mode)) return; const o = this.q.shift(); swap(this.el, h('p.k', o.kind), h('p.n', o.key ? h('kbd', o.key) : null, h('b', o.name)), o.note ? h('p.w', o.note) : null); this.t = this.q.length > 1 ? 1.6 : 2.7; this.el.classList.add('on'); }
+  frame(dt, st, hold) { if (this.t > 0) { this.t -= dt; if (this.t <= 0) { this.el.classList.remove('on'); this.gap = 0.5; } return; } if ((this.gap = Math.max(0, (this.gap || 0) - dt)) > 0 || !this.q.length || hold || ['air', 'crash', 'getup', 'lift'].includes(st.mode)) return; const o = this.q.shift(); swap(this.el, h('p.k', o.kind), h('p.n', o.key ? h('kbd', o.key) : null, h('b', o.name)), o.note ? h('p.w', o.note) : null); this.t = this.q.length > 1 ? 1.6 : 2.7; this.el.classList.add('on'); }
   get showing() { return this.t > 0; }
+  /* 连淡出的半秒也算 */
+  get busy() { return this.t > 0 || this.gap > 0; }
 }

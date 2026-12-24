@@ -24,7 +24,7 @@ export default {
   'wk.walk': '步行', 'wk.board': '上板', 'wk.use': '互动', 'wk.safe': '暂停菜单里可以回安全点', 'wk.safet': '回安全点', 'wk.small': '做个小动作', 'ls.b6': '按 {walk} 下板，走几步', 'ls.b6b': '用 {steer} 和 {crouch} 走几步', 'ls.b6c': '再按 {walk} 上板接着滑', 'ls.wk1': '往上走：按 {walk} 下板', 'ls.wk2': '按 {walk} 上板，接着滑',
   /* 设置 */
   'set.splash': '镜头溅雪', 'set.splashsub': '大动作时打到画面边上的雪', 'set.off': '关', 'set.low': '少', 'set.full': '正常', 'set.moves': '动作慢放',
-  'gd.board': '听说那儿插着一块旧雪板。', 'gd.act': '做完能学到新动作。', 'gd.coach': '{at}站着{name}，过去学{style}。',
+  'gd.board': '听说那儿插着一块旧雪板。', 'gd.act': '做完能学到新动作。', 'gd.coach': '{name}在{at}，过去就能学{style}。', 'gd.coach.near': '{name}就在你{dir}，过去就能学{style}。',
   'gd.last': '最后十秒，再来一个。', 'gd.mix': '换着花样来，同一招连着做分会变少。', 'gd.press': '往坡下滑，画面出现 {act1} 或 {act2} 就按，落稳了就有分。', 'gd.link': '按住 {crouch} 压着弯走，板别横过来。',
   'ac.link': '连弯', 'ac.butter': '平花', 'ac.pts': ' 分', 'ac.need': '先学会{style}',
   'act.on': '开始',

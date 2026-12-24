@@ -22,6 +22,11 @@ export function blocked(T, h, c, list) {
     const R = o.r + 0.30, ch = ex * ex + ez * ez - R * R; if (ch > 0) { const b = ex * dx + ez * dz, q = b * b - l2 * ch; if (q > 0) { const f = (-b - Math.sqrt(q)) / l2; if (f > 0 && f <= 1.02 + R / L) hard = Math.min(hard, f); } }
     if (o.kind === 'tree' && !o.log && t > 0.02) { const cr = crownR(o, y); if (cr > 0) soft = Math.max(soft, sm(cr + 0.35, cr * 0.45, d)); }
   }
+  /* 防护网：障碍表里每段网只记了中点，连起来才是一道墙；镜头不隔着网看人 */
+  const N = list.filter((o) => o.kind === 'net'); for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
+    const a = N[i], b = N[j], sx = b.x - a.x, sz = b.z - a.z; if (sx * sx + sz * sz > 36) continue; const den = dx * sz - dz * sx; if (Math.abs(den) < 1e-6) continue; const qx = a.x - h.x, qz = a.z - h.z, t = (qx * sz - qz * sx) / den, u = (qx * dz - qz * dx) / den;
+    if (t > 0 && t < 1 + 0.35 / L && u > -0.55 && u < 1.55 && h.y + (c.y - h.y) * t < Math.max(a.top, b.top) + 0.25) hard = Math.min(hard, Math.max(0, t - 0.3 / L)); /* 两头各多半段，最后一段网也算 */
+  }
   return { hard, soft };
 }
 /* 选机位：绕着人左右错开一点，找看得见人的角度。place(off) 给出错开 off 弧度时镜头的位置；cur 是现在用的角度，尽量不来回换。wide：重新选（刚传送、倒带完），可以绕得更远 */

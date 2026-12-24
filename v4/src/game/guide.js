@@ -10,7 +10,7 @@ const hyp = Math.hypot, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export const GUIDE = { first: 4, gap: 3.5, talk: 8, nudge: 36, nudges: 3, near: 1900, skip: 240, passed: 90 };
 /* 方位和远近说成人话 */
 export const dirWord = (d) => { const a = Math.abs(d); return a < 0.3 ? '正前方' : a < 1.05 ? (d > 0 ? '右前方' : '左前方') : a < 2.2 ? (d > 0 ? '右手边' : '左手边') : '身后'; };
-export const farWord = (m) => (m < 70 ? '就在跟前' : m < 130 ? '一百来米' : m < 180 ? '一百多米' : m < 260 ? '两百来米' : m < 420 ? '三四百米' : m < 650 ? '半公里左右' : m < 900 ? '七八百米' : m < 1300 ? '一公里出头' : m < 1800 ? '一公里半' : '两公里开外');
+export const farWord = (m) => (m < 130 ? '一百来米' : m < 180 ? '一百多米' : m < 260 ? '两百来米' : m < 420 ? '三四百米' : m < 650 ? '半公里左右' : m < 900 ? '七八百米' : m < 1300 ? '一公里出头' : m < 1800 ? '一公里半' : '两公里开外');
 
 export class Guide {
   constructor({ content, terrain, data, explorer }) { Object.assign(this, { C: content, T: terrain, data, X: explorer }); this.now = null; this.t = 0; this.wait = GUIDE.first; this.tick = 0; this.skipped = new Map(); this.kinds = []; this.time = 0; this.chain = null; this.on = true; }
@@ -25,7 +25,7 @@ export class Guide {
       out.push({ kind, id, key, x: q.x, z: q.z, name, hint, dist, up, cost: dist + Math.max(0, up - 8) * 9 + (dist > 60 ? Math.max(0, turn - 1.2) * 130 : 0) + base }); };
     /* 还没学的流派排最前，其次是能学到新动作的地方，只推荐一个 */
     const mv = (id) => (id === this.prefer ? -420 : 0), old = (id) => (id === this.prefer ? tr('gd.board') : ''); for (const c of this.C.coaches || []) if (!d.styles || !d.styles[c.style]) add('coach', c.style, c, tr('ls.coach', { style: styleName(c.style) }), '', -900);
-    for (const q of this.C.pois) if (!d.seen[q.id] && q.hint) add('poi', q.id, q, null, q.hint + old(q.id), q.id === this.chain ? -700 : (q.kind === 'secret' ? 260 : 0) + mv(q.id));
+    for (const q of this.C.pois) if (!d.seen[q.id] && q.hint) add('poi', q.id, q, null, (q.say || q.hint) + old(q.id), q.id === this.chain ? -700 : (q.kind === 'secret' ? 260 : 0) + mv(q.id));
     const tired = this.kinds.slice(-2).every((k) => k === 'poi') && this.kinds.length > 1 ? -160 : 0;
     for (const a of this.C.activities) if (!d.acts[a.id]) add('act', a.id, a.start, a.name, (a.note || '') + (a.id === this.prefer ? tr('gd.act') : ''), 170 + tired + mv(a.id));
     for (const l of this.C.lines) if (!d.lines[l.id]) add('line', l.id, l.start, l.name, l.note, 190 + tired + (l.diff === 'double' ? 200 : 0));
@@ -39,10 +39,14 @@ export class Guide {
     const q = this.C.pois.find((r) => r.cat && !this.data.regions[r.region] && !((this.skipped.get('area:' + r.id) || 0) > this.time)); if (q) return { kind: 'area', id: q.id, key: 'area:' + q.id, x: q.x, z: q.z, name: q.name, region: q.region, dist: hyp(q.x - p.x, q.z - p.z), up: 0 }; return b && b.cost < 4000 ? b : null;
   }
   say(n, st, again = 0) {
-    const dx = n.x - st.pos.x, dz = n.z - st.pos.z, m = hyp(dx, dz), w = dirWord(wrap(Math.atan2(dx, -dz) - (st.look ? st.look.yaw : st.heading || 0))), f = farWord(m), at = m < 70 ? `${w}，就在跟前` : `${w}${f}`;
-    if (n.kind === 'area') return `这一带看得差不多了。${REGION_NAMES[n.region]}还没去过，按 {map} 开地图，雪地车能送到${n.name}。`; if (n.kind === 'lift') return `${again ? '' : '滑到底了。'}${at}，坐${n.name}上去接着滑。`; if (again) return m < 70 ? `到了，${w}找找看。` : n.name ? `${n.name}在${w}，还有${f}。` : `还有${f}，在${w}。`;
-    if (n.kind === 'coach') return tr('gd.coach', { at, name: n.name, style: styleName(n.id) });
-    if (n.kind === 'poi') return `${at}。${n.hint}`; if (n.kind === 'line') return `${at}是${n.name}的起点。${n.note || n.hint || ''}`; return `${at}能玩${n.name}。${n.hint || ''}`;
+    const dx = n.x - st.pos.x, dz = n.z - st.pos.z, m = hyp(dx, dz), w = dirWord(wrap(Math.atan2(dx, -dz) - (st.look ? st.look.yaw : st.heading || 0))), f = farWord(m), near = m < 70, at = w + f;
+    if (n.kind === 'area') return `这一带看得差不多了。${REGION_NAMES[n.region]}还没去过，按 {map} 开地图，雪地车能送到${n.name}。`;
+    if (n.kind === 'lift') return (again ? '' : '滑到底了。') + (near ? `${n.name}就在${w}，坐上去接着滑。` : `${at}有${n.name}，坐上去接着滑。`);
+    if (again) return near ? `到了，在${w}找找看。` : n.name ? `${n.name}在${w}，还有${f}。` : `还有${f}，在${w}。`;
+    if (n.kind === 'coach') return tr(near ? 'gd.coach.near' : 'gd.coach', { at, dir: w, name: n.name, style: styleName(n.id) });
+    if (n.kind === 'poi') return `${near ? '就在' + w : at}。${n.hint}`;
+    if (n.kind === 'line') return `${near ? `${n.name}的起点就在${w}` : `${at}是${n.name}的起点`}。${n.note || n.hint || ''}`;
+    return `${near ? `${n.name}就在${w}，过去就能玩` : `${at}能玩${n.name}`}。${n.hint || ''}`;
   }
   step(dt, st, { busy = false, marker = false } = {}, emit) {
     this.time += dt; const p = st.pos, off = !this.on || marker || busy || ['lift', 'crash', 'getup'].includes(st.mode); if (off) { if (this.now) { this.now.show = false; if (marker || !this.on || st.mode === 'lift') { this.now = null; this.wait = GUIDE.gap; } } return; }

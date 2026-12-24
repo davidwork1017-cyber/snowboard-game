@@ -12,49 +12,49 @@ export const DIFF = { green: { name: '绿道', rank: 0 }, blue: { name: '蓝道'
 export const KIND = { peak: '山峰', view: '观景点', start: '出发点', lift: '缆车站', village: '山脚站', hut: '木屋', landmark: '地标', sign: '路牌', secret: '隐藏地点' };
 export const ACT = { gates: '旗门计时', trees: '穿林', cliff: '跳崖', bigair: '大跳', freestyle: '自由式', get link() { return t('ac.link'); }, get butter() { return t('ac.butter'); } };
 
-/* cat：雪地车能送到，开局就能从地图上去，不用先发现（全山只有一条缆车，走到主峰要一个多小时）；r 发现半径；note 发现后显示；hint 没找到之前的线索 */
+/* cat：雪地车能送到，开局就能从地图上去，不用先发现（全山只有一条缆车，走到主峰要一个多小时）；r 发现半径；note 发现后显示；hint 没找到之前的线索，看地图时用，可以说东南西北；say 滑着的时候指路用，前面已经说了左前方、身后，这里就不再说东南西北 */
 export const POIS = [
   // 雪场
   { id: 'resort', kind: 'lift', r: 40, name: '云脊顶站', note: '缆车到这儿为止。三条压雪道从门口分开，往南翻过山脊就没有雪道了。', hint: '坐缆车到头。' },
   { id: 'base', kind: 'village', r: 45, name: '山脚站', note: '滑累了回这儿。缆车一直开着，随时能再上去。', hint: '顺着任何一条压雪道往下滑。' },
-  { id: 'patrol', kind: 'hut', r: 40, x: -1632, z: 312, name: '巡山屋', note: '巡逻队的备用屋。门边挂着一卷旧绳子，墙上记着每年第一场雪的日期。', hint: '顶站东边的缓坡上，离压雪道不远。' },
-  { id: 'old-tower', kind: 'landmark', r: 38, x: -2568, z: 72, name: '老索塔', note: '第一代缆车只剩这座塔。上面的轮子早就冻住了。', hint: '顶站西边的山包上立着一座铁塔。' },
+  { id: 'patrol', kind: 'hut', r: 40, x: -1632, z: 312, name: '巡山屋', note: '巡逻队的备用屋。门边挂着一卷旧绳子，墙上记着每年第一场雪的日期。', hint: '顶站东边的缓坡上，离压雪道不远。', say: '离压雪道不远，在一片缓坡上。' },
+  { id: 'old-tower', kind: 'landmark', r: 38, x: -2568, z: 72, name: '老索塔', note: '第一代缆车只剩这座塔。上面的轮子早就冻住了。', hint: '顶站西边的山包上立着一座铁塔。', say: '山包上立着一座铁塔。' },
   // 悬崖带
-  { id: 'cliffs', kind: 'start', cat: true, r: 40, name: '断崖顶', note: '站在边上先看落点，再决定跳不跳。往西有几处矮的，适合先练。', hint: '顶站往南，翻过山脊。' },
-  { id: 'tooth', kind: 'landmark', cat: true, r: 36, x: -1008, z: 864, name: '犬牙石', note: '山脊上最尖的一块石头。绕到南侧能看到整个大碗。', hint: '悬崖带最东头，山脊上有块尖石头。' },
-  { id: 'cliff-hut', kind: 'hut', r: 36, x: -2712, z: 552, name: '崖下小屋', note: '背靠崖壁，雪崩从屋顶上过去，屋子没事。炉灰还是新的。', hint: '从断崖顶往西滑到底，贴着林子找。' },
+  { id: 'cliffs', kind: 'start', cat: true, r: 40, name: '断崖顶', note: '站在边上先看落点，再决定跳不跳。往西有几处矮的，适合先练。', hint: '顶站往南，翻过山脊。', say: '和雪场隔着一道山脊。' },
+  { id: 'tooth', kind: 'landmark', cat: true, r: 36, x: -1008, z: 864, name: '犬牙石', note: '山脊上最尖的一块石头。绕到南侧能看到整个大碗。', hint: '悬崖带最东头，山脊上有块尖石头。', say: '悬崖带尽头，山脊上有块尖石头。' },
+  { id: 'cliff-hut', kind: 'hut', r: 36, x: -2712, z: 552, name: '崖下小屋', note: '背靠崖壁，雪崩从屋顶上过去，屋子没事。炉灰还是新的。', hint: '从断崖顶往西滑到底，贴着林子找。', say: '在悬崖底下，贴着林子找。' },
   // 主峰
   { id: 'summit', region: 'summit', kind: 'peak', r: 45, name: '主峰', note: '全山最高的地方。天气好的时候，能看见大半座山。', hint: '一直往高处走。' },
-  { id: 'col', kind: 'view', cat: true, r: 45, name: '北肩雪原', note: '北边脚下是冰湖，西边一路缓下去能滑到山脚站。', hint: '主峰北侧的平肩。' },
-  { id: 'station', kind: 'landmark', r: 40, x: 1824, z: 648, name: '气象站', note: '仪器还在转，数据不知道发给了谁。风从这里分成两股。', hint: '主峰往北的山脊上，有东西在风里转。' },
-  { id: 'east-ridge', kind: 'peak', r: 38, x: 2401, z: 819, name: '东刀脊', note: '两边都是陡壁，脊顶只有几步宽。', hint: '冰川上缘往东北，看得见一道窄脊。' },
-  { id: 'eyrie', kind: 'view', r: 36, x: 1344, z: 24, name: '鹰台', note: '三面悬空，冰湖就在正下方。雪面上常有翅膀扫过的印子。', hint: '主峰北壁中段伸出去的一块平台。' },
+  { id: 'col', kind: 'view', cat: true, r: 45, name: '北肩雪原', note: '北边脚下是冰湖，西边一路缓下去能滑到山脚站。', hint: '主峰北侧的平肩。', say: '主峰旁边的一块平肩。' },
+  { id: 'station', kind: 'landmark', r: 40, x: 1824, z: 648, name: '气象站', note: '仪器还在转，数据不知道发给了谁。风从这里分成两股。', hint: '主峰往北的山脊上，有东西在风里转。', say: '山脊上有东西在风里转。' },
+  { id: 'east-ridge', kind: 'peak', r: 38, x: 2401, z: 819, name: '东刀脊', note: '两边都是陡壁，脊顶只有几步宽。', hint: '冰川上缘往东北，看得见一道窄脊。', say: '从冰川上缘看得见，是一道窄脊。' },
+  { id: 'eyrie', kind: 'view', r: 36, x: 1344, z: 24, name: '鹰台', note: '三面悬空，冰湖就在正下方。雪面上常有翅膀扫过的印子。', hint: '主峰北壁中段伸出去的一块平台。', say: '主峰壁上伸出去的一块平台。' },
   // 粉雪大碗
-  { id: 'bowl', kind: 'start', cat: true, r: 45, name: '大碗上沿', note: '碗里的雪整个冬天都没人压过。从正中下去最深。', hint: '主峰往西，沿山脊走到开阔处。' },
-  { id: 'fields', kind: 'start', cat: true, r: 45, name: '南坡粉雪原', note: '坡不陡，雪很深。别停，停下来就得自己走出去。', hint: '山的西南面，一大片没有树的坡。' },
+  { id: 'bowl', kind: 'start', cat: true, r: 45, name: '大碗上沿', note: '碗里的雪整个冬天都没人压过。从正中下去最深。', hint: '主峰往西，沿山脊走到开阔处。', say: '沿着山脊走，到开阔的地方。' },
+  { id: 'fields', kind: 'start', cat: true, r: 45, name: '南坡粉雪原', note: '坡不陡，雪很深。别停，停下来就得自己走出去。', hint: '山的西南面，一大片没有树的坡。', say: '一大片没有树的坡。' },
   { id: 'lone-pine', kind: 'landmark', r: 32, x: -1896, z: 1752, name: '独松', note: '方圆一公里只有这一棵。附近的雪沟都是绕着它走的。', hint: '南坡雪原上有一棵树，只有一棵。' },
-  { id: 'herder', kind: 'hut', r: 36, x: -1680, z: 2280, name: '牧人石屋', note: '夏天放羊的人住这里。石墙挡风，屋后还堆着木柴。', hint: '独松往南，过了一道浅沟。' },
-  { id: 'bowl-floor', kind: 'secret', r: 34, x: 168, z: 1584, name: '碗底', note: '四周都是坡，风吹不进来，喊一声有好几遍回音。', hint: '大碗上沿往下，偏西的凹处特别安静。' },
+  { id: 'herder', kind: 'hut', r: 36, x: -1680, z: 2280, name: '牧人石屋', note: '夏天放羊的人住这里。石墙挡风，屋后还堆着木柴。', hint: '独松往南，过了一道浅沟。', say: '和独松隔着一道浅沟。' },
+  { id: 'bowl-floor', kind: 'secret', r: 34, x: 168, z: 1584, name: '碗底', note: '四周都是坡，风吹不进来，喊一声有好几遍回音。', hint: '大碗上沿往下，偏西的凹处特别安静。', say: '大碗底下有一处凹地，特别安静。' },
   // 冰川
-  { id: 'glacier', kind: 'start', cat: true, r: 45, name: '冰川上缘', note: '雪薄的地方露着蓝冰，板刃咬不住，提前转弯。', hint: '主峰往东南，一大片平缓的白。' },
+  { id: 'glacier', kind: 'start', cat: true, r: 45, name: '冰川上缘', note: '雪薄的地方露着蓝冰，板刃咬不住，提前转弯。', hint: '主峰往东南，一大片平缓的白。', say: '一大片平缓的白。' },
   { id: 'white-sea', kind: 'view', r: 38, x: 1848, z: 2088, name: '白海', note: '起伏的冰面一直铺到山外。傍晚整片会变成橙色。', hint: '冰川中间鼓起来的一块。' },
-  { id: 'glacier-hut', kind: 'hut', r: 38, x: 1296, z: 2328, name: '冰川小屋', note: '架在桩子上，因为脚下的冰每年都在往前挪一点。', hint: '冰川西侧的平地，远远能看到屋顶。' },
-  { id: 'blue-wall', kind: 'secret', r: 36, x: 1104, z: 1392, name: '蓝墙', note: '主峰背后的一整面冰。太阳照进来的时候，影子都是蓝的。', hint: '主峰西南脚下，冰的颜色比别处深。' },
+  { id: 'glacier-hut', kind: 'hut', r: 38, x: 1296, z: 2328, name: '冰川小屋', note: '架在桩子上，因为脚下的冰每年都在往前挪一点。', hint: '冰川西侧的平地，远远能看到屋顶。', say: '冰川边上的平地，远远能看到屋顶。' },
+  { id: 'blue-wall', kind: 'secret', r: 36, x: 1104, z: 1392, name: '蓝墙', note: '主峰背后的一整面冰。太阳照进来的时候，影子都是蓝的。', hint: '主峰西南脚下，冰的颜色比别处深。', say: '在主峰脚下，冰的颜色比别处深。' },
   // 老林
-  { id: 'forest', kind: 'start', cat: true, r: 40, name: '老林上口', note: '树从这里开始密起来。看树和树之间的空当，别看树。', hint: '山的北面，雪坡和林子交界的地方。' },
-  { id: 'lookout', kind: 'view', r: 34, x: 264, z: -1248, name: '瞭望台', note: '以前看山火用的。站在这里能把整片林子看完。', hint: '老林上口往北的小山包。' },
-  { id: 'logger', kind: 'hut', r: 36, x: -168, z: -1176, name: '伐木屋', note: '锯子还挂在墙上，门口的树桩数不清多少圈。', hint: '林子西边有块空地，中间有间屋子。' },
-  { id: 'old-tree', kind: 'secret', r: 30, x: -648, z: -1152, name: '老树', note: '比周围的树都粗，几个人都抱不过来。树下的雪是空的，别靠太近。', hint: '伐木屋再往西，林子里有个小鼓包。' },
+  { id: 'forest', kind: 'start', cat: true, r: 40, name: '老林上口', note: '树从这里开始密起来。看树和树之间的空当，别看树。', hint: '山的北面，雪坡和林子交界的地方。', say: '雪坡和林子交界的地方。' },
+  { id: 'lookout', kind: 'view', r: 34, x: 264, z: -1248, name: '瞭望台', note: '以前看山火用的。站在这里能把整片林子看完。', hint: '老林上口往北的小山包。', say: '老林上口附近的小山包。' },
+  { id: 'logger', kind: 'hut', r: 36, x: -168, z: -1176, name: '伐木屋', note: '锯子还挂在墙上，门口的树桩数不清多少圈。', hint: '林子西边有块空地，中间有间屋子。', say: '林子里有块空地，中间有间屋子。' },
+  { id: 'old-tree', kind: 'secret', r: 30, x: -648, z: -1152, name: '老树', note: '比周围的树都粗，几个人都抱不过来。树下的雪是空的，别靠太近。', hint: '伐木屋再往西，林子里有个小鼓包。', say: '林子深处有个小鼓包。' },
   // 峡谷
-  { id: 'canyon', kind: 'start', cat: true, r: 45, name: '峡谷口', note: '两边的墙越往里越高。底下是冻住的河，可以左右冲上墙。', hint: '山脚站往东北，地面忽然裂开。' },
-  { id: 'icefall', kind: 'landmark', r: 40, x: -1392, z: -1430, name: '冻瀑', note: '水是冬天第一个晚上冻住的，还保持着往下掉的样子。', hint: '顺着峡谷往里滑，左手边。' },
+  { id: 'canyon', kind: 'start', cat: true, r: 45, name: '峡谷口', note: '两边的墙越往里越高。底下是冻住的河，可以左右冲上墙。', hint: '山脚站往东北，地面忽然裂开。', say: '地面忽然裂开的地方。' },
+  { id: 'icefall', kind: 'landmark', r: 40, x: -1392, z: -1430, name: '冻瀑', note: '水是冬天第一个晚上冻住的，还保持着往下掉的样子。', hint: '顺着峡谷往里滑，左手边。', say: '在峡谷里，顺着谷底往里滑。' },
   { id: 'narrows', kind: 'secret', r: 34, x: -1536, z: -1848, name: '一线天', note: '抬头只剩一条缝。中午有几分钟太阳能照到底。', hint: '过了冻瀑继续往里，墙会靠拢。' },
   // 冰湖与草甸
-  { id: 'lake', kind: 'view', cat: true, r: 60, name: '冰湖', note: '冰有一米厚，风把雪吹走以后能看见冻在里面的气泡。', hint: '主峰北边的山窝里。' },
-  { id: 'meadow', kind: 'view', r: 50, name: '北谷草甸', note: '夏天是一片草，现在只看得到动物走过的脚印。', hint: '冰湖的水往北流，跟着它走。' },
-  { id: 'fisher', kind: 'hut', r: 38, x: 2070, z: -905, name: '渔人小屋', note: '屋里有把凿冰的钎子。门口的洞口昨晚又冻上了。', hint: '冰湖东南头的岸边。' },
-  { id: 'lake-view', kind: 'view', r: 34, x: 1896, z: -1464, name: '镜台', note: '看冰湖最好的位置。没风的早上，对面的山整个倒在湖里。', hint: '冰湖东北岸的山包上。' },
-  { id: 'spring', kind: 'secret', r: 32, x: 1224, z: -1656, name: '暖泉', note: '水是热的，周围一圈雪总也积不住。', hint: '冰湖北岸往上，有一处冒白汽。' },
+  { id: 'lake', kind: 'view', cat: true, r: 60, name: '冰湖', note: '冰有一米厚，风把雪吹走以后能看见冻在里面的气泡。', hint: '主峰北边的山窝里。', say: '主峰下面的山窝里。' },
+  { id: 'meadow', kind: 'view', r: 50, name: '北谷草甸', note: '夏天是一片草，现在只看得到动物走过的脚印。', hint: '冰湖的水往北流，跟着它走。', say: '冰湖的水往这边流。' },
+  { id: 'fisher', kind: 'hut', r: 38, x: 2070, z: -905, name: '渔人小屋', note: '屋里有把凿冰的钎子。门口的洞口昨晚又冻上了。', hint: '冰湖东南头的岸边。', say: '冰湖岸边有间小屋。' },
+  { id: 'lake-view', kind: 'view', r: 34, x: 1896, z: -1464, name: '镜台', note: '看冰湖最好的位置。没风的早上，对面的山整个倒在湖里。', hint: '冰湖东北岸的山包上。', say: '冰湖岸边的山包上。' },
+  { id: 'spring', kind: 'secret', r: 32, x: 1224, z: -1656, name: '暖泉', note: '水是热的，周围一圈雪总也积不住。', hint: '冰湖北岸往上，有一处冒白汽。', say: '冰湖岸上，有一处冒白汽。' },
 ];
 
 /* 线路。piste：直接用地形里压雪道的中线；via：由选线工具沿这些点找路 */

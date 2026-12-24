@@ -16,7 +16,7 @@ export default {
   'ls.f.slow': 'Bit more speed. Hold {crouch}', 'ls.f.fast': 'Too fast. Ease off with {brake}', 'ls.f.miss': 'Wait for the prompt, then press',
   'wk.walk': 'Walk', 'wk.board': 'Board on', 'wk.use': 'Use', 'wk.safe': 'Pause menu: back to a safe spot', 'wk.safet': 'Back to a safe spot', 'wk.small': 'Small move', 'ls.b6': '{walk} to step off and walk', 'ls.b6b': 'Walk a few steps with {crouch} and {steer}', 'ls.b6c': '{walk} again to board and ride on', 'ls.wk1': 'Going up? {walk} to step off', 'ls.wk2': '{walk} to board and ride on',
   'set.splash': 'Snow on the lens', 'set.splashsub': 'Spray that hits the edge of the screen on big moves', 'set.off': 'Off', 'set.low': 'Less', 'set.full': 'Normal', 'set.moves': 'Slow-mo',
-  'gd.board': ' Someone left an old board there.', 'gd.act': ' There’s a new move in it.', 'gd.coach': '{at}: {name}. Stop by and learn {style}.',
+  'gd.board': ' Someone left an old board there.', 'gd.act': ' There’s a new move in it.', 'gd.coach': '{at}: {name}. Stop by and learn {style}.', 'gd.coach.near': '{name} is close by, {dir}. Stop by and learn {style}.',
   'gd.last': 'Ten seconds. One more.', 'gd.mix': 'Mix it up. Repeats score less.', 'gd.press': 'Ride down. When {act1} or {act2} shows, press it and stomp the landing.', 'gd.link': 'Hold {crouch} and stay on edge. Don’t let the board slide.',
   'ac.link': 'Carve chain', 'ac.butter': 'Butters', 'ac.pts': ' pts', 'ac.need': 'Learn {style} first',
   'act.on': 'Start',
