@@ -9,14 +9,13 @@ export class Bounds {
   constructor(T) {
     this.T = T; this.L = []; for (let n = NB; n >= 1; n >>= 1) this.L.push({ n, lo: new Float32Array(n * n), hi: new Float32Array(n * n) });
     const a = [0, 0, 0]; if (T.D) for (let i = 0; i < T.D.length; i++) if ((i & 3) < 3) a[i & 3] = Math.max(a[i & 3], Math.abs(T.D[i])); this.pad = 1.95 * a[0] + 1.5 * a[1] + a[2] + .8; /* 三层细节的最大振幅见 terrain.js 的 sample；0.8 是板沟和新雪 */
-    const p = T.patch; this.p0 = this.p1 = 0; if (p) for (const v of p.a) { if (v < this.p0) this.p0 = v; if (v > this.p1) this.p1 = v; }
     this.stale = new Set(); this._fill(0, 0, NB - 1, NB - 1, false);
   }
   _cell(i, j) {
     const T = this.T, x = i * BC - FAR_HALF, z = j * BC - FAR_HALF, x1 = x + BC, z1 = z + BC, near = Math.max(Math.max(x, -x1), Math.max(z, -z1)), far = Math.max(Math.abs(x), Math.abs(x1), Math.abs(z), Math.abs(z1)); let lo = 1e9, hi = -1e9;
     const scan = (a, n, half, cell) => { const c = (v) => (v < 0 ? 0 : v > n - 1 ? n - 1 : v), i0 = c(Math.floor((x + half) / cell - .5) - 1), i1 = c(Math.floor((x1 + half) / cell - .5) + 2), j0 = c(Math.floor((z + half) / cell - .5) - 1), j1 = c(Math.floor((z1 + half) / cell - .5) + 2); for (let r = j0; r <= j1; r++) for (let k = r * n + i0, e = r * n + i1; k <= e; k++) { const v = a[k]; if (v < lo) lo = v; if (v > hi) hi = v; } };
     if (near < EDGE1) scan(T.H, NH, HALF, CELL); if (far > EDGE0) scan(T.F, FAR_N, FAR_HALF, FAR_CELL); lo -= this.pad; hi += this.pad;
-    const b = T.patch && T.patch.box; if (b && x < b[2] && x1 > b[0] && z < b[3] && z1 > b[1]) { lo += this.p0; hi += this.p1; } this.lo = lo; this.hi = hi;
+    if (T.patch) for (const { box: b, lo: p0, hi: p1 } of T.patch.list) if (x < b[2] && x1 > b[0] && z < b[3] && z1 > b[1]) { lo += p0; hi += p1; } this.lo = lo; this.hi = hi;
   }
   /* 重算一片格子并往上并；keep：和原来的范围取并集 */
   _fill(i0, j0, i1, j1, keep) {

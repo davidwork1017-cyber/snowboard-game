@@ -11,6 +11,7 @@ export function sampleGrid(T, n = 1536) {
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const o = j * n + i, a = 2 * s * i + s - 1, d = 2 * s * j + s - 1, p = d * 3072 + a; h[o] = (T.H[p] + T.H[p + 1] + T.H[p + 3072] + T.H[p + 3073]) / 4;
       const q = ((j * s + (s >> 1)) * 1536 + i * s + (s >> 1)) * 4, A = T.M[0], B = T.M[1]; m.groom[o] = A[q]; m.ice[o] = A[q + 1]; m.wind[o] = A[q + 2]; m.rock[o] = B[q]; m.tree[o] = B[q + 1]; m.sky[o] = B[q + 3];
+      if (T.patch) { const e = { h: 0, gx: 0, gz: 0 }; T.patch.add(x0 + (i + 0.5) * c, z0 + (j + 0.5) * c, e); h[o] += e.h; } // 半管、跳台
       for (const l of w) if (Math.abs(h[o] - l.level) < 0.05) { const x = x0 + (i + 0.5) * c, z = z0 + (j + 0.5) * c; if (x > l.x0 && x < l.x1 && z > l.z0 && z < l.z1) m.lake[o] = 255; }
     }
   } else {

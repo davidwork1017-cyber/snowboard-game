@@ -23,6 +23,7 @@ export function exitYaw(T, x, z, prefer, bias, near) {
 /* 脚下是不是窄沟。先顺坡找到沟底，再看沟底两侧 span 米处是不是都高。
    返回 null 或 { x, z 沟底, cx, cz 横着穿沟的方向, rim 矮的那侧比脚下高多少, k 0..1 }。公园半管、峡谷谷底都比这宽，不算 */
 export function gutter(P, T, x, z) {
+  if (T.patch && T.patch.inPipe(x, z)) return null; // 修出来的半管，两头都通
   const G = P.escape.gut; let bx = x, bz = z, h = T.height(x, z), pit = false; const h0 = h;
   for (let q = 0; q < 6; q++) { const e = 0.7, gx = T.height(bx + e, bz) - T.height(bx - e, bz), gz = T.height(bx, bz + e) - T.height(bx, bz - e), l = Math.hypot(gx, gz); if (l < 0.12 * 2 * e) { pit = true; break; } const s = Math.min(1.8, 2.4 * l / (2 * e) + 0.4), nx = bx - gx / l * s, nz = bz - gz / l * s, q1 = T.height(nx, nz); if (q1 > h - 0.03) { pit = true; break; } bx = nx; bz = nz; h = q1; }
   let k = 0, cx = 1, cz = 0, rim = 0;

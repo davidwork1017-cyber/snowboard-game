@@ -131,7 +131,8 @@ export class Adventure {
     const chk = (k, id, name, q, kind) => { if (this.invited[k + id]) return; const dx = q.x - p.x, dz = q.z - p.z, d = hyp(dx, dz); if (d < bd && Math.abs(this.T.height(q.x, q.z) - p.y) < 30 && dx * st.vel.x + dz * st.vel.z > 0) { bd = d; b = { k: k + id, id, name, kind, x: q.x, z: q.z }; } };
     for (const a of this.C.activities) chk('a', a.id, a.name, a.start, a.kind); for (const l of this.C.lines) if (!this.lines.active) chk('l', l.id, l.name, l.start, 'line'); if (!b) return; this.invited[b.k] = 1; this.invT = 14; emit('invite', { ...b, text: INVITE[b.kind] });
   }
-  _lineGhost(id) { this._ghostOn('l.' + id); if (this.ghost) { this.ghost.on = true; this.ghost.t = this.lines.active ? this.lines.active.t : 0; } }
+  /* 线路的起点改过以后，旧回放会从空处出发：第一个点不在起点线上就不放，成绩照旧 */
+  _lineGhost(id) { this._ghostOn('l.' + id); if (this.ghost) { const s = this.line(id).start, q = this.ghost.g.at(0, {}), k = (q.x - s.x) * Math.sin(s.yaw) - (q.z - s.z) * Math.cos(s.yaw); if (k < -3 || k > 12) this.ghost = null; } if (this.ghost) { this.ghost.on = true; this.ghost.t = this.lines.active ? this.lines.active.t : 0; } }
   _lineDone(r, st) {
     const L = this.line(r.id), o = this.data.lines[r.id], first = !o, best = r.valid && (!o || r.time < o.best.time), prev = o ? { ...o.best } : null, rec = this.lineRec && this.lineRec.get(r.id); const b = best ? { time: +r.time.toFixed(2), score: r.score, top: +r.top.toFixed(1), air: +r.air.toFixed(2), splits: r.splits, grade: Math.max(r.grade, (o && o.best.grade) || 0), assist: this.sim.assist } : o ? o.best : { time: +r.time.toFixed(2), score: r.score, top: +r.top.toFixed(1), air: +r.air.toFixed(2), grade: 0, void: 1 };
     b.maxScore = Math.max(r.score, (o && (o.best.sv || 1) >= SCORE_V && o.best.maxScore) || 0); b.sv = SCORE_V; b.maxTop = Math.max(+r.top.toFixed(1), (o && o.best.maxTop) || 0); b.maxAir = Math.max(+r.air.toFixed(2), (o && o.best.maxAir) || 0); this.data.lines[r.id] = { runs: (o ? o.runs : 0) + 1, best: b };
@@ -156,7 +157,7 @@ export class Adventure {
   interact() { const o = this.hud.offer; if (!o) return false; if (o.type === 'lift') return this.board(o.lift); if (o.type === 'coach') { this.emit('wantLesson', { id: o.coach.style }); return true; } const p = this.sim.state.pos, s = o.act.start; return this.startAct(o.act.id, hyp(s.x - p.x, s.z - p.z) > 10 ? p : null); }
 }
 /* 没有参考时间的活动按分数给奖牌 */
-export const SCORE_PAR = { bigair: 900, freestyle: 3000, cliff: 1200 };
+export const SCORE_PAR = { bigair: 900, freestyle: 3000, cliff: 1200, pipe: 2700 };
 /* 金牌线。银牌六成、铜牌三成。按 tools/play/medals.mjs 和 cliffs.mjs 量的定：普通玩家够得着铜牌，熟练玩家够得着金牌；跳崖每处高低不同，各定各的 */
 export const GOLD = { 'fs-park': 15500, 'fs-bowl': 14500, 'fs-glacier': 18000, 'fs-mid': 6800, 'fs-open': 4000, 'butter-blue': 7000, 'butter-bend': 6000, 'link-red': 2000, 'link-blue': 2000, 'bigair-park': 1500, 'best-park': 850, 'spin-blue': 800, 'grab-red': 1000, 'flip-park': 600, 'cliff-cornice': 850, 'cliff-back': 800, 'cliff-bowl': 3000, 'cliff-glacier': 1900, 'cliff-canyon': 1600, 'cliff-canyon2': 1650, 'cliff-small': 360, 'cliff-mid': 400, 'cliff-big': 2000, 'cliff-lake': 1250 };
 export const goldOf = (a) => GOLD[a.id] || a.gold || SCORE_PAR[a.kind] || 0;

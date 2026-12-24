@@ -6,7 +6,7 @@ import { V, clamp, lerp, smooth, wrap, cross } from './vec.js';
 import { MOVES, MOVE, STYLES, EXTRAS } from '../game/styles.data.js';
 import { profile, preview, flight, bestPush, landing, landSpot, landSafe, clearAhead, pathClear, rough, popSpeed } from './predict.js';
 import { needTime, startFly } from './fly.js';
-import { bends, lookOut } from './guard.js';
+import { bends, lookOut, pipeTail } from './guard.js';
 
 const DEG = Math.PI / 180, SLOT = ['', 'Q', 'E'];
 const DEF = { ...EXTRAS, ...MOVE }; // 正在做的动作可能是附带动作，按编号查它
@@ -236,7 +236,7 @@ function think(sim, S, i) {
   if (mo.offers.length && mo.offers[0].wall) return wallKeep(sim, S);
   if (mo.offers.some((o) => young(S, o))) return spotKeep(sim, S); // 刚露面的先留够时间
   const up = wallOffers(sim, S); if (up) { twice(sim, S, 'wall', up); return; }
-  const pd = mo.pend, lip = lipOffers(sim, S) || (pd && pd.kind === 'lip' && S.time - pd.t < 0.1 ? lipAgain(sim, S, pd.list) : null); if (lip) { twice(sim, S, 'lip', lip.list); return; } // 有台口就换成大的，不管小提示还在不在
+  const pd = mo.pend, lip = pipeTail(sim.T, S.p.x, S.p.z, -30, 62) /* 墙快没了，从这儿起跳会落在平地上 */ ? null : lipOffers(sim, S) || (pd && pd.kind === 'lip' && S.time - pd.t < 0.1 ? lipAgain(sim, S, pd.list) : null); if (lip) { twice(sim, S, 'lip', lip.list); return; } // 有台口就换成大的，不管小提示还在不在
   if (mo.offers.length) return spotKeep(sim, S);
   if (blocked(sim, S)) { mo.no = 'blocked'; return; } mo.no = 'none'; const B = sim._pf, chainOpen = t - mo.chainT < PACE.chain && mo.chain < 3; if (!B || !B.n) return; const X = around(sim, S, B), vp = popSpeed(P, S.sp) * 0.96, L = LP, flat = 2 * vp / (g * Math.max(0.6, S.n.y));
   /* 前面马上有台口但还不到时候：先不出小提示，免得挡住大的 */
@@ -276,7 +276,7 @@ function wallAhead(sim, S) {
 }
 const WALLK = 0.92, WALLN = 0.8; // 真飞起来比这样估的略短；最后半秒里人还会拐，留两成余量
 function wallOffers(sim, S) {
-  if (blocked(sim, S) || S.mo.offers.some((o) => o.lip)) return null; const W = wallAhead(sim, S), T = W.T * WALLK; if (T < 0.55 || W.t < 0.12 || W.t > 0.75 || !quiet(S, sim, 3)) return null;
+  if (blocked(sim, S) || S.mo.offers.some((o) => o.lip)) return null; const W = wallAhead(sim, S), T = W.T * WALLK; if (T < 0.55 || pipeTail(sim.T, W.x, W.z, -30, 62) || W.t < 0.12 || W.t > 0.75 || !quiet(S, sim, 3)) return null;
   const ok = wallFits(sim, S, T), q = again(S, 'wall', 'Q', ok) || pick(sim, S, 'Q', ok), e = again(S, 'wall', 'E', ok) || pick(sim, S, 'E', ok), list = [], lead = Math.max(0.05, W.t - 0.2); for (const m of [q, e]) if (m) list.push(offer(S, m.slot, m, { tier: T > 0.9 ? 3 : 2, why: WHY.wall, t: lead, lead, keep: 0.14, wall: true, air: true, T, x: W.x, z: W.z, need: needTime(sim, m) })); return list.length ? list : null;
 }
 function wallKeep(sim, S) { const mo = S.mo, W = wallAhead(sim, S); if (S.time > mo.offers[0].end) return drop(S, true); if (!W.T && !W.weak && S.v.y > 2) return; /* 已经冲到墙根上面，沿口太近看不出来，照旧 */ if (!(W.T * WALLK * WALLN * 1.15 > Math.min(...mo.offers.map((o) => o.need)))) return drop(S, false); }

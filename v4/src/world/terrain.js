@@ -95,7 +95,7 @@ export class Terrain {
     const h = dec16(u8, 0, 384, 384), o = this.meta.offsets[j * NC + i], q = this.meta.heightQ;
     for (let r = 0; r < 384; r++) { const d = (j * 384 + r) * NH + i * 384, s = r * 384; for (let c = 0; c < 384; c++) this.H[d + c] = (h[s + c] + o) / q; }
     let at = 384 * 384 * 2; for (let k = 0; k < 8; k++, at += 192 * 192) { const m = dec8(u8, at, 192, 192), M = this.M[k >> 2]; for (let r = 0; r < 192; r++) for (let c = 0; c < 192; c++) M[((j * 192 + r) * NM + i * 192 + c) * 4 + (k & 3)] = m[r * 192 + c]; }
-    this.have[j * NC + i] = 1; this.loaded++; if (this.scatter) this.scatter.invalidate(i * CHUNK - HALF, j * CHUNK - HALF, CHUNK); for (const f of this.listeners) f(i, j);
+    if (this.patch) this.patch.paint(this.M, NM, MCELL, HALF, i * CHUNK - HALF, j * CHUNK - HALF, (i + 1) * CHUNK - HALF, (j + 1) * CHUNK - HALF); this.have[j * NC + i] = 1; this.loaded++; if (this.scatter) this.scatter.invalidate(i * CHUNK - HALF, j * CHUNK - HALF, CHUNK); for (const f of this.listeners) f(i, j);
   }
   onChunk(f) { this.listeners.push(f); }
   _need(x, z, r, f) { const a = (v) => clamp(Math.floor((v + HALF) / CHUNK), 0, NC - 1), m = r + 8; for (let j = a(z - m); j <= a(z + m); j++) for (let i = a(x - m); i <= a(x + m); i++) if (f(i, j) === false) return false; return true; }
@@ -167,5 +167,5 @@ export class Terrain {
 export async function loadTerrain(opt = {}) {
   const base = new URL(opt.base || new URL('../../assets/world/terrain/', import.meta.url), typeof location !== 'undefined' ? location.href : undefined), f = opt.fetchBytes || defaultFetch;
   const [m, b, k] = await Promise.all([f(new URL('meta.json', base)), f(new URL('base.bin', base)).then(gunzip), opt.patch === false ? null : f(new URL('patch.bin', base)).then(gunzip).catch(() => null)]);
-  const T = new Terrain(JSON.parse(new TextDecoder().decode(m)), f, base); T._base(b); T.patch = k && new Patch(k); if (T.patch) { T.patch.bake(T.D); T.meta.kickers = T.patch.kickers; } T.scatter = makeScatter(T); Object.assign(T, buildWorldData(T)); return T;
+  const T = new Terrain(JSON.parse(new TextDecoder().decode(m)), f, base); T._base(b); T.patch = k && new Patch(k); if (T.patch) { T.patch.bake(T.D); T.patch.paint(T.M, NM, MCELL, HALF); T.meta.kickers = T.patch.kickers; T.meta.pipe = T.patch.pipe; } T.scatter = makeScatter(T); Object.assign(T, buildWorldData(T)); return T;
 }

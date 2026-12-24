@@ -10,6 +10,7 @@ export const RULES = {
   butter: { window: 3.5, step: 0.25, max: 3 }, // 平花：几秒内接上、每接一个加多少倍、封顶
   near: { d: 0.9, v: 6, pts: 25 }, // 擦着树过：净距、最低速度、得分
   cliffWait: 5, // 跳崖：第一次落差后再等几秒，取最大的一跳，崖前小颠一下不算完
+  pipe: { step: 0.25, max: 3, time: 100 }, // 半管：连着落稳一个，下一个多算几成、封顶几倍；最长多少秒
   grade: [1, 1.12, 1.3], // 用时 ÷ 参考时间：金、银、铜
 };
 
@@ -29,7 +30,7 @@ export const counts = (only, t) => { if (!only) return true; const a = t.id && M
 
 export class Run {
   constructor(def, st) {
-    this.def = def; this.kind = def.kind; this.phase = 'armed'; this.t = 0; this.score = 0; this.valid = true; this.gates = def.kind === 'gates' || def.kind === 'trees' ? gates(def) : (def.checkpoints || []); this.i = 0; this.missed = 0; this.penalty = 0; this.jumps = []; this.seen = {}; this.crashes = 0; this.last = { ...st.pos }; this.best = 0; this.splits = []; this.chain = 0; this.top = 0; this.bad = 0; this.cT = 0;
+    this.def = def; this.kind = def.kind; this.phase = 'armed'; this.t = 0; this.score = 0; this.valid = true; this.gates = def.kind === 'gates' || def.kind === 'trees' ? gates(def) : (def.checkpoints || []); this.i = 0; this.missed = 0; this.penalty = 0; this.jumps = []; this.seen = {}; this.crashes = 0; this.last = { ...st.pos }; this.best = 0; this.splits = []; this.chain = 0; this.top = 0; this.bad = 0; this.cT = 0; this.fin = def.kind === 'pipe' ? gates({ ...def, checkpoints: [] })[0] : null;
   }
   get target() { const g = this.phase === 'armed' && !this.gates.length ? this.def.start : this.gates[Math.min(this.i, this.gates.length - 1)]; return g ? { x: g.x, z: g.z } : null; }
   get public() { return { id: this.def.id, kind: this.kind, name: this.def.name, phase: this.phase, time: this.t + this.penalty, score: Math.round(this.score), gate: this.i, gates: this.gates.length, missed: this.missed, jumps: this.jumps.length, chain: this.chain, only: this.def.only || null, left: TIMED.has(this.kind) ? Math.max(0, (this.def.time || RULES.freestyle) - this.t) : null, valid: this.valid, target: this.target }; }
@@ -82,6 +83,13 @@ export class Run {
     this.cT -= dt; if (this.cT <= 0 && !st.move) this.chain = 0; for (const t of tr) if (t.move && t.style === 'flat') { this._add(t.score, emit, t.name); this.cT = RULES.butter.window; } if (ev.some((x) => x.type === 'crash')) this.chain = 0; return this._time(q, st, emit);
   }
   _freestyle(dt, st, p, q, ev, tr, T, emit) { if (this.def.only) { for (const t of tr) if (t.score > 0 && counts(this.def.only, t)) this.score += t.score; } else for (const t of tr) if (t.banked) this.score += t.banked; const lim = this.def.time || RULES.freestyle; if (this.t >= lim && st.mode !== 'air') return this._done(emit, { score: Math.round(this.score), time: lim }); return this._far(q) ? this._quit(emit, '离开场地') : null; }
+  _pipe(dt, st, p, q, ev, tr, T, emit) { // 一趟滑到管尾：连着落稳的动作一个比一个值钱，摔了从头累计
+    if (ev.some((e) => e.type === 'crash')) this.chain = 0;
+    for (const t of tr) if (t.score > 0) { this.chain++; const mult = Math.min(RULES.pipe.max, 1 + RULES.pipe.step * (this.chain - 1)), pts = Math.round(t.score * mult); this.score += pts; this.best = Math.max(this.best, pts); this.jumps.push({ name: t.name, pts, mult, height: t.height }); emit('hit', { name: t.name, pts, mult, chain: this.chain }); }
+    const c = cross(p, q, this.fin); if ((c && Math.abs(c.off) <= this.fin.half && st.mode !== 'air') || this.over || (this.t > RULES.pipe.time && st.mode !== 'air')) return this.jumps.length ? this._done(emit, { score: this.score, best: this.best, hits: this.jumps.length, jumps: this.jumps.slice().sort((a, b) => b.pts - a.pts), time: this.t }) : this._quit(emit, '一个动作都没做');
+    if (c && Math.abs(c.off) <= this.fin.half) this.over = true; // 越线时还在空中：等落地再结算
+    return this._far(q) ? this._quit(emit, '离开场地') : null;
+  }
   _cliff(dt, st, p, q, ev, tr, T, emit) { // 落差 = 起跳点到落地点的高度差
     for (const e of ev) { if (e.type === 'takeoff') this.y0 = q.y; if (e.type === 'land' && this.y0 !== undefined) { const drop = this.y0 - q.y; this.y0 = undefined; if (drop > 2 && e.kind !== 'crash') { const pts = Math.round(60 * drop * (0.4 + 0.6 * e.quality)); this.score = this.def.finish ? this.score + pts : Math.max(this.score, pts); this.best = Math.max(this.best, drop); this.dT ??= this.t; emit('drop', { drop, pts, kind: e.kind }); } else if (drop > 2) emit('drop', { drop, pts: 0, kind: 'crash' }); } }
     const f = this.def.finish; if (f ? hyp(q.x - f.x, q.z - f.z) < (f.half || 20) : this.best > 0 && st.mode === 'ride' && this.t - this.dT >= RULES.cliffWait) return this.best > 0 ? this._done(emit, { score: this.score, drop: this.best, time: this.t }) : this._quit(emit, '没有跳崖'); return this._far(q) ? this._quit(emit, '离开场地') : null;

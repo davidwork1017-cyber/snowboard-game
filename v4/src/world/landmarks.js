@@ -37,10 +37,10 @@ function tooth(b) {
 const P = {
   summit: [3, 2, summit, [[0, 0, 1.4, 3], [1.9, .6, .6, 1]]], 'east-ridge': [0, 3, ridgeRope, [[0, 0, .9, 1.6]]], eyrie: [4, 3, eyrie, [[-1.2, 0, 1.8, 2.2], [1.2, 0, 1.8, 2.2], [5.2, -1, 1.5, 2.6]]],
   'bowl-floor': [5, 3, sled, [[0, 0, .9, 1.2]]], 'white-sea': [5, 4, iceRig, [[0, 0, .5, 4], [2.6, .4, .7, .8]]], 'blue-wall': [6, 4, iceCamp, [[-.7, 0, 1.1, 1.1], [.7, 0, 1.1, 1.1]]],
-  narrows: [4, 2, ladder, [[0, 0, .4, 5], [1.8, .2, .12, 3]]], 'lake-view': [0, 6, frame, [[-2.3, -2.2, .2, 3.6], [2.3, -2.2, .2, 3.6], [0, .6, .9, .8]]], meadow: [14, 8, barn, [[-1.5, 0, 2.4, 4], [1.5, 0, 2.4, 4]]], tooth: [-9, -7, tooth, [[0, 0, 3.2, 6], [1, .3, 2, 11]]],
+  narrows: [-14, 4, ladder, [[0, 0, .4, 5], [1.8, .2, .12, 3]]], 'lake-view': [0, 6, frame, [[-2.3, -2.2, .2, 3.6], [2.3, -2.2, .2, 3.6], [0, .6, .9, .8]]], meadow: [14, 8, barn, [[-1.5, 0, 2.4, 4], [1.5, 0, 2.4, 4]]], tooth: [-9, -7, tooth, [[0, 0, 3.2, 6], [1, .3, 2, 11]]],
 };
 export function landmarks(T) {
-  const out = []; for (const [id, [dx, dz, f, col]] of Object.entries(P)) { const b = T.pois.find((q) => q.id === id), p = POIS.find((q) => q.id === id), x = b ? b.x : p && p.x, z = b ? b.z : p && p.z; if (x === undefined) continue; const g = T.fall(x, z); let yaw = Math.atan2(g.x, -g.z); if (id === 'lake-view') yaw = Math.atan2(1310 - x, -(-1290 - z)); out.push({ id, x: x + dx, z: z + dz, yaw, f, col, lamp: id === 'narrows' ? 2.6 : 0, far: 1600 }); } return out;
+  const out = []; for (const [id, [dx, dz, f, col]] of Object.entries(P)) { const b = T.pois.find((q) => q.id === id), p = POIS.find((q) => q.id === id), x = b ? b.x : p && p.x, z = b ? b.z : p && p.z; if (x === undefined) continue; const g = T.fall(x, z); let yaw = Math.atan2(g.x, -g.z); if (id === 'lake-view') yaw = Math.atan2(1310 - x, -(-1290 - z)); if (id === 'narrows') yaw = PI / 2; /* 背靠西壁，正面朝谷底 */ out.push({ id, x: x + dx, z: z + dz, yaw, f, col, lamp: id === 'narrows' ? 2.6 : 0, far: 1600 }); } return out;
 }
 /* 旗门：每门两组双杆加旗布。旗布和绕山线用同一种会飘的材质 */
 export function gateBags(T, gates) {

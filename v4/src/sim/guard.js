@@ -33,6 +33,9 @@ function run(ob, a0, a1, v, far, G) {
   return { c, t };
 }
 
+/* 在不在半管的收尾段：离管尾 a 到 b 米（负的在管里）。这一段墙越来越矮，冲出沿口就落不回墙上 */
+export const pipeTail = (T, x, z, a, b) => { const p = T.patch && T.patch.pipe; if (!p) return false; const g = p.grid, X = x - g.x, Z = z - g.z, s = X * g.dx + Z * g.dz - p.len; return s > a && s < b && Math.abs(Z * g.dx - X * g.dz) < p.rim + 6; };
+
 export function guardStep(sim, S, inp, aCmd) { // aCmd 和返回值都以行进方向的右边为正
   const { A, P, T } = sim, G = P.guard; if (!A.avoid || !T.collidersNear) return 0;
   const gd = S.guard || (S.guard = { b: 0, want: 0, crowd: 0, list: null, x: 0, z: 0, ttc: 9 }), sp = S.sp, dt = P.step;

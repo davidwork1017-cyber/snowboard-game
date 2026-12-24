@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { G, lit } from '../render/common.js';
 import { Bag, C, V, STEEL, DARK, WOOD, WOODD, RED, BLUE, ORANGE, WHITE, GLASS, CONC, YEL, BLACK, GREY, SNOW, OLDW, WARM, propMat, kitU, lamp, pickLamps } from './kit.js';
 import { liftPath, HALF_GAUGE as G2 } from './lifts.js';
+import { pipeside } from './pipeside.js';
 import { cabin, snowcat, lampPost } from './sites.js';
 export class Resort {
   constructor(T, q) { this.T = T; this.q = q; this.group = new THREE.Group(); this.group.name = 'resort'; }
@@ -73,6 +74,7 @@ add(b, undefined, true);
     if (focus) this._near(focus);
     kitU.uFresh.value = w.freshSnow; const e = cam.position, T = this.T; pickLamps(e);
     if (this.todo && Math.hypot(e.x + 1650, e.z + 150) < 2400 && T.ready(-1650, -170, 560)) { const f = this.todo; this.todo = null; f(); }
+    { const p = T.meta.pipe; if (p && !this.pipeOn && Math.hypot(e.x - p.grid.x, e.z - p.grid.z) < 1900 && T.ready(p.grid.x + p.grid.dx * 70, p.grid.z + p.grid.dz * 70, 190)) { this.pipeOn = true; pipeside(T, this.group, this.mat); } }
     const M = new THREE.Matrix4(), q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), P = V(), one = V(1, 1, 1), wind = Math.hypot(w.windX, w.windZ); for (const c of this.group.children) if (c.userData.cut) c.visible = c.geometry.boundingSphere.center.distanceTo(e) < c.userData.cut + c.geometry.boundingSphere.radius;
     for (const L of this.lifts) { const p = L.p; let c = 0, f = 0; L.o.visible = L.far.visible = Math.hypot(e.x - L.mid[0], e.z - L.mid[1]) < p.len / 2 + 900; if (!L.o.visible) continue; for (let i = 0; i < L.n; i++) for (const s of [1, -1]) { const d = (((i * 17 + t * L.speed) % p.len) + p.len) % p.len, u = s > 0 ? d : p.len - d, a = p.pt(u); P.set(a[0] + p.rx * G2 * s, a[1] + .05, a[2] + p.rz * G2 * s); const D = Math.hypot(P.x - e.x, P.y - e.y, P.z - e.z); if (D > 900) continue; const nr = D < 75 && c < L.o.instanceMatrix.count; if (!nr && f >= L.far.instanceMatrix.count) continue; E.set(Math.sin(t * .8 + i * 2.1) * .015, -(p.yaw + (s > 0 ? Math.PI : 0)), Math.sin(t * .6 + i) * .008 * wind); (nr ? L.o : L.far).setMatrixAt(nr ? c++ : f++, M.compose(P, q.setFromEuler(E), one)); } L.o.count = c; L.far.count = f; L.o.instanceMatrix.needsUpdate = L.far.instanceMatrix.needsUpdate = true; }
   }

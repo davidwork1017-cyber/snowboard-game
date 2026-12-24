@@ -4,6 +4,7 @@
    设置：rig.shake 0..1 晃动强度；rig.comfort 0..1 第一人称减弱翻转（0 跟着翻，1 保持平稳）。rig.face 是脸贴雪的程度 0..1，雪镜用它糊雪。rig.free 为真时不接管镜头（截图、拍照）。
    角度约定同物理：yaw 0 朝 -z，向 +x 为正；pitch 向上为正。 */
 import * as THREE from 'three';
+import { pipeView } from './pipeview.js';
 import { clearEye, blocked, pickSide } from './space.js';
 import { LookCtl, LIMIT } from './look.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => (v < a ? a : v > b ? b : v), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), sm = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, mix = (a, b, f) => a + (b - a) * f;
@@ -94,6 +95,7 @@ export class CameraRig {
     const orb = sm(0.25, 1.1, Math.abs(this.oy) + Math.abs(this.op) * 0.5 + ik * 0.5), ahead = mix(3.4 + 4.5 * k, 0.2, orb), ly = yaw - this.sideA.x * 0.55 + lead * (1 - orb), aa = A * 0.90 + 0.02 + Math.max(0, this.op) * 0.4, tx = a.x + Math.sin(ly) * Math.cos(aa) * ahead, tz = a.z - Math.cos(ly) * Math.cos(aa) * ahead, ty = a.y + 1.15 - 0.25 * mood.low + Math.sin(aa) * ahead + (down ? -0.45 : 0) + ik * 0.05; const tg = this.tmp.set(tx, ty, tz);
     if (lk > 0.001 && L) this.lpt = [L.x, L.y, L.z]; if (lk > 0.001 && this.lpt) { const f = 0.20 * lk * (1 - orb), D = Math.hypot(this.lpt[0] - a.x, this.lpt[2] - a.z), m = Math.min(1, 26 / Math.max(D, 1)); tg.x += (a.x + (this.lpt[0] - a.x) * m - tg.x) * f; tg.y += (a.y + (this.lpt[1] - a.y) * m - tg.y) * f; tg.z += (a.z + (this.lpt[2] - a.z) * m - tg.z) * f; }
     if (ik > 0.001) { tg.x += -fz * 0.62 * ik; tg.z += fx * 0.62 * ik; } const lo = this.target; if (snap || lo.distanceTo(tg) > 12) lo.copy(tg); else { const w = 1 - Math.exp(-dt * 11); lo.x += v.x * dt * 0.93; lo.y += v.y * dt * 0.6; lo.z += v.z * dt * 0.93; lo.lerp(tg, w); }
+    { const o = pipeView(T, a, X, Z), f = snap ? 1 : 1 - Math.exp(-dt * 7), w = (this.pipeO ||= [0, 0]); w[0] += (o[0] - w[0]) * f; w[1] += (o[1] - w[1]) * f; X += w[0]; Z += w[1]; } // 半管里不退到沿口外
     /* 不穿地：沿吊臂取样，需要多高就平滑抬多高；石头、立柱挡住就推近 */
     const hx = a.x, hy = a.y + 1.35, hz = a.z; let need = 0; for (let i = 2; i <= 9; i++) { const f = i / 8, x = hx + (X - hx) * f, z = hz + (Z - hz) * f, g = T.height(x, z) + 0.28 + 0.34 * Math.min(1, f), y = hy + (Y - hy) * f; if (g > y) need = Math.max(need, (g - y) / Math.max(f, 0.35)); } this.lift = snap ? need : this.lift + (need - this.lift) * (1 - Math.exp(-dt * (need > this.lift ? 11 : 2.2))); Y += this.lift;
     const bl = near.length ? blocked(T, { x: hx, y: hy, z: hz }, { x: X, y: Y, z: Z }, near) : null, b = bl ? clamp(bl.hard - 0.05, 0.28, 1) : 1; this.boom = snap ? b : this.boom + (b - this.boom) * (1 - Math.exp(-dt * (b < this.boom ? 12 : 1.6))); if (this.boom < 0.999) { X = hx + (X - hx) * this.boom; Z = hz + (Z - hz) * this.boom; Y = hy + (Y - hy) * this.boom + (1 - this.boom) * 0.5; }
