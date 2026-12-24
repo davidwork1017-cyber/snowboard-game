@@ -1,4 +1,5 @@
 /* 自动滑行，照 src/sim/autopilot.js。三层：粗网格上的 A*（代价是预计用时），候选弧线避障，控速。 */
+#include "peaks.h"
 #include "sbcore/pilot.h"
 #include "core.h"
 #include <new>
@@ -17,7 +18,7 @@ struct PilotData {
   const Sim& sim; const World& T; PilotOptions opt; Input out; View st;
   /* 找路 */
   double x0 = 0, z0 = 0, cell = 12; int32_t nx = 0, nz = 0; Step nb[16]; PCell* info = nullptr; double* avoid = nullptr; double* G = nullptr; int32_t* from = nullptr; uint8_t* shut = nullptr; Node* open = nullptr; int32_t openN = 0, shutN = 0;
-  double (*path)[2] = nullptr; double* rest = nullptr; int32_t pathN = 0; bool hasPath = false, done = true, reached = false; double time = 0; int32_t s = 0, g = 0, best = 0; double bestD = kInf, to[2] = {}; Surface sf, sf2; Collider buf[kNear]; bool spill = false;
+  double (*path)[2] = nullptr; double* rest = nullptr; int32_t pathN = 0; bool hasPath = false, done = true, reached = false; double time = 0; int32_t s = 0, g = 0, best = 0; double bestD = kInf, to[2] = {}; Surface sf, sf2; Collider buf[kNear]; bool spill = false; mutable bool overflow = false;
   /* 开车 */
   bool target = false, arrived = false, failed = false, route = false; double tx = 0, tz = 0; int32_t k = 0, replans = 0; double turn = 1, turnT = 0, slow = 0, progT = 0, progD = kInf, hikeT = 0; bool hasHead = false; double head = 0; double marks[kMarks][2]; int32_t marksN = 0; bool walk = false; double walkX = 0, walkZ = 0; int32_t cool = 0;
   bool hasOff = false; double offX = 0, offZ = 0, offN = 0; bool hold = false, last = false, aheadTree = false; double st0 = 0, risk = 0;
@@ -32,7 +33,7 @@ struct PilotData {
   int32_t assist() const { return sim.core().assist; }
 
   /* 二叉堆，按 f 排序，f 相同按编号，保证确定性 */
-  void push(double f, int32_t id) { if (openN >= kHeap) { spill = true; return; } int32_t i = openN++; while (i) { const int32_t p = (i - 1) >> 1; if (open[p].f < f || (open[p].f == f && open[p].id <= id)) break; open[i] = open[p]; i = p; } open[i] = {f, id}; }
+  void push(double f, int32_t id) { if (openN >= kHeap) { spill = overflow = true; return; } int32_t i = openN++; SB_PEAK("pilot.open", openN, kHeap); while (i) { const int32_t p = (i - 1) >> 1; if (open[p].f < f || (open[p].f == f && open[p].id <= id)) break; open[i] = open[p]; i = p; } open[i] = {f, id}; }
   int32_t pop() { const int32_t r = open[0].id; const Node e = open[--openN]; const int32_t n = openN; if (n) { int32_t i = 0; for (;;) { int32_t c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && (open[c + 1].f < open[c].f || (open[c + 1].f == open[c].f && open[c + 1].id < open[c].id))) c++; if (open[c].f > e.f || (open[c].f == e.f && open[c].id >= e.id)) break; open[i] = open[c]; i = c; } open[i] = e; } return r; }
 
   int32_t idOf(double x, double z) const { return static_cast<int32_t>(clampv(floorOf((z - z0) / cell), 0, nz - 1)) * nx + static_cast<int32_t>(clampv(floorOf((x - x0) / cell), 0, nx - 1)); }
@@ -42,7 +43,7 @@ struct PilotData {
   const PCell& at(int32_t id) {
     PCell& c = info[id]; if (c.n >= 0) return c; const double x = cx(id), z = cz(id), q = cell / 4; double hs[25], steep = 0;
     for (int32_t j = 0; j < 5; j++) for (int32_t i = 0; i < 5; i++) { const double h = hs[j * 5 + i] = T.height(x + (i - 2) * q, z + (j - 2) * q); if (i) steep = mx(steep, std::fabs(h - hs[j * 5 + i - 1]) / q); if (j) steep = mx(steep, std::fabs(h - hs[j * 5 + i - 5]) / q); }
-    T.surface(x, z, sf); const int32_t n = T.colliders(x, z, cell * 0.6, buf, kNear); int32_t big = 0; for (int32_t i = 0; i < n; i++) big += buf[i].r > 1.2 ? 3 : 1;
+    T.surface(x, z, sf); const int32_t n = T.colliders(x, z, cell * 0.6, buf, kNear); SB_PEAK("pilot.cell", n, kNear); if (n >= kNear) overflow = true; int32_t big = 0; for (int32_t i = 0; i < n; i++) big += buf[i].r > 1.2 ? 3 : 1;
     int32_t rk = 0; for (int32_t j = -1; j < 2; j++) for (int32_t i = -1; i < 2; i++) { T.surface(x + i * q * 1.6, z + j * q * 1.6, sf2); if (sf2.kind == SurfKind::Rock) rk++; }
     c.h = hs[12]; c.steep = steep; c.soft = sf.kind == SurfKind::Powder ? mn(1, sf.depth / 0.4) : 0; c.bad = mn(1, rk / 4.0); c.n = big; return c;
   }
@@ -75,7 +76,7 @@ struct PilotData {
     return !openN || shutN >= opt.maxNodes || spill ? end(best) : false;
   }
   bool end(int32_t u) {
-    reached = u == g; spill = false; time = G[u]; int32_t n = 0; for (int32_t i = u; i >= 0; i = from[i]) n++; int32_t skip = n > kPath ? n - kPath : 0; pathN = n - skip; int32_t w = pathN; for (int32_t i = u; i >= 0; i = from[i]) { if (skip > 0) { skip--; continue; } --w; path[w][0] = cx(i); path[w][1] = cz(i); }
+    reached = u == g; spill = false; time = G[u]; int32_t n = 0; for (int32_t i = u; i >= 0; i = from[i]) n++; SB_PEAK("pilot.path", n, kPath); if (n > kPath) overflow = true; int32_t skip = n > kPath ? n - kPath : 0; pathN = n - skip; int32_t w = pathN; for (int32_t i = u; i >= 0; i = from[i]) { if (skip > 0) { skip--; continue; } --w; path[w][0] = cx(i); path[w][1] = cz(i); }
     if (reached) { path[pathN - 1][0] = to[0]; path[pathN - 1][1] = to[1]; }
     for (int32_t it = 0; it < 2; it++) for (int32_t i = 1; i < pathN - 1; i++) for (int32_t q = 0; q < 2; q++) path[i][q] = (path[i - 1][q] + 2 * path[i][q] + path[i + 1][q]) / 4; // 磨圆折角
     finishPath(); return true;
@@ -88,7 +89,7 @@ struct PilotData {
     if (n < 1) return; setTarget(pts[n - 1].x, pts[n - 1].z); if (!target) return; const double px = st.pos.x, pz = st.pos.z; const int32_t l = n + 1; int32_t m = 0; const auto X = [&](int32_t i) { return i ? pts[i - 1].x : px; }; const auto Z = [&](int32_t i) { return i ? pts[i - 1].z : pz; };
     const auto c = [](double a, double b, double d, double f, double t) { return 0.5 * (2 * b + (d - a) * t + (2 * a - 5 * b + 4 * d - f) * t * t + (3 * b - a - 3 * d + f) * t * t * t); };
     for (int32_t i = 0; i < l - 1; i++) { const int32_t a = i > 0 ? i - 1 : 0, b = i, d = i + 1, f = i + 2 < l - 1 ? i + 2 : l - 1; const int32_t w = static_cast<int32_t>(mx(1, jround(jhypot(X(d) - X(b), Z(d) - Z(b)) / 5))); for (int32_t q = 0; q < w && m < kPath - 1; q++) { const double t = static_cast<double>(q) / w; path[m][0] = c(X(a), X(b), X(d), X(f), t); path[m][1] = c(Z(a), Z(b), Z(d), Z(f), t); m++; } }
-    path[m][0] = X(l - 1); path[m][1] = Z(l - 1); pathN = m + 1; reached = true; finishPath(); route = true;
+    SB_PEAK("pilot.path", m + 1, kPath); if (m >= kPath - 1) overflow = true; path[m][0] = X(l - 1); path[m][1] = Z(l - 1); pathN = m + 1; reached = true; finishPath(); route = true;
   }
   struct P2 { double x, z; };
   P2 ahead(int32_t i, double x, double z, double L) const { for (;;) { const double* b = path[i + 1 < pathN - 1 ? i + 1 : pathN - 1]; const double l = jhypot(b[0] - x, b[1] - z); if (l >= L || i + 1 >= pathN - 1) { const double f = l > 1e-6 ? mn(1, L / l) : 0; return {x + (b[0] - x) * f, z + (b[1] - z) * f}; } L -= l; x = b[0]; z = b[1]; i++; } }
@@ -113,7 +114,7 @@ struct PilotData {
     const P2 fr = go(36); const double gFar = (T.height(fr.x, fr.z) - T.height(p.x, p.z)) / mx(8, jhypot(fr.x - p.x, fr.z - p.z)), goBoard = soft.kind == SurfKind::Powder && soft.depth > 0.12 ? -glide * 1.15 : 0.0; // 坡度低于它就值得穿板
     double rise = 0; for (const double L : {3.0, 6.0, 10.0, 15.0, 21.0}) { const P2 q = go(L); rise = mx(rise, T.height(q.x, q.z) - T.height(p.x, p.z)); } rise -= v * v / (2 * 9.81) * 0.7; // 前面有没有靠现在的速度冲不过去的坎
     /* 速度目标：看坡度、障碍疏密 */
-    const int32_t nn = T.colliders(p.x, p.z, clampv(8 + v * 2.2, 10, 40), near_, kNear); double crowd = 0; for (int32_t i = 0; i < nn; i++) crowd += (near_[i].x - p.x) * (ax - p.x) + (near_[i].z - p.z) * (az - p.z) > 0 ? 1 : 0; const int32_t as = assist(); const double cap = opt.speed != 0 ? opt.speed : VMAX[as], slope = T.slope(p.x, p.z);
+    const int32_t nn = T.colliders(p.x, p.z, clampv(8 + v * 2.2, 10, 40), near_, kNear); SB_PEAK("pilot.near", nn, kNear); if (nn >= kNear) overflow = true; double crowd = 0; for (int32_t i = 0; i < nn; i++) crowd += (near_[i].x - p.x) * (ax - p.x) + (near_[i].z - p.z) * (az - p.z) > 0 ? 1 : 0; const int32_t as = assist(); const double cap = opt.speed != 0 ? opt.speed : VMAX[as], slope = T.slope(p.x, p.z);
     double vT = cap * lerp(1, 0.34, smooth(1, 8, crowd)) * lerp(1, route ? 0.75 : 0.55, smooth(24 * DEG, 40 * DEG, slope)) * (soft.kind == SurfKind::Ice ? 0.75 : 1);
     if (route) { double bend = 0; for (const double L : {5.0, 14.0, 24.0}) { const P2 a = go(L), b = go(L + 9), c = go(L + 18); bend = mx(bend, std::fabs(wrapPi(jatan2(c.x - b.x, -(c.z - b.z)) - jatan2(b.x - a.x, -(b.z - a.z)))) / 9); } vT = mn(vT, mx(5, std::sqrt(4.5 / mx(bend, 0.01)))); } // 沿路线时按前面弯的急缓定速度
     if (!hike) { double bad = 0; for (const double L : {0.0, 14.0, 28.0}) { const P2 q = go(L); const PCell& cl = at(idOf(q.x, q.z)); bad = mx(bad, cl.bad, smooth(0.75, 1.3, cl.steep)); } vT *= 1 - 0.5 * bad; } // 前面有岩石、陡坎，先慢下来
@@ -142,7 +143,7 @@ struct PilotData {
   }
   template <class Go> void replan(const Vec3& p, const Go& go, bool stall) {
     if (stall) { int32_t again = 0; for (int32_t i = 0; i < marksN; i++) if (jhypot(marks[i][0] - p.x, marks[i][1] - p.z) < 60) again++; /* 脚下和前面走不通的几格都标上，同一处卡得越多标得越重，逼它换条路 */ int32_t seen[20], n = 0; for (int32_t j = 0; j < (again ? 4 : 1); j++) { const P2 q = j ? go(j * 5.0) : P2{p.x, p.z}; const int32_t c = idOf(q.x, q.z); for (const int32_t d : {0, 1, -1, nx, -nx}) { bool had = false; for (int32_t i = 0; i < n; i++) had = had || seen[i] == c + d; if (!had) seen[n++] = c + d; } } for (int32_t i = 0; i < n; i++) if (seen[i] >= 0 && seen[i] < nx * nz) avoid[seen[i]] += 25 * (1 + again); }
-    replans++; { int32_t n = 0; for (int32_t i = 0; i < marksN; i++) if (jhypot(marks[i][0] - p.x, marks[i][1] - p.z) < 110) n++; if (marksN >= kMarks) { for (int32_t i = 1; i < marksN; i++) { marks[i - 1][0] = marks[i][0]; marks[i - 1][1] = marks[i][1]; } marksN--; } marks[marksN][0] = p.x; marks[marksN][1] = p.z; marksN++; if (n >= 2) { walk = true; walkX = p.x; walkZ = p.z; } } /* 老在这一片打转：滑不过去，干脆走一段 */ if (replans > 40) failed = true; plan();
+    replans++; { int32_t n = 0; for (int32_t i = 0; i < marksN; i++) if (jhypot(marks[i][0] - p.x, marks[i][1] - p.z) < 110) n++; if (marksN >= kMarks) { for (int32_t i = 1; i < marksN; i++) { marks[i - 1][0] = marks[i][0]; marks[i - 1][1] = marks[i][1]; } marksN--; } SB_PEAK("pilot.marks", marksN + 1, kMarks); marks[marksN][0] = p.x; marks[marksN][1] = p.z; marksN++; if (n >= 2) { walk = true; walkX = p.x; walkZ = p.z; } } /* 老在这一片打转：滑不过去，干脆走一段 */ if (replans > 40) failed = true; plan();
   }
   Collider near_[kNear];
 
@@ -177,6 +178,7 @@ bool Pilot::arrived() const { return d_->arrived; }
 bool Pilot::failed() const { return d_->failed; }
 bool Pilot::planning() const { return !d_->done; }
 bool Pilot::reached() const { return d_->reached; }
+bool Pilot::overflowed() const { return d_->overflow; }
 int32_t Pilot::replans() const { return d_->replans; }
 double Pilot::planTime() const { return d_->time; }
 int32_t Pilot::path(const double (*&pts)[2]) const { pts = d_->path; return d_->hasPath ? d_->pathN : 0; }

@@ -1,6 +1,6 @@
 {
  "format": 1,
- "web": "49f31a4d3ad850e07b9b40d54b913ec8ac55c863",
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
  "what": "基础姿势的还原误差",
  "note": "blend_cm 是两档正中间混合出来的关节位置离游戏多远，平均和最大，厘米，IK 修正之前",
  "clips": {
@@ -317,6 +317,17 @@
    "at": "pinky3L@207",
    "rot_deg": 0,
    "handWorld_mm": 0.0298,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0,
+   "soleToBindingDiff_mm": 0,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "fall_kipup": {
+   "bone_mm": 0.0206,
+   "at": "ring3L@146",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0262,
    "board_mm": 0.005,
    "soleToBinding_mm": 0,
    "soleToBindingDiff_mm": 0,

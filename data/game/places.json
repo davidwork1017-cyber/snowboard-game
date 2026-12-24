@@ -1,0 +1,5426 @@
+{
+ "format": 1,
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
+ "what": "区域、地点、纸条、缆车和发现规则",
+ "fields": {
+  "bounds.x0": {
+   "desc": "地图西边",
+   "unit": "米",
+   "type": "number",
+   "seen": [-3072, -3072]
+  },
+  "bounds.x1": {
+   "desc": "地图东边",
+   "unit": "米",
+   "type": "number",
+   "seen": [3072, 3072]
+  },
+  "bounds.z0": {
+   "desc": "地图北边",
+   "unit": "米",
+   "type": "number",
+   "seen": [-3072, -3072]
+  },
+  "bounds.z1": {
+   "desc": "地图南边",
+   "unit": "米",
+   "type": "number",
+   "seen": [3072, 3072]
+  },
+  "bounds.half": {
+   "desc": "地图半边长",
+   "unit": "米",
+   "type": "number",
+   "seen": [3072, 3072]
+  },
+  "bounds.soft": {
+   "desc": "离中心超过它，建议把人温和送回",
+   "unit": "米",
+   "type": "number",
+   "seen": [2982, 2982]
+  },
+  "edge.from": {
+   "desc": "离边多远开始起雾",
+   "unit": "米",
+   "type": "number",
+   "seen": [100, 100]
+  },
+  "edge.vis": {
+   "desc": "到边上时的能见度",
+   "unit": "米",
+   "type": "number",
+   "seen": [45, 45]
+  },
+  "start.poi": {
+   "desc": "第一次玩从哪个地点出发，填地点 id",
+   "type": "string",
+   "seen": [
+    "resort"
+   ]
+  },
+  "regions[].id": {
+   "desc": "区域 id",
+   "type": "string",
+   "seen": [
+    "summit",
+    "bowl",
+    "glacier",
+    "forest",
+    "canyon",
+    "cliffs",
+    "resort",
+    "lake"
+   ]
+  },
+  "regions[].name.key": {
+   "desc": "区域名，对应 words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "region.summit",
+    "region.bowl",
+    "region.glacier",
+    "region.forest",
+    "region.canyon",
+    "region.cliffs",
+    "region.resort",
+    "region.lake"
+   ]
+  },
+  "regions[].name.zh": {
+   "desc": "区域名，中文",
+   "type": "string",
+   "seen": [
+    "主峰刀脊",
+    "粉雪大碗",
+    "冰川",
+    "老林",
+    "峡谷",
+    "悬崖带",
+    "雪场",
+    "冰湖草甸"
+   ]
+  },
+  "regions[].name.en": {
+   "desc": "区域名，英文",
+   "type": "string",
+   "seen": [
+    "The Summit",
+    "Powder Bowl",
+    "The Glacier",
+    "Old Growth",
+    "The Canyon",
+    "Cliff Band",
+    "The Resort",
+    "Lake & Meadow"
+   ]
+  },
+  "regions[].pois": {
+   "desc": "区域里的地点数",
+   "unit": "个",
+   "type": "number",
+   "seen": [3, 22]
+  },
+  "kinds[].id": {
+   "desc": "地点类型 id",
+   "type": "string",
+   "seen": [
+    "peak",
+    "view",
+    "start",
+    "lift",
+    "village",
+    "hut",
+    "landmark",
+    "sign",
+    "secret"
+   ]
+  },
+  "kinds[].name.key": {
+   "desc": "类型名，对应 words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "poikind.peak",
+    "poikind.view",
+    "poikind.start",
+    "poikind.lift",
+    "poi.base.name",
+    "poikind.hut",
+    "poikind.landmark",
+    "poikind.sign",
+    "poikind.secret"
+   ]
+  },
+  "kinds[].name.zh": {
+   "desc": "类型名，中文",
+   "type": "string",
+   "seen": [
+    "山峰",
+    "观景点",
+    "出发点",
+    "缆车站",
+    "山脚站",
+    "木屋",
+    "地标",
+    "路牌",
+    "隐藏地点"
+   ]
+  },
+  "kinds[].name.en": {
+   "desc": "类型名，英文",
+   "type": "string",
+   "seen": [
+    "peak",
+    "viewpoint",
+    "start point",
+    "lift station",
+    "Base Station",
+    "hut",
+    "landmark",
+    "sign",
+    "secret spot"
+   ]
+  },
+  "find.r": {
+   "desc": "走到这么近就算发现；地点自己的 r 更大时用它的",
+   "unit": "米",
+   "type": "number",
+   "seen": [80, 80]
+  },
+  "find.secret": {
+   "desc": "隐藏地点（kind = secret）的发现距离，同样和 r 取大",
+   "unit": "米",
+   "type": "number",
+   "seen": [48, 48]
+  },
+  "find.far": {
+   "desc": "隐藏地点以外，这个距离内朝它滑、中间没有山挡着，也算发现",
+   "unit": "米",
+   "type": "number",
+   "seen": [165, 165]
+  },
+  "find.hold": {
+   "desc": "上面那种情况要连续满足多久。朝它滑：靠近的速度大于 1.5 米/秒，并且超过总速度的六成",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.9, 0.9]
+  },
+  "find.reveal": {
+   "desc": "发现普通地点时点亮地图的半径",
+   "unit": "米",
+   "type": "number",
+   "seen": [330, 330]
+  },
+  "find.clueR": {
+   "desc": "发现后给线索，只在这个范围内挑还没发现的",
+   "unit": "米",
+   "type": "number",
+   "seen": [2200, 2200]
+  },
+  "find.clues": {
+   "desc": "每次发现后给几条线索。开局时给 3 条",
+   "unit": "条",
+   "type": "number",
+   "seen": [2, 2]
+  },
+  "find.regionHold": {
+   "desc": "进新区域后停留多久才报区域名",
+   "unit": "秒",
+   "type": "number",
+   "seen": [2, 2]
+  },
+  "fog.n": {
+   "desc": "点亮地图用的网格，每边多少格",
+   "unit": "格",
+   "type": "number",
+   "seen": [96, 96]
+  },
+  "fog.walk": {
+   "desc": "走过的地方点亮多大半径。海拔 600 米以上每高 1 米加 0.2 米，最多加 160",
+   "unit": "米",
+   "type": "number",
+   "seen": [200, 200]
+  },
+  "fog.view": {
+   "desc": "发现观景点（view）时点亮的半径",
+   "unit": "米",
+   "type": "number",
+   "seen": [850, 850]
+  },
+  "fog.peak": {
+   "desc": "发现山峰（peak）时点亮的半径",
+   "unit": "米",
+   "type": "number",
+   "seen": [1300, 1300]
+  },
+  "pois[].id": {
+   "desc": "地点 id，存档里也用它",
+   "type": "string"
+  },
+  "pois[].kind": {
+   "desc": "类型，见 kinds",
+   "type": "string",
+   "seen": [
+    "lift",
+    "village",
+    "hut",
+    "landmark",
+    "start",
+    "peak",
+    "view",
+    "secret",
+    "sign"
+   ]
+  },
+  "pois[].region": {
+   "desc": "区域，见 regions",
+   "type": "string",
+   "seen": [
+    "resort",
+    "cliffs",
+    "summit",
+    "glacier",
+    "bowl",
+    "forest",
+    "canyon",
+    "lake"
+   ]
+  },
+  "pois[].r": {
+   "desc": "这个地点自己的发现半径",
+   "unit": "米",
+   "type": "number",
+   "seen": [28, 60]
+  },
+  "pois[].x": {
+   "desc": "位置，东西向",
+   "unit": "米",
+   "type": "number",
+   "seen": [-2712, 2700]
+  },
+  "pois[].y": {
+   "desc": "位置处的雪面高度",
+   "unit": "米",
+   "type": "number",
+   "seen": [-100.0262, 1412.584]
+  },
+  "pois[].z": {
+   "desc": "位置，南北向，南为正",
+   "unit": "米",
+   "type": "number",
+   "seen": [-2560, 2328]
+  },
+  "pois[].yaw": {
+   "desc": "传送过来时面朝哪",
+   "unit": "弧度，北为 0，顺时针为正",
+   "type": "number",
+   "seen": [-3.0621, 2.9096]
+  },
+  "pois[].name.key": {
+   "desc": "地点名，对应 words.csv 的 key",
+   "type": "string"
+  },
+  "pois[].name.zh": {
+   "desc": "地点名，中文",
+   "type": "string"
+  },
+  "pois[].name.en": {
+   "desc": "地点名，英文",
+   "type": "string"
+  },
+  "pois[].note.key": {
+   "desc": "发现后显示的介绍，对应 words.csv 的 key",
+   "type": "string"
+  },
+  "pois[].note.zh": {
+   "desc": "发现后显示的介绍，中文",
+   "type": "string"
+  },
+  "pois[].note.en": {
+   "desc": "发现后显示的介绍，英文",
+   "type": "string"
+  },
+  "pois[].hint.key": {
+   "desc": "还没发现时地图上写的线索，对应 words.csv 的 key",
+   "type": "string"
+  },
+  "pois[].hint.zh": {
+   "desc": "还没发现时地图上写的线索，中文",
+   "type": "string"
+  },
+  "pois[].hint.en": {
+   "desc": "还没发现时地图上写的线索，英文",
+   "type": "string"
+  },
+  "pois[].say.key": {
+   "desc": "指路时说的话，只有一部分地点有，对应 words.csv 的 key",
+   "type": "string"
+  },
+  "pois[].say.zh": {
+   "desc": "指路时说的话，只有一部分地点有，中文",
+   "type": "string"
+  },
+  "pois[].say.en": {
+   "desc": "指路时说的话，只有一部分地点有，英文",
+   "type": "string"
+  },
+  "pois[].open": {
+   "desc": "true = 不用发现就能坐雪地车过去",
+   "type": "boolean"
+  },
+  "pois[].sound": {
+   "desc": "这里循环播放的环境声，见声音资料",
+   "type": "string",
+   "seen": [
+    "fire",
+    "icefall"
+   ]
+  },
+  "pois[].build.x": {
+   "desc": "建筑放的位置，和传送点不同时才写",
+   "unit": "米",
+   "type": "number",
+   "seen": [-1422, -1422]
+  },
+  "pois[].build.z": {
+   "desc": "同上",
+   "unit": "米",
+   "type": "number",
+   "seen": [-1419, -1419]
+  },
+  "pois[].tale": {
+   "desc": "这里的纸条；没有就是 null",
+   "type": "object",
+   "nullable": true
+  },
+  "pois[].tale.text.key": {
+   "desc": "纸条上的字，对应 words.csv 的 key",
+   "type": "string"
+  },
+  "pois[].tale.text.zh": {
+   "desc": "纸条上的字，中文",
+   "type": "string"
+  },
+  "pois[].tale.text.en": {
+   "desc": "纸条上的字，英文",
+   "type": "string"
+  },
+  "pois[].tale.to": {
+   "desc": "纸条指向哪个地点，发现后指路会带玩家过去；没有就是 null",
+   "type": "string",
+   "nullable": true
+  },
+  "lifts[].id": {
+   "desc": "缆车 id",
+   "type": "string",
+   "seen": [
+    "lift1",
+    "lift2",
+    "lift3"
+   ]
+  },
+  "lifts[].name.key": {
+   "desc": "缆车名，对应 words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "lift.lift1.name",
+    "lift.lift2.name",
+    "lift.lift3.name"
+   ]
+  },
+  "lifts[].name.zh": {
+   "desc": "缆车名，中文",
+   "type": "string",
+   "seen": [
+    "云脊缆车",
+    "大碗缆车",
+    "北肩缆车"
+   ]
+  },
+  "lifts[].name.en": {
+   "desc": "缆车名，英文",
+   "type": "string",
+   "seen": [
+    "Cloud Ridge Lift",
+    "Powder Bowl Lift",
+    "North Shoulder Lift"
+   ]
+  },
+  "lifts[].speed": {
+   "desc": "缆车速度",
+   "unit": "米/秒",
+   "type": "number",
+   "seen": [4.5, 5]
+  },
+  "lifts[].base.x": {
+   "desc": "下站上车点",
+   "unit": "米",
+   "type": "number",
+   "seen": [-2052, 385]
+  },
+  "lifts[].base.y": {
+   "desc": "下站上车点高度",
+   "unit": "米",
+   "type": "number",
+   "seen": [147.85, 976.64]
+  },
+  "lifts[].base.z": {
+   "desc": "下站上车点",
+   "unit": "米",
+   "type": "number",
+   "seen": [-560, 1322]
+  },
+  "lifts[].top.x": {
+   "desc": "上站下车点",
+   "unit": "米",
+   "type": "number",
+   "seen": [-2072, 1662]
+  },
+  "lifts[].top.y": {
+   "desc": "上站下车点高度",
+   "unit": "米",
+   "type": "number",
+   "seen": [664.9, 1266.54]
+  },
+  "lifts[].top.z": {
+   "desc": "上站下车点",
+   "unit": "米",
+   "type": "number",
+   "seen": [262, 1340]
+  },
+  "lifts[].towers[].x": {
+   "desc": "缆塔位置，从下站往上排",
+   "unit": "米",
+   "type": "number",
+   "seen": [-2072, 1662]
+  },
+  "lifts[].towers[].z": {
+   "desc": "缆塔位置",
+   "unit": "米",
+   "type": "number",
+   "seen": [-560, 1340]
+  },
+  "lifts[].towers[].ground": {
+   "desc": "塔脚的地面高度",
+   "unit": "米",
+   "type": "number",
+   "seen": [147.85, 1266.54]
+  },
+  "lifts[].towers[].h": {
+   "desc": "塔高",
+   "unit": "米",
+   "type": "number",
+   "seen": [5.2, 23.98]
+  },
+  "lifts[].cable[].x": {
+   "desc": "人坐缆车时走的路线，从下站到上站，点之间走直线",
+   "unit": "米",
+   "type": "number",
+   "seen": [-2073.73, 1662.63]
+  },
+  "lifts[].cable[].y": {
+   "desc": "同上，高度",
+   "unit": "米",
+   "type": "number",
+   "seen": [147.9, 1272.46]
+  },
+  "lifts[].cable[].z": {
+   "desc": "同上",
+   "unit": "米",
+   "type": "number",
+   "seen": [-561.94, 1342.38]
+  },
+  "liftTalk[].key": {
+   "desc": "坐缆车时轮流说的话：上车 9 秒后第一句，之后每 26 秒一句",
+   "unit": "words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "lifttalk.1",
+    "lifttalk.2",
+    "lifttalk.3",
+    "lifttalk.4",
+    "lifttalk.5",
+    "lifttalk.6",
+    "lifttalk.7"
+   ]
+  },
+  "liftTalk[].zh": {
+   "desc": "中文",
+   "type": "string"
+  },
+  "liftTalk[].en": {
+   "desc": "英文",
+   "type": "string"
+  },
+  "travel.liftR": {
+   "desc": "离下站这么近才能上缆车",
+   "unit": "米",
+   "type": "number",
+   "seen": [28, 28]
+  },
+  "travel.actR": {
+   "desc": "离起点这么近才能开始活动",
+   "unit": "米",
+   "type": "number",
+   "seen": [22, 22]
+  },
+  "travel.wideR": {
+   "desc": "自由式和标了 wide 的活动用的更大范围",
+   "unit": "米",
+   "type": "number",
+   "seen": [58, 58]
+  },
+  "travel.stopR": {
+   "desc": "网页版定义了但没用到，照抄即可",
+   "unit": "米",
+   "type": "number",
+   "seen": [60, 60]
+  },
+  "travel.inviteR": {
+   "desc": "路过活动或线路起点时，多近会招呼一声",
+   "unit": "米",
+   "type": "number",
+   "seen": [75, 75]
+  },
+  "travel.inviteT": {
+   "desc": "活动邀请至少要在画面上真的露出来多久，被别的提示盖住不算；露够以前不换别的邀请",
+   "unit": "秒",
+   "type": "number",
+   "seen": [5, 5]
+  }
+ },
+ "bounds": {
+  "x0": -3072,
+  "x1": 3072,
+  "z0": -3072,
+  "z1": 3072,
+  "half": 3072,
+  "soft": 2982
+ },
+ "edge": {
+  "from": 100,
+  "vis": 45
+ },
+ "start": {
+  "poi": "resort"
+ },
+ "regions": [
+  {
+   "id": "summit",
+   "name": {
+    "key": "region.summit",
+    "zh": "主峰刀脊",
+    "en": "The Summit"
+   },
+   "pois": 5
+  },
+  {
+   "id": "bowl",
+   "name": {
+    "key": "region.bowl",
+    "zh": "粉雪大碗",
+    "en": "Powder Bowl"
+   },
+   "pois": 7
+  },
+  {
+   "id": "glacier",
+   "name": {
+    "key": "region.glacier",
+    "zh": "冰川",
+    "en": "The Glacier"
+   },
+   "pois": 6
+  },
+  {
+   "id": "forest",
+   "name": {
+    "key": "region.forest",
+    "zh": "老林",
+    "en": "Old Growth"
+   },
+   "pois": 5
+  },
+  {
+   "id": "canyon",
+   "name": {
+    "key": "region.canyon",
+    "zh": "峡谷",
+    "en": "The Canyon"
+   },
+   "pois": 3
+  },
+  {
+   "id": "cliffs",
+   "name": {
+    "key": "region.cliffs",
+    "zh": "悬崖带",
+    "en": "Cliff Band"
+   },
+   "pois": 4
+  },
+  {
+   "id": "resort",
+   "name": {
+    "key": "region.resort",
+    "zh": "雪场",
+    "en": "The Resort"
+   },
+   "pois": 22
+  },
+  {
+   "id": "lake",
+   "name": {
+    "key": "region.lake",
+    "zh": "冰湖草甸",
+    "en": "Lake & Meadow"
+   },
+   "pois": 6
+  }
+ ],
+ "kinds": [
+  {
+   "id": "peak",
+   "name": {
+    "key": "poikind.peak",
+    "zh": "山峰",
+    "en": "peak"
+   }
+  },
+  {
+   "id": "view",
+   "name": {
+    "key": "poikind.view",
+    "zh": "观景点",
+    "en": "viewpoint"
+   }
+  },
+  {
+   "id": "start",
+   "name": {
+    "key": "poikind.start",
+    "zh": "出发点",
+    "en": "start point"
+   }
+  },
+  {
+   "id": "lift",
+   "name": {
+    "key": "poikind.lift",
+    "zh": "缆车站",
+    "en": "lift station"
+   }
+  },
+  {
+   "id": "village",
+   "name": {
+    "key": "poi.base.name",
+    "zh": "山脚站",
+    "en": "Base Station"
+   }
+  },
+  {
+   "id": "hut",
+   "name": {
+    "key": "poikind.hut",
+    "zh": "木屋",
+    "en": "hut"
+   }
+  },
+  {
+   "id": "landmark",
+   "name": {
+    "key": "poikind.landmark",
+    "zh": "地标",
+    "en": "landmark"
+   }
+  },
+  {
+   "id": "sign",
+   "name": {
+    "key": "poikind.sign",
+    "zh": "路牌",
+    "en": "sign"
+   }
+  },
+  {
+   "id": "secret",
+   "name": {
+    "key": "poikind.secret",
+    "zh": "隐藏地点",
+    "en": "secret spot"
+   }
+  }
+ ],
+ "find": {
+  "r": 80,
+  "secret": 48,
+  "far": 165,
+  "hold": 0.9,
+  "reveal": 330,
+  "clueR": 2200,
+  "clues": 2,
+  "regionHold": 2
+ },
+ "fog": {
+  "n": 96,
+  "walk": 200,
+  "view": 850,
+  "peak": 1300
+ },
+ "pois": [
+  {
+   "id": "resort",
+   "kind": "lift",
+   "region": "resort",
+   "r": 40,
+   "x": -2067,
+   "y": 664.8347,
+   "z": 245,
+   "yaw": 0.5131,
+   "name": {
+    "key": "poi.resort.name",
+    "zh": "云脊顶站",
+    "en": "Ridge Station"
+   },
+   "note": {
+    "key": "poi.resort.note",
+    "zh": "缆车到这儿为止。三条压雪道从门口分开，往南翻过山脊就没有雪道了。",
+    "en": "The lift ends here. Three groomed runs start at the door. South over the ridge, there are no runs at all."
+   },
+   "hint": {
+    "key": "poi.resort.hint",
+    "zh": "坐缆车到头。",
+    "en": "Ride the lift all the way up."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.resort",
+     "zh": "巡山屋的钥匙在门框上头。墙上的日期接着往下记，别断了。老秦",
+     "en": "The key to the Patrol Hut is on top of the door frame. Keep the dates on the wall going. Don't miss a year. Old Qin"
+    },
+    "to": "patrol"
+   }
+  },
+  {
+   "id": "base",
+   "kind": "village",
+   "region": "resort",
+   "r": 45,
+   "x": -1142,
+   "y": 147.8449,
+   "z": -554,
+   "yaw": -2.1361,
+   "name": {
+    "key": "poi.base.name",
+    "zh": "山脚站",
+    "en": "Base Station"
+   },
+   "note": {
+    "key": "poi.base.note",
+    "zh": "滑累了回这儿。缆车一直开着，随时能再上去。",
+    "en": "Come back here when you're tired. The lift never stops, so you can always go up again."
+   },
+   "hint": {
+    "key": "poi.base.hint",
+    "zh": "顺着任何一条压雪道往下滑。",
+    "en": "Follow any groomed run down."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.base",
+     "zh": "坐缆车上去，别急着往下滑。顶站西边的山包上，有我待了十一年的老索塔。老秦",
+     "en": "Take the lift up, but don't head straight down. On the knoll west of the top station is the Old Tower. I spent eleven years there. Old Qin"
+    },
+    "to": "old-tower"
+   }
+  },
+  {
+   "id": "patrol",
+   "kind": "hut",
+   "region": "resort",
+   "r": 40,
+   "x": -1632,
+   "y": 560.33,
+   "z": 312,
+   "yaw": 2.4655,
+   "name": {
+    "key": "poi.patrol.name",
+    "zh": "巡山屋",
+    "en": "Patrol Hut"
+   },
+   "note": {
+    "key": "poi.patrol.note",
+    "zh": "巡逻队的备用屋。门边挂着一卷旧绳子，墙上记着每年第一场雪的日期。",
+    "en": "The patrol's spare hut. An old coil of rope by the door, and the date of every first snow on the wall."
+   },
+   "hint": {
+    "key": "poi.patrol.hint",
+    "zh": "顶站东边的缓坡上，离压雪道不远。",
+    "en": "On the gentle slope east of the top station, not far from the groomed runs."
+   },
+   "say": {
+    "key": "poi.patrol.say",
+    "zh": "离压雪道不远，在一片缓坡上。",
+    "en": "On a gentle slope, not far from the groomed runs."
+   },
+   "open": false,
+   "sound": "fire",
+   "tale": {
+    "text": {
+     "key": "tale.patrol",
+     "zh": "今年第一场雪，十月十九。备用的绳子我送到崖下小屋去了，要用就去拿。老秦",
+     "en": "First snow this year, October 19. I took the spare rope down to the Undercliff Hut. It's there if you need it. Old Qin"
+    },
+    "to": "cliff-hut"
+   }
+  },
+  {
+   "id": "old-tower",
+   "kind": "landmark",
+   "region": "resort",
+   "r": 38,
+   "x": -2568,
+   "y": 647.6136,
+   "z": 72,
+   "yaw": 0.0847,
+   "name": {
+    "key": "poi.old-tower.name",
+    "zh": "老索塔",
+    "en": "Old Tower"
+   },
+   "note": {
+    "key": "poi.old-tower.note",
+    "zh": "第一代缆车只剩这座塔。上面的轮子早就冻住了。",
+    "en": "The last tower of the first lift. Its wheels froze solid long ago."
+   },
+   "hint": {
+    "key": "poi.old-tower.hint",
+    "zh": "顶站西边的山包上立着一座铁塔。",
+    "en": "A steel tower on the knoll west of the top station."
+   },
+   "say": {
+    "key": "poi.old-tower.say",
+    "zh": "山包上立着一座铁塔。",
+    "en": "A steel tower on a knoll."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.old-tower",
+     "zh": "轮子冻住那年，我就不开缆车，改巡山了。站在这儿往南看，矮墙那边的坡最好滑。老秦",
+     "en": "The year those wheels froze I quit running the lift and joined the patrol. Look south from here. The best slope is over by the low wall. Old Qin"
+    },
+    "to": "s-cliff"
+   }
+  },
+  {
+   "id": "halfpipe",
+   "kind": "landmark",
+   "region": "resort",
+   "r": 34,
+   "x": -2312.0718,
+   "y": 605.8796,
+   "z": 136.8733,
+   "yaw": -0.1378,
+   "name": {
+    "key": "poi.halfpipe.name",
+    "zh": "云脊半管",
+    "en": "The Cloud Pipe"
+   },
+   "note": {
+    "key": "poi.halfpipe.note",
+    "zh": "一百五十米长，墙高五米半。直着上墙，直着下来；倒立、抓板、转体都来这儿练。管尾接绕山线，滑到底再坐缆车上来，或者沿着边上走回去。",
+    "en": "A hundred and fifty meters long with walls five and a half meters high. Go straight up and come straight down. This is the place to practice handplants, grabs and spins. The bottom joins the Long Way: ride down to the lift, or walk back up along the side."
+   },
+   "hint": {
+    "key": "poi.halfpipe.hint",
+    "zh": "顶站往西，绕山线外侧有一条挖出来的大槽。",
+    "en": "West of Ridge Station, there's a big trench dug into the snow just outside the Long Way."
+   },
+   "say": {
+    "key": "poi.halfpipe.say",
+    "zh": "绕山线外侧，雪地里挖出来的一条大槽。",
+    "en": "A big trench dug into the snow, just outside the Long Way."
+   },
+   "open": false,
+   "tale": null
+  },
+  {
+   "id": "bigair",
+   "kind": "landmark",
+   "region": "resort",
+   "r": 34,
+   "x": -2411.817,
+   "y": 594.3561,
+   "z": 62.6603,
+   "yaw": 0.27,
+   "name": {
+    "key": "poi.bigair.name",
+    "zh": "云脊大跳台",
+    "en": "Cloud Ridge Jump"
+   },
+   "note": {
+    "key": "poi.bigair.note",
+    "zh": "全山最大的跳台，两周的空翻只有这儿放得下。从牌子那儿直着往下滑就行。",
+    "en": "The biggest jump on the mountain, and the only one with room for a double flip. Ride straight down from the sign."
+   },
+   "hint": {
+    "key": "poi.bigair.hint",
+    "zh": "半管起滑的地方往西，跟着橙色的杆子走。",
+    "en": "West of the top of the pipe. Follow the orange poles."
+   },
+   "say": {
+    "key": "poi.bigair.say",
+    "zh": "离半管起滑的地方不远，跟着橙色的杆子走。",
+    "en": "Not far from the top of the pipe. Follow the orange poles."
+   },
+   "open": false,
+   "tale": null
+  },
+  {
+   "id": "cliffs",
+   "kind": "start",
+   "region": "cliffs",
+   "r": 40,
+   "x": -1844,
+   "y": 644.337,
+   "z": 496,
+   "yaw": -2.9124,
+   "name": {
+    "key": "poi.cliffs.name",
+    "zh": "断崖顶",
+    "en": "Cliff Top"
+   },
+   "note": {
+    "key": "poi.cliffs.note",
+    "zh": "站在边上先看落点，再决定跳不跳。往西有几处矮的，适合先练。",
+    "en": "Look at the landing from the edge before you decide. There are smaller drops to the west to practice on."
+   },
+   "hint": {
+    "key": "poi.cliffs.hint",
+    "zh": "顶站往南，翻过山脊。",
+    "en": "South from the top station, over the ridge."
+   },
+   "say": {
+    "key": "poi.cliffs.say",
+    "zh": "和雪场隔着一道山脊。",
+    "en": "One ridge over from the resort."
+   },
+   "open": true,
+   "tale": null
+  },
+  {
+   "id": "tooth",
+   "kind": "landmark",
+   "region": "cliffs",
+   "r": 36,
+   "x": -1008,
+   "y": 807.9142,
+   "z": 864,
+   "yaw": -0.7116,
+   "name": {
+    "key": "poi.tooth.name",
+    "zh": "犬牙石",
+    "en": "Dogtooth"
+   },
+   "note": {
+    "key": "poi.tooth.note",
+    "zh": "山脊上最尖的一块石头。绕到南侧能看到整个大碗。",
+    "en": "The sharpest rock on the ridge. From its south side you can see the whole bowl."
+   },
+   "hint": {
+    "key": "poi.tooth.hint",
+    "zh": "悬崖带最东头，山脊上有块尖石头。",
+    "en": "A sharp rock on the ridge, at the far east end of the cliffs."
+   },
+   "say": {
+    "key": "poi.tooth.say",
+    "zh": "悬崖带尽头，山脊上有块尖石头。",
+    "en": "A sharp rock on the ridge where the cliffs end."
+   },
+   "open": true,
+   "tale": null
+  },
+  {
+   "id": "cliff-hut",
+   "kind": "hut",
+   "region": "cliffs",
+   "r": 36,
+   "x": -2712,
+   "y": 431.4549,
+   "z": 552,
+   "yaw": 2.1247,
+   "name": {
+    "key": "poi.cliff-hut.name",
+    "zh": "崖下小屋",
+    "en": "Undercliff Hut"
+   },
+   "note": {
+    "key": "poi.cliff-hut.note",
+    "zh": "背靠崖壁，雪崩从屋顶上过去，屋子没事。炉灰还是新的。",
+    "en": "Its back is to the cliff, so avalanches go right over the roof. The ashes in the stove are fresh."
+   },
+   "hint": {
+    "key": "poi.cliff-hut.hint",
+    "zh": "从断崖顶往西滑到底，贴着林子找。",
+    "en": "Ride west from the Cliff Top to the bottom and look along the trees."
+   },
+   "say": {
+    "key": "poi.cliff-hut.say",
+    "zh": "在悬崖底下，贴着林子找。",
+    "en": "Below the cliffs. Look along the trees."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.cliff-hut",
+     "zh": "雪崩从屋顶过去的时候，声音像火车。炉灰要是还热，就是牧人刚来过，他住在南边。老秦",
+     "en": "When an avalanche goes over the roof it sounds like a train. If the ashes are still warm, the shepherd was just here. He lives to the south. Old Qin"
+    },
+    "to": "herder"
+   }
+  },
+  {
+   "id": "summit",
+   "kind": "peak",
+   "region": "summit",
+   "r": 45,
+   "x": 1543,
+   "y": 1412.584,
+   "z": 1172,
+   "yaw": 0.8101,
+   "name": {
+    "key": "poi.summit.name",
+    "zh": "主峰",
+    "en": "Main Summit"
+   },
+   "note": {
+    "key": "poi.summit.note",
+    "zh": "全山最高的地方。天气好的时候，能看见大半座山。",
+    "en": "The highest point on the mountain. On a clear day you can see most of it from here."
+   },
+   "hint": {
+    "key": "poi.summit.hint",
+    "zh": "一直往高处走。",
+    "en": "Keep going up."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.summit",
+     "zh": "能上到这儿，这座山你就算认得了。以后的牌子归你钉。老秦",
+     "en": "If you made it up here, you know this mountain. From now on, the signs are yours to put up. Old Qin"
+    },
+    "to": null
+   }
+  },
+  {
+   "id": "col",
+   "kind": "view",
+   "region": "glacier",
+   "r": 45,
+   "x": 1696,
+   "y": 1273.14,
+   "z": 987,
+   "yaw": -0.944,
+   "name": {
+    "key": "poi.col.name",
+    "zh": "北肩雪原",
+    "en": "North Shoulder"
+   },
+   "note": {
+    "key": "poi.col.note",
+    "zh": "北边脚下是冰湖，西边一路缓下去能滑到山脚站。",
+    "en": "Ice Lake is right below to the north. To the west it's an easy ride all the way to Base Station."
+   },
+   "hint": {
+    "key": "poi.col.hint",
+    "zh": "主峰北侧的平肩。",
+    "en": "The flat shoulder north of the summit."
+   },
+   "say": {
+    "key": "poi.col.say",
+    "zh": "主峰旁边的一块平肩。",
+    "en": "A flat shoulder beside the summit."
+   },
+   "open": true,
+   "tale": null
+  },
+  {
+   "id": "station",
+   "kind": "landmark",
+   "region": "summit",
+   "r": 40,
+   "x": 1824,
+   "y": 1340.6195,
+   "z": 648,
+   "yaw": 0.0057,
+   "name": {
+    "key": "poi.station.name",
+    "zh": "气象站",
+    "en": "Weather Station"
+   },
+   "note": {
+    "key": "poi.station.note",
+    "zh": "仪器还在转，数据不知道发给了谁。风从这里分成两股。",
+    "en": "The instruments are still running. Nobody knows who gets the data. The wind splits in two here."
+   },
+   "hint": {
+    "key": "poi.station.hint",
+    "zh": "主峰往北的山脊上，有东西在风里转。",
+    "en": "On the ridge north of the summit, something is spinning in the wind."
+   },
+   "say": {
+    "key": "poi.station.say",
+    "zh": "山脊上有东西在风里转。",
+    "en": "Something is spinning in the wind up on the ridge."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.station",
+     "zh": "今天的风，七级。山顶就在南边，挑个没风的日子去。老秦",
+     "en": "Near gale today. The summit is just south of here. Pick a day with no wind. Old Qin"
+    },
+    "to": "summit"
+   }
+  },
+  {
+   "id": "east-ridge",
+   "kind": "peak",
+   "region": "summit",
+   "r": 38,
+   "x": 2401,
+   "y": 1313.4452,
+   "z": 819,
+   "yaw": -0.6582,
+   "name": {
+    "key": "poi.east-ridge.name",
+    "zh": "东刀脊",
+    "en": "East Knife Edge"
+   },
+   "note": {
+    "key": "poi.east-ridge.note",
+    "zh": "两边都是陡壁，脊顶只有几步宽。",
+    "en": "Steep walls on both sides. The top is only a few steps wide."
+   },
+   "hint": {
+    "key": "poi.east-ridge.hint",
+    "zh": "冰川上缘往正北，看得见一道窄脊。",
+    "en": "A narrow ridge due north of the Upper Glacier."
+   },
+   "say": {
+    "key": "poi.east-ridge.say",
+    "zh": "从冰川上缘看得见，是一道窄脊。",
+    "en": "A narrow ridge you can see from the Upper Glacier."
+   },
+   "open": false,
+   "tale": null
+  },
+  {
+   "id": "eyrie",
+   "kind": "view",
+   "region": "summit",
+   "r": 36,
+   "x": 1344,
+   "y": 917.2299,
+   "z": 24,
+   "yaw": -0.7889,
+   "name": {
+    "key": "poi.eyrie.name",
+    "zh": "鹰台",
+    "en": "Eagle Perch"
+   },
+   "note": {
+    "key": "poi.eyrie.note",
+    "zh": "三面悬空，冰湖就在正下方。雪面上常有翅膀扫过的印子。",
+    "en": "Air on three sides and Ice Lake straight below. There are often wing marks in the snow."
+   },
+   "hint": {
+    "key": "poi.eyrie.hint",
+    "zh": "主峰北壁中段伸出去的一块平台。",
+    "en": "A ledge halfway up the north wall of the summit."
+   },
+   "say": {
+    "key": "poi.eyrie.say",
+    "zh": "主峰壁上伸出去的一块平台。",
+    "en": "A ledge sticking out of the summit wall."
+   },
+   "open": false,
+   "tale": null
+  },
+  {
+   "id": "bowl",
+   "kind": "start",
+   "region": "bowl",
+   "r": 45,
+   "x": 359,
+   "y": 973.6986,
+   "z": 1313,
+   "yaw": -1.3072,
+   "name": {
+    "key": "poi.bowl.name",
+    "zh": "大碗上沿",
+    "en": "Bowl Rim"
+   },
+   "note": {
+    "key": "poi.bowl.note",
+    "zh": "碗里的雪整个冬天都没人压过。从正中下去最深。",
+    "en": "No one has touched the snow in this bowl all winter. It's deepest down the middle."
+   },
+   "hint": {
+    "key": "poi.bowl.hint",
+    "zh": "主峰往西，沿山脊走到开阔处。",
+    "en": "West from the summit, along the ridge to where it opens up."
+   },
+   "say": {
+    "key": "poi.bowl.say",
+    "zh": "沿着山脊走，到开阔的地方。",
+    "en": "Along the ridge, where it opens up."
+   },
+   "open": true,
+   "tale": null
+  },
+  {
+   "id": "fields",
+   "kind": "start",
+   "region": "bowl",
+   "r": 45,
+   "x": -1504,
+   "y": 547.2859,
+   "z": 1500,
+   "yaw": 2.8232,
+   "name": {
+    "key": "poi.fields.name",
+    "zh": "南坡粉雪原",
+    "en": "South Powder Field"
+   },
+   "note": {
+    "key": "poi.fields.note",
+    "zh": "坡不陡，雪很深。别停，停下来就得自己走出去。",
+    "en": "Not steep, but deep. Don't stop, or you'll be walking out."
+   },
+   "hint": {
+    "key": "poi.fields.hint",
+    "zh": "山的西南面，一大片没有树的坡。",
+    "en": "A huge treeless slope on the southwest side of the mountain."
+   },
+   "say": {
+    "key": "poi.fields.say",
+    "zh": "一大片没有树的坡。",
+    "en": "A huge slope without a single tree."
+   },
+   "open": true,
+   "tale": null
+  },
+  {
+   "id": "lone-pine",
+   "kind": "landmark",
+   "region": "bowl",
+   "r": 32,
+   "x": -1896,
+   "y": 574.3153,
+   "z": 1752,
+   "yaw": 1.412,
+   "name": {
+    "key": "poi.lone-pine.name",
+    "zh": "独松",
+    "en": "Lone Pine"
+   },
+   "note": {
+    "key": "poi.lone-pine.note",
+    "zh": "方圆一公里只有这一棵。附近的雪沟都是绕着它走的。",
+    "en": "The only tree for a kilometer around. Every gully nearby bends around it."
+   },
+   "hint": {
+    "key": "poi.lone-pine.hint",
+    "zh": "南坡雪原上有一棵树，只有一棵。",
+    "en": "There's one tree on a wide open snowfield. Just the one."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.lone-pine",
+     "zh": "我年轻的时候它就这么高。往南走，过了浅沟有间石屋。老秦",
+     "en": "It was already this tall when I was young. Go south. There's a stone hut past the little gully. Old Qin"
+    },
+    "to": "herder"
+   }
+  },
+  {
+   "id": "herder",
+   "kind": "hut",
+   "region": "bowl",
+   "r": 36,
+   "x": -1680,
+   "y": 445.2076,
+   "z": 2280,
+   "yaw": 1.7577,
+   "name": {
+    "key": "poi.herder.name",
+    "zh": "牧人石屋",
+    "en": "Shepherd's Hut"
+   },
+   "note": {
+    "key": "poi.herder.note",
+    "zh": "夏天放羊的人住这里。石墙挡风，屋后还堆着木柴。",
+    "en": "A shepherd lives here in summer. Stone walls against the wind, firewood stacked out back."
+   },
+   "hint": {
+    "key": "poi.herder.hint",
+    "zh": "独松往南，过了一道浅沟。",
+    "en": "South of the Lone Pine, across a small gully."
+   },
+   "say": {
+    "key": "poi.herder.say",
+    "zh": "和独松隔着一道浅沟。",
+    "en": "Across a small gully from the Lone Pine."
+   },
+   "open": false,
+   "sound": "fire",
+   "tale": {
+    "text": {
+     "key": "tale.herder",
+     "zh": "他的羊夏天在草甸，冬天只剩他一个。他说碗底喊一声有人答应，我没敢去试。老秦",
+     "en": "His sheep spend the summer in the meadow. In winter it's just him. He says if you shout at the bottom of the bowl, someone answers. I never dared try. Old Qin"
+    },
+    "to": "bowl-floor"
+   }
+  },
+  {
+   "id": "bowl-floor",
+   "kind": "secret",
+   "region": "bowl",
+   "r": 34,
+   "x": 168,
+   "y": 645.4871,
+   "z": 1584,
+   "yaw": -2.2531,
+   "name": {
+    "key": "poi.bowl-floor.name",
+    "zh": "碗底",
+    "en": "Bottom of the Bowl"
+   },
+   "note": {
+    "key": "poi.bowl-floor.note",
+    "zh": "四周都是坡，风吹不进来，喊一声有好几遍回音。",
+    "en": "Slopes all around and no wind. Shout and you'll hear it come back again and again."
+   },
+   "hint": {
+    "key": "poi.bowl-floor.hint",
+    "zh": "大碗上沿往下，偏西的凹处特别安静。",
+    "en": "Below the Bowl Rim, a bit west. The hollow there is very quiet."
+   },
+   "say": {
+    "key": "poi.bowl-floor.say",
+    "zh": "大碗底下有一处凹地，特别安静。",
+    "en": "There's a hollow at the bottom of the bowl. It's very quiet."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.bowl-floor",
+     "zh": "喊了。答应我的是我自己。歇脚的地方在往主峰的半路上。老秦",
+     "en": "I shouted. It was me who answered. There's a place to rest halfway to the summit. Old Qin"
+    },
+    "to": "s-ridge"
+   }
+  },
+  {
+   "id": "glacier",
+   "kind": "start",
+   "region": "glacier",
+   "r": 45,
+   "x": 2700,
+   "y": 1107.8123,
+   "z": 1836,
+   "yaw": -2.9902,
+   "name": {
+    "key": "poi.glacier.name",
+    "zh": "冰川上缘",
+    "en": "Upper Glacier"
+   },
+   "note": {
+    "key": "poi.glacier.note",
+    "zh": "雪薄的地方露着蓝冰，板刃咬不住，提前转弯。",
+    "en": "Blue ice shows where the snow is thin. Your edges won't hold there, so turn early."
+   },
+   "hint": {
+    "key": "poi.glacier.hint",
+    "zh": "主峰往东南，一大片平缓的白。",
+    "en": "A wide, gentle field of white southeast of the summit."
+   },
+   "say": {
+    "key": "poi.glacier.say",
+    "zh": "一大片平缓的白。",
+    "en": "A wide, gentle field of white."
+   },
+   "open": true,
+   "tale": null
+  },
+  {
+   "id": "white-sea",
+   "kind": "view",
+   "region": "glacier",
+   "r": 38,
+   "x": 1848,
+   "y": 1227.5547,
+   "z": 2088,
+   "yaw": -2.2441,
+   "name": {
+    "key": "poi.white-sea.name",
+    "zh": "白海",
+    "en": "White Sea"
+   },
+   "note": {
+    "key": "poi.white-sea.note",
+    "zh": "起伏的冰面一直铺到山外。傍晚整片会变成橙色。",
+    "en": "Rolling ice that runs right off the mountain. In the evening all of it turns orange."
+   },
+   "hint": {
+    "key": "poi.white-sea.hint",
+    "zh": "冰川中间鼓起来的一块。",
+    "en": "A swell in the middle of the glacier."
+   },
+   "open": false,
+   "tale": null
+  },
+  {
+   "id": "glacier-hut",
+   "kind": "hut",
+   "region": "glacier",
+   "r": 38,
+   "x": 1296,
+   "y": 1108.3343,
+   "z": 2328,
+   "yaw": -1.5083,
+   "name": {
+    "key": "poi.glacier-hut.name",
+    "zh": "冰川小屋",
+    "en": "Glacier Hut"
+   },
+   "note": {
+    "key": "poi.glacier-hut.note",
+    "zh": "架在桩子上，因为脚下的冰每年都在往前挪一点。",
+    "en": "It stands on stilts, because the ice under it creeps forward every year."
+   },
+   "hint": {
+    "key": "poi.glacier-hut.hint",
+    "zh": "冰川西侧的平地，远远能看到屋顶。",
+    "en": "Flat ground west of the glacier. You can spot the roof from far away."
+   },
+   "say": {
+    "key": "poi.glacier-hut.say",
+    "zh": "冰川边上的平地，远远能看到屋顶。",
+    "en": "Flat ground beside the glacier. You can spot the roof from far away."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.glacier-hut",
+     "zh": "气象站的机器还在转，我每个月去抄一次数，抄了也不知道寄给谁。老秦",
+     "en": "The machines at the weather station still run. I copy down the numbers once a month. No idea who I'd send them to. Old Qin"
+    },
+    "to": "station"
+   }
+  },
+  {
+   "id": "blue-wall",
+   "kind": "secret",
+   "region": "glacier",
+   "r": 36,
+   "x": 1104,
+   "y": 1118.2548,
+   "z": 1392,
+   "yaw": -1.2612,
+   "name": {
+    "key": "poi.blue-wall.name",
+    "zh": "蓝墙",
+    "en": "Blue Wall"
+   },
+   "note": {
+    "key": "poi.blue-wall.note",
+    "zh": "主峰背后的一整面冰。太阳照进来的时候，影子都是蓝的。",
+    "en": "A whole wall of ice behind the summit. When the sun gets in, even the shadows are blue."
+   },
+   "hint": {
+    "key": "poi.blue-wall.hint",
+    "zh": "主峰西南脚下，冰的颜色比别处深。",
+    "en": "At the southwest foot of the summit, where the ice is darker."
+   },
+   "say": {
+    "key": "poi.blue-wall.say",
+    "zh": "在主峰脚下，冰的颜色比别处深。",
+    "en": "At the foot of the summit, where the ice is darker."
+   },
+   "open": false,
+   "tale": null
+  },
+  {
+   "id": "forest",
+   "kind": "start",
+   "region": "forest",
+   "r": 40,
+   "x": 225,
+   "y": 581.8143,
+   "z": -972,
+   "yaw": -2.3519,
+   "name": {
+    "key": "poi.forest.name",
+    "zh": "老林上口",
+    "en": "Old Growth Gate"
+   },
+   "note": {
+    "key": "poi.forest.note",
+    "zh": "树从这里开始密起来。看树和树之间的空当，别看树。",
+    "en": "The trees get tight from here. Look at the gaps, not the trunks."
+   },
+   "hint": {
+    "key": "poi.forest.hint",
+    "zh": "山的北面，雪坡和林子交界的地方。",
+    "en": "On the north side of the mountain, where the snow meets the trees."
+   },
+   "say": {
+    "key": "poi.forest.say",
+    "zh": "雪坡和林子交界的地方。",
+    "en": "Where the snow meets the trees."
+   },
+   "open": true,
+   "tale": null
+  },
+  {
+   "id": "lookout",
+   "kind": "view",
+   "region": "forest",
+   "r": 34,
+   "x": 264,
+   "y": 634.7655,
+   "z": -1248,
+   "yaw": 1.4634,
+   "name": {
+    "key": "poi.lookout.name",
+    "zh": "瞭望台",
+    "en": "Lookout"
+   },
+   "note": {
+    "key": "poi.lookout.note",
+    "zh": "以前看山火用的。站在这里能把整片林子看完。",
+    "en": "It used to be a fire lookout. You can see the whole forest from here."
+   },
+   "hint": {
+    "key": "poi.lookout.hint",
+    "zh": "老林上口往北的小山包。",
+    "en": "The knoll north of the Old Growth Gate."
+   },
+   "say": {
+    "key": "poi.lookout.say",
+    "zh": "老林上口附近的小山包。",
+    "en": "A knoll near the Old Growth Gate."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.lookout",
+     "zh": "在这儿守了三个夏天，一场火也没等到。这样最好。老秦",
+     "en": "Three summers I kept watch here, and never saw a fire. Just how you want it. Old Qin"
+    },
+    "to": "logger"
+   }
+  },
+  {
+   "id": "logger",
+   "kind": "hut",
+   "region": "forest",
+   "r": 36,
+   "x": -168,
+   "y": 464.8286,
+   "z": -1176,
+   "yaw": -0.1107,
+   "name": {
+    "key": "poi.logger.name",
+    "zh": "伐木屋",
+    "en": "Logger's Cabin"
+   },
+   "note": {
+    "key": "poi.logger.note",
+    "zh": "锯子还挂在墙上，门口的树桩数不清多少圈。",
+    "en": "The saw still hangs on the wall. The stump by the door has more rings than you can count."
+   },
+   "hint": {
+    "key": "poi.logger.hint",
+    "zh": "林子西边有块空地，中间有间屋子。",
+    "en": "A clearing on the west side of the woods, with a cabin in the middle."
+   },
+   "say": {
+    "key": "poi.logger.say",
+    "zh": "林子里有块空地，中间有间屋子。",
+    "en": "A clearing in the woods with a cabin in the middle."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.logger",
+     "zh": "他们走那年，把最粗的那棵留下了，说砍不动。其实是舍不得。老秦",
+     "en": "The year they left, they let the biggest tree stand. Said it was too hard to cut. Really they couldn't bring themselves to. Old Qin"
+    },
+    "to": "old-tree"
+   }
+  },
+  {
+   "id": "old-tree",
+   "kind": "secret",
+   "region": "forest",
+   "r": 30,
+   "x": -648,
+   "y": 348.5208,
+   "z": -1152,
+   "yaw": -2.7144,
+   "name": {
+    "key": "poi.old-tree.name",
+    "zh": "老树",
+    "en": "Old Giant"
+   },
+   "note": {
+    "key": "poi.old-tree.note",
+    "zh": "比周围的树都粗，几个人都抱不过来。树下的雪是空的，别靠太近。",
+    "en": "Thicker than anything around it. It'd take several people to reach around. The snow under it is hollow, so keep back."
+   },
+   "hint": {
+    "key": "poi.old-tree.hint",
+    "zh": "伐木屋再往西，林子里有个小鼓包。",
+    "en": "Past the Logger's Cabin to the west, there's a small mound in the trees."
+   },
+   "say": {
+    "key": "poi.old-tree.say",
+    "zh": "林子深处有个小鼓包。",
+    "en": "A small mound deep in the woods."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.old-tree",
+     "zh": "摸一下就好，别靠着，底下是空的。老秦",
+     "en": "Give it a pat, but don't lean on it. It's hollow underneath. Old Qin"
+    },
+    "to": "canyon"
+   }
+  },
+  {
+   "id": "canyon",
+   "kind": "start",
+   "region": "resort",
+   "r": 45,
+   "x": -1016,
+   "y": 108.0465,
+   "z": -732.2,
+   "yaw": -0.6827,
+   "name": {
+    "key": "poi.canyon.name",
+    "zh": "峡谷口",
+    "en": "Canyon Mouth"
+   },
+   "note": {
+    "key": "poi.canyon.note",
+    "zh": "两边的墙越往里越高。底下是冻住的河，可以左右冲上墙。",
+    "en": "The walls get higher the further in you go. The floor is a frozen river. Ride up one side, then the other."
+   },
+   "hint": {
+    "key": "poi.canyon.hint",
+    "zh": "山脚站往东北，地面忽然裂开。",
+    "en": "Northeast of Base Station, the ground suddenly splits open."
+   },
+   "say": {
+    "key": "poi.canyon.say",
+    "zh": "地面忽然裂开的地方。",
+    "en": "Where the ground suddenly splits open."
+   },
+   "open": true,
+   "tale": null
+  },
+  {
+   "id": "icefall",
+   "kind": "landmark",
+   "region": "canyon",
+   "r": 40,
+   "x": -1392,
+   "y": -23.2507,
+   "z": -1430,
+   "yaw": -1.1943,
+   "name": {
+    "key": "poi.icefall.name",
+    "zh": "冻瀑",
+    "en": "Frozen Falls"
+   },
+   "note": {
+    "key": "poi.icefall.note",
+    "zh": "水是冬天第一个晚上冻住的，还保持着往下掉的样子。",
+    "en": "It froze on the first night of winter, still in the middle of falling."
+   },
+   "hint": {
+    "key": "poi.icefall.hint",
+    "zh": "顺着峡谷往里滑，左手边。",
+    "en": "Follow the canyon in. It's on your left."
+   },
+   "say": {
+    "key": "poi.icefall.say",
+    "zh": "在峡谷里，顺着谷底往里滑。",
+    "en": "In the canyon. Follow the floor in."
+   },
+   "open": false,
+   "sound": "icefall",
+   "build": {
+    "x": -1422,
+    "z": -1419
+   },
+   "tale": {
+    "text": {
+     "key": "tale.icefall",
+     "zh": "那天晚上我就在这儿，听着水声一点一点没了。再往里，墙会靠到一起。老秦",
+     "en": "I was here that night. I listened to the water go quiet, bit by bit. Further in, the walls close up. Old Qin"
+    },
+    "to": "narrows"
+   }
+  },
+  {
+   "id": "narrows",
+   "kind": "secret",
+   "region": "canyon",
+   "r": 28,
+   "x": -1489,
+   "y": -100.0262,
+   "z": -1848,
+   "yaw": -0.3147,
+   "name": {
+    "key": "poi.narrows.name",
+    "zh": "一线天",
+    "en": "The Slot"
+   },
+   "note": {
+    "key": "poi.narrows.note",
+    "zh": "抬头只剩一条缝。中午有几分钟太阳能照到底。",
+    "en": "Look up and there's only a crack of sky. At noon the sun reaches the floor for a few minutes."
+   },
+   "hint": {
+    "key": "poi.narrows.hint",
+    "zh": "过了冻瀑继续往里，墙会靠拢。",
+    "en": "Keep going past the Frozen Falls, to where the walls close in."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.narrows",
+     "zh": "正午来，光能照到底，一共七分钟。我数过。老秦",
+     "en": "Come at noon and the light gets all the way down. Seven minutes. I've counted. Old Qin"
+    },
+    "to": "s-wood"
+   }
+  },
+  {
+   "id": "lake",
+   "kind": "view",
+   "region": "lake",
+   "r": 60,
+   "x": 1276,
+   "y": 298.2653,
+   "z": -1295,
+   "yaw": -1.4269,
+   "name": {
+    "key": "poi.lake.name",
+    "zh": "冰湖",
+    "en": "Ice Lake"
+   },
+   "note": {
+    "key": "poi.lake.note",
+    "zh": "冰有一米厚，风把雪吹走以后能看见冻在里面的气泡。",
+    "en": "The ice is a meter thick. When the wind clears the snow, you can see bubbles frozen inside."
+   },
+   "hint": {
+    "key": "poi.lake.hint",
+    "zh": "主峰北边的山窝里。",
+    "en": "In the hollow north of the summit."
+   },
+   "say": {
+    "key": "poi.lake.say",
+    "zh": "主峰下面的山窝里。",
+    "en": "In the hollow below the summit."
+   },
+   "open": true,
+   "tale": null
+  },
+  {
+   "id": "meadow",
+   "kind": "view",
+   "region": "lake",
+   "r": 50,
+   "x": 1600,
+   "y": 40.1095,
+   "z": -2560,
+   "yaw": -1.2431,
+   "name": {
+    "key": "poi.meadow.name",
+    "zh": "北谷草甸",
+    "en": "North Meadow"
+   },
+   "note": {
+    "key": "poi.meadow.note",
+    "zh": "夏天是一片草，现在只看得到动物走过的脚印。",
+    "en": "All grass in summer. Now there's nothing but animal tracks."
+   },
+   "hint": {
+    "key": "poi.meadow.hint",
+    "zh": "冰湖的水往北流，跟着它走。",
+    "en": "Ice Lake drains north. Follow the water."
+   },
+   "say": {
+    "key": "poi.meadow.say",
+    "zh": "冰湖的水往这边流。",
+    "en": "Ice Lake drains this way."
+   },
+   "open": false,
+   "tale": null
+  },
+  {
+   "id": "fisher",
+   "kind": "hut",
+   "region": "lake",
+   "r": 38,
+   "x": 2070,
+   "y": 343.0876,
+   "z": -905,
+   "yaw": -2.9744,
+   "name": {
+    "key": "poi.fisher.name",
+    "zh": "渔人小屋",
+    "en": "Fisherman's Hut"
+   },
+   "note": {
+    "key": "poi.fisher.note",
+    "zh": "屋里有把凿冰的钎子。门口的洞口昨晚又冻上了。",
+    "en": "There's an ice chisel inside. The fishing hole out front froze over again last night."
+   },
+   "hint": {
+    "key": "poi.fisher.hint",
+    "zh": "冰湖东南头的岸边。",
+    "en": "On the southeast shore of Ice Lake."
+   },
+   "say": {
+    "key": "poi.fisher.say",
+    "zh": "冰湖岸边有间小屋。",
+    "en": "There's a hut on the shore of Ice Lake."
+   },
+   "open": false,
+   "sound": "fire",
+   "tale": {
+    "text": {
+     "key": "tale.fisher",
+     "zh": "他说没风的早上去东北边的小山包，山会倒过来。我去看了，是真的。老秦",
+     "en": "He told me to go up the knoll to the northeast on a still morning. Said the mountains turn upside down. I went. They do. Old Qin"
+    },
+    "to": "lake-view"
+   }
+  },
+  {
+   "id": "lake-view",
+   "kind": "view",
+   "region": "lake",
+   "r": 34,
+   "x": 1896,
+   "y": 462.8045,
+   "z": -1464,
+   "yaw": 1.7646,
+   "name": {
+    "key": "poi.lake-view.name",
+    "zh": "镜台",
+    "en": "Mirror Point"
+   },
+   "note": {
+    "key": "poi.lake-view.note",
+    "zh": "看冰湖最好的位置。没风的早上，对面的山整个倒在湖里。",
+    "en": "The best view of Ice Lake. On a still morning the whole mountain opposite lies upside down in it."
+   },
+   "hint": {
+    "key": "poi.lake-view.hint",
+    "zh": "冰湖东北岸的山包上。",
+    "en": "On the knoll above the northeast shore of Ice Lake."
+   },
+   "say": {
+    "key": "poi.lake-view.say",
+    "zh": "冰湖岸边的山包上。",
+    "en": "On a knoll above the shore of Ice Lake."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.lake-view",
+     "zh": "看完了就绕到北岸去，雪地里有个地方是热的。老秦",
+     "en": "When you've had your look, go around to the north shore. There's a warm patch in the snow. Old Qin"
+    },
+    "to": "spring"
+   }
+  },
+  {
+   "id": "spring",
+   "kind": "secret",
+   "region": "lake",
+   "r": 32,
+   "x": 1224,
+   "y": 349.9854,
+   "z": -1656,
+   "yaw": 0.841,
+   "name": {
+    "key": "poi.spring.name",
+    "zh": "暖泉",
+    "en": "Warm Springs"
+   },
+   "note": {
+    "key": "poi.spring.note",
+    "zh": "水是热的，周围一圈雪总也积不住。",
+    "en": "The water is hot. Snow never settles around it."
+   },
+   "hint": {
+    "key": "poi.spring.hint",
+    "zh": "冰湖北岸往上，有一处冒白汽。",
+    "en": "Above the north shore of Ice Lake, something is steaming."
+   },
+   "say": {
+    "key": "poi.spring.say",
+    "zh": "冰湖岸上，有一处冒白汽。",
+    "en": "Something is steaming above the shore of Ice Lake."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.spring",
+     "zh": "脚泡进去就不想走了。我在这儿想好了退休的事。老秦",
+     "en": "Put your feet in and you won't want to leave. This is where I decided to retire. Old Qin"
+    },
+    "to": "summit"
+   }
+  },
+  {
+   "id": "s-fork",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -1925,
+   "y": 538.9793,
+   "z": 105,
+   "yaw": 0.979,
+   "name": {
+    "key": "poi.s-fork.name",
+    "zh": "岔路牌",
+    "en": "The Fork"
+   },
+   "note": {
+    "key": "poi.s-fork.note",
+    "zh": "木牌上三个箭头，字都磨掉了。右边那个用红漆重新描过。",
+    "en": "Three arrows, all the words worn off. Someone redid the right one in red paint."
+   },
+   "hint": {
+    "key": "poi.s-fork.hint",
+    "zh": "顺着坡往下一点，坡中间立着块木牌。",
+    "en": "A little way down, there's a wooden sign in the middle of the slope."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-fork",
+     "zh": "新来的，别急着往底下冲。缆塔底下我也钉了块牌子，先去那儿。老秦",
+     "en": "New here? No need to race to the bottom. I put up a sign under the lift tower too. Go there first. Old Qin"
+    },
+    "to": "s-tower"
+   }
+  },
+  {
+   "id": "s-red",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -1938,
+   "y": 490.2657,
+   "z": -105,
+   "yaw": 0.1437,
+   "name": {
+    "key": "poi.s-red.name",
+    "zh": "陡坡牌",
+    "en": "Steep Pitch"
+   },
+   "note": {
+    "key": "poi.s-red.note",
+    "zh": "牌子上写着：陡。下面有人添了一句：真的陡。",
+    "en": "The sign says: Steep. Someone added: No, really."
+   },
+   "hint": {
+    "key": "poi.s-red.hint",
+    "zh": "云脊直下的半腰，雪道边上。",
+    "en": "Halfway down Cloud Ridge Direct, at the side of the run."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-red",
+     "zh": "压雪车也怕这段坡，得用钢缆拽着下。滑累了往左靠，脊尾上有块牌子能歇脚。老秦",
+     "en": "Even the snowcat doesn't like this pitch. We lower it on a cable. If your legs go, ease left. There's a sign at the end of the ridge where you can rest. Old Qin"
+    },
+    "to": "s-edge"
+   }
+  },
+  {
+   "id": "s-park",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -1726,
+   "y": 553.659,
+   "z": 116,
+   "yaw": 1.128,
+   "name": {
+    "key": "poi.s-park.name",
+    "zh": "台子上头",
+    "en": "Above the Kicker"
+   },
+   "note": {
+    "key": "poi.s-park.note",
+    "zh": "再往下就是第一个跳台。牌子边上插着一把铲雪的铁锹。",
+    "en": "The first kicker is just below. There's a snow shovel stuck in next to the sign."
+   },
+   "hint": {
+    "key": "poi.s-park.hint",
+    "zh": "公园道上，第一个跳台前面。",
+    "en": "On the Park Line, just before the first kicker."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-park",
+     "zh": "跳之前先慢慢滑过一遍，看好落在哪儿。下一块牌子也在台子边上。老秦",
+     "en": "Ride through it slowly once before you jump. See where you'll land. The next sign is by a kicker too. Old Qin"
+    },
+    "to": "s-kicker"
+   }
+  },
+  {
+   "id": "s-tower",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -1740,
+   "y": 457.9787,
+   "z": -115,
+   "yaw": 2.379,
+   "name": {
+    "key": "poi.s-tower.name",
+    "zh": "缆塔脚下",
+    "en": "Under the Tower"
+   },
+   "note": {
+    "key": "poi.s-tower.note",
+    "zh": "头顶就是缆车。抬头招招手，偶尔有人也朝你招手。",
+    "en": "The lift is right overhead. Wave. Now and then someone waves back."
+   },
+   "hint": {
+    "key": "poi.s-tower.hint",
+    "zh": "顺着缆车线往下，塔底下有块牌子。",
+    "en": "Down along the lift line, there's a sign under a tower."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-tower",
+     "zh": "缆车坏过一回，我在这座塔上待了四个钟头，正好把整座山看了一遍。往下滑，跳台边上还有一张。老秦",
+     "en": "The lift broke down once and I sat on this tower for four hours. Got a good look at the whole mountain. Ride on down, there's another note by the kicker. Old Qin"
+    },
+    "to": "s-kicker"
+   }
+  },
+  {
+   "id": "s-kicker",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -1492,
+   "y": 377.9788,
+   "z": -186,
+   "yaw": 1.0915,
+   "name": {
+    "key": "poi.s-kicker.name",
+    "zh": "跳台边",
+    "en": "By the Kicker"
+   },
+   "note": {
+    "key": "poi.s-kicker.note",
+    "zh": "牌子上画了个飞起来的小人，落地的姿势不太好看。",
+    "en": "Someone drew a little figure in the air on the sign. The landing doesn't look great."
+   },
+   "hint": {
+    "key": "poi.s-kicker.hint",
+    "zh": "公园道中段，跳台旁边的坡上。",
+    "en": "Halfway down the Park Line, on the slope beside the kicker."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-kicker",
+     "zh": "这台子是我和徒弟堆的。他第一跳就扎进雪里，只剩两只脚在外面。再往下，望得见站房。老秦",
+     "en": "My apprentice and I built this one. On his first jump he went in head first. All you could see was two feet. A bit further down you'll see the station. Old Qin"
+    },
+    "to": "s-lower"
+   }
+  },
+  {
+   "id": "s-lower",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -1337,
+   "y": 264.7055,
+   "z": -386,
+   "yaw": 1.0747,
+   "name": {
+    "key": "poi.s-lower.name",
+    "zh": "望站坡",
+    "en": "Station View"
+   },
+   "note": {
+    "key": "poi.s-lower.note",
+    "zh": "从这儿能看见山脚站的屋顶。",
+    "en": "You can see the roof of Base Station from here."
+   },
+   "hint": {
+    "key": "poi.s-lower.hint",
+    "zh": "山脚站往上，最后一段坡的半腰。",
+    "en": "Above Base Station, halfway up the last slope."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-lower",
+     "zh": "站房的炉子一直烧着，进去暖暖手。缆车也从那儿上。老秦",
+     "en": "The stove in the station never goes out. Go in and warm your hands. That's where the lift goes up, too. Old Qin"
+    },
+    "to": "base"
+   }
+  },
+  {
+   "id": "s-bend",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -2249,
+   "y": 551.7075,
+   "z": -45,
+   "yaw": -0.058,
+   "name": {
+    "key": "poi.s-bend.name",
+    "zh": "大弯牌",
+    "en": "Big Bend"
+   },
+   "note": {
+    "key": "poi.s-bend.note",
+    "zh": "绕山线从这儿往外兜。画了只兔子，耳朵特别长。",
+    "en": "The Long Way swings wide here. Someone drew a rabbit with very long ears."
+   },
+   "hint": {
+    "key": "poi.s-bend.hint",
+    "zh": "绕山线头一个大弯，坡最缓的地方。",
+    "en": "The first big bend on the Long Way, where it's flattest."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-bend",
+     "zh": "兔子是我孙女画的，她说兔子就长这样。顺着道往下，西坡还有一块。老秦",
+     "en": "My granddaughter drew the rabbit. She says that's what they look like. Keep on down, there's another sign on the west side. Old Qin"
+    },
+    "to": "s-west"
+   }
+  },
+  {
+   "id": "s-west",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -2209,
+   "y": 425.0059,
+   "z": -407,
+   "yaw": 0.3236,
+   "name": {
+    "key": "poi.s-west.name",
+    "zh": "西坡牌",
+    "en": "West Side"
+   },
+   "note": {
+    "key": "poi.s-west.note",
+    "zh": "下午三点以后，这一面就晒不着太阳了。",
+    "en": "No sun on this side after three in the afternoon."
+   },
+   "hint": {
+    "key": "poi.s-west.hint",
+    "zh": "绕山线最西边，弯折回来的地方。",
+    "en": "The far west end of the Long Way, where it doubles back."
+   },
+   "say": {
+    "key": "poi.s-west.say",
+    "zh": "绕山线弯折回来的地方。",
+    "en": "Where the Long Way doubles back."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-west",
+     "zh": "我爱在这儿吃午饭，对面一整排山都看得见。吃完接着走，前面风口能听见响。老秦",
+     "en": "I like to have lunch here. You can see the whole row of peaks across the way. Move on when you're done. Up ahead in the wind, you'll hear something. Old Qin"
+    },
+    "to": "s-far"
+   }
+  },
+  {
+   "id": "s-east",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -1180,
+   "y": 299.8073,
+   "z": -120,
+   "yaw": 1.5562,
+   "name": {
+    "key": "poi.s-east.name",
+    "zh": "崖脚",
+    "en": "Foot of the Cliff"
+   },
+   "note": {
+    "key": "poi.s-east.note",
+    "zh": "崖底下雪又深又缓，拐弯一多就停住了。牌子背后靠着一根旧滑雪杖，谁走累了谁拄。",
+    "en": "Deep and flat under the cliff. Turn too much and you'll stop. There's an old ski pole behind the sign for anyone who's walking."
+   },
+   "hint": {
+    "key": "poi.s-east.hint",
+    "zh": "雪场东边那道崖的底下，雪很深。",
+    "en": "At the bottom of the cliff east of the resort. The snow is deep."
+   },
+   "say": {
+    "key": "poi.s-east.say",
+    "zh": "一道崖的底下，雪很深。",
+    "en": "At the bottom of a cliff. The snow is deep."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-east",
+     "zh": "这片雪吃板子，板头朝着坡下，别拐，一口气就出去了。底下那片空坡上还有一块牌子。老秦",
+     "en": "This snow eats boards. Nose downhill, don't turn, and you'll be out in one go. There's another sign on the open slope below. Old Qin"
+    },
+    "to": "s-open"
+   }
+  },
+  {
+   "id": "s-open",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -985,
+   "y": 160.2018,
+   "z": -425,
+   "yaw": 2.1806,
+   "name": {
+    "key": "poi.s-open.name",
+    "zh": "空坡牌",
+    "en": "Open Slope Sign"
+   },
+   "note": {
+    "key": "poi.s-open.note",
+    "zh": "这面坡没有雪道，也没什么人来。往下看得见山脚站的灯。",
+    "en": "No runs here and hardly anyone comes by. You can see the lights of Base Station below."
+   },
+   "hint": {
+    "key": "poi.s-open.hint",
+    "zh": "崖脚再往下，那片空荡荡的雪坡快到底的地方。",
+    "en": "Below the foot of the cliff, near the bottom of the big empty slope."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-open",
+     "zh": "这片坡我留着没压，一个人滑正好。往左走就是山脚站，进屋喝口热的。老秦",
+     "en": "I left this one ungroomed. It's just right for riding alone. Base Station is off to the left. Go in and get something hot. Old Qin"
+    },
+    "to": "base"
+   }
+  },
+  {
+   "id": "s-wild",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -1966,
+   "y": 378.0012,
+   "z": -352,
+   "yaw": 0.4916,
+   "name": {
+    "key": "poi.s-wild.name",
+    "zh": "岔道牌",
+    "en": "Side Track"
+   },
+   "note": {
+    "key": "poi.s-wild.note",
+    "zh": "两条雪道中间没人压过的坡，牌子上只写了两个字：随便。",
+    "en": "An ungroomed slope between two runs. The sign just says: Whatever."
+   },
+   "hint": {
+    "key": "poi.s-wild.hint",
+    "zh": "云脊直下和绕山线中间，那片没压过的雪坡。",
+    "en": "The ungroomed slope between Cloud Ridge Direct and the Long Way."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-wild",
+     "zh": "没压过的雪才好玩，腿放软，别往后坐。滑出去往左，风口上还有一块牌子。老秦",
+     "en": "Fresh snow is the fun kind. Soft knees, and don't sit back. Go left when you come out. There's another sign up in the wind. Old Qin"
+    },
+    "to": "s-far"
+   }
+  },
+  {
+   "id": "s-far",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -1961,
+   "y": 321.0372,
+   "z": -547,
+   "yaw": 1.2285,
+   "name": {
+    "key": "poi.s-far.name",
+    "zh": "听风牌",
+    "en": "Windy Corner"
+   },
+   "note": {
+    "key": "poi.s-far.note",
+    "zh": "牌子上钻了一排小孔，风大的时候会响。",
+    "en": "A row of small holes in the sign. It whistles when the wind is up."
+   },
+   "hint": {
+    "key": "poi.s-far.hint",
+    "zh": "绕山线过了西坡，风口上。",
+    "en": "Far along the Long Way, where the wind comes through."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-far",
+     "zh": "孔是我一个一个钻的，本来想钻成一首歌，没成。靠着林子往下走。老秦",
+     "en": "I drilled every one of those holes. It was meant to play a song. It doesn't. Follow the trees down. Old Qin"
+    },
+    "to": "s-blue"
+   }
+  },
+  {
+   "id": "s-edge",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -1761,
+   "y": 437.1012,
+   "z": -236,
+   "yaw": 0.1383,
+   "name": {
+    "key": "poi.s-edge.name",
+    "zh": "脊尾牌",
+    "en": "Ridge's End"
+   },
+   "note": {
+    "key": "poi.s-edge.note",
+    "zh": "云脊到这儿变宽了，雪也软下来。",
+    "en": "The ridge gets wider here, and the snow gets softer."
+   },
+   "hint": {
+    "key": "poi.s-edge.hint",
+    "zh": "云脊直下的后半段，脊快到头的地方。",
+    "en": "The second half of Cloud Ridge Direct, close to the end of the ridge."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-edge",
+     "zh": "腿软了吧，我头一回滑也是。底下还有一段，滑完就缓了。老秦",
+     "en": "Legs shaking? Mine did too, the first time. One more pitch below, then it eases off. Old Qin"
+    },
+    "to": "s-steep"
+   }
+  },
+  {
+   "id": "s-steep",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -1522,
+   "y": 317.5705,
+   "z": -448,
+   "yaw": 0.8357,
+   "name": {
+    "key": "poi.s-steep.name",
+    "zh": "缓坡牌",
+    "en": "Easy Street"
+   },
+   "note": {
+    "key": "poi.s-steep.note",
+    "zh": "陡的那段过去了。回头看看，真是从上面下来的。",
+    "en": "The steep part is behind you. Look back. Yes, you came down that."
+   },
+   "hint": {
+    "key": "poi.s-steep.hint",
+    "zh": "云脊直下最陡那段的底下。",
+    "en": "Below the steepest part of Cloud Ridge Direct."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-steep",
+     "zh": "这块牌子最好钉，因为大家都愿意在这儿停。往左前面走，能望见站房。老秦",
+     "en": "This was the easiest sign to put up. Everyone likes stopping here. Go ahead and to the left and you'll see the station. Old Qin"
+    },
+    "to": "s-lower"
+   }
+  },
+  {
+   "id": "s-blue",
+   "kind": "sign",
+   "region": "resort",
+   "r": 38,
+   "x": -1598,
+   "y": 251.0139,
+   "z": -641,
+   "yaw": 1.4752,
+   "name": {
+    "key": "poi.s-blue.name",
+    "zh": "林边牌",
+    "en": "Edge of the Trees"
+   },
+   "note": {
+    "key": "poi.s-blue.note",
+    "zh": "绕山线拐到这里，左边就是林子。冬天能看见狐狸的脚印。",
+    "en": "The Long Way bends here, with the woods on your left. You can see fox tracks in winter."
+   },
+   "hint": {
+    "key": "poi.s-blue.hint",
+    "zh": "绕山线快到底的地方，靠着林子。",
+    "en": "Near the bottom of the Long Way, by the trees."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-blue",
+     "zh": "林子里那只狐狸认得我，见了你可能会躲。往右一直滑，就是山脚站。老秦",
+     "en": "The fox in these woods knows me. It might hide from you. Keep riding right and you'll reach Base Station. Old Qin"
+    },
+    "to": "base"
+   }
+  },
+  {
+   "id": "s-cliff",
+   "kind": "sign",
+   "region": "cliffs",
+   "r": 38,
+   "x": -2294,
+   "y": 497.6326,
+   "z": 484,
+   "yaw": -1.8943,
+   "name": {
+    "key": "poi.s-cliff.name",
+    "zh": "矮墙牌",
+    "en": "Low Wall"
+   },
+   "note": {
+    "key": "poi.s-cliff.note",
+    "zh": "牌子背面刻着一行字：先看，再跳。",
+    "en": "Carved on the back of the sign: Look, then jump."
+   },
+   "hint": {
+    "key": "poi.s-cliff.hint",
+    "zh": "翻过顶站南边的山脊，偏西的坡上。",
+    "en": "Over the ridge south of the top station, on the west side of the slope."
+   },
+   "say": {
+    "key": "poi.s-cliff.say",
+    "zh": "和雪场隔着一道山脊，在坡上。",
+    "en": "On the slope one ridge over from the resort."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-cliff",
+     "zh": "跳之前我都数三下。数到三还不想跳，就绕过去，不丢人。底下的小屋背靠着崖。老秦",
+     "en": "I count to three before a jump. If I still don't want to, I go around. No shame in it. The hut below has its back to the cliff. Old Qin"
+    },
+    "to": "cliff-hut"
+   }
+  },
+  {
+   "id": "s-snow",
+   "kind": "sign",
+   "region": "bowl",
+   "r": 38,
+   "x": -1720,
+   "y": 510.6254,
+   "z": 1480,
+   "yaw": 1.6611,
+   "name": {
+    "key": "poi.s-snow.name",
+    "zh": "雪埋牌",
+    "en": "Buried Sign"
+   },
+   "note": {
+    "key": "poi.s-snow.note",
+    "zh": "只露出半截。去年冬天整块都埋在下面。",
+    "en": "Only half of it shows. Last winter the whole thing was under."
+   },
+   "hint": {
+    "key": "poi.s-snow.hint",
+    "zh": "南坡雪原上半截露出来的木牌。",
+    "en": "A half-buried wooden sign out on the snowfield."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-snow",
+     "zh": "找不到路就朝那棵松树走，全坡只有它一棵。老秦",
+     "en": "If you're lost, head for the pine. It's the only one on the whole slope. Old Qin"
+    },
+    "to": "lone-pine"
+   }
+  },
+  {
+   "id": "s-bowl",
+   "kind": "sign",
+   "region": "bowl",
+   "r": 38,
+   "x": -150,
+   "y": 609.1853,
+   "z": 1560,
+   "yaw": -2.9569,
+   "name": {
+    "key": "poi.s-bowl.name",
+    "zh": "碗中牌",
+    "en": "Mid Bowl"
+   },
+   "note": {
+    "key": "poi.s-bowl.note",
+    "zh": "在碗里容易分不清方向，看见这块牌就是到了一半。",
+    "en": "It's easy to lose your bearings in the bowl. If you see this sign, you're halfway."
+   },
+   "hint": {
+    "key": "poi.s-bowl.hint",
+    "zh": "大碗正中间，往下滑到一半的地方。",
+    "en": "Right in the middle of the bowl, halfway down."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-bowl",
+     "zh": "雪太深，牌子我一年往上拔三回。偏西边的凹处最安静。老秦",
+     "en": "The snow's so deep I have to raise this sign three times a year. The hollow to the west is the quietest spot. Old Qin"
+    },
+    "to": "bowl-floor"
+   }
+  },
+  {
+   "id": "s-ridge",
+   "kind": "sign",
+   "region": "summit",
+   "r": 38,
+   "x": 724,
+   "y": 899.0512,
+   "z": 831,
+   "yaw": -0.1699,
+   "name": {
+    "key": "poi.s-ridge.name",
+    "zh": "避风牌",
+    "en": "The Lee"
+   },
+   "note": {
+    "key": "poi.s-ridge.note",
+    "zh": "背风的一小块平地。上山的人都在这儿歇脚。",
+    "en": "A small flat spot out of the wind. Everyone climbing up takes a break here."
+   },
+   "hint": {
+    "key": "poi.s-ridge.hint",
+    "zh": "从大碗上沿往主峰走，半路上。",
+    "en": "Halfway from the Bowl Rim to the summit."
+   },
+   "say": {
+    "key": "poi.s-ridge.say",
+    "zh": "大碗上沿和主峰之间，半路上。",
+    "en": "Halfway between the Bowl Rim and the summit."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-ridge",
+     "zh": "到这儿还不累，就接着往上。山顶的石堆里压着最后一张。老秦",
+     "en": "If you're not tired yet, keep climbing. The last note is under the rocks at the top. Old Qin"
+    },
+    "to": "summit"
+   }
+  },
+  {
+   "id": "s-ice",
+   "kind": "sign",
+   "region": "glacier",
+   "r": 38,
+   "x": 1950,
+   "y": 1128.7938,
+   "z": 1755,
+   "yaw": 2.9096,
+   "name": {
+    "key": "poi.s-ice.name",
+    "zh": "测冰杆",
+    "en": "Ice Stake"
+   },
+   "note": {
+    "key": "poi.s-ice.note",
+    "zh": "杆子上每年划一道线，最高的一道已经比人高了。",
+    "en": "They cut a line in it every year. The top one is over your head now."
+   },
+   "hint": {
+    "key": "poi.s-ice.hint",
+    "zh": "冰川上缘往南，冰面上插着一根杆。",
+    "en": "South of the Upper Glacier, a stake in the ice."
+   },
+   "say": {
+    "key": "poi.s-ice.say",
+    "zh": "冰面上插着一根杆。",
+    "en": "A stake in the ice."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-ice",
+     "zh": "冰每年往前挪一点，小屋也跟着挪。下回来，它就不在这儿了。老秦",
+     "en": "The ice moves a little every year and the hut moves with it. Next time you come, it won't be here. Old Qin"
+    },
+    "to": "glacier-hut"
+   }
+  },
+  {
+   "id": "s-wood",
+   "kind": "sign",
+   "region": "forest",
+   "r": 38,
+   "x": 40,
+   "y": 493.9238,
+   "z": -1080,
+   "yaw": -0.5781,
+   "name": {
+    "key": "poi.s-wood.name",
+    "zh": "树洞牌",
+    "en": "Hollow Tree"
+   },
+   "note": {
+    "key": "poi.s-wood.note",
+    "zh": "钉在空树干边上。里面塞过信，现在只有松果。",
+    "en": "Nailed up beside a hollow trunk. There used to be letters in it. Now it's just pine cones."
+   },
+   "hint": {
+    "key": "poi.s-wood.hint",
+    "zh": "老林上口往里一点，两棵大树中间。",
+    "en": "Just inside the Old Growth Gate, between two big trees."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-wood",
+     "zh": "徒弟小时候往树洞里塞信，写给山神的。我替山神回过两封。伐木屋在西边。老秦",
+     "en": "When he was little, my apprentice left letters in this tree for the mountain spirit. I wrote back twice. The logger's cabin is to the west. Old Qin"
+    },
+    "to": "logger"
+   }
+  },
+  {
+   "id": "s-gorge",
+   "kind": "sign",
+   "region": "canyon",
+   "r": 38,
+   "x": -1230,
+   "y": 88.1623,
+   "z": -1090,
+   "yaw": 0.2614,
+   "name": {
+    "key": "poi.s-gorge.name",
+    "zh": "冻河牌",
+    "en": "Frozen Creek"
+   },
+   "note": {
+    "key": "poi.s-gorge.note",
+    "zh": "脚下就是河。把耳朵贴在冰上，能听见水声。",
+    "en": "The river is right under you. Put your ear to the ice and you can hear it."
+   },
+   "hint": {
+    "key": "poi.s-gorge.hint",
+    "zh": "进了峡谷口，沿着谷底走。",
+    "en": "In through the Canyon Mouth, along the floor."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-gorge",
+     "zh": "水还在底下走。往里滑，左手边那面冰是一个晚上冻上的。老秦",
+     "en": "The water's still moving down there. Ride on in. That wall of ice on your left froze in a single night. Old Qin"
+    },
+    "to": "icefall"
+   }
+  },
+  {
+   "id": "s-shore",
+   "kind": "sign",
+   "region": "lake",
+   "r": 38,
+   "x": 1988,
+   "y": 374.9242,
+   "z": -1171,
+   "yaw": -3.0621,
+   "name": {
+    "key": "poi.s-shore.name",
+    "zh": "湖岸牌",
+    "en": "Lakeside"
+   },
+   "note": {
+    "key": "poi.s-shore.note",
+    "zh": "牌子上记着每年封湖的日子，今年来得早。",
+    "en": "The sign keeps the date the lake freezes each year. It came early this time."
+   },
+   "hint": {
+    "key": "poi.s-shore.hint",
+    "zh": "冰湖东岸，坡刚变缓的地方。",
+    "en": "The east shore of Ice Lake, where the slope levels off."
+   },
+   "say": {
+    "key": "poi.s-shore.say",
+    "zh": "冰湖岸边，坡刚变缓的地方。",
+    "en": "On the shore of Ice Lake, where the slope levels off."
+   },
+   "open": false,
+   "tale": {
+    "text": {
+     "key": "tale.s-shore",
+     "zh": "打鱼的老何就住岸边。他不爱说话，但会给你盛碗汤。老秦",
+     "en": "Old Ho, the fisherman, lives on the shore. Not much of a talker, but he'll pour you a bowl of soup. Old Qin"
+    },
+    "to": "fisher"
+   }
+  }
+ ],
+ "lifts": [
+  {
+   "id": "lift1",
+   "name": {
+    "key": "lift.lift1.name",
+    "zh": "云脊缆车",
+    "en": "Cloud Ridge Lift"
+   },
+   "speed": 4.5,
+   "base": {
+    "x": -1150,
+    "y": 147.85,
+    "z": -560
+   },
+   "top": {
+    "x": -2072,
+    "y": 664.9,
+    "z": 262
+   },
+   "towers": [
+    {
+     "x": -1150,
+     "z": -560,
+     "ground": 147.85,
+     "h": 5.2
+    },
+    {
+     "x": -1226.83,
+     "z": -491.5,
+     "ground": 199.81,
+     "h": 9
+    },
+    {
+     "x": -1279.78,
+     "z": -444.29,
+     "ground": 227.24,
+     "h": 9
+    },
+    {
+     "x": -1396.42,
+     "z": -340.3,
+     "ground": 310.87,
+     "h": 9.43
+    },
+    {
+     "x": -1433.45,
+     "z": -307.29,
+     "ground": 337.75,
+     "h": 9.43
+    },
+    {
+     "x": -1518.24,
+     "z": -231.7,
+     "ground": 378.47,
+     "h": 9
+    },
+    {
+     "x": -1595.08,
+     "z": -163.2,
+     "ground": 421.47,
+     "h": 9
+    },
+    {
+     "x": -1711.72,
+     "z": -59.21,
+     "ground": 472.66,
+     "h": 9
+    },
+    {
+     "x": -1740.78,
+     "z": -33.29,
+     "ground": 486.48,
+     "h": 9
+    },
+    {
+     "x": -1829.56,
+     "z": 45.85,
+     "ground": 524.41,
+     "h": 9
+    },
+    {
+     "x": -1898.43,
+     "z": 107.25,
+     "ground": 557.88,
+     "h": 9
+    },
+    {
+     "x": -1995.17,
+     "z": 193.5,
+     "ground": 625.74,
+     "h": 9
+    },
+    {
+     "x": -2056.63,
+     "z": 248.3,
+     "ground": 663.83,
+     "h": 9
+    },
+    {
+     "x": -2072,
+     "z": 262,
+     "ground": 664.9,
+     "h": 5.2
+    }
+   ],
+   "cable": [
+    {
+     "x": -1151.73,
+     "y": 147.9,
+     "z": -561.94
+    },
+    {
+     "x": -1160.68,
+     "y": 150.81,
+     "z": -553.96
+    },
+    {
+     "x": -1169.63,
+     "y": 160.3,
+     "z": -545.98
+    },
+    {
+     "x": -1178.58,
+     "y": 166.71,
+     "z": -538
+    },
+    {
+     "x": -1187.54,
+     "y": 173.08,
+     "z": -530.02
+    },
+    {
+     "x": -1196.49,
+     "y": 179.61,
+     "z": -522.04
+    },
+    {
+     "x": -1205.44,
+     "y": 186.31,
+     "z": -514.06
+    },
+    {
+     "x": -1214.39,
+     "y": 193.16,
+     "z": -506.08
+    },
+    {
+     "x": -1223.34,
+     "y": 200.19,
+     "z": -498.1
+    },
+    {
+     "x": -1232.29,
+     "y": 206.1,
+     "z": -490.12
+    },
+    {
+     "x": -1241.24,
+     "y": 210.41,
+     "z": -482.13
+    },
+    {
+     "x": -1250.2,
+     "y": 214.87,
+     "z": -474.15
+    },
+    {
+     "x": -1259.15,
+     "y": 219.5,
+     "z": -466.17
+    },
+    {
+     "x": -1268.1,
+     "y": 224.3,
+     "z": -458.19
+    },
+    {
+     "x": -1277.05,
+     "y": 229.26,
+     "z": -450.21
+    },
+    {
+     "x": -1286,
+     "y": 234.55,
+     "z": -442.23
+    },
+    {
+     "x": -1294.95,
+     "y": 240.17,
+     "z": -434.25
+    },
+    {
+     "x": -1303.9,
+     "y": 245.94,
+     "z": -426.27
+    },
+    {
+     "x": -1312.86,
+     "y": 251.86,
+     "z": -418.29
+    },
+    {
+     "x": -1321.81,
+     "y": 257.94,
+     "z": -410.31
+    },
+    {
+     "x": -1330.76,
+     "y": 264.16,
+     "z": -402.33
+    },
+    {
+     "x": -1339.71,
+     "y": 270.53,
+     "z": -394.35
+    },
+    {
+     "x": -1348.66,
+     "y": 277.06,
+     "z": -386.37
+    },
+    {
+     "x": -1357.61,
+     "y": 283.73,
+     "z": -378.39
+    },
+    {
+     "x": -1366.57,
+     "y": 290.56,
+     "z": -370.41
+    },
+    {
+     "x": -1375.52,
+     "y": 297.53,
+     "z": -362.43
+    },
+    {
+     "x": -1384.47,
+     "y": 304.66,
+     "z": -354.45
+    },
+    {
+     "x": -1393.42,
+     "y": 311.94,
+     "z": -346.46
+    },
+    {
+     "x": -1402.37,
+     "y": 318.77,
+     "z": -338.48
+    },
+    {
+     "x": -1411.32,
+     "y": 325.09,
+     "z": -330.5
+    },
+    {
+     "x": -1420.27,
+     "y": 331.57,
+     "z": -322.52
+    },
+    {
+     "x": -1429.23,
+     "y": 338.22,
+     "z": -314.54
+    },
+    {
+     "x": -1438.18,
+     "y": 343.9,
+     "z": -306.56
+    },
+    {
+     "x": -1447.13,
+     "y": 347.51,
+     "z": -298.58
+    },
+    {
+     "x": -1456.08,
+     "y": 351.29,
+     "z": -290.6
+    },
+    {
+     "x": -1465.03,
+     "y": 355.23,
+     "z": -282.62
+    },
+    {
+     "x": -1473.98,
+     "y": 359.34,
+     "z": -274.64
+    },
+    {
+     "x": -1482.93,
+     "y": 363.61,
+     "z": -266.66
+    },
+    {
+     "x": -1491.89,
+     "y": 368.04,
+     "z": -258.68
+    },
+    {
+     "x": -1500.84,
+     "y": 372.64,
+     "z": -250.7
+    },
+    {
+     "x": -1509.79,
+     "y": 377.4,
+     "z": -242.72
+    },
+    {
+     "x": -1518.74,
+     "y": 382.33,
+     "z": -234.74
+    },
+    {
+     "x": -1527.69,
+     "y": 386.79,
+     "z": -226.76
+    },
+    {
+     "x": -1536.64,
+     "y": 391.32,
+     "z": -218.78
+    },
+    {
+     "x": -1545.59,
+     "y": 396.01,
+     "z": -210.8
+    },
+    {
+     "x": -1554.55,
+     "y": 400.87,
+     "z": -202.81
+    },
+    {
+     "x": -1563.5,
+     "y": 405.89,
+     "z": -194.83
+    },
+    {
+     "x": -1572.45,
+     "y": 411.08,
+     "z": -186.85
+    },
+    {
+     "x": -1581.4,
+     "y": 416.43,
+     "z": -178.87
+    },
+    {
+     "x": -1590.35,
+     "y": 421.94,
+     "z": -170.89
+    },
+    {
+     "x": -1599.3,
+     "y": 426.85,
+     "z": -162.91
+    },
+    {
+     "x": -1608.25,
+     "y": 429.91,
+     "z": -154.93
+    },
+    {
+     "x": -1617.21,
+     "y": 433.13,
+     "z": -146.95
+    },
+    {
+     "x": -1626.16,
+     "y": 436.49,
+     "z": -138.97
+    },
+    {
+     "x": -1635.11,
+     "y": 440.01,
+     "z": -130.99
+    },
+    {
+     "x": -1644.06,
+     "y": 443.67,
+     "z": -123.01
+    },
+    {
+     "x": -1653.01,
+     "y": 447.49,
+     "z": -115.03
+    },
+    {
+     "x": -1661.96,
+     "y": 451.46,
+     "z": -107.05
+    },
+    {
+     "x": -1670.91,
+     "y": 455.58,
+     "z": -99.07
+    },
+    {
+     "x": -1679.87,
+     "y": 459.85,
+     "z": -91.09
+    },
+    {
+     "x": -1688.82,
+     "y": 464.27,
+     "z": -83.11
+    },
+    {
+     "x": -1697.77,
+     "y": 468.84,
+     "z": -75.13
+    },
+    {
+     "x": -1706.72,
+     "y": 473.56,
+     "z": -67.14
+    },
+    {
+     "x": -1715.67,
+     "y": 478.21,
+     "z": -59.16
+    },
+    {
+     "x": -1724.62,
+     "y": 482.32,
+     "z": -51.18
+    },
+    {
+     "x": -1733.57,
+     "y": 486.6,
+     "z": -43.2
+    },
+    {
+     "x": -1742.53,
+     "y": 491.03,
+     "z": -35.22
+    },
+    {
+     "x": -1751.48,
+     "y": 494.13,
+     "z": -27.24
+    },
+    {
+     "x": -1760.43,
+     "y": 497.38,
+     "z": -19.26
+    },
+    {
+     "x": -1769.38,
+     "y": 500.8,
+     "z": -11.28
+    },
+    {
+     "x": -1778.33,
+     "y": 504.39,
+     "z": -3.3
+    },
+    {
+     "x": -1787.28,
+     "y": 508.14,
+     "z": 4.68
+    },
+    {
+     "x": -1796.24,
+     "y": 512.05,
+     "z": 12.66
+    },
+    {
+     "x": -1805.19,
+     "y": 516.13,
+     "z": 20.64
+    },
+    {
+     "x": -1814.14,
+     "y": 520.37,
+     "z": 28.62
+    },
+    {
+     "x": -1823.09,
+     "y": 524.78,
+     "z": 36.6
+    },
+    {
+     "x": -1832.04,
+     "y": 529.27,
+     "z": 44.58
+    },
+    {
+     "x": -1840.99,
+     "y": 533.09,
+     "z": 52.56
+    },
+    {
+     "x": -1849.94,
+     "y": 537.07,
+     "z": 60.54
+    },
+    {
+     "x": -1858.9,
+     "y": 541.21,
+     "z": 68.53
+    },
+    {
+     "x": -1867.85,
+     "y": 545.52,
+     "z": 76.51
+    },
+    {
+     "x": -1876.8,
+     "y": 549.99,
+     "z": 84.49
+    },
+    {
+     "x": -1885.75,
+     "y": 554.62,
+     "z": 92.47
+    },
+    {
+     "x": -1894.7,
+     "y": 559.42,
+     "z": 100.45
+    },
+    {
+     "x": -1903.65,
+     "y": 564.55,
+     "z": 108.43
+    },
+    {
+     "x": -1912.6,
+     "y": 570.08,
+     "z": 116.41
+    },
+    {
+     "x": -1921.56,
+     "y": 575.79,
+     "z": 124.39
+    },
+    {
+     "x": -1930.51,
+     "y": 581.65,
+     "z": 132.37
+    },
+    {
+     "x": -1939.46,
+     "y": 587.68,
+     "z": 140.35
+    },
+    {
+     "x": -1948.41,
+     "y": 593.88,
+     "z": 148.33
+    },
+    {
+     "x": -1957.36,
+     "y": 600.24,
+     "z": 156.31
+    },
+    {
+     "x": -1966.31,
+     "y": 606.76,
+     "z": 164.29
+    },
+    {
+     "x": -1975.26,
+     "y": 613.45,
+     "z": 172.27
+    },
+    {
+     "x": -1984.22,
+     "y": 620.3,
+     "z": 180.25
+    },
+    {
+     "x": -1993.17,
+     "y": 627.32,
+     "z": 188.23
+    },
+    {
+     "x": -2002.12,
+     "y": 633.22,
+     "z": 196.21
+    },
+    {
+     "x": -2011.07,
+     "y": 638.38,
+     "z": 204.2
+    },
+    {
+     "x": -2020.02,
+     "y": 643.71,
+     "z": 212.18
+    },
+    {
+     "x": -2028.97,
+     "y": 649.2,
+     "z": 220.16
+    },
+    {
+     "x": -2037.92,
+     "y": 654.85,
+     "z": 228.14
+    },
+    {
+     "x": -2046.88,
+     "y": 660.67,
+     "z": 236.12
+    },
+    {
+     "x": -2055.83,
+     "y": 666.66,
+     "z": 244.1
+    },
+    {
+     "x": -2064.78,
+     "y": 666.22,
+     "z": 252.08
+    },
+    {
+     "x": -2073.73,
+     "y": 664.95,
+     "z": 260.06
+    }
+   ]
+  },
+  {
+   "id": "lift2",
+   "name": {
+    "key": "lift.lift2.name",
+    "zh": "大碗缆车",
+    "en": "Powder Bowl Lift"
+   },
+   "speed": 5,
+   "base": {
+    "x": -2052,
+    "y": 660.78,
+    "z": 292
+   },
+   "top": {
+    "x": 330,
+    "y": 958.64,
+    "z": 1340
+   },
+   "towers": [
+    {
+     "x": -2052,
+     "z": 292,
+     "ground": 660.78,
+     "h": 5.2
+    },
+    {
+     "x": -1986.01,
+     "z": 321.03,
+     "ground": 666.91,
+     "h": 19.91
+    },
+    {
+     "x": -1866.32,
+     "z": 373.69,
+     "ground": 668.06,
+     "h": 10.85
+    },
+    {
+     "x": -1736.87,
+     "z": 430.65,
+     "ground": 594.23,
+     "h": 9
+    },
+    {
+     "x": -1641.59,
+     "z": 472.57,
+     "ground": 594.86,
+     "h": 12.25
+    },
+    {
+     "x": -1604.89,
+     "z": 488.71,
+     "ground": 594.23,
+     "h": 12.25
+    },
+    {
+     "x": -1470.56,
+     "z": 547.82,
+     "ground": 580.63,
+     "h": 9
+    },
+    {
+     "x": -1414.33,
+     "z": 572.55,
+     "ground": 594.88,
+     "h": 11.63
+    },
+    {
+     "x": -1314.17,
+     "z": 616.62,
+     "ground": 731.09,
+     "h": 12.02
+    },
+    {
+     "x": -1165.19,
+     "z": 682.17,
+     "ground": 740.61,
+     "h": 9.39
+    },
+    {
+     "x": -1079.67,
+     "z": 719.79,
+     "ground": 692.08,
+     "h": 9
+    },
+    {
+     "x": -1023.45,
+     "z": 744.53,
+     "ground": 694.99,
+     "h": 9.68
+    },
+    {
+     "x": -933.05,
+     "z": 784.3,
+     "ground": 751.48,
+     "h": 9.84
+    },
+    {
+     "x": -793.83,
+     "z": 845.55,
+     "ground": 689,
+     "h": 9.15
+    },
+    {
+     "x": -688.79,
+     "z": 891.77,
+     "ground": 765.01,
+     "h": 19.45
+    },
+    {
+     "x": -617.92,
+     "z": 922.95,
+     "ground": 860.72,
+     "h": 23.88
+    },
+    {
+     "x": -522.64,
+     "z": 964.87,
+     "ground": 818.8,
+     "h": 13.43
+    },
+    {
+     "x": -402.95,
+     "z": 1017.53,
+     "ground": 805.8,
+     "h": 9
+    },
+    {
+     "x": -351.61,
+     "z": 1040.12,
+     "ground": 810.59,
+     "h": 9
+    },
+    {
+     "x": -236.8,
+     "z": 1090.63,
+     "ground": 889.84,
+     "h": 17.85
+    },
+    {
+     "x": -151.28,
+     "z": 1128.25,
+     "ground": 880,
+     "h": 17.85
+    },
+    {
+     "x": -26.71,
+     "z": 1183.06,
+     "ground": 849.95,
+     "h": 9
+    },
+    {
+     "x": 39.28,
+     "z": 1212.09,
+     "ground": 863.15,
+     "h": 10.57
+    },
+    {
+     "x": 110.15,
+     "z": 1243.27,
+     "ground": 860.67,
+     "h": 10.57
+    },
+    {
+     "x": 205.43,
+     "z": 1285.19,
+     "ground": 881.68,
+     "h": 9
+    },
+    {
+     "x": 317.54,
+     "z": 1334.52,
+     "ground": 958.5,
+     "h": 9
+    },
+    {
+     "x": 330,
+     "z": 1340,
+     "ground": 958.64,
+     "h": 5.2
+    }
+   ],
+   "cable": [
+    {
+     "x": -2053.05,
+     "y": 660.83,
+     "z": 294.38
+    },
+    {
+     "x": -2042.07,
+     "y": 662.49,
+     "z": 299.21
+    },
+    {
+     "x": -2031.09,
+     "y": 667.68,
+     "z": 304.04
+    },
+    {
+     "x": -2020.12,
+     "y": 671.19,
+     "z": 308.87
+    },
+    {
+     "x": -2009.14,
+     "y": 674.74,
+     "z": 313.7
+    },
+    {
+     "x": -1998.16,
+     "y": 678.45,
+     "z": 318.53
+    },
+    {
+     "x": -1987.19,
+     "y": 682.32,
+     "z": 323.36
+    },
+    {
+     "x": -1976.21,
+     "y": 680.85,
+     "z": 328.19
+    },
+    {
+     "x": -1965.23,
+     "y": 679.47,
+     "z": 333.02
+    },
+    {
+     "x": -1954.25,
+     "y": 678.26,
+     "z": 337.85
+    },
+    {
+     "x": -1943.28,
+     "y": 677.21,
+     "z": 342.67
+    },
+    {
+     "x": -1932.3,
+     "y": 676.33,
+     "z": 347.5
+    },
+    {
+     "x": -1921.32,
+     "y": 675.61,
+     "z": 352.33
+    },
+    {
+     "x": -1910.35,
+     "y": 675.05,
+     "z": 357.16
+    },
+    {
+     "x": -1899.37,
+     "y": 674.66,
+     "z": 361.99
+    },
+    {
+     "x": -1888.39,
+     "y": 674.43,
+     "z": 366.82
+    },
+    {
+     "x": -1877.42,
+     "y": 674.37,
+     "z": 371.65
+    },
+    {
+     "x": -1866.44,
+     "y": 673.84,
+     "z": 376.48
+    },
+    {
+     "x": -1855.46,
+     "y": 666.54,
+     "z": 381.31
+    },
+    {
+     "x": -1844.48,
+     "y": 659.42,
+     "z": 386.14
+    },
+    {
+     "x": -1833.51,
+     "y": 652.46,
+     "z": 390.97
+    },
+    {
+     "x": -1822.53,
+     "y": 645.66,
+     "z": 395.8
+    },
+    {
+     "x": -1811.55,
+     "y": 639.03,
+     "z": 400.63
+    },
+    {
+     "x": -1800.58,
+     "y": 632.56,
+     "z": 405.46
+    },
+    {
+     "x": -1789.6,
+     "y": 626.25,
+     "z": 410.29
+    },
+    {
+     "x": -1778.62,
+     "y": 620.11,
+     "z": 415.12
+    },
+    {
+     "x": -1767.65,
+     "y": 614.14,
+     "z": 419.95
+    },
+    {
+     "x": -1756.67,
+     "y": 608.33,
+     "z": 424.78
+    },
+    {
+     "x": -1745.69,
+     "y": 602.68,
+     "z": 429.61
+    },
+    {
+     "x": -1734.72,
+     "y": 598.71,
+     "z": 434.44
+    },
+    {
+     "x": -1723.74,
+     "y": 598.57,
+     "z": 439.26
+    },
+    {
+     "x": -1712.76,
+     "y": 598.6,
+     "z": 444.09
+    },
+    {
+     "x": -1701.78,
+     "y": 598.79,
+     "z": 448.92
+    },
+    {
+     "x": -1690.81,
+     "y": 599.15,
+     "z": 453.75
+    },
+    {
+     "x": -1679.83,
+     "y": 599.67,
+     "z": 458.58
+    },
+    {
+     "x": -1668.85,
+     "y": 600.36,
+     "z": 463.41
+    },
+    {
+     "x": -1657.88,
+     "y": 601.21,
+     "z": 468.24
+    },
+    {
+     "x": -1646.9,
+     "y": 602.22,
+     "z": 473.07
+    },
+    {
+     "x": -1635.92,
+     "y": 602.41,
+     "z": 477.9
+    },
+    {
+     "x": -1624.95,
+     "y": 602.13,
+     "z": 482.73
+    },
+    {
+     "x": -1613.97,
+     "y": 602.01,
+     "z": 487.56
+    },
+    {
+     "x": -1602.99,
+     "y": 601.4,
+     "z": 492.39
+    },
+    {
+     "x": -1592.01,
+     "y": 599.14,
+     "z": 497.22
+    },
+    {
+     "x": -1581.04,
+     "y": 597.05,
+     "z": 502.05
+    },
+    {
+     "x": -1570.06,
+     "y": 595.12,
+     "z": 506.88
+    },
+    {
+     "x": -1559.08,
+     "y": 593.36,
+     "z": 511.71
+    },
+    {
+     "x": -1548.11,
+     "y": 591.76,
+     "z": 516.54
+    },
+    {
+     "x": -1537.13,
+     "y": 590.32,
+     "z": 521.37
+    },
+    {
+     "x": -1526.15,
+     "y": 589.05,
+     "z": 526.2
+    },
+    {
+     "x": -1515.18,
+     "y": 587.95,
+     "z": 531.03
+    },
+    {
+     "x": -1504.2,
+     "y": 587.01,
+     "z": 535.85
+    },
+    {
+     "x": -1493.22,
+     "y": 586.23,
+     "z": 540.68
+    },
+    {
+     "x": -1482.25,
+     "y": 585.62,
+     "z": 545.51
+    },
+    {
+     "x": -1471.27,
+     "y": 585.27,
+     "z": 550.34
+    },
+    {
+     "x": -1460.29,
+     "y": 588.23,
+     "z": 555.17
+    },
+    {
+     "x": -1449.31,
+     "y": 591.36,
+     "z": 560
+    },
+    {
+     "x": -1438.34,
+     "y": 594.65,
+     "z": 564.83
+    },
+    {
+     "x": -1427.36,
+     "y": 598.1,
+     "z": 569.66
+    },
+    {
+     "x": -1416.38,
+     "y": 601.72,
+     "z": 574.49
+    },
+    {
+     "x": -1405.41,
+     "y": 615.05,
+     "z": 579.32
+    },
+    {
+     "x": -1394.43,
+     "y": 629.5,
+     "z": 584.15
+    },
+    {
+     "x": -1383.45,
+     "y": 644.11,
+     "z": 588.98
+    },
+    {
+     "x": -1372.48,
+     "y": 658.9,
+     "z": 593.81
+    },
+    {
+     "x": -1361.5,
+     "y": 673.84,
+     "z": 598.64
+    },
+    {
+     "x": -1350.52,
+     "y": 688.95,
+     "z": 603.47
+    },
+    {
+     "x": -1339.54,
+     "y": 704.22,
+     "z": 608.3
+    },
+    {
+     "x": -1328.57,
+     "y": 719.66,
+     "z": 613.13
+    },
+    {
+     "x": -1317.59,
+     "y": 735.26,
+     "z": 617.96
+    },
+    {
+     "x": -1306.61,
+     "y": 738.36,
+     "z": 622.79
+    },
+    {
+     "x": -1295.64,
+     "y": 738.1,
+     "z": 627.61
+    },
+    {
+     "x": -1284.66,
+     "y": 737.99,
+     "z": 632.44
+    },
+    {
+     "x": -1273.68,
+     "y": 738.01,
+     "z": 637.27
+    },
+    {
+     "x": -1262.71,
+     "y": 738.17,
+     "z": 642.1
+    },
+    {
+     "x": -1251.73,
+     "y": 738.47,
+     "z": 646.93
+    },
+    {
+     "x": -1240.75,
+     "y": 738.9,
+     "z": 651.76
+    },
+    {
+     "x": -1229.78,
+     "y": 739.48,
+     "z": 656.59
+    },
+    {
+     "x": -1218.8,
+     "y": 740.2,
+     "z": 661.42
+    },
+    {
+     "x": -1207.82,
+     "y": 741.05,
+     "z": 666.25
+    },
+    {
+     "x": -1196.84,
+     "y": 742.04,
+     "z": 671.08
+    },
+    {
+     "x": -1185.87,
+     "y": 743.18,
+     "z": 675.91
+    },
+    {
+     "x": -1174.89,
+     "y": 744.45,
+     "z": 680.74
+    },
+    {
+     "x": -1163.91,
+     "y": 744.09,
+     "z": 685.57
+    },
+    {
+     "x": -1152.94,
+     "y": 737.29,
+     "z": 690.4
+    },
+    {
+     "x": -1141.96,
+     "y": 730.65,
+     "z": 695.23
+    },
+    {
+     "x": -1130.98,
+     "y": 724.17,
+     "z": 700.06
+    },
+    {
+     "x": -1120.01,
+     "y": 717.87,
+     "z": 704.89
+    },
+    {
+     "x": -1109.03,
+     "y": 711.72,
+     "z": 709.72
+    },
+    {
+     "x": -1098.05,
+     "y": 705.74,
+     "z": 714.55
+    },
+    {
+     "x": -1087.07,
+     "y": 699.92,
+     "z": 719.38
+    },
+    {
+     "x": -1076.1,
+     "y": 696.76,
+     "z": 724.2
+    },
+    {
+     "x": -1065.12,
+     "y": 697.19,
+     "z": 729.03
+    },
+    {
+     "x": -1054.14,
+     "y": 697.79,
+     "z": 733.86
+    },
+    {
+     "x": -1043.17,
+     "y": 698.55,
+     "z": 738.69
+    },
+    {
+     "x": -1032.19,
+     "y": 699.47,
+     "z": 743.52
+    },
+    {
+     "x": -1021.21,
+     "y": 702.08,
+     "z": 748.35
+    },
+    {
+     "x": -1010.24,
+     "y": 708.42,
+     "z": 753.18
+    },
+    {
+     "x": -999.26,
+     "y": 714.91,
+     "z": 758.01
+    },
+    {
+     "x": -988.28,
+     "y": 721.58,
+     "z": 762.84
+    },
+    {
+     "x": -977.31,
+     "y": 728.4,
+     "z": 767.67
+    },
+    {
+     "x": -966.33,
+     "y": 735.39,
+     "z": 772.5
+    },
+    {
+     "x": -955.35,
+     "y": 742.55,
+     "z": 777.33
+    },
+    {
+     "x": -944.37,
+     "y": 749.87,
+     "z": 782.16
+    },
+    {
+     "x": -933.4,
+     "y": 756.49,
+     "z": 786.99
+    },
+    {
+     "x": -922.42,
+     "y": 750.59,
+     "z": 791.82
+    },
+    {
+     "x": -911.44,
+     "y": 744.85,
+     "z": 796.65
+    },
+    {
+     "x": -900.47,
+     "y": 739.27,
+     "z": 801.48
+    },
+    {
+     "x": -889.49,
+     "y": 733.84,
+     "z": 806.31
+    },
+    {
+     "x": -878.51,
+     "y": 728.58,
+     "z": 811.14
+    },
+    {
+     "x": -867.54,
+     "y": 723.47,
+     "z": 815.97
+    },
+    {
+     "x": -856.56,
+     "y": 718.53,
+     "z": 820.79
+    },
+    {
+     "x": -845.58,
+     "y": 713.74,
+     "z": 825.62
+    },
+    {
+     "x": -834.6,
+     "y": 709.12,
+     "z": 830.45
+    },
+    {
+     "x": -823.63,
+     "y": 704.65,
+     "z": 835.28
+    },
+    {
+     "x": -812.65,
+     "y": 700.34,
+     "z": 840.11
+    },
+    {
+     "x": -801.67,
+     "y": 696.19,
+     "z": 844.94
+    },
+    {
+     "x": -790.7,
+     "y": 696.85,
+     "z": 849.77
+    },
+    {
+     "x": -779.72,
+     "y": 705.23,
+     "z": 854.6
+    },
+    {
+     "x": -768.74,
+     "y": 713.77,
+     "z": 859.43
+    },
+    {
+     "x": -757.77,
+     "y": 722.47,
+     "z": 864.26
+    },
+    {
+     "x": -746.79,
+     "y": 731.35,
+     "z": 869.09
+    },
+    {
+     "x": -735.81,
+     "y": 740.38,
+     "z": 873.92
+    },
+    {
+     "x": -724.84,
+     "y": 749.58,
+     "z": 878.75
+    },
+    {
+     "x": -713.86,
+     "y": 758.94,
+     "z": 883.58
+    },
+    {
+     "x": -702.88,
+     "y": 768.47,
+     "z": 888.41
+    },
+    {
+     "x": -691.9,
+     "y": 778.17,
+     "z": 893.24
+    },
+    {
+     "x": -680.93,
+     "y": 792.22,
+     "z": 898.07
+    },
+    {
+     "x": -669.95,
+     "y": 807.42,
+     "z": 902.9
+    },
+    {
+     "x": -658.97,
+     "y": 822.78,
+     "z": 907.73
+    },
+    {
+     "x": -648,
+     "y": 838.3,
+     "z": 912.55
+    },
+    {
+     "x": -637.02,
+     "y": 853.99,
+     "z": 917.38
+    },
+    {
+     "x": -626.04,
+     "y": 869.84,
+     "z": 922.21
+    },
+    {
+     "x": -615.07,
+     "y": 877.76,
+     "z": 927.04
+    },
+    {
+     "x": -604.09,
+     "y": 871.16,
+     "z": 931.87
+    },
+    {
+     "x": -593.11,
+     "y": 864.72,
+     "z": 936.7
+    },
+    {
+     "x": -582.13,
+     "y": 858.44,
+     "z": 941.53
+    },
+    {
+     "x": -571.16,
+     "y": 852.32,
+     "z": 946.36
+    },
+    {
+     "x": -560.18,
+     "y": 846.38,
+     "z": 951.19
+    },
+    {
+     "x": -549.2,
+     "y": 840.59,
+     "z": 956.02
+    },
+    {
+     "x": -538.23,
+     "y": 834.97,
+     "z": 960.85
+    },
+    {
+     "x": -527.25,
+     "y": 829.52,
+     "z": 965.68
+    },
+    {
+     "x": -516.27,
+     "y": 826.13,
+     "z": 970.51
+    },
+    {
+     "x": -505.3,
+     "y": 823.83,
+     "z": 975.34
+    },
+    {
+     "x": -494.32,
+     "y": 821.69,
+     "z": 980.17
+    },
+    {
+     "x": -483.34,
+     "y": 819.72,
+     "z": 985
+    },
+    {
+     "x": -472.37,
+     "y": 817.91,
+     "z": 989.83
+    },
+    {
+     "x": -461.39,
+     "y": 816.27,
+     "z": 994.66
+    },
+    {
+     "x": -450.41,
+     "y": 814.79,
+     "z": 999.49
+    },
+    {
+     "x": -439.43,
+     "y": 813.47,
+     "z": 1004.32
+    },
+    {
+     "x": -428.46,
+     "y": 812.32,
+     "z": 1009.14
+    },
+    {
+     "x": -417.48,
+     "y": 811.34,
+     "z": 1013.97
+    },
+    {
+     "x": -406.5,
+     "y": 810.51,
+     "z": 1018.8
+    },
+    {
+     "x": -395.53,
+     "y": 810.89,
+     "z": 1023.63
+    },
+    {
+     "x": -384.55,
+     "y": 811.74,
+     "z": 1028.46
+    },
+    {
+     "x": -373.57,
+     "y": 812.75,
+     "z": 1033.29
+    },
+    {
+     "x": -362.6,
+     "y": 813.93,
+     "z": 1038.12
+    },
+    {
+     "x": -351.62,
+     "y": 815.85,
+     "z": 1042.95
+    },
+    {
+     "x": -340.64,
+     "y": 823.52,
+     "z": 1047.78
+    },
+    {
+     "x": -329.66,
+     "y": 831.34,
+     "z": 1052.61
+    },
+    {
+     "x": -318.69,
+     "y": 839.33,
+     "z": 1057.44
+    },
+    {
+     "x": -307.71,
+     "y": 847.49,
+     "z": 1062.27
+    },
+    {
+     "x": -296.73,
+     "y": 855.81,
+     "z": 1067.1
+    },
+    {
+     "x": -285.76,
+     "y": 864.29,
+     "z": 1071.93
+    },
+    {
+     "x": -274.78,
+     "y": 872.94,
+     "z": 1076.76
+    },
+    {
+     "x": -263.8,
+     "y": 881.75,
+     "z": 1081.59
+    },
+    {
+     "x": -252.83,
+     "y": 890.73,
+     "z": 1086.42
+    },
+    {
+     "x": -241.85,
+     "y": 899.87,
+     "z": 1091.25
+    },
+    {
+     "x": -230.87,
+     "y": 902.06,
+     "z": 1096.08
+    },
+    {
+     "x": -219.89,
+     "y": 900.35,
+     "z": 1100.91
+    },
+    {
+     "x": -208.92,
+     "y": 898.79,
+     "z": 1105.73
+    },
+    {
+     "x": -197.94,
+     "y": 897.41,
+     "z": 1110.56
+    },
+    {
+     "x": -186.96,
+     "y": 896.18,
+     "z": 1115.39
+    },
+    {
+     "x": -175.99,
+     "y": 895.12,
+     "z": 1120.22
+    },
+    {
+     "x": -165.01,
+     "y": 894.23,
+     "z": 1125.05
+    },
+    {
+     "x": -154.03,
+     "y": 893.5,
+     "z": 1129.88
+    },
+    {
+     "x": -143.06,
+     "y": 889.78,
+     "z": 1134.71
+    },
+    {
+     "x": -132.08,
+     "y": 885.64,
+     "z": 1139.54
+    },
+    {
+     "x": -121.1,
+     "y": 881.66,
+     "z": 1144.37
+    },
+    {
+     "x": -110.13,
+     "y": 877.85,
+     "z": 1149.2
+    },
+    {
+     "x": -99.15,
+     "y": 874.2,
+     "z": 1154.03
+    },
+    {
+     "x": -88.17,
+     "y": 870.72,
+     "z": 1158.86
+    },
+    {
+     "x": -77.19,
+     "y": 867.4,
+     "z": 1163.69
+    },
+    {
+     "x": -66.22,
+     "y": 864.25,
+     "z": 1168.52
+    },
+    {
+     "x": -55.24,
+     "y": 861.26,
+     "z": 1173.35
+    },
+    {
+     "x": -44.26,
+     "y": 858.44,
+     "z": 1178.18
+    },
+    {
+     "x": -33.29,
+     "y": 855.78,
+     "z": 1183.01
+    },
+    {
+     "x": -22.31,
+     "y": 855.49,
+     "z": 1187.84
+    },
+    {
+     "x": -11.33,
+     "y": 857.62,
+     "z": 1192.67
+    },
+    {
+     "x": -0.36,
+     "y": 859.91,
+     "z": 1197.5
+    },
+    {
+     "x": 10.62,
+     "y": 862.37,
+     "z": 1202.32
+    },
+    {
+     "x": 21.6,
+     "y": 864.99,
+     "z": 1207.15
+    },
+    {
+     "x": 32.58,
+     "y": 867.77,
+     "z": 1211.98
+    },
+    {
+     "x": 43.55,
+     "y": 868.85,
+     "z": 1216.81
+    },
+    {
+     "x": 54.53,
+     "y": 868.09,
+     "z": 1221.64
+    },
+    {
+     "x": 65.51,
+     "y": 867.5,
+     "z": 1226.47
+    },
+    {
+     "x": 76.48,
+     "y": 867.08,
+     "z": 1231.3
+    },
+    {
+     "x": 87.46,
+     "y": 866.82,
+     "z": 1236.13
+    },
+    {
+     "x": 98.44,
+     "y": 866.73,
+     "z": 1240.96
+    },
+    {
+     "x": 109.41,
+     "y": 866.83,
+     "z": 1245.79
+    },
+    {
+     "x": 120.39,
+     "y": 868.45,
+     "z": 1250.62
+    },
+    {
+     "x": 131.37,
+     "y": 870.22,
+     "z": 1255.45
+    },
+    {
+     "x": 142.34,
+     "y": 872.17,
+     "z": 1260.28
+    },
+    {
+     "x": 153.32,
+     "y": 874.27,
+     "z": 1265.11
+    },
+    {
+     "x": 164.3,
+     "y": 876.54,
+     "z": 1269.94
+    },
+    {
+     "x": 175.28,
+     "y": 878.98,
+     "z": 1274.77
+    },
+    {
+     "x": 186.25,
+     "y": 881.58,
+     "z": 1279.6
+    },
+    {
+     "x": 197.23,
+     "y": 884.34,
+     "z": 1284.43
+    },
+    {
+     "x": 208.21,
+     "y": 888.57,
+     "z": 1289.26
+    },
+    {
+     "x": 219.18,
+     "y": 895.39,
+     "z": 1294.08
+    },
+    {
+     "x": 230.16,
+     "y": 902.38,
+     "z": 1298.91
+    },
+    {
+     "x": 241.14,
+     "y": 909.53,
+     "z": 1303.74
+    },
+    {
+     "x": 252.11,
+     "y": 916.84,
+     "z": 1308.57
+    },
+    {
+     "x": 263.09,
+     "y": 924.32,
+     "z": 1313.4
+    },
+    {
+     "x": 274.07,
+     "y": 931.96,
+     "z": 1318.23
+    },
+    {
+     "x": 285.05,
+     "y": 939.77,
+     "z": 1323.06
+    },
+    {
+     "x": 296.02,
+     "y": 947.74,
+     "z": 1327.89
+    },
+    {
+     "x": 307,
+     "y": 955.88,
+     "z": 1332.72
+    },
+    {
+     "x": 317.98,
+     "y": 960.91,
+     "z": 1337.55
+    },
+    {
+     "x": 328.95,
+     "y": 958.69,
+     "z": 1342.38
+    }
+   ]
+  },
+  {
+   "id": "lift3",
+   "name": {
+    "key": "lift.lift3.name",
+    "zh": "北肩缆车",
+    "en": "North Shoulder Lift"
+   },
+   "speed": 4.5,
+   "base": {
+    "x": 385,
+    "y": 976.64,
+    "z": 1322
+   },
+   "top": {
+    "x": 1662,
+    "y": 1266.54,
+    "z": 1004
+   },
+   "towers": [
+    {
+     "x": 385,
+     "z": 1322,
+     "ground": 976.64,
+     "h": 5.2
+    },
+    {
+     "x": 503.93,
+     "z": 1292.38,
+     "ground": 988.99,
+     "h": 9
+    },
+    {
+     "x": 612.51,
+     "z": 1265.34,
+     "ground": 1000.01,
+     "h": 9.61
+    },
+    {
+     "x": 664.17,
+     "z": 1252.48,
+     "ground": 1019.38,
+     "h": 9.61
+    },
+    {
+     "x": 808.97,
+     "z": 1216.42,
+     "ground": 1071.41,
+     "h": 9.04
+    },
+    {
+     "x": 845.1,
+     "z": 1207.42,
+     "ground": 1081.35,
+     "h": 10.96
+    },
+    {
+     "x": 1005.44,
+     "z": 1167.5,
+     "ground": 1120.25,
+     "h": 10.92
+    },
+    {
+     "x": 1041.56,
+     "z": 1158.5,
+     "ground": 1127.06,
+     "h": 9
+    },
+    {
+     "x": 1170.85,
+     "z": 1126.31,
+     "ground": 1153.44,
+     "h": 9
+    },
+    {
+     "x": 1269.08,
+     "z": 1101.85,
+     "ground": 1176.28,
+     "h": 9
+    },
+    {
+     "x": 1351.78,
+     "z": 1081.25,
+     "ground": 1196.77,
+     "h": 9
+    },
+    {
+     "x": 1439.66,
+     "z": 1059.37,
+     "ground": 1216.83,
+     "h": 9
+    },
+    {
+     "x": 1579.3,
+     "z": 1024.6,
+     "ground": 1253.09,
+     "h": 23.98
+    },
+    {
+     "x": 1662,
+     "z": 1004,
+     "ground": 1266.54,
+     "h": 5.2
+    }
+   ],
+   "cable": [
+    {
+     "x": 385.63,
+     "y": 976.69,
+     "z": 1324.52
+    },
+    {
+     "x": 397.24,
+     "y": 977.36,
+     "z": 1321.63
+    },
+    {
+     "x": 408.85,
+     "y": 979.15,
+     "z": 1318.74
+    },
+    {
+     "x": 420.46,
+     "y": 980.34,
+     "z": 1315.85
+    },
+    {
+     "x": 432.06,
+     "y": 981.65,
+     "z": 1312.96
+    },
+    {
+     "x": 443.67,
+     "y": 983.13,
+     "z": 1310.07
+    },
+    {
+     "x": 455.28,
+     "y": 984.77,
+     "z": 1307.18
+    },
+    {
+     "x": 466.89,
+     "y": 986.57,
+     "z": 1304.29
+    },
+    {
+     "x": 478.5,
+     "y": 988.53,
+     "z": 1301.4
+    },
+    {
+     "x": 490.11,
+     "y": 990.66,
+     "z": 1298.5
+    },
+    {
+     "x": 501.72,
+     "y": 992.95,
+     "z": 1295.61
+    },
+    {
+     "x": 513.33,
+     "y": 993.95,
+     "z": 1292.72
+    },
+    {
+     "x": 524.94,
+     "y": 994.63,
+     "z": 1289.83
+    },
+    {
+     "x": 536.55,
+     "y": 995.48,
+     "z": 1286.94
+    },
+    {
+     "x": 548.16,
+     "y": 996.49,
+     "z": 1284.05
+    },
+    {
+     "x": 559.76,
+     "y": 997.66,
+     "z": 1281.16
+    },
+    {
+     "x": 571.37,
+     "y": 999,
+     "z": 1278.27
+    },
+    {
+     "x": 582.98,
+     "y": 1000.5,
+     "z": 1275.38
+    },
+    {
+     "x": 594.59,
+     "y": 1002.17,
+     "z": 1272.49
+    },
+    {
+     "x": 606.2,
+     "y": 1004,
+     "z": 1269.6
+    },
+    {
+     "x": 617.81,
+     "y": 1006.79,
+     "z": 1266.7
+    },
+    {
+     "x": 629.42,
+     "y": 1010.92,
+     "z": 1263.81
+    },
+    {
+     "x": 641.03,
+     "y": 1015.22,
+     "z": 1260.92
+    },
+    {
+     "x": 652.64,
+     "y": 1019.69,
+     "z": 1258.03
+    },
+    {
+     "x": 664.25,
+     "y": 1024.32,
+     "z": 1255.14
+    },
+    {
+     "x": 675.86,
+     "y": 1027.57,
+     "z": 1252.25
+    },
+    {
+     "x": 687.46,
+     "y": 1030.92,
+     "z": 1249.36
+    },
+    {
+     "x": 699.07,
+     "y": 1034.42,
+     "z": 1246.47
+    },
+    {
+     "x": 710.68,
+     "y": 1038.09,
+     "z": 1243.58
+    },
+    {
+     "x": 722.29,
+     "y": 1041.93,
+     "z": 1240.69
+    },
+    {
+     "x": 733.9,
+     "y": 1045.92,
+     "z": 1237.8
+    },
+    {
+     "x": 745.51,
+     "y": 1050.08,
+     "z": 1234.9
+    },
+    {
+     "x": 757.12,
+     "y": 1054.41,
+     "z": 1232.01
+    },
+    {
+     "x": 768.73,
+     "y": 1058.9,
+     "z": 1229.12
+    },
+    {
+     "x": 780.34,
+     "y": 1063.55,
+     "z": 1226.23
+    },
+    {
+     "x": 791.95,
+     "y": 1068.36,
+     "z": 1223.34
+    },
+    {
+     "x": 803.56,
+     "y": 1073.34,
+     "z": 1220.45
+    },
+    {
+     "x": 815.16,
+     "y": 1077.72,
+     "z": 1217.56
+    },
+    {
+     "x": 826.77,
+     "y": 1081.44,
+     "z": 1214.67
+    },
+    {
+     "x": 838.38,
+     "y": 1085.32,
+     "z": 1211.78
+    },
+    {
+     "x": 849.99,
+     "y": 1088.56,
+     "z": 1208.89
+    },
+    {
+     "x": 861.6,
+     "y": 1090.57,
+     "z": 1206
+    },
+    {
+     "x": 873.21,
+     "y": 1092.7,
+     "z": 1203.1
+    },
+    {
+     "x": 884.82,
+     "y": 1094.97,
+     "z": 1200.21
+    },
+    {
+     "x": 896.43,
+     "y": 1097.38,
+     "z": 1197.32
+    },
+    {
+     "x": 908.04,
+     "y": 1099.92,
+     "z": 1194.43
+    },
+    {
+     "x": 919.65,
+     "y": 1102.59,
+     "z": 1191.54
+    },
+    {
+     "x": 931.26,
+     "y": 1105.4,
+     "z": 1188.65
+    },
+    {
+     "x": 942.86,
+     "y": 1108.35,
+     "z": 1185.76
+    },
+    {
+     "x": 954.47,
+     "y": 1111.42,
+     "z": 1182.87
+    },
+    {
+     "x": 966.08,
+     "y": 1114.63,
+     "z": 1179.98
+    },
+    {
+     "x": 977.69,
+     "y": 1117.98,
+     "z": 1177.09
+    },
+    {
+     "x": 989.3,
+     "y": 1121.46,
+     "z": 1174.2
+    },
+    {
+     "x": 1000.91,
+     "y": 1125.07,
+     "z": 1171.3
+    },
+    {
+     "x": 1012.52,
+     "y": 1127.48,
+     "z": 1168.41
+    },
+    {
+     "x": 1024.13,
+     "y": 1128.97,
+     "z": 1165.52
+    },
+    {
+     "x": 1035.74,
+     "y": 1130.62,
+     "z": 1162.63
+    },
+    {
+     "x": 1047.35,
+     "y": 1132.27,
+     "z": 1159.74
+    },
+    {
+     "x": 1058.96,
+     "y": 1133.89,
+     "z": 1156.85
+    },
+    {
+     "x": 1070.56,
+     "y": 1135.66,
+     "z": 1153.96
+    },
+    {
+     "x": 1082.17,
+     "y": 1137.6,
+     "z": 1151.07
+    },
+    {
+     "x": 1093.78,
+     "y": 1139.7,
+     "z": 1148.18
+    },
+    {
+     "x": 1105.39,
+     "y": 1141.97,
+     "z": 1145.29
+    },
+    {
+     "x": 1117,
+     "y": 1144.4,
+     "z": 1142.4
+    },
+    {
+     "x": 1128.61,
+     "y": 1147,
+     "z": 1139.5
+    },
+    {
+     "x": 1140.22,
+     "y": 1149.75,
+     "z": 1136.61
+    },
+    {
+     "x": 1151.83,
+     "y": 1152.67,
+     "z": 1133.72
+    },
+    {
+     "x": 1163.44,
+     "y": 1155.76,
+     "z": 1130.83
+    },
+    {
+     "x": 1175.05,
+     "y": 1158.61,
+     "z": 1127.94
+    },
+    {
+     "x": 1186.66,
+     "y": 1160.75,
+     "z": 1125.05
+    },
+    {
+     "x": 1198.26,
+     "y": 1163.06,
+     "z": 1122.16
+    },
+    {
+     "x": 1209.87,
+     "y": 1165.52,
+     "z": 1119.27
+    },
+    {
+     "x": 1221.48,
+     "y": 1168.15,
+     "z": 1116.38
+    },
+    {
+     "x": 1233.09,
+     "y": 1170.95,
+     "z": 1113.49
+    },
+    {
+     "x": 1244.7,
+     "y": 1173.9,
+     "z": 1110.6
+    },
+    {
+     "x": 1256.31,
+     "y": 1177.03,
+     "z": 1107.7
+    },
+    {
+     "x": 1267.92,
+     "y": 1180.31,
+     "z": 1104.81
+    },
+    {
+     "x": 1279.53,
+     "y": 1182.83,
+     "z": 1101.92
+    },
+    {
+     "x": 1291.14,
+     "y": 1185.34,
+     "z": 1099.03
+    },
+    {
+     "x": 1302.75,
+     "y": 1188.02,
+     "z": 1096.14
+    },
+    {
+     "x": 1314.36,
+     "y": 1190.86,
+     "z": 1093.25
+    },
+    {
+     "x": 1325.96,
+     "y": 1193.87,
+     "z": 1090.36
+    },
+    {
+     "x": 1337.57,
+     "y": 1197.03,
+     "z": 1087.47
+    },
+    {
+     "x": 1349.18,
+     "y": 1200.37,
+     "z": 1084.58
+    },
+    {
+     "x": 1360.79,
+     "y": 1202.83,
+     "z": 1081.69
+    },
+    {
+     "x": 1372.4,
+     "y": 1205.06,
+     "z": 1078.8
+    },
+    {
+     "x": 1384.01,
+     "y": 1207.45,
+     "z": 1075.9
+    },
+    {
+     "x": 1395.62,
+     "y": 1210.01,
+     "z": 1073.01
+    },
+    {
+     "x": 1407.23,
+     "y": 1212.73,
+     "z": 1070.12
+    },
+    {
+     "x": 1418.84,
+     "y": 1215.62,
+     "z": 1067.23
+    },
+    {
+     "x": 1430.45,
+     "y": 1218.67,
+     "z": 1064.34
+    },
+    {
+     "x": 1442.06,
+     "y": 1221.88,
+     "z": 1061.45
+    },
+    {
+     "x": 1453.66,
+     "y": 1225.26,
+     "z": 1058.56
+    },
+    {
+     "x": 1465.27,
+     "y": 1228.81,
+     "z": 1055.67
+    },
+    {
+     "x": 1476.88,
+     "y": 1232.52,
+     "z": 1052.78
+    },
+    {
+     "x": 1488.49,
+     "y": 1236.39,
+     "z": 1049.89
+    },
+    {
+     "x": 1500.1,
+     "y": 1240.43,
+     "z": 1047
+    },
+    {
+     "x": 1511.71,
+     "y": 1244.63,
+     "z": 1044.1
+    },
+    {
+     "x": 1523.32,
+     "y": 1249,
+     "z": 1041.21
+    },
+    {
+     "x": 1534.93,
+     "y": 1253.52,
+     "z": 1038.32
+    },
+    {
+     "x": 1546.54,
+     "y": 1258.21,
+     "z": 1035.43
+    },
+    {
+     "x": 1558.15,
+     "y": 1263.07,
+     "z": 1032.54
+    },
+    {
+     "x": 1569.76,
+     "y": 1268.09,
+     "z": 1029.65
+    },
+    {
+     "x": 1581.36,
+     "y": 1272.46,
+     "z": 1026.76
+    },
+    {
+     "x": 1592.97,
+     "y": 1271.23,
+     "z": 1023.87
+    },
+    {
+     "x": 1604.58,
+     "y": 1270.16,
+     "z": 1020.98
+    },
+    {
+     "x": 1616.19,
+     "y": 1269.26,
+     "z": 1018.09
+    },
+    {
+     "x": 1627.8,
+     "y": 1268.52,
+     "z": 1015.2
+    },
+    {
+     "x": 1639.41,
+     "y": 1267.95,
+     "z": 1012.3
+    },
+    {
+     "x": 1651.02,
+     "y": 1267.13,
+     "z": 1009.41
+    },
+    {
+     "x": 1662.63,
+     "y": 1266.59,
+     "z": 1006.52
+    }
+   ]
+  }
+ ],
+ "liftTalk": [
+  {
+   "key": "lifttalk.1",
+   "zh": "底下那三条雪道，从这儿看分得清清楚楚。",
+   "en": "You can pick out all three runs from up here."
+  },
+  {
+   "key": "lifttalk.2",
+   "zh": "南边那道山脊后面就是悬崖带，坐到顶翻过去就是。",
+   "en": "The Cliff Band is behind that ridge to the south. Ride to the top and hop over."
+  },
+  {
+   "key": "lifttalk.3",
+   "zh": "山顶那团白的不是云，是风把雪吹起来了。",
+   "en": "That white stuff on the summit isn't cloud. It's the wind picking up snow."
+  },
+  {
+   "key": "lifttalk.4",
+   "zh": "北面黑乎乎的一片是老林，树最高的有三十多米。",
+   "en": "That dark patch to the north is Old Growth. The tallest trees are over thirty meters."
+  },
+  {
+   "key": "lifttalk.5",
+   "zh": "脚下这几座塔，每一座老秦都爬过。",
+   "en": "Old Qin has climbed every one of these towers."
+  },
+  {
+   "key": "lifttalk.6",
+   "zh": "远处那一大片平的白是冰川，看着近，走过去要一天。",
+   "en": "That big flat white field over there is the glacier. Looks close. It's a day's walk."
+  },
+  {
+   "key": "lifttalk.7",
+   "zh": "天气好的时候，从这儿能看见冰湖反光。",
+   "en": "On a clear day you can see Ice Lake flashing from here."
+  }
+ ],
+ "travel": {
+  "liftR": 28,
+  "actR": 22,
+  "wideR": 58,
+  "stopR": 60,
+  "inviteR": 75,
+  "inviteT": 5
+ }
+}

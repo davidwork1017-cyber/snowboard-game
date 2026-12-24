@@ -1,7 +1,7 @@
 """用模型和 JSON 合成带动画的 glb。只用 Python 自带的库，不需要网页版的仓库。
 python3 make_glb.py moves|base|variants|poses [--mesh glb/rider_mesh_lod2.glb] [--out 文件] [--only id,id…]
-  moves     48 个动作，每个取第一个版本，动画名是动作 id
-  base      44 段基础片段
+  moves     48 个动作和 5 个附带动作，每个取第一个版本，动画名是动作 id
+  base      45 段基础片段
   variants  全部版本，动画名是 动作__版本
   poses     全部关键姿势，每个一帧
 每段动画同时带：root 的运动、75 根骨头、板和 17 节板骨、固定器、布料和板形的变形目标。"""

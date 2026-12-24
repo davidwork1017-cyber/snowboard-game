@@ -3,8 +3,10 @@
 #include "sbcore/math.h"
 
 namespace sbcore {
+/* 存档格式开始 */
 struct Vec3 { double x = 0, y = 0, z = 0; };
 struct Quat { double x = 0, y = 0, z = 0, w = 1; };
+/* 存档格式结束 */
 
 inline Vec3 V(double x = 0, double y = 0, double z = 0) { return {x, y, z}; }
 inline Vec3 add(const Vec3& a, const Vec3& b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }

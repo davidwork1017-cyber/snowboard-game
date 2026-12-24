@@ -12,7 +12,7 @@ if (what === 'math') { // 每行：函数编号, a, b, c, d, 结果
   for (const x of [0, -0, Infinity, -Infinity, NaN, 1, -1]) for (const y of [0, -0, Infinity, NaN, 1, -2]) { rows.push(4, x, y, 0, 0, Math.atan2(x, y), 10, x, y, 0, 0, Math.hypot(x, y), 13, x, y, 0, 0, Math.pow(x, y)); }
   save(rows);
 } else { // 每行：x z | h gx gz | type depth hardness | region | 坡度 下坡x 下坡z | 在半管里 | 碰撞体个数 和 逐个累乘的校验值
-  const { loadTerrain } = await import('../../src/world/terrain.js'); const T = await loadTerrain(); await T.loadAll();
+  const T = await (await import('./coredata.mjs')).loadWorld();
   const N = +n0 || 100000, rows = [], pt = (x, z) => {
     const o = { ...T.sample(x, z) }, s = T.surface(x, z), g = T.region(x, z), f = T.fall(x, z), R = 2 + ((Math.abs(x * 7 + z * 3) % 40)), c = Math.max(Math.abs(x), Math.abs(z)) < 3072 ? T.collidersNear(x, z, R) : []; let k = 0; for (const q of c) k = k * 0.75 + q.x + q.z * 2 + q.r * 3 + q.top * 5 + (q.h || 0) * 7 + (q.kind === 'tree' ? 1 : 2) + (q.log ? 11 : 0);
     rows.push(x, z, o.h, o.gx, o.gz, KINDS.indexOf(s.type), s.depth, s.hardness, T.regions.indexOf(g.id), T.slope(x, z), f.x, f.z, T.patch.inPipe(x, z) ? 1 : 0, R, c.length, k);

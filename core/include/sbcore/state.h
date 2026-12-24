@@ -5,7 +5,8 @@
 #include "sbcore/types.h"
 
 namespace sbcore {
-constexpr int32_t kSeg = 9, kNearCap = 192, kGuardCap = 384, kWayCap = 512, kLiftCap = 64, kHistCap = 9;
+/* 存档格式开始 */
+constexpr int32_t kSeg = 9, kNearCap = 192, kGuardCap = 384, kWayCap = 512, kLiftCap = 256, kHistCap = 9;
 
 #define SB_D(n) double n = 0;
 #define SB_DV(n, v) double n = v;
@@ -103,8 +104,11 @@ constexpr int32_t kProfA = 84, kProfB = 60, kProf = kProfA + kProfB;
 struct Profile { int32_t n = 0; double x = 0, z = 0, dx = 0, dz = 1, d0x = 0, d0z = 0, pvT = -1; Flight pv; double s[kProf] = {}, h[kProf] = {}, v[kProf] = {}, t[kProf] = {}, g[kProf] = {}, px[kProf] = {}, pz[kProf] = {}; };
 struct MoveSet { bool on = false, scout = false; bool owned[kMoveCount] = {}, fav[kMoveCount] = {}, off[kMoveCount] = {}, fresh[kMoveCount] = {}; int32_t more[4] = {}; };
 struct SafePoint { double x = 0, z = 0, yaw = 0; };
+/* 格式变了就把版本加一：增减或挪动字段、改数组大小、改动作编号都算。sbtest self 会查漏改 */
+constexpr int32_t kSnapshotVersion = 1;
 struct Snapshot {
-  State S; NearList close; MoveSet moves; Weather wx;
+  int32_t version = kSnapshotVersion; State S; NearList close; MoveSet moves; Weather wx;
   int32_t safeN = 0; SafePoint safe[25]; double acc = 0; int32_t style = 0, assist = 1;
 };
+/* 存档格式结束 */
 } // namespace sbcore

@@ -41,7 +41,7 @@ double guardStep(Core& sim, State& S, const Input&, double aCmd, bool hasAng, do
     const double hv = orOne(jhypot(S.v.x, S.v.z)), dx = S.v.x / hv, dz = S.v.z / hv, reach = mn(G.reach, 4 + sp * G.ahead);
     if (!gd.list.has || jhypot(S.p.x - gd.x, S.p.z - gd.z) > 5 || (gd.dx * dx + gd.dz * dz) < 0.94) {
       const double c = reach * 0.5 + 2; const int32_t m = sim.query(S.p.x + dx * c, S.p.z + dz * c, c + 6); GuardList& L = gd.list; L.has = true; L.n = 0;
-      for (int32_t i = 0; i < m; i++) { const Collider& o = sim.buf[i]; if (bends(P, o)) continue; if (L.n >= kGuardCap) { sim.overflow = true; break; } L.v[L.n++] = {o.x, o.z, o.r, o.top}; }
+      for (int32_t i = 0; i < m; i++) { const Collider& o = sim.buf[i]; if (bends(P, o)) continue; if (L.n >= kGuardCap) { sim.overflow = true; break; } L.v[L.n++] = {o.x, o.z, o.r, o.top}; } SB_PEAK("guard.list", L.n, kGuardCap);
       gd.x = S.p.x; gd.z = S.p.z; gd.dx = dx; gd.dz = dz;
     }
     double ob[kGuardCap][3]; int32_t on = 0; double nr = 0; // 换到“沿路 s、偏右 y”坐标
@@ -71,7 +71,7 @@ double guardStep(Core& sim, State& S, const Input&, double aCmd, bool hasAng, do
 void lookOut(Core& sim, const State& S, LookOut& o) {
   const Params& P = sim.P; const double sp = mx(S.sp, 1), hv = orOne(jhypot(S.v.x, S.v.z)), dx = S.v.x / hv, dz = S.v.z / hv, reach = 4 + sp * 2.1, c = reach / 2; o.n = 0; o.sp = sp; o.reach = reach; o.aP = or0(S.aP); o.P = &P;
   const int32_t m = sim.query(S.p.x + dx * c, S.p.z + dz * c, c + 4);
-  for (int32_t i = 0; i < m; i++) { const Collider& q = sim.buf[i]; if (bends(P, q)) continue; const double x = q.x - S.p.x, z = q.z - S.p.z, s = x * dx + z * dz; if (s > -1) { if (o.n >= kGuardCap) { sim.overflow = true; break; } double* w = o.v[o.n++]; w[0] = s; w[1] = -x * dz + z * dx; w[2] = q.r + P.hit.rider; } }
+  for (int32_t i = 0; i < m; i++) { const Collider& q = sim.buf[i]; if (bends(P, q)) continue; const double x = q.x - S.p.x, z = q.z - S.p.z, s = x * dx + z * dz; if (s > -1) { if (o.n >= kGuardCap) { sim.overflow = true; break; } SB_PEAK("guard.look", o.n + 1, kGuardCap); double* w = o.v[o.n++]; w[0] = s; w[1] = -x * dz + z * dx; w[2] = q.r + P.hit.rider; } }
 }
 Seen LookOut::at(double a) const { return n ? run(v, n, aP, a, sp, reach, *P) : Seen{0, 9}; }
 } // namespace sbcore

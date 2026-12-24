@@ -1,0 +1,3206 @@
+{
+ "format": 1,
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
+ "what": "活动、旗门和奖牌线",
+ "fields": {
+  "common[]": {
+   "desc": "所有活动共用的规则",
+   "type": "string"
+  },
+  "rules.startR": {
+   "desc": "网页版定义了但没用到，照抄即可",
+   "unit": "米",
+   "type": "number",
+   "seen": [12, 12]
+  },
+  "rules.missPenalty": {
+   "desc": "漏一道门加多少",
+   "unit": "秒",
+   "type": "number",
+   "seen": [3, 3]
+  },
+  "rules.freestyle": {
+   "desc": "自由式默认时长",
+   "unit": "秒",
+   "type": "number",
+   "seen": [90, 90]
+  },
+  "rules.bigairJumps": {
+   "desc": "大跳最多取几跳",
+   "unit": "跳",
+   "type": "number",
+   "seen": [3, 3]
+  },
+  "rules.bigairDist": {
+   "desc": "大跳每飞 1 米多少分",
+   "unit": "分/米",
+   "type": "number",
+   "seen": [4, 4]
+  },
+  "rules.away": {
+   "desc": "离开场地多远算放弃",
+   "unit": "米",
+   "type": "number",
+   "seen": [260, 260]
+  },
+  "rules.lost": {
+   "desc": "多久没靠近下一道门算放弃",
+   "unit": "秒",
+   "type": "number",
+   "seen": [25, 25]
+  },
+  "rules.lostD": {
+   "desc": "离下一道门多远才开始数上面的时间",
+   "unit": "米",
+   "type": "number",
+   "seen": [70, 70]
+  },
+  "rules.link.carve": {
+   "desc": "连弯：走刃的比例至少多少",
+   "unit": "0 到 1",
+   "type": "number",
+   "seen": [0.35, 0.35]
+  },
+  "rules.link.angle": {
+   "desc": "连弯：至少拐多少",
+   "unit": "弧度",
+   "type": "number",
+   "seen": [0.42, 0.42]
+  },
+  "rules.link.pts": {
+   "desc": "连弯：每拐 1 弧度多少分",
+   "unit": "分",
+   "type": "number",
+   "seen": [70, 70]
+  },
+  "rules.link.slack": {
+   "desc": "连弯：中间允许搓几个弯",
+   "unit": "个",
+   "type": "number",
+   "seen": [1, 1]
+  },
+  "rules.link.step": {
+   "desc": "连弯：每接一个加多少倍",
+   "type": "number",
+   "seen": [0.1, 0.1]
+  },
+  "rules.link.max": {
+   "desc": "连弯：最高几倍",
+   "type": "number",
+   "seen": [2, 2]
+  },
+  "rules.butter.window": {
+   "desc": "平花：多久内接上算连",
+   "unit": "秒",
+   "type": "number",
+   "seen": [3.5, 3.5]
+  },
+  "rules.butter.step": {
+   "desc": "平花：每接一个加多少倍",
+   "type": "number",
+   "seen": [0.25, 0.25]
+  },
+  "rules.butter.max": {
+   "desc": "平花：最高几倍",
+   "type": "number",
+   "seen": [3, 3]
+  },
+  "rules.miss.gold": {
+   "desc": "旗门：漏门不超过几成才能拿金牌，向下取整，至少 1 道",
+   "unit": "比例",
+   "type": "number",
+   "seen": [0.2, 0.2]
+  },
+  "rules.miss.silver": {
+   "desc": "旗门：漏门不超过几成才能拿银牌，取整同上",
+   "unit": "比例",
+   "type": "number",
+   "seen": [0.3, 0.3]
+  },
+  "rules.near.d": {
+   "desc": "穿林：离树干多近算贴树",
+   "unit": "米",
+   "type": "number",
+   "seen": [0.9, 0.9]
+  },
+  "rules.near.v": {
+   "desc": "穿林：至少多快才算",
+   "unit": "米/秒",
+   "type": "number",
+   "seen": [6, 6]
+  },
+  "rules.near.pts": {
+   "desc": "穿林：贴一棵多少分，乘 速度 ÷ 10（限制在 0.6 到 2）。界面不显示这个分",
+   "unit": "分",
+   "type": "number",
+   "seen": [25, 25]
+  },
+  "rules.cliffWait": {
+   "desc": "跳崖：第一次落差后再等多久结算",
+   "unit": "秒",
+   "type": "number",
+   "seen": [5, 5]
+  },
+  "rules.pipe.step": {
+   "desc": "半管：每落稳一个，下一个多算多少倍",
+   "type": "number",
+   "seen": [0.25, 0.25]
+  },
+  "rules.pipe.max": {
+   "desc": "半管：最高几倍",
+   "type": "number",
+   "seen": [3, 3]
+  },
+  "rules.pipe.time": {
+   "desc": "半管：最长多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [100, 100]
+  },
+  "scoreVersion": {
+   "desc": "现在的计分版本，写进存档的 sv",
+   "type": "number",
+   "seen": [3, 3]
+  },
+  "medalShare.silver": {
+   "desc": "比分数的活动，银牌是金牌分的几成",
+   "unit": "比例",
+   "type": "number",
+   "seen": [0.6, 0.6]
+  },
+  "medalShare.bronze": {
+   "desc": "铜牌是金牌分的几成",
+   "unit": "比例",
+   "type": "number",
+   "seen": [0.3, 0.3]
+  },
+  "kinds[].id": {
+   "desc": "活动类型 id",
+   "type": "string",
+   "seen": [
+    "gates",
+    "trees",
+    "cliff",
+    "bigair",
+    "freestyle",
+    "pipe",
+    "link",
+    "butter"
+   ]
+  },
+  "kinds[].name.key": {
+   "desc": "类型名，对应 words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "text.timed_gates",
+    "text.tree_run",
+    "text.cliff_drop",
+    "text.big_air",
+    "style.park.name",
+    "text.halfpipe",
+    "ui.ac.link",
+    "style.flat.name"
+   ]
+  },
+  "kinds[].name.zh": {
+   "desc": "类型名，中文",
+   "type": "string",
+   "seen": [
+    "旗门计时",
+    "穿林",
+    "跳崖",
+    "大跳",
+    "自由式",
+    "半管",
+    "连弯",
+    "平花"
+   ]
+  },
+  "kinds[].name.en": {
+   "desc": "类型名，英文",
+   "type": "string",
+   "seen": [
+    "Timed gates",
+    "Tree run",
+    "Cliff drop",
+    "Big air",
+    "Freestyle",
+    "Halfpipe",
+    "Carve chain",
+    "Butters"
+   ]
+  },
+  "kinds[].invite.key": {
+   "desc": "路过起点时招呼的话，不是每种都有，对应 words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "invite.gates",
+    "invite.trees",
+    "invite.cliff",
+    "invite.bigair",
+    "invite.freestyle"
+   ]
+  },
+  "kinds[].invite.zh": {
+   "desc": "路过起点时招呼的话，不是每种都有，中文",
+   "type": "string",
+   "seen": [
+    "有一排旗门，靠过去就能开始",
+    "林子里有条穿林的路，靠过去就能开始",
+    "前面有个能跳的崖，靠过去看看",
+    "有跳台，靠过去就能开始",
+    "这片坡适合玩动作，靠过去就能开始"
+   ]
+  },
+  "kinds[].invite.en": {
+   "desc": "路过起点时招呼的话，不是每种都有，英文",
+   "type": "string"
+  },
+  "kinds[].best": {
+   "desc": "最佳成绩比什么：time 越短越好，score 越高越好",
+   "type": "string",
+   "seen": [
+    "time",
+    "score"
+   ]
+  },
+  "kinds[].rule": {
+   "desc": "怎么算成绩",
+   "type": "string"
+  },
+  "kinds[].medal": {
+   "desc": "奖牌怎么算",
+   "type": "string"
+  },
+  "activities[].id": {
+   "desc": "活动 id，存档里也用它",
+   "type": "string"
+  },
+  "activities[].kind": {
+   "desc": "类型，见 kinds",
+   "type": "string",
+   "seen": [
+    "gates",
+    "bigair",
+    "freestyle",
+    "pipe",
+    "cliff",
+    "trees",
+    "link",
+    "butter"
+   ]
+  },
+  "activities[].region": {
+   "desc": "区域，见 places.json",
+   "type": "string",
+   "seen": [
+    "resort",
+    "summit",
+    "bowl",
+    "glacier",
+    "forest",
+    "canyon",
+    "cliffs",
+    "lake"
+   ]
+  },
+  "activities[].name.key": {
+   "desc": "活动名，对应 words.csv 的 key",
+   "type": "string"
+  },
+  "activities[].name.zh": {
+   "desc": "活动名，中文",
+   "type": "string"
+  },
+  "activities[].name.en": {
+   "desc": "活动名，英文",
+   "type": "string"
+  },
+  "activities[].note.key": {
+   "desc": "介绍，对应 words.csv 的 key",
+   "type": "string"
+  },
+  "activities[].note.zh": {
+   "desc": "介绍，中文",
+   "type": "string"
+  },
+  "activities[].note.en": {
+   "desc": "介绍，英文",
+   "type": "string"
+  },
+  "activities[].style": {
+   "desc": "要求的流派；null = 不限",
+   "type": "string",
+   "nullable": true,
+   "seen": [
+    "carve",
+    "flat",
+    "park",
+    "free"
+   ]
+  },
+  "activities[].only": {
+   "desc": "只算哪类动作：flip 翻、spin 转、grab 抓；null = 都算",
+   "type": "string",
+   "nullable": true,
+   "seen": [
+    "flip",
+    "spin",
+    "grab"
+   ]
+  },
+  "activities[].time": {
+   "desc": "限时；null = 不限时",
+   "unit": "秒",
+   "type": "number",
+   "nullable": true,
+   "seen": [40, 100]
+  },
+  "activities[].radius": {
+   "desc": "场地半径，放弃距离 = 它 + rules.away",
+   "unit": "米",
+   "type": "number",
+   "seen": [0, 1600]
+  },
+  "activities[].wide": {
+   "desc": "true = 起点范围用 places.json 的 travel.wideR，否则用 actR",
+   "type": "boolean"
+  },
+  "activities[].par": {
+   "desc": "金牌线。比用时的是秒，比分数的是分",
+   "type": "number",
+   "seen": [18, 19500]
+  },
+  "activities[].medals.gold": {
+   "desc": "金牌线，单位同 par",
+   "type": "number",
+   "seen": [18, 19500]
+  },
+  "activities[].medals.silver": {
+   "desc": "银牌线，单位同 par",
+   "type": "number",
+   "seen": [20.7, 11700]
+  },
+  "activities[].medals.bronze": {
+   "desc": "铜牌线，单位同 par",
+   "type": "number",
+   "seen": [24.3, 5850]
+  },
+  "activities[].miss": {
+   "desc": "旗门最多漏几道，别的活动是 null",
+   "type": "object",
+   "nullable": true
+  },
+  "activities[].miss.gold": {
+   "desc": "还能拿金牌",
+   "unit": "道",
+   "type": "number",
+   "seen": [1, 7]
+  },
+  "activities[].miss.silver": {
+   "desc": "还能拿银牌",
+   "unit": "道",
+   "type": "number",
+   "seen": [2, 10]
+  },
+  "activities[].start.x": {
+   "desc": "起点，东西向",
+   "unit": "米",
+   "type": "number",
+   "range": "地图 −3072 到 3072"
+  },
+  "activities[].start.y": {
+   "desc": "起点处的雪面高度（按地形算的，挪了地形要重算）",
+   "unit": "米",
+   "type": "number",
+   "seen": [-138.2397, 1176.8166]
+  },
+  "activities[].start.z": {
+   "desc": "起点，南北向，南为正",
+   "unit": "米",
+   "type": "number",
+   "range": "地图 −3072 到 3072"
+  },
+  "activities[].start.yaw": {
+   "desc": "出发方向，没写的朝下坡",
+   "unit": "弧度，北为 0，顺时针为正",
+   "type": "number",
+   "seen": [-2.8136, 2.9622]
+  },
+  "activities[].finish": {
+   "desc": "终点线；没有就是 null",
+   "type": "object",
+   "nullable": true
+  },
+  "activities[].finish.x": {
+   "desc": "终点中心",
+   "unit": "米",
+   "type": "number",
+   "seen": [-2289.7697, 2721.5347]
+  },
+  "activities[].finish.z": {
+   "desc": "终点中心",
+   "unit": "米",
+   "type": "number",
+   "seen": [-2556.0259, 2838.1806]
+  },
+  "activities[].finish.tx": {
+   "desc": "过终点方向的单位向量。没写的取「上一道门到终点」的方向",
+   "type": "number",
+   "seen": [-0.9934, 0.7854]
+  },
+  "activities[].finish.tz": {
+   "desc": "同上",
+   "type": "number",
+   "seen": [-0.9935, 0.8267]
+  },
+  "activities[].finish.half": {
+   "desc": "半宽",
+   "unit": "米",
+   "type": "number",
+   "seen": [14, 24]
+  },
+  "activities[].gates[].x": {
+   "desc": "旗门中心，大跳是台口",
+   "unit": "米",
+   "type": "number",
+   "seen": [-2396.8, 2607.2617]
+  },
+  "activities[].gates[].z": {
+   "desc": "同上",
+   "unit": "米",
+   "type": "number",
+   "seen": [-2528.0077, 2661.3779]
+  },
+  "activities[].gates[].tx": {
+   "desc": "过门方向的单位向量，大跳有的没写",
+   "type": "number",
+   "seen": [-1, 0.9999]
+  },
+  "activities[].gates[].tz": {
+   "desc": "同上",
+   "type": "number",
+   "seen": [-0.9999, 0.9997]
+  },
+  "activities[].gates[].half": {
+   "desc": "门的半宽",
+   "unit": "米",
+   "type": "number",
+   "seen": [4.4, 24]
+  },
+  "activities[].gates[].color": {
+   "desc": "旗子颜色，红蓝交替",
+   "type": "string",
+   "seen": [
+    "red",
+    "blue"
+   ]
+  },
+  "activities[].gates[].h": {
+   "desc": "大跳：台子高度",
+   "unit": "米",
+   "type": "number",
+   "seen": [2.5, 3.5]
+  },
+  "activities[].gates[].table": {
+   "desc": "大跳：台口到落地坡顶的距离",
+   "unit": "米",
+   "type": "number",
+   "seen": [13.5, 20.49]
+  }
+ },
+ "common": [
+  "每个活动有三个阶段：站到起点（待出发）、进行中、结束。从起点滑出 3 米、速度过 2 米/秒就开始；待出发时离开 60 米自动取消。",
+  "倒带或坐缆车后还能滑完，但这趟不进纪录，也没有奖牌。",
+  "离起点和所有门都超过「radius + away」就算放弃。旗门、穿林和大跳还有两条，满足一条也算：离下一道门（或下一个台子）70 米以上，25 秒没再靠近；离它超过 180 米，并且比最近时远了 140 米以上。大跳要是已经跳过，就按已有的几跳结算。",
+  "奖牌只升不降：成绩没破纪录，但奖牌更高时也会记下来。金 3、银 2、铜 1、没有 0。",
+  "计分规则改过，存档里的成绩带版本号 sv。自由式、大跳、半管、平花的成绩，版本低于现在的，新成绩直接换掉它，奖牌留着。",
+  "标了 style 的活动要先学会那个流派，开始时自动换上。",
+  "旗门杆不碰撞，人可以直接穿过去，防撞也不绕它；过没过门只看有没有从两边旗子中间过线。起终点横幅的两根立柱要碰撞：起点离中线 3 米，终点在 finish.half 的一半处，半径 0.4 米。绕山线旗门例外，起点是小木屋，终点立柱离中线 6.5 米，半径 0.5 米。",
+  "标 half 的终点线比横幅宽一倍，从横幅外侧过线也算到终点。"
+ ],
+ "rules": {
+  "startR": 12,
+  "missPenalty": 3,
+  "freestyle": 90,
+  "bigairJumps": 3,
+  "bigairDist": 4,
+  "away": 260,
+  "lost": 25,
+  "lostD": 70,
+  "link": {
+   "carve": 0.35,
+   "angle": 0.42,
+   "pts": 70,
+   "slack": 1,
+   "step": 0.1,
+   "max": 2
+  },
+  "butter": {
+   "window": 3.5,
+   "step": 0.25,
+   "max": 3
+  },
+  "miss": {
+   "gold": 0.2,
+   "silver": 0.3
+  },
+  "near": {
+   "d": 0.9,
+   "v": 6,
+   "pts": 25
+  },
+  "cliffWait": 5,
+  "pipe": {
+   "step": 0.25,
+   "max": 3,
+   "time": 100
+  }
+ },
+ "scoreVersion": 3,
+ "medalShare": {
+  "silver": 0.6,
+  "bronze": 0.3
+ },
+ "kinds": [
+  {
+   "id": "gates",
+   "name": {
+    "key": "text.timed_gates",
+    "zh": "旗门计时",
+    "en": "Timed gates"
+   },
+   "invite": {
+    "key": "invite.gates",
+    "zh": "有一排旗门，靠过去就能开始",
+    "en": "A set of gates. Ride up to start"
+   },
+   "best": "time",
+   "rule": "从起点滑出就起表，按顺序穿过每道门，过终点结束。成绩 = 用时 + 漏门数 × 3 秒。越过后面的门时，中间没过的都算漏，一次最多往后认 3 道。门的左右外侧 40 米内越线也算漏。",
+   "medal": "用时不超过 par 的 1、1.15、1.35 倍得金、银、铜。漏门再按 miss 封顶：超过 gold 道最多银牌，超过 silver 道最多铜牌。漏门超过 silver 道的成绩，永远排在没超过的后面。"
+  },
+  {
+   "id": "trees",
+   "name": {
+    "key": "text.tree_run",
+    "zh": "穿林",
+    "en": "Tree run"
+   },
+   "invite": {
+    "key": "invite.trees",
+    "zh": "林子里有条穿林的路，靠过去就能开始",
+    "en": "A run through the trees. Ride up to start"
+   },
+   "best": "time",
+   "rule": "规则同旗门，门更宽，也有漏门加 3 秒，但漏门不限制奖牌。另外数贴着多少棵树滑过去：速度超过 6 米/秒、离树干不到 0.9 米算一棵，同一棵只算一次，只显示不影响奖牌。",
+   "medal": "用时不超过 par 的 1、1.15、1.35 倍得金、银、铜。"
+  },
+  {
+   "id": "cliff",
+   "name": {
+    "key": "text.cliff_drop",
+    "zh": "跳崖",
+    "en": "Cliff drop"
+   },
+   "invite": {
+    "key": "invite.cliff",
+    "zh": "前面有个能跳的崖，靠过去看看",
+    "en": "There's a cliff to jump ahead. Go take a look"
+   },
+   "best": "score",
+   "rule": "落差 = 起跳点高度 − 落地点高度，超过 2 米才算。得分 = 60 × 落差 × (0.4 + 0.6 × 落地质量)，摔了不算。第一次落差后再等 5 秒，取最高的一次。",
+   "medal": "par 是金牌分，六成得银牌，三成得铜牌。"
+  },
+  {
+   "id": "bigair",
+   "name": {
+    "key": "text.big_air",
+    "zh": "大跳",
+    "en": "Big air"
+   },
+   "invite": {
+    "key": "invite.bigair",
+    "zh": "有跳台，靠过去就能开始",
+    "en": "Kickers here. Ride up to start"
+   },
+   "best": "score",
+   "rule": "只算从台子上起跳的（起跳点离台口 14 米内）。每跳得分 = 动作分 + 飞行距离 × 4 × 落地质量（0 到 1），摔了 0 分。取最高的 3 跳相加；只有一个台子就只算一跳。跳够了就结算。没跳最后一个台子也会结算：到过它 40 米以内，又往下离开了 80 米；或者人已经比它低 45 米以上。",
+   "medal": "par 是金牌分，六成得银牌，三成得铜牌。"
+  },
+  {
+   "id": "freestyle",
+   "name": {
+    "key": "style.park.name",
+    "zh": "自由式",
+    "en": "Freestyle"
+   },
+   "invite": {
+    "key": "invite.freestyle",
+    "zh": "这片坡适合玩动作，靠过去就能开始",
+    "en": "Good slope for tricks. Ride up to start"
+   },
+   "best": "score",
+   "rule": "限时，到点落地后结算。没写 only 的：把连段入账的分数加起来，到点时手里的连段自动入账。写了 only 的：只加符合要求的动作的原始分，不乘连段倍数。",
+   "medal": "par 是金牌分，六成得银牌，三成得铜牌。"
+  },
+  {
+   "id": "pipe",
+   "name": {
+    "key": "text.halfpipe",
+    "zh": "半管",
+    "en": "Halfpipe"
+   },
+   "best": "score",
+   "rule": "滑到管尾结束，最多 100 秒。每落稳一个动作，下一个多算 0.25 倍，最高 3 倍；摔了倍数从头来，已得的分留着。一个动作都没做就不出成绩。",
+   "medal": "par 是金牌分，六成得银牌，三成得铜牌。"
+  },
+  {
+   "id": "link",
+   "name": {
+    "key": "ui.ac.link",
+    "zh": "连弯",
+    "en": "Carve chain"
+   },
+   "best": "score",
+   "rule": "限时，只算刻得干净的弯：走刃比例不低于 0.35、拐过不少于 0.42 弧度。一个弯的分 = 70 × 拐过的弧度（最多算 2.4）×（0.6 + 0.4 × 弯的质量 ÷ 100）× 倍数。连着刻的弯倍数每个加 0.1，最高 2 倍，中间允许搓一个；第二个搓的弯或者摔倒，倍数从头来。刻滑动作的分也按同样的倍数加进去。",
+   "medal": "par 是金牌分，六成得银牌，三成得铜牌。"
+  },
+  {
+   "id": "butter",
+   "name": {
+    "key": "style.flat.name",
+    "zh": "平花",
+    "en": "Butters"
+   },
+   "best": "score",
+   "rule": "限时，只算平花流派的动作。3.5 秒内接上下一个，倍数加 0.25，最高 3 倍；摔倒倍数从头来。",
+   "medal": "par 是金牌分，六成得银牌，三成得铜牌。"
+  }
+ ],
+ "activities": [
+  {
+   "id": "gates-blue",
+   "kind": "gates",
+   "region": "resort",
+   "name": {
+    "key": "act.gates-blue.name",
+    "zh": "绕山线旗门",
+    "en": "Long Way Gates"
+   },
+   "note": {
+    "key": "act.gates-blue.note",
+    "zh": "红蓝门交替，漏一个加 3 秒，漏得多就没有金牌。",
+    "en": "Red and blue gates in turn. Each miss costs 3 seconds, and too many rule out gold."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 151,
+   "medals": {
+    "gold": 151,
+    "silver": 173.65,
+    "bronze": 203.85
+   },
+   "miss": {
+    "gold": 7,
+    "silver": 10
+   },
+   "start": {
+    "x": -2112,
+    "y": 661.207,
+    "z": 202.4
+   },
+   "finish": {
+    "x": -1234.9,
+    "z": -606.7,
+    "half": 14
+   },
+   "gates": [
+    {
+     "x": -2140.0925,
+     "z": 177.6828,
+     "tx": -0.6857,
+     "tz": -0.7279,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -2166.5714,
+     "z": 135.8387,
+     "tx": -0.6112,
+     "tz": -0.7915,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -2197.015,
+     "z": 107.1305,
+     "tx": -0.548,
+     "tz": -0.8365,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -2217.1313,
+     "z": 57.6978,
+     "tx": -0.4769,
+     "tz": -0.879,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -2242.9473,
+     "z": 22.6059,
+     "tx": -0.4249,
+     "tz": -0.9052,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -2253.4745,
+     "z": -20.1366,
+     "tx": -0.3602,
+     "tz": -0.9329,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -2276.655,
+     "z": -69.5745,
+     "tx": -0.2772,
+     "tz": -0.9608,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -2278.8112,
+     "z": -113.4271,
+     "tx": -0.214,
+     "tz": -0.9768,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -2293.6224,
+     "z": -153.9837,
+     "tx": -0.1322,
+     "tz": -0.9912,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -2289.7508,
+     "z": -206.3825,
+     "tx": -0.0194,
+     "tz": -0.9998,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -2294.8917,
+     "z": -247.2073,
+     "tx": 0.0797,
+     "tz": -0.9968,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -2280.4935,
+     "z": -295.2735,
+     "tx": 0.2234,
+     "tz": -0.9747,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -2276.7024,
+     "z": -335.1639,
+     "tx": 0.3467,
+     "tz": -0.938,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -2247.5074,
+     "z": -375.3652,
+     "tx": 0.519,
+     "tz": -0.8548,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -2223.9298,
+     "z": -419.3624,
+     "tx": 0.65,
+     "tz": -0.76,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -2190.6133,
+     "z": -443.5112,
+     "tx": 0.7265,
+     "tz": -0.6872,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -2154.5912,
+     "z": -480.4814,
+     "tx": 0.8058,
+     "tz": -0.5922,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -2114.8304,
+     "z": -495.984,
+     "tx": 0.8575,
+     "tz": -0.5145,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -2072.3602,
+     "z": -527.1412,
+     "tx": 0.902,
+     "tz": -0.4318,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -2031.0716,
+     "z": -536.4343,
+     "tx": 0.9331,
+     "tz": -0.3596,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -1994.4611,
+     "z": -555.9861,
+     "tx": 0.9562,
+     "tz": -0.2927,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -1944.0546,
+     "z": -562.6979,
+     "tx": 0.9735,
+     "tz": -0.2285,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -1896.7204,
+     "z": -580.5294,
+     "tx": 0.9853,
+     "tz": -0.1709,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -1856.0545,
+     "z": -578.7817,
+     "tx": 0.9899,
+     "tz": -0.1414,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -1807.6533,
+     "z": -592.7138,
+     "tx": 0.9915,
+     "tz": -0.1302,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -1767.1615,
+     "z": -590.9221,
+     "tx": 0.9915,
+     "tz": -0.1302,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -1718.5543,
+     "z": -603.9582,
+     "tx": 0.9887,
+     "tz": -0.1498,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -1667.5876,
+     "z": -603.6692,
+     "tx": 0.9856,
+     "tz": -0.1692,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -1629.3635,
+     "z": -618.4992,
+     "tx": 0.9839,
+     "tz": -0.1789,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -1578.5219,
+     "z": -619.7044,
+     "tx": 0.9872,
+     "tz": -0.1595,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -1539.9895,
+     "z": -632.7707,
+     "tx": 0.9887,
+     "tz": -0.1498,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -1489.7914,
+     "z": -632.7226,
+     "tx": 0.9939,
+     "tz": -0.1104,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -1441.0421,
+     "z": -644.7939,
+     "tx": 0.9987,
+     "tz": -0.0504,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -1401.4321,
+     "z": -637.2502,
+     "tx": 0.9999,
+     "tz": 0.0102,
+     "half": 4.4,
+     "color": "blue"
+    },
+    {
+     "x": -1351.7729,
+     "z": -641.3285,
+     "tx": 0.9949,
+     "tz": 0.1005,
+     "half": 4.4,
+     "color": "red"
+    },
+    {
+     "x": -1303.7448,
+     "z": -626.1577,
+     "tx": 0.9778,
+     "tz": 0.2095,
+     "half": 4.4,
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "id": "bigair-park",
+   "kind": "bigair",
+   "region": "resort",
+   "name": {
+    "key": "act.bigair-park.name",
+    "zh": "公园大跳",
+    "en": "Park Big Air"
+   },
+   "note": {
+    "key": "act.bigair-park.note",
+    "zh": "三个跳台，三跳的分数加起来。",
+    "en": "Three kickers. All three jumps count."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 500,
+   "wide": false,
+   "par": 1600,
+   "medals": {
+    "gold": 1600,
+    "silver": 960,
+    "bronze": 480
+   },
+   "miss": null,
+   "start": {
+    "x": -2020.1,
+    "y": 640.826,
+    "z": 236.4
+   },
+   "finish": null,
+   "gates": [
+    {
+     "x": -1628.2455,
+     "z": 30.8001,
+     "h": 2.5,
+     "table": 13.5
+    },
+    {
+     "x": -1477.313,
+     "z": -147.9208,
+     "h": 2.5,
+     "table": 14.5
+    },
+    {
+     "x": -1343.4219,
+     "z": -339.7687,
+     "h": 2.8,
+     "table": 19.5
+    }
+   ]
+  },
+  {
+   "id": "fs-park",
+   "kind": "freestyle",
+   "region": "resort",
+   "name": {
+    "key": "act.fs-park.name",
+    "zh": "公园自由式",
+    "en": "Park Freestyle"
+   },
+   "note": {
+    "key": "act.fs-park.note",
+    "zh": "90 秒，动作不要重复。",
+    "en": "90 seconds. Mix up your tricks."
+   },
+   "style": null,
+   "only": null,
+   "time": 90,
+   "radius": 1200,
+   "wide": true,
+   "par": 17000,
+   "medals": {
+    "gold": 17000,
+    "silver": 10200,
+    "bronze": 5100
+   },
+   "miss": null,
+   "start": {
+    "x": -1985,
+    "y": 630.5388,
+    "z": 226,
+    "yaw": 1.0199
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "bigair-ridge",
+   "kind": "bigair",
+   "region": "resort",
+   "name": {
+    "key": "act.bigair-ridge.name",
+    "zh": "云脊大跳",
+    "en": "Ridge Big Air"
+   },
+   "note": {
+    "key": "act.bigair-ridge.note",
+    "zh": "只跳一次。按住 {key_crouch} 直着滑到台口，别拐弯，能在空中待两秒。",
+    "en": "One jump, two seconds in the air. Hold {key_crouch} and ride straight at the lip. Don't turn."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 420,
+   "wide": false,
+   "par": 850,
+   "medals": {
+    "gold": 850,
+    "silver": 510,
+    "bronze": 255
+   },
+   "miss": null,
+   "start": {
+    "x": -2411.817,
+    "y": 594.3561,
+    "z": 62.6603,
+    "yaw": 0.27
+   },
+   "finish": null,
+   "gates": [
+    {
+     "x": -2396.8,
+     "z": 8.4,
+     "h": 3.5,
+     "table": 20.49
+    }
+   ]
+  },
+  {
+   "id": "pipe-run",
+   "kind": "pipe",
+   "region": "resort",
+   "name": {
+    "key": "act.pipe-run.name",
+    "zh": "一管到底",
+    "en": "Full Pipe Run"
+   },
+   "note": {
+    "key": "act.pipe-run.note",
+    "zh": "一趟里每落稳一个动作，下一个就多算一点。摔了从头累计，已得的分不丢。",
+    "en": "Every trick you land makes the next one worth more. Fall and the bonus starts over, but you keep your points."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 2300,
+   "medals": {
+    "gold": 2300,
+    "silver": 1380,
+    "bronze": 690
+   },
+   "miss": null,
+   "start": {
+    "x": -2308.4672,
+    "y": 607.5032,
+    "z": 140.3384,
+    "yaw": -0.1378
+   },
+   "finish": {
+    "x": -2289.7697,
+    "z": -44.7627,
+    "tx": 0.1219,
+    "tz": -0.9925,
+    "half": 24
+   },
+   "gates": []
+  },
+  {
+   "id": "gs-summit",
+   "kind": "gates",
+   "region": "summit",
+   "name": {
+    "key": "act.gs-summit.name",
+    "zh": "西肩大回转",
+    "en": "West Shoulder GS"
+   },
+   "note": {
+    "key": "act.gs-summit.note",
+    "zh": "门距大，速度快，提前一个门看线。",
+    "en": "Wide gates, high speed. Look one gate ahead."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 100,
+   "medals": {
+    "gold": 100,
+    "silver": 115,
+    "bronze": 135
+   },
+   "miss": {
+    "gold": 2,
+    "silver": 3
+   },
+   "start": {
+    "x": 946.0024,
+    "y": 1100.5521,
+    "z": 1250.5094,
+    "yaw": -1.5802
+   },
+   "finish": {
+    "x": 322.4227,
+    "z": 444.2509,
+    "tx": -0.2964,
+    "tz": -0.9551,
+    "half": 14
+   },
+   "gates": [
+    {
+     "x": 910.0417,
+     "z": 1254.8488,
+     "tx": -1,
+     "tz": 0.0094,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": 813.9705,
+     "z": 1247.7548,
+     "tx": -1,
+     "tz": 0.0094,
+     "half": 10,
+     "color": "blue"
+    },
+    {
+     "x": 719.802,
+     "z": 1269.7027,
+     "tx": -0.9941,
+     "tz": 0.1084,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": 632.727,
+     "z": 1231.5726,
+     "tx": -0.8291,
+     "tz": -0.5591,
+     "half": 10,
+     "color": "blue"
+    },
+    {
+     "x": 562.952,
+     "z": 1167.8823,
+     "tx": -0.5755,
+     "tz": -0.8178,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": 536.7547,
+     "z": 1078.0023,
+     "tx": -0.0164,
+     "tz": -0.9999,
+     "half": 10,
+     "color": "blue"
+    },
+    {
+     "x": 527.1838,
+     "z": 982.2121,
+     "tx": -0.0328,
+     "tz": -0.9995,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": 516.8511,
+     "z": 886.7782,
+     "tx": -0.3697,
+     "tz": -0.9292,
+     "half": 10,
+     "color": "blue"
+    },
+    {
+     "x": 473.2598,
+     "z": 801.1204,
+     "tx": -0.4304,
+     "tz": -0.9026,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": 438.6571,
+     "z": 711.2412,
+     "tx": -0.4356,
+     "tz": -0.9002,
+     "half": 10,
+     "color": "blue"
+    },
+    {
+     "x": 397.1113,
+     "z": 625.0377,
+     "tx": -0.386,
+     "tz": -0.9225,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": 362.9902,
+     "z": 535.163,
+     "tx": -0.4315,
+     "tz": -0.9021,
+     "half": 10,
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "id": "cliff-cornice",
+   "kind": "cliff",
+   "region": "summit",
+   "name": {
+    "key": "act.cliff-cornice.name",
+    "zh": "雪檐",
+    "en": "The Cornice"
+   },
+   "note": {
+    "key": "act.cliff-cornice.note",
+    "zh": "落地坡很陡，板头对准坡下。",
+    "en": "The landing is steep. Point the nose downhill."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 850,
+   "medals": {
+    "gold": 850,
+    "silver": 510,
+    "bronze": 255
+   },
+   "miss": null,
+   "start": {
+    "x": 1500,
+    "y": 1016.7608,
+    "z": 215,
+    "yaw": 0.3065
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "cliff-back",
+   "kind": "cliff",
+   "region": "summit",
+   "name": {
+    "key": "act.cliff-back.name",
+    "zh": "背脊落差",
+    "en": "Backside Drop"
+   },
+   "note": {
+    "key": "act.cliff-back.note",
+    "zh": "起跳前有一小段缓坡，别冲太快。",
+    "en": "There's a short flat before the lip. Don't come in too hot."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 800,
+   "medals": {
+    "gold": 800,
+    "silver": 480,
+    "bronze": 240
+   },
+   "miss": null,
+   "start": {
+    "x": 462,
+    "y": 850.9331,
+    "z": 1020,
+    "yaw": 0.0786
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "gs-bowl",
+   "kind": "gates",
+   "region": "bowl",
+   "name": {
+    "key": "act.gs-bowl.name",
+    "zh": "大碗粉雪旗门",
+    "en": "Bowl Powder Gates"
+   },
+   "note": {
+    "key": "act.gs-bowl.note",
+    "zh": "深粉里重心靠后，弯画圆一点。",
+    "en": "In deep powder, lean back and keep your turns round."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 99,
+   "medals": {
+    "gold": 99,
+    "silver": 113.85,
+    "bronze": 133.65
+   },
+   "miss": {
+    "gold": 2,
+    "silver": 3
+   },
+   "start": {
+    "x": 294.5909,
+    "y": 920.4197,
+    "z": 1278.3056,
+    "yaw": -1.3369
+   },
+   "finish": {
+    "x": -712.9203,
+    "z": 1799.7871,
+    "tx": -0.8718,
+    "tz": 0.4899,
+    "half": 14
+   },
+   "gates": [
+    {
+     "x": 259.6071,
+     "z": 1283.7422,
+     "tx": -0.9756,
+     "tz": 0.2194,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": 167.5294,
+     "z": 1286.9623,
+     "tx": -0.9831,
+     "tz": -0.1833,
+     "half": 10,
+     "color": "blue"
+    },
+    {
+     "x": 81.4664,
+     "z": 1319.2985,
+     "tx": -0.8568,
+     "tz": 0.5157,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": -0.3771,
+     "z": 1367.7063,
+     "tx": -0.7165,
+     "tz": 0.6976,
+     "half": 10,
+     "color": "blue"
+    },
+    {
+     "x": -74.5865,
+     "z": 1424.7246,
+     "tx": -0.7868,
+     "tz": 0.6173,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": -146.7272,
+     "z": 1486.3445,
+     "tx": -0.7179,
+     "tz": 0.6961,
+     "half": 10,
+     "color": "blue"
+    },
+    {
+     "x": -217.7714,
+     "z": 1549.2857,
+     "tx": -0.8932,
+     "tz": 0.4497,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": -305.3213,
+     "z": 1586.6491,
+     "tx": -0.8932,
+     "tz": 0.4497,
+     "half": 10,
+     "color": "blue"
+    },
+    {
+     "x": -387.4746,
+     "z": 1634.7306,
+     "tx": -0.8932,
+     "tz": 0.4497,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": -475.0244,
+     "z": 1672.094,
+     "tx": -0.8932,
+     "tz": 0.4497,
+     "half": 10,
+     "color": "blue"
+    },
+    {
+     "x": -557.1777,
+     "z": 1720.1756,
+     "tx": -0.8932,
+     "tz": 0.4497,
+     "half": 10,
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "id": "fs-bowl",
+   "kind": "freestyle",
+   "region": "bowl",
+   "name": {
+    "key": "act.fs-bowl.name",
+    "zh": "大碗自由式",
+    "en": "Bowl Freestyle"
+   },
+   "note": {
+    "key": "act.fs-bowl.note",
+    "zh": "100 秒，雪厚，摔了不疼。",
+    "en": "100 seconds. Deep snow, soft falls."
+   },
+   "style": null,
+   "only": null,
+   "time": 100,
+   "radius": 1600,
+   "wide": true,
+   "par": 15500,
+   "medals": {
+    "gold": 15500,
+    "silver": 9300,
+    "bronze": 4650
+   },
+   "miss": null,
+   "start": {
+    "x": 366,
+    "y": 975.1646,
+    "z": 1333,
+    "yaw": -2.1244
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "cliff-bowl",
+   "kind": "cliff",
+   "region": "bowl",
+   "name": {
+    "key": "act.cliff-bowl.name",
+    "zh": "碗沿",
+    "en": "The Lip"
+   },
+   "note": {
+    "key": "act.cliff-bowl.note",
+    "zh": "不高，第一次跳崖可以来这儿。",
+    "en": "A small one. Good for your first cliff."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 3000,
+   "medals": {
+    "gold": 3000,
+    "silver": 1800,
+    "bronze": 900
+   },
+   "miss": null,
+   "start": {
+    "x": 642,
+    "y": 968.2653,
+    "z": 1830,
+    "yaw": -2.1862
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "gs-glacier",
+   "kind": "gates",
+   "region": "glacier",
+   "name": {
+    "key": "act.gs-glacier.name",
+    "zh": "冰川速降",
+    "en": "Glacier Downhill"
+   },
+   "note": {
+    "key": "act.gs-glacier.note",
+    "zh": "门少，坡直，压低身体。",
+    "en": "Few gates, straight down. Get low."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 123,
+   "medals": {
+    "gold": 123,
+    "silver": 141.45,
+    "bronze": 166.05
+   },
+   "miss": {
+    "gold": 2,
+    "silver": 3
+   },
+   "start": {
+    "x": 1995.9738,
+    "y": 1162.1117,
+    "z": 1463.2025,
+    "yaw": 2.7869
+   },
+   "finish": {
+    "x": 2721.5347,
+    "z": 2838.1806,
+    "tx": 0.5627,
+    "tz": 0.8267,
+    "half": 14
+   },
+   "gates": [
+    {
+     "x": 2019.6531,
+     "z": 1491.7733,
+     "tx": 0.4323,
+     "tz": 0.9017,
+     "half": 9,
+     "color": "red"
+    },
+    {
+     "x": 2063.2701,
+     "z": 1604.4863,
+     "tx": 0.5241,
+     "tz": 0.8517,
+     "half": 9,
+     "color": "blue"
+    },
+    {
+     "x": 2152.4102,
+     "z": 1686.9224,
+     "tx": 0.6736,
+     "tz": 0.7391,
+     "half": 9,
+     "color": "red"
+    },
+    {
+     "x": 2198.6888,
+     "z": 1800.5514,
+     "tx": 0.5379,
+     "tz": 0.843,
+     "half": 9,
+     "color": "blue"
+    },
+    {
+     "x": 2280.259,
+     "z": 1891.3162,
+     "tx": 0.4662,
+     "tz": 0.8847,
+     "half": 9,
+     "color": "red"
+    },
+    {
+     "x": 2298.6729,
+     "z": 2008.4875,
+     "tx": 0.0229,
+     "tz": 0.9997,
+     "half": 9,
+     "color": "blue"
+    },
+    {
+     "x": 2325.5323,
+     "z": 2123.1523,
+     "tx": 0.3987,
+     "tz": 0.9171,
+     "half": 9,
+     "color": "red"
+    },
+    {
+     "x": 2366.0402,
+     "z": 2237.0845,
+     "tx": 0.534,
+     "tz": 0.8455,
+     "half": 9,
+     "color": "blue"
+    },
+    {
+     "x": 2441.7314,
+     "z": 2331.9684,
+     "tx": 0.4503,
+     "tz": 0.8929,
+     "half": 9,
+     "color": "red"
+    },
+    {
+     "x": 2479.6931,
+     "z": 2447.2199,
+     "tx": 0.4503,
+     "tz": 0.8929,
+     "half": 9,
+     "color": "blue"
+    },
+    {
+     "x": 2549.7988,
+     "z": 2546.2613,
+     "tx": 0.4503,
+     "tz": 0.8929,
+     "half": 9,
+     "color": "red"
+    },
+    {
+     "x": 2590.3029,
+     "z": 2661.3779,
+     "tx": 0.5627,
+     "tz": 0.8267,
+     "half": 9,
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "id": "fs-glacier",
+   "kind": "freestyle",
+   "region": "glacier",
+   "name": {
+    "key": "act.fs-glacier.name",
+    "zh": "白海自由式",
+    "en": "White Sea Jam"
+   },
+   "note": {
+    "key": "act.fs-glacier.note",
+    "zh": "冰面的起伏就是跳台。",
+    "en": "The rolls in the ice are your kickers."
+   },
+   "style": null,
+   "only": null,
+   "time": 90,
+   "radius": 1400,
+   "wide": true,
+   "par": 19500,
+   "medals": {
+    "gold": 19500,
+    "silver": 11700,
+    "bronze": 5850
+   },
+   "miss": null,
+   "start": {
+    "x": 1500,
+    "y": 1176.8166,
+    "z": 1900,
+    "yaw": -2.8136
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "cliff-glacier",
+   "kind": "cliff",
+   "region": "glacier",
+   "name": {
+    "key": "act.cliff-glacier.name",
+    "zh": "冰缘",
+    "en": "Ice Edge"
+   },
+   "note": {
+    "key": "act.cliff-glacier.note",
+    "zh": "从冰川边上跳进下面的雪盆。",
+    "en": "Off the edge of the glacier and into the basin below."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 1900,
+   "medals": {
+    "gold": 1900,
+    "silver": 1140,
+    "bronze": 570
+   },
+   "miss": null,
+   "start": {
+    "x": 2496,
+    "y": 1147.3103,
+    "z": 1344,
+    "yaw": 0.6273
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "trees-west",
+   "kind": "trees",
+   "region": "forest",
+   "name": {
+    "key": "act.trees-west.name",
+    "zh": "西坡穿林",
+    "en": "West Side Trees"
+   },
+   "note": {
+    "key": "act.trees-west.note",
+    "zh": "穿过老林滑到底，用时越短越好。",
+    "en": "Down through the old trees to the bottom. The faster, the better."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 223,
+   "medals": {
+    "gold": 223,
+    "silver": 256.45,
+    "bronze": 301.05
+   },
+   "miss": null,
+   "start": {
+    "x": 205.5693,
+    "y": 578.1086,
+    "z": -986.0872,
+    "yaw": -0.9435
+   },
+   "finish": {
+    "x": -853.1364,
+    "z": -1621.322,
+    "tx": -0.9934,
+    "tz": 0.1149,
+    "half": 24
+   },
+   "gates": [
+    {
+     "x": 176.4234,
+     "z": -1007.2181,
+     "tx": -0.8096,
+     "tz": -0.587,
+     "half": 24,
+     "color": "red"
+    },
+    {
+     "x": 109.198,
+     "z": -1079.4374,
+     "tx": -0.5277,
+     "tz": -0.8494,
+     "half": 24,
+     "color": "blue"
+    },
+    {
+     "x": 47.622,
+     "z": -1157.3414,
+     "tx": -0.8055,
+     "tz": -0.5926,
+     "half": 24,
+     "color": "red"
+    },
+    {
+     "x": -39.4758,
+     "z": -1206.4735,
+     "tx": -0.871,
+     "tz": -0.4913,
+     "half": 24,
+     "color": "blue"
+    },
+    {
+     "x": -125.1034,
+     "z": -1257.8934,
+     "tx": -0.8087,
+     "tz": -0.5882,
+     "half": 24,
+     "color": "red"
+    },
+    {
+     "x": -185.9818,
+     "z": -1335.8664,
+     "tx": -0.4755,
+     "tz": -0.8797,
+     "half": 24,
+     "color": "blue"
+    },
+    {
+     "x": -233.5335,
+     "z": -1423.837,
+     "tx": -0.4755,
+     "tz": -0.8797,
+     "half": 24,
+     "color": "red"
+    },
+    {
+     "x": -298.7253,
+     "z": -1497.2352,
+     "tx": -0.8439,
+     "tz": -0.5364,
+     "half": 24,
+     "color": "blue"
+    },
+    {
+     "x": -391.9869,
+     "z": -1528.0229,
+     "tx": -0.9877,
+     "tz": -0.1564,
+     "half": 24,
+     "color": "red"
+    },
+    {
+     "x": -489.503,
+     "z": -1548.9598,
+     "tx": -0.9531,
+     "tz": -0.3027,
+     "half": 24,
+     "color": "blue"
+    },
+    {
+     "x": -583.0262,
+     "z": -1583.8654,
+     "tx": -0.8856,
+     "tz": -0.4645,
+     "half": 24,
+     "color": "red"
+    },
+    {
+     "x": -669.9005,
+     "z": -1633.3919,
+     "tx": -0.8687,
+     "tz": -0.4953,
+     "half": 24,
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "id": "trees-north",
+   "kind": "trees",
+   "region": "forest",
+   "name": {
+    "key": "act.trees-north.name",
+    "zh": "北林穿林",
+    "en": "North Woods Trees"
+   },
+   "note": {
+    "key": "act.trees-north.note",
+    "zh": "林子更密，一路没有喘气的地方。",
+    "en": "Tighter trees and nowhere to catch your breath."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 256,
+   "medals": {
+    "gold": 256,
+    "silver": 294.4,
+    "bronze": 345.6
+   },
+   "miss": null,
+   "start": {
+    "x": -268.5043,
+    "y": 473.6236,
+    "z": -1838.879,
+    "yaw": -2.4887
+   },
+   "finish": {
+    "x": -1183.5907,
+    "z": -2145.6658,
+    "tx": -0.9481,
+    "tz": -0.3181,
+    "half": 22
+   },
+   "gates": [
+    {
+     "x": -290.3725,
+     "z": -1810.2821,
+     "tx": -0.6075,
+     "tz": 0.7944,
+     "half": 22,
+     "color": "red"
+    },
+    {
+     "x": -359.9712,
+     "z": -1758.8079,
+     "tx": -0.9907,
+     "tz": 0.136,
+     "half": 22,
+     "color": "blue"
+    },
+    {
+     "x": -449.1352,
+     "z": -1746.5697,
+     "tx": -0.9907,
+     "tz": 0.136,
+     "half": 22,
+     "color": "red"
+    },
+    {
+     "x": -536.8095,
+     "z": -1727.632,
+     "tx": -0.955,
+     "tz": 0.2967,
+     "half": 22,
+     "color": "blue"
+    },
+    {
+     "x": -623.8094,
+     "z": -1707.0079,
+     "tx": -0.9962,
+     "tz": -0.0866,
+     "half": 22,
+     "color": "red"
+    },
+    {
+     "x": -709.0707,
+     "z": -1734.3658,
+     "tx": -0.8741,
+     "tz": -0.4857,
+     "half": 22,
+     "color": "blue"
+    },
+    {
+     "x": -780.0675,
+     "z": -1789.0848,
+     "tx": -0.673,
+     "tz": -0.7396,
+     "half": 22,
+     "color": "red"
+    },
+    {
+     "x": -840.959,
+     "z": -1852.5321,
+     "tx": -0.9511,
+     "tz": -0.3088,
+     "half": 22,
+     "color": "blue"
+    },
+    {
+     "x": -924.4447,
+     "z": -1885.0263,
+     "tx": -0.8619,
+     "tz": -0.507,
+     "half": 22,
+     "color": "red"
+    },
+    {
+     "x": -987.9816,
+     "z": -1947.8782,
+     "tx": -0.6167,
+     "tz": -0.7872,
+     "half": 22,
+     "color": "blue"
+    },
+    {
+     "x": -1046.3603,
+     "z": -2016.0022,
+     "tx": -0.728,
+     "tz": -0.6856,
+     "half": 22,
+     "color": "red"
+    },
+    {
+     "x": -1111.5142,
+     "z": -2078.0475,
+     "tx": -0.6705,
+     "tz": -0.7419,
+     "half": 22,
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "id": "cliff-canyon",
+   "kind": "cliff",
+   "region": "canyon",
+   "name": {
+    "key": "act.cliff-canyon.name",
+    "zh": "跳进峡谷",
+    "en": "Canyon Drop"
+   },
+   "note": {
+    "key": "act.cliff-canyon.note",
+    "zh": "从西墙跳到冻河上，谷底是硬雪，收好腿。",
+    "en": "Off the west wall onto the frozen river. The snow is hard down there, so soak it up."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 1600,
+   "medals": {
+    "gold": 1600,
+    "silver": 960,
+    "bronze": 480
+   },
+   "miss": null,
+   "start": {
+    "x": -1545,
+    "y": 36.2952,
+    "z": -1663,
+    "yaw": 0.7966
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "cliff-canyon2",
+   "kind": "cliff",
+   "region": "canyon",
+   "name": {
+    "key": "act.cliff-canyon2.name",
+    "zh": "西墙",
+    "en": "West Wall"
+   },
+   "note": {
+    "key": "act.cliff-canyon2.note",
+    "zh": "起跳点窄，落点宽。",
+    "en": "Narrow takeoff, wide landing."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 1650,
+   "medals": {
+    "gold": 1650,
+    "silver": 990,
+    "bronze": 495
+   },
+   "miss": null,
+   "start": {
+    "x": -1590,
+    "y": -138.2397,
+    "z": -2319,
+    "yaw": 1.3789
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "trees-rim",
+   "kind": "trees",
+   "region": "canyon",
+   "name": {
+    "key": "act.trees-rim.name",
+    "zh": "谷沿穿林",
+    "en": "Rim Trees"
+   },
+   "note": {
+    "key": "act.trees-rim.note",
+    "zh": "穿过林子，从东侧的缺口滑进峡谷。",
+    "en": "Through the woods and into the canyon by the gap on the east side."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 186,
+   "medals": {
+    "gold": 186,
+    "silver": 213.9,
+    "bronze": 251.1
+   },
+   "miss": null,
+   "start": {
+    "x": -709,
+    "y": 314.6647,
+    "z": -1650,
+    "yaw": -1.5708
+   },
+   "finish": {
+    "x": -1371.3807,
+    "z": -1638.2968,
+    "tx": -0.9048,
+    "tz": -0.4258,
+    "half": 20
+   },
+   "gates": [
+    {
+     "x": -744.8045,
+     "z": -1648.4811,
+     "tx": -0.9833,
+     "tz": 0.182,
+     "half": 20,
+     "color": "red"
+    },
+    {
+     "x": -827.0357,
+     "z": -1626.9626,
+     "tx": -0.9674,
+     "tz": 0.2532,
+     "half": 20,
+     "color": "blue"
+    },
+    {
+     "x": -910.8921,
+     "z": -1613.8885,
+     "tx": -0.9923,
+     "tz": 0.124,
+     "half": 20,
+     "color": "red"
+    },
+    {
+     "x": -992.9724,
+     "z": -1593.2628,
+     "tx": -0.9501,
+     "tz": 0.312,
+     "half": 20,
+     "color": "blue"
+    },
+    {
+     "x": -1073.7302,
+     "z": -1566.7453,
+     "tx": -0.9847,
+     "tz": 0.1745,
+     "half": 20,
+     "color": "red"
+    },
+    {
+     "x": -1158.1893,
+     "z": -1561.0429,
+     "tx": -0.9906,
+     "tz": 0.1366,
+     "half": 20,
+     "color": "blue"
+    },
+    {
+     "x": -1239.8106,
+     "z": -1579.4939,
+     "tx": -0.9358,
+     "tz": -0.3526,
+     "half": 20,
+     "color": "red"
+    },
+    {
+     "x": -1317.818,
+     "z": -1613.0908,
+     "tx": -0.9048,
+     "tz": -0.4258,
+     "half": 20,
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "id": "cliff-small",
+   "kind": "cliff",
+   "region": "cliffs",
+   "name": {
+    "key": "act.cliff-small.name",
+    "zh": "矮崖",
+    "en": "Little Cliff"
+   },
+   "note": {
+    "key": "act.cliff-small.note",
+    "zh": "四五米高，落在斜坡上，练落地用。直着出去，落地前板头朝下坡，腿别绷直。",
+    "en": "Four or five meters onto a slope, good for landing practice. Go straight off, point the nose downhill and keep your knees bent."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 360,
+   "medals": {
+    "gold": 360,
+    "silver": 216,
+    "bronze": 108
+   },
+   "miss": null,
+   "start": {
+    "x": -1386,
+    "y": 546.506,
+    "z": 396,
+    "yaw": -0.8955
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "cliff-mid",
+   "kind": "cliff",
+   "region": "cliffs",
+   "name": {
+    "key": "act.cliff-mid.name",
+    "zh": "二级崖",
+    "en": "Second Step"
+   },
+   "note": {
+    "key": "act.cliff-mid.note",
+    "zh": "滞空两秒左右，来得及抓一下板。",
+    "en": "About two seconds of air. Enough for a grab."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 400,
+   "medals": {
+    "gold": 400,
+    "silver": 240,
+    "bronze": 120
+   },
+   "miss": null,
+   "start": {
+    "x": -2330,
+    "y": 424,
+    "z": 625,
+    "yaw": 2.9622
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "cliff-big",
+   "kind": "cliff",
+   "region": "cliffs",
+   "name": {
+    "key": "act.cliff-big.name",
+    "zh": "高崖",
+    "en": "Big Cliff"
+   },
+   "note": {
+    "key": "act.cliff-big.note",
+    "zh": "先走到边上看一眼。",
+    "en": "Walk to the edge and take a look first."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 2000,
+   "medals": {
+    "gold": 2000,
+    "silver": 1200,
+    "bronze": 600
+   },
+   "miss": null,
+   "start": {
+    "x": -1320,
+    "y": 735.5895,
+    "z": 651,
+    "yaw": -0.6751
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "gs-lake",
+   "kind": "gates",
+   "region": "lake",
+   "name": {
+    "key": "act.gs-lake.name",
+    "zh": "湖岸回转",
+    "en": "Lakeside Slalom"
+   },
+   "note": {
+    "key": "act.gs-lake.note",
+    "zh": "绕着树走，终点在冰面上，记得早点刹。",
+    "en": "Weave through the trees. The finish is on the ice, so brake early."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 116,
+   "medals": {
+    "gold": 116,
+    "silver": 133.4,
+    "bronze": 156.6
+   },
+   "miss": {
+    "gold": 2,
+    "silver": 3
+   },
+   "start": {
+    "x": 2643.1053,
+    "y": 494.8294,
+    "z": -1138.7085,
+    "yaw": -2.102
+   },
+   "finish": {
+    "x": 1911.4379,
+    "z": -893.7255,
+    "tx": -0.6402,
+    "tz": 0.7682,
+    "half": 14
+   },
+   "gates": [
+    {
+     "x": 2607.2617,
+     "z": -1141.1559,
+     "tx": -0.9471,
+     "tz": -0.3208,
+     "half": 8,
+     "color": "red"
+    },
+    {
+     "x": 2544.5654,
+     "z": -1173.0934,
+     "tx": -0.9211,
+     "tz": -0.3893,
+     "half": 8,
+     "color": "blue"
+    },
+    {
+     "x": 2477.2483,
+     "z": -1192.8734,
+     "tx": -0.9472,
+     "tz": -0.3207,
+     "half": 8,
+     "color": "red"
+    },
+    {
+     "x": 2410.0346,
+     "z": -1192.4894,
+     "tx": -0.8944,
+     "tz": 0.4472,
+     "half": 8,
+     "color": "blue"
+    },
+    {
+     "x": 2348.7296,
+     "z": -1157.509,
+     "tx": -0.9762,
+     "tz": 0.2169,
+     "half": 8,
+     "color": "red"
+    },
+    {
+     "x": 2278.3932,
+     "z": -1149.2812,
+     "tx": -0.9394,
+     "tz": 0.343,
+     "half": 8,
+     "color": "blue"
+    },
+    {
+     "x": 2217.7423,
+     "z": -1112.8255,
+     "tx": -0.9098,
+     "tz": 0.4151,
+     "half": 8,
+     "color": "red"
+    },
+    {
+     "x": 2151.6736,
+     "z": -1088.4205,
+     "tx": -0.8682,
+     "tz": 0.4961,
+     "half": 8,
+     "color": "blue"
+    },
+    {
+     "x": 2095.5593,
+     "z": -1046.4779,
+     "tx": -0.8114,
+     "tz": 0.5845,
+     "half": 8,
+     "color": "red"
+    },
+    {
+     "x": 2036.5384,
+     "z": -1008.4555,
+     "tx": -0.7735,
+     "tz": 0.6337,
+     "half": 8,
+     "color": "blue"
+    },
+    {
+     "x": 1987.4604,
+     "z": -957.905,
+     "tx": -0.7735,
+     "tz": 0.6337,
+     "half": 8,
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "id": "cliff-lake",
+   "kind": "cliff",
+   "region": "lake",
+   "name": {
+    "key": "act.cliff-lake.name",
+    "zh": "北岸跳台",
+    "en": "North Shore Kicker"
+   },
+   "note": {
+    "key": "act.cliff-lake.note",
+    "zh": "落点在湖北岸的雪坡上。",
+    "en": "You land on the slope above the north shore."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 1250,
+   "medals": {
+    "gold": 1250,
+    "silver": 750,
+    "bronze": 375
+   },
+   "miss": null,
+   "start": {
+    "x": 1776,
+    "y": 423.2347,
+    "z": -1644,
+    "yaw": 0.1247
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "trees-lake",
+   "kind": "trees",
+   "region": "lake",
+   "name": {
+    "key": "act.trees-lake.name",
+    "zh": "草甸林道",
+    "en": "Meadow Glades"
+   },
+   "note": {
+    "key": "act.trees-lake.note",
+    "zh": "湖的北边一条短坡，滑到草甸边上。",
+    "en": "A short slope north of the lake, down to the edge of the meadow."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": false,
+   "par": 52,
+   "medals": {
+    "gold": 52,
+    "silver": 59.8,
+    "bronze": 70.2
+   },
+   "miss": null,
+   "start": {
+    "x": 1588.8342,
+    "y": 154.3654,
+    "z": -2157.8288,
+    "yaw": -0.2864
+   },
+   "finish": {
+    "x": 1500.4542,
+    "z": -2556.0259,
+    "tx": -0.1135,
+    "tz": -0.9935,
+    "half": 20
+   },
+   "gates": [
+    {
+     "x": 1581.7741,
+     "z": -2193.1297,
+     "tx": -0.1651,
+     "tz": -0.9863,
+     "half": 20,
+     "color": "red"
+    },
+    {
+     "x": 1579.0936,
+     "z": -2250.9457,
+     "tx": -0.0185,
+     "tz": -0.9998,
+     "half": 20,
+     "color": "blue"
+    },
+    {
+     "x": 1578.0197,
+     "z": -2308.9357,
+     "tx": -0.1837,
+     "tz": -0.983,
+     "half": 20,
+     "color": "red"
+    },
+    {
+     "x": 1556.9528,
+     "z": -2362.9025,
+     "tx": -0.3697,
+     "tz": -0.9292,
+     "half": 20,
+     "color": "blue"
+    },
+    {
+     "x": 1537.7301,
+     "z": -2417.481,
+     "tx": -0.2203,
+     "tz": -0.9754,
+     "half": 20,
+     "color": "red"
+    },
+    {
+     "x": 1523.6767,
+     "z": -2473.6695,
+     "tx": -0.3352,
+     "tz": -0.9421,
+     "half": 20,
+     "color": "blue"
+    },
+    {
+     "x": 1503.6563,
+     "z": -2528.0077,
+     "tx": -0.2109,
+     "tz": -0.9775,
+     "half": 20,
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "id": "gates-fork",
+   "kind": "gates",
+   "region": "resort",
+   "name": {
+    "key": "act.gates-fork.name",
+    "zh": "岔路小回转",
+    "en": "Fork Slalom"
+   },
+   "note": {
+    "key": "act.gates-fork.note",
+    "zh": "八道门，坡缓，门宽，随便绕绕。",
+    "en": "Eight wide gates on an easy slope. Just cruise."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": true,
+   "par": 18,
+   "medals": {
+    "gold": 18,
+    "silver": 20.7,
+    "bronze": 24.3
+   },
+   "miss": {
+    "gold": 1,
+    "silver": 2
+   },
+   "start": {
+    "x": -1918.3448,
+    "y": 533.2069,
+    "z": 92.3585,
+    "yaw": 0.4266
+   },
+   "finish": {
+    "x": -1812.5779,
+    "z": -82.4487,
+    "tx": 0.6093,
+    "tz": -0.7929,
+    "half": 20
+   },
+   "gates": [
+    {
+     "x": -1899.9672,
+     "z": 61.655,
+     "tx": 0.5531,
+     "tz": -0.8331,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": -1890.9057,
+     "z": 42.473,
+     "tx": 0.5492,
+     "tz": -0.8357,
+     "half": 10,
+     "color": "blue"
+    },
+    {
+     "x": -1876.8525,
+     "z": 26.55,
+     "tx": 0.5354,
+     "tz": -0.8446,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": -1868.6046,
+     "z": 6.9984,
+     "tx": 0.5021,
+     "tz": -0.8648,
+     "half": 10,
+     "color": "blue"
+    },
+    {
+     "x": -1855.4723,
+     "z": -9.7682,
+     "tx": 0.4449,
+     "tz": -0.8956,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": -1849.9822,
+     "z": -30.432,
+     "tx": 0.4374,
+     "tz": -0.8992,
+     "half": 10,
+     "color": "blue"
+    },
+    {
+     "x": -1836.6797,
+     "z": -46.8724,
+     "tx": 0.5677,
+     "tz": -0.8232,
+     "half": 10,
+     "color": "red"
+    },
+    {
+     "x": -1827.2038,
+     "z": -65.8944,
+     "tx": 0.5889,
+     "tz": -0.8082,
+     "half": 10,
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "id": "gates-red",
+   "kind": "gates",
+   "region": "resort",
+   "name": {
+    "key": "act.gates-red.name",
+    "zh": "陡坡回转",
+    "en": "Steep Slalom"
+   },
+   "note": {
+    "key": "act.gates-red.note",
+    "zh": "八道门，坡陡，早点转。",
+    "en": "Eight gates on a steep slope. Turn early."
+   },
+   "style": null,
+   "only": null,
+   "time": null,
+   "radius": 0,
+   "wide": true,
+   "par": 42,
+   "medals": {
+    "gold": 42,
+    "silver": 48.3,
+    "bronze": 56.7
+   },
+   "miss": {
+    "gold": 1,
+    "silver": 2
+   },
+   "start": {
+    "x": -1943.767,
+    "y": 537.2866,
+    "z": 14.8096,
+    "yaw": 0.4903
+   },
+   "finish": {
+    "x": -1680.7414,
+    "z": -332.4389,
+    "tx": 0.7854,
+    "tz": -0.619,
+    "half": 14
+   },
+   "gates": [
+    {
+     "x": -1931.1094,
+     "z": -19.2989,
+     "tx": 0.4799,
+     "tz": -0.8773,
+     "half": 8,
+     "color": "red"
+    },
+    {
+     "x": -1898.8787,
+     "z": -56.2554,
+     "tx": 0.4983,
+     "tz": -0.867,
+     "half": 8,
+     "color": "blue"
+    },
+    {
+     "x": -1882.9424,
+     "z": -102.6217,
+     "tx": 0.5238,
+     "tz": -0.8518,
+     "half": 8,
+     "color": "red"
+    },
+    {
+     "x": -1848.7439,
+     "z": -137.7202,
+     "tx": 0.554,
+     "tz": -0.8325,
+     "half": 8,
+     "color": "blue"
+    },
+    {
+     "x": -1829.5362,
+     "z": -182.8325,
+     "tx": 0.5887,
+     "tz": -0.8083,
+     "half": 8,
+     "color": "red"
+    },
+    {
+     "x": -1792.3583,
+     "z": -214.7884,
+     "tx": 0.6297,
+     "tz": -0.7768,
+     "half": 8,
+     "color": "blue"
+    },
+    {
+     "x": -1768.633,
+     "z": -257.7078,
+     "tx": 0.6771,
+     "tz": -0.7359,
+     "half": 8,
+     "color": "red"
+    },
+    {
+     "x": -1727.9378,
+     "z": -285.0051,
+     "tx": 0.7234,
+     "tz": -0.6904,
+     "half": 8,
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "id": "fs-mid",
+   "kind": "freestyle",
+   "region": "resort",
+   "name": {
+    "key": "act.fs-mid.name",
+    "zh": "半坡自由式",
+    "en": "Midway Freestyle"
+   },
+   "note": {
+    "key": "act.fs-mid.note",
+    "zh": "60 秒，跳一下、转半圈都算分。",
+    "en": "60 seconds. Every hop and half spin scores."
+   },
+   "style": null,
+   "only": null,
+   "time": 60,
+   "radius": 900,
+   "wide": true,
+   "par": 6800,
+   "medals": {
+    "gold": 6800,
+    "silver": 4080,
+    "bronze": 2040
+   },
+   "miss": null,
+   "start": {
+    "x": -1722,
+    "y": 457.1398,
+    "z": -128,
+    "yaw": 1.9926
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "fs-open",
+   "kind": "freestyle",
+   "region": "resort",
+   "name": {
+    "key": "act.fs-open.name",
+    "zh": "空坡自由式",
+    "en": "Open Slope Jam"
+   },
+   "note": {
+    "key": "act.fs-open.note",
+    "zh": "45 秒，雪厚，摔了不疼，想怎么跳都行。",
+    "en": "45 seconds in deep snow. Falls don't hurt, so try anything."
+   },
+   "style": null,
+   "only": null,
+   "time": 45,
+   "radius": 600,
+   "wide": true,
+   "par": 3750,
+   "medals": {
+    "gold": 3750,
+    "silver": 2250,
+    "bronze": 1125
+   },
+   "miss": null,
+   "start": {
+    "x": -1060,
+    "y": 208.7622,
+    "z": -320,
+    "yaw": 0.1976
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "link-red",
+   "kind": "link",
+   "region": "resort",
+   "name": {
+    "key": "act.link-red.name",
+    "zh": "云脊连弯",
+    "en": "Ridge Link"
+   },
+   "note": {
+    "key": "act.link-red.note",
+    "zh": "45 秒，一弯接一弯刻下去，板一横就断。",
+    "en": "45 seconds. Link clean carves. A skid breaks the chain."
+   },
+   "style": "carve",
+   "only": null,
+   "time": 45,
+   "radius": 900,
+   "wide": false,
+   "par": 2450,
+   "medals": {
+    "gold": 2450,
+    "silver": 1470,
+    "bronze": 735
+   },
+   "miss": null,
+   "start": {
+    "x": -1971.2284,
+    "y": 562.1228,
+    "z": 67.0283,
+    "yaw": 0.4859
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "link-blue",
+   "kind": "link",
+   "region": "resort",
+   "name": {
+    "key": "act.link-blue.name",
+    "zh": "西坡长弯",
+    "en": "West Side Carves"
+   },
+   "note": {
+    "key": "act.link-blue.note",
+    "zh": "60 秒，坡长人少，弯可以画得很大。",
+    "en": "60 seconds on a long quiet slope. Go big and round."
+   },
+   "style": "carve",
+   "only": null,
+   "time": 60,
+   "radius": 1100,
+   "wide": false,
+   "par": 1600,
+   "medals": {
+    "gold": 1600,
+    "silver": 960,
+    "bronze": 480
+   },
+   "miss": null,
+   "start": {
+    "x": -2288.9562,
+    "y": 480.9997,
+    "z": -272.441,
+    "yaw": 0.1718
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "butter-blue",
+   "kind": "butter",
+   "region": "resort",
+   "name": {
+    "key": "act.butter-blue.name",
+    "zh": "缓坡连花",
+    "en": "Mellow Butters"
+   },
+   "note": {
+    "key": "act.butter-blue.note",
+    "zh": "40 秒，一个快做完就按下一个，接得越多分越高。",
+    "en": "40 seconds. Chain each move into the next."
+   },
+   "style": "flat",
+   "only": null,
+   "time": 40,
+   "radius": 700,
+   "wide": false,
+   "par": 7000,
+   "medals": {
+    "gold": 7000,
+    "silver": 4200,
+    "bronze": 2100
+   },
+   "miss": null,
+   "start": {
+    "x": -1658.8846,
+    "y": 259.1322,
+    "z": -610.034,
+    "yaw": 1.4007
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "butter-bend",
+   "kind": "butter",
+   "region": "resort",
+   "name": {
+    "key": "act.butter-bend.name",
+    "zh": "大弯平花",
+    "en": "Big Bend Butters"
+   },
+   "note": {
+    "key": "act.butter-bend.note",
+    "zh": "40 秒，坡稍陡，先把速度压下来。",
+    "en": "40 seconds. A bit steeper, so check your speed."
+   },
+   "style": "flat",
+   "only": null,
+   "time": 40,
+   "radius": 700,
+   "wide": false,
+   "par": 4750,
+   "medals": {
+    "gold": 4750,
+    "silver": 2850,
+    "bronze": 1425
+   },
+   "miss": null,
+   "start": {
+    "x": -2265.4772,
+    "y": 550.868,
+    "z": -45.8927,
+    "yaw": -0.3188
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "best-park",
+   "kind": "bigair",
+   "region": "resort",
+   "name": {
+    "key": "act.best-park.name",
+    "zh": "一跳定分",
+    "en": "One Shot"
+   },
+   "note": {
+    "key": "act.best-park.note",
+    "zh": "公园里最大的跳台，只跳一次。",
+    "en": "The biggest jump in the park. One try."
+   },
+   "style": "park",
+   "only": null,
+   "time": null,
+   "radius": 260,
+   "wide": false,
+   "par": 760,
+   "medals": {
+    "gold": 760,
+    "silver": 456,
+    "bronze": 228
+   },
+   "miss": null,
+   "start": {
+    "x": -1407.2997,
+    "y": 329.3887,
+    "z": -261.3072,
+    "yaw": 0.5992
+   },
+   "finish": null,
+   "gates": [
+    {
+     "x": -1343.4219,
+     "z": -339.7687,
+     "tx": 0.61,
+     "tz": -0.7924
+    }
+   ]
+  },
+  {
+   "id": "flip-park",
+   "kind": "freestyle",
+   "region": "resort",
+   "name": {
+    "key": "act.flip-park.name",
+    "zh": "只算翻的",
+    "en": "Flips Only"
+   },
+   "note": {
+    "key": "act.flip-park.note",
+    "zh": "45 秒，只有 {key_act1} 翻出来的才算分。",
+    "en": "45 seconds. Only {key_act1} flips count."
+   },
+   "style": "park",
+   "only": "flip",
+   "time": 45,
+   "radius": 600,
+   "wide": true,
+   "par": 580,
+   "medals": {
+    "gold": 580,
+    "silver": 348,
+    "bronze": 174
+   },
+   "miss": null,
+   "start": {
+    "x": -1486.3044,
+    "y": 385.6104,
+    "z": -150.755,
+    "yaw": 0.6156
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "spin-blue",
+   "kind": "freestyle",
+   "region": "resort",
+   "name": {
+    "key": "act.spin-blue.name",
+    "zh": "转圈赛",
+    "en": "Spin to Win"
+   },
+   "note": {
+    "key": "act.spin-blue.note",
+    "zh": "45 秒，转出来的才算分，转得越多越好。",
+    "en": "45 seconds. Only spins count, the more the better."
+   },
+   "style": "free",
+   "only": "spin",
+   "time": 45,
+   "radius": 900,
+   "wide": true,
+   "par": 850,
+   "medals": {
+    "gold": 850,
+    "silver": 510,
+    "bronze": 255
+   },
+   "miss": null,
+   "start": {
+    "x": -2077.6864,
+    "y": 366.3848,
+    "z": -521.0991,
+    "yaw": 1.1243
+   },
+   "finish": null,
+   "gates": []
+  },
+  {
+   "id": "grab-red",
+   "kind": "freestyle",
+   "region": "resort",
+   "name": {
+    "key": "act.grab-red.name",
+    "zh": "抓板赛",
+    "en": "Grab Bag"
+   },
+   "note": {
+    "key": "act.grab-red.note",
+    "zh": "45 秒，腾空抓住板才算分，换着抓。",
+    "en": "45 seconds. Only grabs count. Mix them up."
+   },
+   "style": "free",
+   "only": "grab",
+   "time": 45,
+   "radius": 900,
+   "wide": true,
+   "par": 1000,
+   "medals": {
+    "gold": 1000,
+    "silver": 600,
+    "bronze": 300
+   },
+   "miss": null,
+   "start": {
+    "x": -1671.2693,
+    "y": 387.1763,
+    "z": -339.806,
+    "yaw": 0.9133
+   },
+   "finish": null,
+   "gates": []
+  }
+ ]
+}

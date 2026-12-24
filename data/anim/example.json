@@ -1,6 +1,6 @@
 {
  "format": 1,
- "web": "49f31a4d3ad850e07b9b40d54b913ec8ac55c863",
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
  "what": "最小例子的答案",
  "note": "答案直接取自游戏运行时，不是从动作文件反算的。handR、palmR 相对根；带 world 的乘上了 path；带 ue 的是左手系厘米",
  "cases": [

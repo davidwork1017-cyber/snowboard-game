@@ -1,0 +1,1234 @@
+{
+ "format": 1,
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
+ "what": "解锁条件、小任务和奖励",
+ "fields": {
+  "how[]": {
+   "desc": "说明",
+   "type": "string"
+  },
+  "need[].id": {
+   "desc": "条件的种类",
+   "type": "string",
+   "seen": [
+    "id",
+    "act",
+    "task",
+    "lines",
+    "poi",
+    "acts",
+    "grade",
+    "descent",
+    "region",
+    "kind",
+    "diff",
+    "tale",
+    "all"
+   ]
+  },
+  "need[].desc": {
+   "desc": "怎么算满足",
+   "type": "string",
+   "seen": [
+    "找到这个地点（填地点 id）",
+    "完成这个活动，拿不拿奖牌都行（填活动 id）",
+    "小任务做到 n，见 tasks",
+    "滑完几条不同的线路",
+    "找到几个地点",
+    "完成几个不同的活动",
+    "拿到 n 块金牌，线路和活动一起算",
+    "累计下降多少米",
+    "找齐这个区域的全部地点（填区域 id）",
+    "找齐这一类的全部地点（填地点类型 id）",
+    "滑完一条这个难度的线路；black 也认双黑",
+    "看过几张纸条",
+    "找到全部地点，并滑完全部线路"
+   ]
+  },
+  "tasks[].id": {
+   "desc": "小任务 id",
+   "type": "string",
+   "seen": [
+    "switch",
+    "carve",
+    "flat",
+    "pipe",
+    "bowl"
+   ]
+  },
+  "tasks[].what": {
+   "desc": "数什么",
+   "type": "string",
+   "seen": [
+    "一口气倒滑多少米",
+    "连着刻几个弯",
+    "连着做几个平花动作",
+    "在半管里连着落稳几跳",
+    "在粉雪大碗连着拐几个大弯"
+   ]
+  },
+  "tasks[].rule": {
+   "desc": "怎么数、什么时候清零",
+   "type": "string"
+  },
+  "tasks[].k": {
+   "desc": "用到的数：carve 走刃比例 0 到 1，angle 拐过的弧度，slack 允许搓几个，v 米/秒，gap、window、stop 秒",
+   "type": "object"
+  },
+  "moves[].id": {
+   "desc": "动作 id，规则见 moves.json",
+   "type": "string"
+  },
+  "moves[].style": {
+   "desc": "属于哪个流派",
+   "type": "string",
+   "seen": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  "moves[].need": {
+   "desc": "条件；null = 学会流派就有。键的含义见 need，n 是数量",
+   "type": "object",
+   "nullable": true
+  },
+  "gear[].slot": {
+   "desc": "部位，也是存档 gear 里的键",
+   "type": "string",
+   "seen": [
+    "jacket",
+    "pants",
+    "helmet",
+    "goggles",
+    "board"
+   ]
+  },
+  "gear[].name.key": {
+   "desc": "部位名，对应 words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "gear.jacket",
+    "gear.pants",
+    "gear.helmet",
+    "gear.goggles",
+    "gear.board"
+   ]
+  },
+  "gear[].name.zh": {
+   "desc": "部位名，中文",
+   "type": "string",
+   "seen": [
+    "外套",
+    "裤子",
+    "头盔",
+    "雪镜",
+    "板面"
+   ]
+  },
+  "gear[].name.en": {
+   "desc": "部位名，英文",
+   "type": "string",
+   "seen": [
+    "Jacket",
+    "Pants",
+    "Helmet",
+    "Goggles",
+    "Board"
+   ]
+  },
+  "gear[].items[].id": {
+   "desc": "装备 id",
+   "type": "string"
+  },
+  "gear[].items[].name.key": {
+   "desc": "装备名，对应 words.csv 的 key",
+   "type": "string"
+  },
+  "gear[].items[].name.zh": {
+   "desc": "装备名，中文",
+   "type": "string"
+  },
+  "gear[].items[].name.en": {
+   "desc": "装备名，英文",
+   "type": "string"
+  },
+  "gear[].items[].colors[]": {
+   "desc": "颜色，sRGB。第一个主色，第二个配色",
+   "type": "string"
+  },
+  "gear[].items[].need": {
+   "desc": "条件，同上",
+   "type": "object",
+   "nullable": true
+  },
+  "env[].kind": {
+   "desc": "weather 天气，time 时间",
+   "type": "string",
+   "seen": [
+    "weather",
+    "time"
+   ]
+  },
+  "env[].items[].id": {
+   "desc": "编号。时间里的数字是几点，小数是小时；auto 自动走，hold 停在当前时刻",
+   "type": "string",
+   "seen": [
+    "auto",
+    "clear",
+    "thin",
+    "snow",
+    "sunset",
+    "storm",
+    "hold",
+    "7.5",
+    "12",
+    "16.8",
+    "21"
+   ]
+  },
+  "env[].items[].name.key": {
+   "desc": "名字，对应 words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "env.weather.auto",
+    "env.weather.clear",
+    "env.weather.thin",
+    "env.weather.snow",
+    "env.weather.sunset",
+    "env.weather.storm",
+    "env.time.hold",
+    "env.time.7_5",
+    "env.time.12",
+    "env.time.16_8",
+    "env.time.21"
+   ]
+  },
+  "env[].items[].name.zh": {
+   "desc": "名字，中文",
+   "type": "string",
+   "seen": [
+    "自动",
+    "晴",
+    "薄云",
+    "降雪",
+    "日落",
+    "暴风雪",
+    "停在现在",
+    "清晨",
+    "正午",
+    "傍晚",
+    "夜晚"
+   ]
+  },
+  "env[].items[].name.en": {
+   "desc": "名字，英文",
+   "type": "string",
+   "seen": [
+    "Auto",
+    "Clear",
+    "Thin cloud",
+    "Snow",
+    "Sunset",
+    "Blizzard",
+    "Freeze",
+    "Early morning",
+    "Noon",
+    "Evening",
+    "Night"
+   ]
+  },
+  "env[].items[].need": {
+   "desc": "条件，同上",
+   "type": "object",
+   "nullable": true
+  }
+ },
+ "how": [
+  "条件写在 need 里，null 表示一开始就有。发现地点、滑完线路、完成活动、小任务有进展时检查，满足了就记进存档的 got，以后不会收回。",
+  "动作写成 mv:动作 id，装备直接写 id，天气写 weather:编号，时间写 time:编号，坐到过的缆车写 lift:缆车 id。",
+  "流派没学会时，动作条件照样能满足，学会流派后马上能用。",
+  "小任务存的是历史最好一次，向下取整。",
+  "装备只改外观，不影响滑行。奖励只有动作、装备、天气和时间，没有金钱和等级。"
+ ],
+ "need": [
+  {
+   "id": "id",
+   "desc": "找到这个地点（填地点 id）"
+  },
+  {
+   "id": "act",
+   "desc": "完成这个活动，拿不拿奖牌都行（填活动 id）"
+  },
+  {
+   "id": "task",
+   "desc": "小任务做到 n，见 tasks"
+  },
+  {
+   "id": "lines",
+   "desc": "滑完几条不同的线路"
+  },
+  {
+   "id": "poi",
+   "desc": "找到几个地点"
+  },
+  {
+   "id": "acts",
+   "desc": "完成几个不同的活动"
+  },
+  {
+   "id": "grade",
+   "desc": "拿到 n 块金牌，线路和活动一起算"
+  },
+  {
+   "id": "descent",
+   "desc": "累计下降多少米"
+  },
+  {
+   "id": "region",
+   "desc": "找齐这个区域的全部地点（填区域 id）"
+  },
+  {
+   "id": "kind",
+   "desc": "找齐这一类的全部地点（填地点类型 id）"
+  },
+  {
+   "id": "diff",
+   "desc": "滑完一条这个难度的线路；black 也认双黑"
+  },
+  {
+   "id": "tale",
+   "desc": "看过几张纸条"
+  },
+  {
+   "id": "all",
+   "desc": "找到全部地点，并滑完全部线路"
+  }
+ ],
+ "tasks": [
+  {
+   "id": "switch",
+   "what": "一口气倒滑多少米",
+   "rule": "倒滑时按速度累加；正过来、摔倒、倒带、回安全点、停下超过 stop 秒就清零",
+   "k": {
+    "stop": 1.2,
+    "v": 1
+   }
+  },
+  {
+   "id": "carve",
+   "what": "连着刻几个弯",
+   "rule": "走刃比例不低于 carve、拐过不少于 angle 才算；中间最多搓 slack 个，再多就清零",
+   "k": {
+    "carve": 0.35,
+    "angle": 0.4189,
+    "slack": 2
+   }
+  },
+  {
+   "id": "flat",
+   "what": "连着做几个平花动作",
+   "rule": "上一个做完后 window 秒内接上才累计",
+   "k": {
+    "window": 4.5
+   }
+  },
+  {
+   "id": "pipe",
+   "what": "在半管里连着落稳几跳",
+   "rule": "两次落地之间不超过 gap 秒",
+   "k": {
+    "gap": 6
+   }
+  },
+  {
+   "id": "bowl",
+   "what": "在粉雪大碗连着拐几个大弯",
+   "rule": "人在大碗区，每个弯拐过不少于 angle、速度不低于 v。中间的小弯不清零",
+   "k": {
+    "angle": 0.9599,
+    "v": 7
+   }
+  }
+ ],
+ "moves": [
+  {
+   "id": "indy",
+   "style": "free",
+   "need": null
+  },
+  {
+   "id": "melon",
+   "style": "free",
+   "need": null
+  },
+  {
+   "id": "sp180",
+   "style": "free",
+   "need": null
+  },
+  {
+   "id": "sp360",
+   "style": "free",
+   "need": null
+  },
+  {
+   "id": "nose",
+   "style": "free",
+   "need": {
+    "id": "lone-pine"
+   }
+  },
+  {
+   "id": "tail",
+   "style": "free",
+   "need": {
+    "id": "eyrie"
+   }
+  },
+  {
+   "id": "method",
+   "style": "free",
+   "need": {
+    "id": "col"
+   }
+  },
+  {
+   "id": "sw360",
+   "style": "free",
+   "need": {
+    "task": "switch",
+    "n": 100
+   }
+  },
+  {
+   "id": "sp540",
+   "style": "free",
+   "need": {
+    "lines": 3
+   }
+  },
+  {
+   "id": "stretch",
+   "style": "free",
+   "need": {
+    "act": "cliff-small"
+   }
+  },
+  {
+   "id": "slow360",
+   "style": "free",
+   "need": {
+    "act": "cliff-mid"
+   }
+  },
+  {
+   "id": "treesweep",
+   "style": "free",
+   "need": {
+    "id": "old-tree"
+   }
+  },
+  {
+   "id": "toe_drag",
+   "style": "carve",
+   "need": null
+  },
+  {
+   "id": "heel_drag",
+   "style": "carve",
+   "need": null
+  },
+  {
+   "id": "swap",
+   "style": "carve",
+   "need": null
+  },
+  {
+   "id": "deep",
+   "style": "carve",
+   "need": null
+  },
+  {
+   "id": "toe_lay",
+   "style": "carve",
+   "need": {
+    "task": "carve",
+    "n": 6
+   }
+  },
+  {
+   "id": "heel_lay",
+   "style": "carve",
+   "need": {
+    "id": "glacier-hut"
+   }
+  },
+  {
+   "id": "push2",
+   "style": "carve",
+   "need": {
+    "act": "gates-blue"
+   }
+  },
+  {
+   "id": "carve360",
+   "style": "carve",
+   "need": {
+    "act": "gs-summit"
+   }
+  },
+  {
+   "id": "swap180",
+   "style": "carve",
+   "need": {
+    "id": "station"
+   }
+  },
+  {
+   "id": "layspin",
+   "style": "carve",
+   "need": {
+    "id": "white-sea"
+   }
+  },
+  {
+   "id": "ice_arc",
+   "style": "carve",
+   "need": {
+    "act": "gs-glacier"
+   }
+  },
+  {
+   "id": "wall",
+   "style": "carve",
+   "need": {
+    "task": "bowl",
+    "n": 5
+   }
+  },
+  {
+   "id": "press_nose",
+   "style": "flat",
+   "need": null
+  },
+  {
+   "id": "press_tail",
+   "style": "flat",
+   "need": null
+  },
+  {
+   "id": "nose180",
+   "style": "flat",
+   "need": null
+  },
+  {
+   "id": "tail180",
+   "style": "flat",
+   "need": null
+  },
+  {
+   "id": "nose360",
+   "style": "flat",
+   "need": {
+    "id": "meadow"
+   }
+  },
+  {
+   "id": "tail360",
+   "style": "flat",
+   "need": {
+    "id": "fisher"
+   }
+  },
+  {
+   "id": "nosepop360",
+   "style": "flat",
+   "need": {
+    "task": "flat",
+    "n": 4
+   }
+  },
+  {
+   "id": "swaproll",
+   "style": "flat",
+   "need": {
+    "task": "flat",
+    "n": 6
+   }
+  },
+  {
+   "id": "boardslide",
+   "style": "flat",
+   "need": {
+    "id": "lake-view"
+   }
+  },
+  {
+   "id": "hand_spin",
+   "style": "flat",
+   "need": {
+    "id": "herder"
+   }
+  },
+  {
+   "id": "nose_flip",
+   "style": "flat",
+   "need": {
+    "id": "spring"
+   }
+  },
+  {
+   "id": "ice720",
+   "style": "flat",
+   "need": {
+    "act": "gs-lake"
+   }
+  },
+  {
+   "id": "backflip",
+   "style": "park",
+   "need": null
+  },
+  {
+   "id": "frontflip",
+   "style": "park",
+   "need": null
+  },
+  {
+   "id": "sp360g",
+   "style": "park",
+   "need": null
+  },
+  {
+   "id": "sp540g",
+   "style": "park",
+   "need": null
+  },
+  {
+   "id": "backflip_g",
+   "style": "park",
+   "need": {
+    "act": "bigair-park"
+   }
+  },
+  {
+   "id": "cork540",
+   "style": "park",
+   "need": {
+    "id": "tooth"
+   }
+  },
+  {
+   "id": "handplant",
+   "style": "park",
+   "need": {
+    "task": "pipe",
+    "n": 3
+   }
+  },
+  {
+   "id": "sp720",
+   "style": "park",
+   "need": {
+    "act": "fs-park"
+   }
+  },
+  {
+   "id": "cork720",
+   "style": "park",
+   "need": {
+    "id": "icefall"
+   }
+  },
+  {
+   "id": "sp900",
+   "style": "park",
+   "need": {
+    "id": "narrows"
+   }
+  },
+  {
+   "id": "dbackflip",
+   "style": "park",
+   "need": {
+    "act": "cliff-big"
+   }
+  },
+  {
+   "id": "dcork1080",
+   "style": "park",
+   "need": {
+    "id": "east-ridge"
+   }
+  }
+ ],
+ "gear": [
+  {
+   "slot": "jacket",
+   "name": {
+    "key": "gear.jacket",
+    "zh": "外套",
+    "en": "Jacket"
+   },
+   "items": [
+    {
+     "id": "j-signal",
+     "name": {
+      "key": "gear.j-signal.name",
+      "zh": "信号橙",
+      "en": "Signal Orange"
+     },
+     "colors": [
+      "#dd5427",
+      "#22292f"
+     ],
+     "need": null
+    },
+    {
+     "id": "j-moss",
+     "name": {
+      "key": "gear.j-moss.name",
+      "zh": "苔绿",
+      "en": "Moss"
+     },
+     "colors": [
+      "#48553f",
+      "#c9b98a"
+     ],
+     "need": {
+      "poi": 4
+     }
+    },
+    {
+     "id": "j-ink",
+     "name": {
+      "key": "gear.j-ink.name",
+      "zh": "墨色",
+      "en": "Ink"
+     },
+     "colors": [
+      "#1c242c",
+      "#e2552a"
+     ],
+     "need": {
+      "lines": 3
+     }
+    },
+    {
+     "id": "j-ice",
+     "name": {
+      "key": "gear.j-ice.name",
+      "zh": "冰川蓝",
+      "en": "Glacier Blue"
+     },
+     "colors": [
+      "#8fb7c8",
+      "#17313f"
+     ],
+     "need": {
+      "region": "glacier"
+     }
+    },
+    {
+     "id": "j-dusk",
+     "name": {
+      "key": "gear.j-dusk.name",
+      "zh": "暮紫",
+      "en": "Dusk Purple"
+     },
+     "colors": [
+      "#574a63",
+      "#e0a15c"
+     ],
+     "need": {
+      "poi": 20
+     }
+    },
+    {
+     "id": "j-snow",
+     "name": {
+      "key": "gear.j-snow.name",
+      "zh": "雪白",
+      "en": "Snow White"
+     },
+     "colors": [
+      "#e6eaec",
+      "#8b949b"
+     ],
+     "need": {
+      "grade": 3,
+      "n": 5
+     }
+    }
+   ]
+  },
+  {
+   "slot": "pants",
+   "name": {
+    "key": "gear.pants",
+    "zh": "裤子",
+    "en": "Pants"
+   },
+   "items": [
+    {
+     "id": "p-sand",
+     "name": {
+      "key": "gear.p-sand.name",
+      "zh": "沙色",
+      "en": "Sand"
+     },
+     "colors": [
+      "#b29a74"
+     ],
+     "need": null
+    },
+    {
+     "id": "p-ink",
+     "name": {
+      "key": "gear.j-ink.name",
+      "zh": "墨色",
+      "en": "Ink"
+     },
+     "colors": [
+      "#1b2127"
+     ],
+     "need": {
+      "descent": 3000
+     }
+    },
+    {
+     "id": "p-stone",
+     "name": {
+      "key": "gear.p-stone.name",
+      "zh": "岩灰",
+      "en": "Stone"
+     },
+     "colors": [
+      "#5c6167"
+     ],
+     "need": {
+      "region": "bowl"
+     }
+    },
+    {
+     "id": "p-pine",
+     "name": {
+      "key": "gear.p-pine.name",
+      "zh": "松绿",
+      "en": "Pine"
+     },
+     "colors": [
+      "#2f463c"
+     ],
+     "need": {
+      "region": "forest"
+     }
+    },
+    {
+     "id": "p-rust",
+     "name": {
+      "key": "gear.p-rust.name",
+      "zh": "铁锈",
+      "en": "Rust"
+     },
+     "colors": [
+      "#8a4427"
+     ],
+     "need": {
+      "acts": 6
+     }
+    }
+   ]
+  },
+  {
+   "slot": "helmet",
+   "name": {
+    "key": "gear.helmet",
+    "zh": "头盔",
+    "en": "Helmet"
+   },
+   "items": [
+    {
+     "id": "h-black",
+     "name": {
+      "key": "gear.h-black.name",
+      "zh": "哑黑",
+      "en": "Matte Black"
+     },
+     "colors": [
+      "#1a1d20"
+     ],
+     "need": null
+    },
+    {
+     "id": "h-bone",
+     "name": {
+      "key": "gear.h-bone.name",
+      "zh": "骨白",
+      "en": "Bone"
+     },
+     "colors": [
+      "#dcd9d0"
+     ],
+     "need": {
+      "tale": 4
+     }
+    },
+    {
+     "id": "h-slate",
+     "name": {
+      "key": "gear.h-slate.name",
+      "zh": "石板蓝",
+      "en": "Slate Blue"
+     },
+     "colors": [
+      "#46596a"
+     ],
+     "need": {
+      "lines": 6
+     }
+    },
+    {
+     "id": "h-amber",
+     "name": {
+      "key": "gear.h-amber.name",
+      "zh": "琥珀",
+      "en": "Amber"
+     },
+     "colors": [
+      "#c98a2b"
+     ],
+     "need": {
+      "kind": "hut"
+     }
+    },
+    {
+     "id": "h-red",
+     "name": {
+      "key": "gear.h-red.name",
+      "zh": "巡逻红",
+      "en": "Patrol Red"
+     },
+     "colors": [
+      "#a8271f"
+     ],
+     "need": {
+      "tale": 14
+     }
+    }
+   ]
+  },
+  {
+   "slot": "goggles",
+   "name": {
+    "key": "gear.goggles",
+    "zh": "雪镜",
+    "en": "Goggles"
+   },
+   "items": [
+    {
+     "id": "g-amber",
+     "name": {
+      "key": "gear.g-amber.name",
+      "zh": "琥珀片",
+      "en": "Amber lens"
+     },
+     "colors": [
+      "#c8742a"
+     ],
+     "need": null
+    },
+    {
+     "id": "g-smoke",
+     "name": {
+      "key": "gear.g-smoke.name",
+      "zh": "烟灰片",
+      "en": "Smoke lens"
+     },
+     "colors": [
+      "#3b4147"
+     ],
+     "need": {
+      "kind": "view"
+     }
+    },
+    {
+     "id": "g-green",
+     "name": {
+      "key": "gear.g-green.name",
+      "zh": "浅绿片",
+      "en": "Green lens"
+     },
+     "colors": [
+      "#5e9c82"
+     ],
+     "need": {
+      "region": "lake"
+     }
+    },
+    {
+     "id": "g-blue",
+     "name": {
+      "key": "gear.g-blue.name",
+      "zh": "蓝镀膜",
+      "en": "Blue mirror"
+     },
+     "colors": [
+      "#3e74a8"
+     ],
+     "need": {
+      "region": "summit"
+     }
+    },
+    {
+     "id": "g-rose",
+     "name": {
+      "key": "gear.g-rose.name",
+      "zh": "玫瑰片",
+      "en": "Rose lens"
+     },
+     "colors": [
+      "#b1596b"
+     ],
+     "need": {
+      "kind": "secret"
+     }
+    }
+   ]
+  },
+  {
+   "slot": "board",
+   "name": {
+    "key": "gear.board",
+    "zh": "板面",
+    "en": "Board"
+   },
+   "items": [
+    {
+     "id": "b-birch",
+     "name": {
+      "key": "gear.b-birch.name",
+      "zh": "桦木",
+      "en": "Birch"
+     },
+     "colors": [
+      "#c9ab7c",
+      "#2a2f33"
+     ],
+     "need": null
+    },
+    {
+     "id": "b-contour",
+     "name": {
+      "key": "gear.b-contour.name",
+      "zh": "等高线",
+      "en": "Contour"
+     },
+     "colors": [
+      "#e8ecee",
+      "#2b5c86"
+     ],
+     "need": {
+      "lines": 1
+     }
+    },
+    {
+     "id": "b-raven",
+     "name": {
+      "key": "gear.b-raven.name",
+      "zh": "渡鸦",
+      "en": "Raven"
+     },
+     "colors": [
+      "#191c20",
+      "#7c858c"
+     ],
+     "need": {
+      "diff": "black"
+     }
+    },
+    {
+     "id": "b-ember",
+     "name": {
+      "key": "gear.b-ember.name",
+      "zh": "炭火",
+      "en": "Ember"
+     },
+     "colors": [
+      "#2a1d1a",
+      "#d9552b"
+     ],
+     "need": {
+      "region": "cliffs"
+     }
+    },
+    {
+     "id": "b-rime",
+     "name": {
+      "key": "gear.b-rime.name",
+      "zh": "雾凇",
+      "en": "Rime"
+     },
+     "colors": [
+      "#b9d3dc",
+      "#ffffff"
+     ],
+     "need": {
+      "region": "canyon"
+     }
+    },
+    {
+     "id": "b-summit",
+     "name": {
+      "key": "gear.b-summit.name",
+      "zh": "全山",
+      "en": "Whole Mountain"
+     },
+     "colors": [
+      "#12384a",
+      "#f0c14b"
+     ],
+     "need": {
+      "all": true
+     }
+    }
+   ]
+  }
+ ],
+ "env": [
+  {
+   "kind": "weather",
+   "items": [
+    {
+     "id": "auto",
+     "name": {
+      "key": "env.weather.auto",
+      "zh": "自动",
+      "en": "Auto"
+     },
+     "need": null
+    },
+    {
+     "id": "clear",
+     "name": {
+      "key": "env.weather.clear",
+      "zh": "晴",
+      "en": "Clear"
+     },
+     "need": null
+    },
+    {
+     "id": "thin",
+     "name": {
+      "key": "env.weather.thin",
+      "zh": "薄云",
+      "en": "Thin cloud"
+     },
+     "need": {
+      "poi": 3
+     }
+    },
+    {
+     "id": "snow",
+     "name": {
+      "key": "env.weather.snow",
+      "zh": "降雪",
+      "en": "Snow"
+     },
+     "need": {
+      "poi": 6
+     }
+    },
+    {
+     "id": "sunset",
+     "name": {
+      "key": "env.weather.sunset",
+      "zh": "日落",
+      "en": "Sunset"
+     },
+     "need": {
+      "id": "white-sea"
+     }
+    },
+    {
+     "id": "storm",
+     "name": {
+      "key": "env.weather.storm",
+      "zh": "暴风雪",
+      "en": "Blizzard"
+     },
+     "need": {
+      "id": "station"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "time",
+   "items": [
+    {
+     "id": "auto",
+     "name": {
+      "key": "env.weather.auto",
+      "zh": "自动",
+      "en": "Auto"
+     },
+     "need": null
+    },
+    {
+     "id": "hold",
+     "name": {
+      "key": "env.time.hold",
+      "zh": "停在现在",
+      "en": "Freeze"
+     },
+     "need": null
+    },
+    {
+     "id": "7.5",
+     "name": {
+      "key": "env.time.7_5",
+      "zh": "清晨",
+      "en": "Early morning"
+     },
+     "need": null
+    },
+    {
+     "id": "12",
+     "name": {
+      "key": "env.time.12",
+      "zh": "正午",
+      "en": "Noon"
+     },
+     "need": {
+      "poi": 3
+     }
+    },
+    {
+     "id": "16.8",
+     "name": {
+      "key": "env.time.16_8",
+      "zh": "傍晚",
+      "en": "Evening"
+     },
+     "need": {
+      "poi": 6
+     }
+    },
+    {
+     "id": "21",
+     "name": {
+      "key": "env.time.21",
+      "zh": "夜晚",
+      "en": "Night"
+     },
+     "need": {
+      "tale": 12
+     }
+    }
+   ]
+  }
+ ]
+}

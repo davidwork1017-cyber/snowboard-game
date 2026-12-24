@@ -1,0 +1,4980 @@
+{
+ "format": 1,
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
+ "what": "Q / E 动作：触发、时机、时长",
+ "fields": {
+  "about[]": {
+   "desc": "先读这个",
+   "type": "string"
+  },
+  "pace.every": {
+   "desc": "隔多少个物理子步看一次前方",
+   "unit": "1/240 秒",
+   "type": "number",
+   "seen": [16, 16]
+  },
+  "pace.wall": {
+   "desc": "上墙：按下时还估得出这么久的滞空才冲得到沿口",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.54, 0.54]
+  },
+  "pace.slip": {
+   "desc": "露面后，滞空低于需要的几成才算做不成",
+   "type": "number",
+   "seen": [0.9, 0.9]
+  },
+  "pace.again": {
+   "desc": "看中台口后隔几个子步看第二眼",
+   "unit": "1/240 秒",
+   "type": "number",
+   "seen": [4, 4]
+  },
+  "pace.late": {
+   "desc": "第二眼才定下来的台口，离最晚起蹬至少还有多久才给",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.25, 0.25]
+  },
+  "pace.hold": {
+   "desc": "提示露面后至少留多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.5, 0.5]
+  },
+  "pace.life": {
+   "desc": "就地提示没人按，多久收掉",
+   "unit": "秒",
+   "type": "number",
+   "seen": [1.5, 1.5]
+  },
+  "pace.lead": {
+   "desc": "就地提示的圈多久收到底",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.9, 0.9]
+  },
+  "pace.press": {
+   "desc": "从开始蹬到离地大约多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.15, 0.15]
+  },
+  "pace.crouch": {
+   "desc": "起蹬前至少蹲多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.3, 0.3]
+  },
+  "pace.perfect": {
+   "desc": "完美时机的半宽",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.12, 0.12]
+  },
+  "pace.chain": {
+   "desc": "做完后多久内接上算连段",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.6, 0.6]
+  },
+  "pace.gap{}": {
+   "desc": "平时隔多久给下一次，键是档位 1 到 3",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.4, 3.4]
+  },
+  "pace.home{}": {
+   "desc": "在流派主场隔多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.2, 2.6]
+  },
+  "pace.after": {
+   "desc": "做完以后还要有多久的路是空的",
+   "unit": "秒",
+   "type": "number",
+   "seen": [1.5, 1.5]
+  },
+  "pace.dodge": {
+   "desc": "多久内会撞上就换成闪开",
+   "unit": "秒",
+   "type": "number",
+   "seen": [1.4, 1.4]
+  },
+  "pace.dry": {
+   "desc": "多久没有提示就放宽",
+   "unit": "秒",
+   "type": "number",
+   "seen": [5.5, 5.5]
+  },
+  "pace.wait": {
+   "desc": "小提示最多给大机会让多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [3, 3]
+  },
+  "pace.idle": {
+   "desc": "一直没人理时的间隔",
+   "unit": "秒",
+   "type": "number",
+   "seen": [7, 7]
+  },
+  "prompt.near": {
+   "desc": "圈离完美时机多近时变亮",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.12, 0.12]
+  },
+  "prompt.known": {
+   "desc": "做成几次后不再写说明",
+   "unit": "次",
+   "type": "number",
+   "seen": [3, 3]
+  },
+  "prompt.first.x": {
+   "desc": "第一人称时提示离画面中线多远",
+   "unit": "画面宽的比例",
+   "type": "number",
+   "seen": [0.27, 0.27]
+  },
+  "prompt.first.y": {
+   "desc": "第一人称时提示的高度，从上往下",
+   "unit": "画面高的比例",
+   "type": "number",
+   "seen": [0.6, 0.6]
+  },
+  "prompt.gap": {
+   "desc": "第三人称时提示离人多远",
+   "unit": "见 src/ui/prompt.js",
+   "type": "number",
+   "seen": [1.15, 1.15]
+  },
+  "prompt.show": {
+   "desc": "小提示稳住多久才显示",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.12, 0.12]
+  },
+  "prompt.keep": {
+   "desc": "显示后至少留多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.45, 0.45]
+  },
+  "prompt.blink": {
+   "desc": "中断多久以内不算断",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.1, 0.1]
+  },
+  "prompt.press": {
+   "desc": "按下后键帽亮多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.34, 0.34]
+  },
+  "slow.t": {
+   "desc": "慢放多久，按真实时间算",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.24, 0.24]
+  },
+  "slow.k": {
+   "desc": "最慢时是正常速度的几成，进出按半个正弦的平方根过渡",
+   "type": "number",
+   "seen": [0.38, 0.38]
+  },
+  "fly.Lspin": {
+   "desc": "转体的角动量上限，自由滑；别的流派再乘 styles.json 里 push.Lspin 的倍数",
+   "unit": "千克·平方米/秒",
+   "type": "number",
+   "seen": [20, 20]
+  },
+  "fly.Lflip": {
+   "desc": "空翻的角动量上限，同上",
+   "unit": "千克·平方米/秒",
+   "type": "number",
+   "seen": [62, 62]
+  },
+  "fly.tail": {
+   "desc": "落地前提前多久转完",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.05, 0.05]
+  },
+  "fly.ramp": {
+   "desc": "离地后板跟上转动要多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.09, 0.09]
+  },
+  "fly.open": {
+   "desc": "收身程度的下限",
+   "type": "number",
+   "seen": [0.35, 0.35]
+  },
+  "fly.tight": {
+   "desc": "收身程度的上限",
+   "type": "number",
+   "seen": [1, 1]
+  },
+  "fly.normRate": {
+   "desc": "落点坡面变化时，姿态跟过去的最快转速",
+   "unit": "弧度/秒",
+   "type": "number",
+   "seen": [3.2, 3.2]
+  },
+  "fly.flipGap": {
+   "desc": "翻的时候，伸直腿的板离雪面不到这么高，就当只能翻到这里",
+   "unit": "米",
+   "type": "number",
+   "seen": [0.1, 0.1]
+  },
+  "fly.flipFrom": {
+   "desc": "离地多久后才开始看上面这条",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.35, 0.35]
+  },
+  "out": {
+   "desc": "收尾多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.4, 0.4]
+  },
+  "borrow{}[]": {
+   "desc": "本流派没有合适动作时，这个键能借哪些，填动作 id",
+   "type": "string",
+   "seen": [
+    "indy",
+    "melon",
+    "toe_drag",
+    "heel_drag",
+    "press_nose",
+    "sp180",
+    "swap",
+    "sp360",
+    "press_tail",
+    "deep"
+   ]
+  },
+  "whys[].id": {
+   "desc": "给提示的缘由",
+   "type": "string"
+  },
+  "whys[].code": {
+   "desc": "缘由编号，事件里用它",
+   "type": "number",
+   "seen": [1, 23]
+  },
+  "whys[].desc": {
+   "desc": "什么情况",
+   "type": "string"
+  },
+  "rules[].id": {
+   "desc": "规则编号",
+   "type": "string",
+   "seen": [
+    "when",
+    "gap",
+    "pick",
+    "lip",
+    "wall",
+    "spot",
+    "change",
+    "press",
+    "air",
+    "phase",
+    "land",
+    "show"
+   ]
+  },
+  "rules[].title": {
+   "desc": "标题",
+   "type": "string",
+   "seen": [
+    "什么时候看",
+    "隔多久给一次",
+    "同一个键上挑哪个",
+    "台口",
+    "半管和沟壁",
+    "就地",
+    "提示亮着时条件变了",
+    "按下以后",
+    "在空中再按",
+    "三个阶段",
+    "落地",
+    "提示怎么画"
+   ]
+  },
+  "rules[].text[]": {
+   "desc": "规则",
+   "type": "string"
+  },
+  "acts[].id": {
+   "desc": "贴雪动作的做法",
+   "type": "string",
+   "seen": [
+    "arc",
+    "loop",
+    "hop",
+    "press",
+    "spin",
+    "slide",
+    "layspin",
+    "kip",
+    "pose",
+    "dodge",
+    "check"
+   ]
+  },
+  "acts[].desc": {
+   "desc": "做什么",
+   "type": "string",
+   "seen": [
+    "压弯：往正在拐的那边压低身子，拉一道弧",
+    "整圈刻滑：沿一条弧转满 360°",
+    "弹起换刃：借弯底的劲离地，落到另一条刃上",
+    "压板：重心移到一头，另一头翘起来",
+    "板上转：踩着一头（或踩平）在雪上转",
+    "横板：板转到横向 84° 滑一段，再转回来",
+    "躺低身子，在雪上转一圈",
+    "从雪里弹起来，剩下的起身时间缩短一半左右",
+    "停下来摆姿势",
+    "往空的一边拐，刚好让开就停",
+    "横板减速"
+   ]
+  },
+  "acts[].cond[]": {
+   "desc": "什么时候做得成。坡度突变 = 相邻坡度正切的最大差；松雪程度 0 到 1",
+   "type": "string"
+  },
+  "moves[].id": {
+   "desc": "动作 id，存档里也用它",
+   "type": "string"
+  },
+  "moves[].slot": {
+   "desc": "哪个键：Q 或 E",
+   "type": "string",
+   "seen": [
+    "Q",
+    "E"
+   ]
+  },
+  "moves[].key": {
+   "desc": "按键动作名，默认按键见 input.json",
+   "type": "string",
+   "seen": [
+    "act1",
+    "act2"
+   ]
+  },
+  "moves[].name.key": {
+   "desc": "名字，对应 words.csv 的 key",
+   "type": "string"
+  },
+  "moves[].name.zh": {
+   "desc": "名字，中文",
+   "type": "string"
+  },
+  "moves[].name.en": {
+   "desc": "名字，英文",
+   "type": "string"
+  },
+  "moves[].what.key": {
+   "desc": "一句说明，对应 words.csv 的 key",
+   "type": "string"
+  },
+  "moves[].what.zh": {
+   "desc": "一句说明，中文",
+   "type": "string"
+  },
+  "moves[].what.en": {
+   "desc": "一句说明，英文",
+   "type": "string"
+  },
+  "moves[].size": {
+   "desc": "档位：1 小、2 中、3 大",
+   "type": "number",
+   "range": "1 到 3"
+  },
+  "moves[].kind": {
+   "desc": "air 空中，ground 贴雪",
+   "type": "string",
+   "seen": [
+    "air",
+    "ground"
+   ]
+  },
+  "moves[].air": {
+   "desc": "空中动作的参数，贴雪动作是 null",
+   "type": "object",
+   "nullable": true
+  },
+  "moves[].air.half": {
+   "desc": "转几个半圈",
+   "unit": "半圈",
+   "type": "number",
+   "seen": [0, 5]
+  },
+  "moves[].air.flip": {
+   "desc": "翻几周，负数向后",
+   "unit": "周",
+   "type": "number",
+   "seen": [-2, 2]
+  },
+  "moves[].air.tilt": {
+   "desc": "身子最多歪多少，0 = 不歪",
+   "unit": "度",
+   "type": "number",
+   "seen": [0, 128]
+  },
+  "moves[].air.axis": {
+   "desc": "翻转的轴从左右方向往前后方向偏多少",
+   "unit": "度",
+   "type": "number",
+   "seen": [0, 50]
+  },
+  "moves[].air.grab": {
+   "desc": "抓法：0 不抓，1 后手抓前刃，2 前手抓后刃，3 前手抓板头，4 后手从身后抓后刃，5 后手抓板尾。人物真正的抓法看 hold",
+   "type": "number",
+   "seen": [0, 5]
+  },
+  "moves[].air.min": {
+   "desc": "滞空下限，算出来的 needTime 更大时用那个",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.36, 1.7]
+  },
+  "moves[].air.tweak.pitch": {
+   "desc": "板相对身体摆多少：正 = 板头抬高",
+   "unit": "度",
+   "type": "number",
+   "seen": [-20, 20]
+  },
+  "moves[].air.tweak.roll": {
+   "desc": "板底翻向一侧多少",
+   "unit": "度",
+   "type": "number",
+   "seen": [-34, 16]
+  },
+  "moves[].air.tweak.yaw": {
+   "desc": "板横摆多少",
+   "unit": "度",
+   "type": "number",
+   "seen": [0, 26]
+  },
+  "moves[].air.press": {
+   "desc": "先压哪头再弹：1 板头，−1 板尾，0 不压",
+   "type": "number",
+   "seen": [-1, 1]
+  },
+  "moves[].air.open": {
+   "desc": "true = 全程伸展，不收身",
+   "type": "boolean"
+  },
+  "moves[].air.switch": {
+   "desc": "true = 要倒滑着起跳",
+   "type": "boolean"
+  },
+  "moves[].air.tree": {
+   "desc": "true = 飞行路线要贴着树顶过",
+   "type": "boolean"
+  },
+  "moves[].air.wall": {
+   "desc": "true = 只在半管、沟壁的沿口给",
+   "type": "boolean"
+  },
+  "moves[].air.plant": {
+   "desc": "true = 手撑在沿口上",
+   "type": "boolean"
+  },
+  "moves[].air.count": {
+   "desc": "计分按几圈算，0 = 按 turns 的通用算法",
+   "unit": "圈",
+   "type": "number",
+   "seen": [0, 3]
+  },
+  "moves[].ground": {
+   "desc": "贴雪动作的参数，空中动作是 null。每种 act 用到哪些看 acts",
+   "type": "object",
+   "nullable": true
+  },
+  "moves[].ground.act": {
+   "desc": "走哪一套做法，见 acts",
+   "type": "string",
+   "seen": [
+    "arc",
+    "hop",
+    "loop",
+    "layspin",
+    "press",
+    "spin",
+    "slide"
+   ]
+  },
+  "moves[].ground.side": {
+   "desc": "用哪条刃：1 前刃，−1 后刃，0 哪边都行。dodge 里是 1 往右、−1 往左",
+   "type": "number",
+   "nullable": true,
+   "seen": [-1, 1]
+  },
+  "moves[].ground.end": {
+   "desc": "踩哪头：1 板头，−1 板尾，0 踩平",
+   "type": "number",
+   "nullable": true,
+   "seen": [-1, 1]
+  },
+  "moves[].ground.v": {
+   "desc": "最低速度",
+   "unit": "米/秒",
+   "type": "number",
+   "seen": [2.5, 10.5]
+  },
+  "moves[].ground.g": {
+   "desc": "侧向加速度目标",
+   "unit": "重力的倍数",
+   "type": "number",
+   "nullable": true,
+   "seen": [0.8, 1.9]
+  },
+  "moves[].ground.low": {
+   "desc": "身子压低的目标：0 站直，1 最低",
+   "type": "number",
+   "nullable": true,
+   "range": "0 到 1"
+  },
+  "moves[].ground.edge": {
+   "desc": "立刃比平衡需要的多出多少",
+   "unit": "度",
+   "type": "number",
+   "nullable": true,
+   "seen": [5, 14]
+  },
+  "moves[].ground.dur[]": {
+   "desc": "最短和最长，两个数一样就是固定时长",
+   "unit": "秒",
+   "type": "number",
+   "nullable": true,
+   "seen": [0.8, 2.6]
+  },
+  "moves[].ground.half": {
+   "desc": "转几个半圈",
+   "unit": "半圈",
+   "type": "number",
+   "nullable": true,
+   "seen": [0, 4]
+  },
+  "moves[].ground.h": {
+   "desc": "弹起的高度目标",
+   "unit": "米",
+   "type": "number",
+   "nullable": true,
+   "seen": [0.24, 0.3]
+  },
+  "moves[].ground.lay": {
+   "desc": "身子放倒的角度",
+   "unit": "度",
+   "type": "number",
+   "nullable": true,
+   "seen": [27, 61]
+  },
+  "moves[].ground.slash": {
+   "desc": "板多横出去多少，用来扬雪",
+   "unit": "度",
+   "type": "number",
+   "nullable": true,
+   "seen": [24, 24]
+  },
+  "moves[].ground.snow": {
+   "desc": "只在这种雪上给：ice 冰面和冻湖，soft 松雪",
+   "type": "string",
+   "nullable": true,
+   "seen": [
+    "ice",
+    "soft"
+   ]
+  },
+  "moves[].ground.hand": {
+   "desc": "true = 一只手撑雪",
+   "type": "boolean"
+  },
+  "moves[].ground.roll": {
+   "desc": "true = 前一半踩板头，后一半踩板尾",
+   "type": "boolean"
+  },
+  "moves[].cut[]": {
+   "desc": "进度条上的两个分界：起手结束、做动作结束",
+   "type": "number",
+   "range": "0 到 1"
+  },
+  "moves[].turns": {
+   "desc": "计分用的圈数。压弯类按实际拐过的圈数算，这里是 0",
+   "unit": "圈",
+   "type": "number",
+   "seen": [0, 3]
+  },
+  "moves[].hold[].id": {
+   "desc": "人物真正做的抓法：indy 后手抓前刃，melon 前手抓后刃，mute 前手抓前刃，stale 后手从身后抓后刃，nose 前手抓板头，tail 后手抓板尾",
+   "type": "string",
+   "seen": [
+    "indy",
+    "melon",
+    "nose",
+    "tail",
+    "mute",
+    "stale"
+   ]
+  },
+  "moves[].hold[].from": {
+   "desc": "手从姿势时间轴的哪里开始抓：0 到 1 起手，1 到 2 做动作，2 到 3 收尾",
+   "type": "number",
+   "seen": [1.08, 1.18]
+  },
+  "moves[].hold[].to": {
+   "desc": "到哪里松手",
+   "type": "number",
+   "seen": [1.47, 1.8]
+  },
+  "moves[].style": {
+   "desc": "属于哪个流派",
+   "type": "string",
+   "seen": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  "moves[].where[]": {
+   "desc": "在哪里给：lip 台口，wall 半管和沟壁，spot 就地，air 已经在空中",
+   "type": "string",
+   "seen": [
+    "lip",
+    "wall",
+    "spot",
+    "air"
+   ]
+  },
+  "moves[].need": {
+   "desc": "至少要多久滞空，按辅助档和流派列；贴雪动作是 null。借用时看当前流派那一格",
+   "type": "object",
+   "nullable": true
+  },
+  "moves[].need.casual{}": {
+   "desc": "休闲档",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.42, 3.095]
+  },
+  "moves[].need.standard{}": {
+   "desc": "标准档",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.42, 3.095]
+  },
+  "moves[].need.real{}": {
+   "desc": "写实档",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.42, 3.095]
+  },
+  "moves[].unlock": {
+   "desc": "解锁条件，写法见 unlocks.json；null = 学会流派就有",
+   "type": "object",
+   "nullable": true
+  },
+  "moves[].time.n": {
+   "desc": "实测多少次",
+   "unit": "次",
+   "type": "number",
+   "seen": [10, 40]
+  },
+  "moves[].time.p10": {
+   "desc": "实测：从按下到做完，十次里最快一次大约多久。标准档，不含收尾",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.2, 3.85]
+  },
+  "moves[].time.mid": {
+   "desc": "同上，中位数",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.22, 4.28]
+  },
+  "moves[].time.p90": {
+   "desc": "同上，十次里最慢一次",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.4, 6.28]
+  },
+  "extras[].id": {
+   "desc": "动作 id，存档里也用它",
+   "type": "string",
+   "seen": [
+    "bonk",
+    "save_spin",
+    "kipup",
+    "pose_a",
+    "pose_b",
+    "dodge_l",
+    "dodge_r",
+    "check"
+   ]
+  },
+  "extras[].slot": {
+   "desc": "哪个键：Q 或 E",
+   "type": "string",
+   "seen": [
+    "Q",
+    "E"
+   ]
+  },
+  "extras[].key": {
+   "desc": "按键动作名，默认按键见 input.json",
+   "type": "string",
+   "seen": [
+    "act1",
+    "act2"
+   ]
+  },
+  "extras[].name.key": {
+   "desc": "名字，对应 words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "move.bonk.name",
+    "move.save_spin.name",
+    "move.kipup.name",
+    "move.pose_a.name",
+    "move.pose_b.name",
+    "move.dodge_l.name",
+    "move.dodge_r.name",
+    "move.check.name"
+   ]
+  },
+  "extras[].name.zh": {
+   "desc": "名字，中文",
+   "type": "string",
+   "seen": [
+    "蹭一下",
+    "撑一把转出来",
+    "弹起来",
+    "看看风景",
+    "摆个姿势",
+    "← 闪开",
+    "闪开 →",
+    "刹一下"
+   ]
+  },
+  "extras[].name.en": {
+   "desc": "名字，英文",
+   "type": "string",
+   "seen": [
+    "Bonk",
+    "Hand-drag save",
+    "Kip-up",
+    "Take it in",
+    "Strike a pose",
+    "← Dodge",
+    "Dodge →",
+    "Speed check"
+   ]
+  },
+  "extras[].what.key": {
+   "desc": "一句说明，对应 words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "move.bonk.what",
+    "move.save_spin.what",
+    "move.kipup.what",
+    "move.pose_a.what",
+    "move.pose_b.what",
+    "move.dodge_l.what",
+    "move.dodge_r.what",
+    "move.check.what"
+   ]
+  },
+  "extras[].what.zh": {
+   "desc": "一句说明，中文",
+   "type": "string",
+   "seen": [
+    "用板头蹭过去",
+    "手撑雪，顺势转半圈站住",
+    "从雪里一下弹起来接着滑",
+    "停下来站一会儿",
+    "停下来摆个姿势",
+    "往左拐，让开前面的东西",
+    "往右拐，让开前面的东西",
+    "两边都没空，横板减速"
+   ]
+  },
+  "extras[].what.en": {
+   "desc": "一句说明，英文",
+   "type": "string"
+  },
+  "extras[].size": {
+   "desc": "档位：1 小、2 中、3 大",
+   "type": "number",
+   "range": "1 到 3"
+  },
+  "extras[].kind": {
+   "desc": "air 空中，ground 贴雪",
+   "type": "string",
+   "seen": [
+    "air",
+    "ground"
+   ]
+  },
+  "extras[].air": {
+   "desc": "空中动作的参数，贴雪动作是 null",
+   "type": "object",
+   "nullable": true
+  },
+  "extras[].air.half": {
+   "desc": "转几个半圈",
+   "unit": "半圈",
+   "type": "number",
+   "seen": [0, 0]
+  },
+  "extras[].air.flip": {
+   "desc": "翻几周，负数向后",
+   "unit": "周",
+   "type": "number",
+   "seen": [0, 0]
+  },
+  "extras[].air.tilt": {
+   "desc": "身子最多歪多少，0 = 不歪",
+   "unit": "度",
+   "type": "number",
+   "seen": [0, 0]
+  },
+  "extras[].air.axis": {
+   "desc": "翻转的轴从左右方向往前后方向偏多少",
+   "unit": "度",
+   "type": "number",
+   "seen": [0, 0]
+  },
+  "extras[].air.grab": {
+   "desc": "抓法：0 不抓，1 后手抓前刃，2 前手抓后刃，3 前手抓板头，4 后手从身后抓后刃，5 后手抓板尾。人物真正的抓法看 hold",
+   "type": "number",
+   "seen": [0, 0]
+  },
+  "extras[].air.min": {
+   "desc": "滞空下限，算出来的 needTime 更大时用那个",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.34, 0.34]
+  },
+  "extras[].air.tweak.pitch": {
+   "desc": "板相对身体摆多少：正 = 板头抬高",
+   "unit": "度",
+   "type": "number",
+   "seen": [-8, -8]
+  },
+  "extras[].air.tweak.roll": {
+   "desc": "板底翻向一侧多少",
+   "unit": "度",
+   "type": "number",
+   "seen": [0, 0]
+  },
+  "extras[].air.tweak.yaw": {
+   "desc": "板横摆多少",
+   "unit": "度",
+   "type": "number",
+   "seen": [0, 0]
+  },
+  "extras[].air.press": {
+   "desc": "先压哪头再弹：1 板头，−1 板尾，0 不压",
+   "type": "number",
+   "seen": [0, 0]
+  },
+  "extras[].air.open": {
+   "desc": "true = 全程伸展，不收身",
+   "type": "boolean"
+  },
+  "extras[].air.switch": {
+   "desc": "true = 要倒滑着起跳",
+   "type": "boolean"
+  },
+  "extras[].air.tree": {
+   "desc": "true = 飞行路线要贴着树顶过",
+   "type": "boolean"
+  },
+  "extras[].air.wall": {
+   "desc": "true = 只在半管、沟壁的沿口给",
+   "type": "boolean"
+  },
+  "extras[].air.plant": {
+   "desc": "true = 手撑在沿口上",
+   "type": "boolean"
+  },
+  "extras[].air.count": {
+   "desc": "计分按几圈算，0 = 按 turns 的通用算法",
+   "unit": "圈",
+   "type": "number",
+   "seen": [0, 0]
+  },
+  "extras[].ground": {
+   "desc": "贴雪动作的参数，空中动作是 null。每种 act 用到哪些看 acts",
+   "type": "object",
+   "nullable": true
+  },
+  "extras[].ground.act": {
+   "desc": "走哪一套做法，见 acts",
+   "type": "string",
+   "seen": [
+    "spin",
+    "kip",
+    "pose",
+    "dodge",
+    "check"
+   ]
+  },
+  "extras[].ground.side": {
+   "desc": "用哪条刃：1 前刃，−1 后刃，0 哪边都行。dodge 里是 1 往右、−1 往左",
+   "type": "number",
+   "nullable": true,
+   "seen": [-1, 1]
+  },
+  "extras[].ground.end": {
+   "desc": "踩哪头：1 板头，−1 板尾，0 踩平",
+   "type": "number",
+   "nullable": true,
+   "seen": [0, 0]
+  },
+  "extras[].ground.v": {
+   "desc": "最低速度",
+   "unit": "米/秒",
+   "type": "number",
+   "nullable": true,
+   "seen": [2.5, 2.5]
+  },
+  "extras[].ground.g": {
+   "desc": "侧向加速度目标",
+   "unit": "重力的倍数",
+   "type": "object",
+   "nullable": true
+  },
+  "extras[].ground.low": {
+   "desc": "身子压低的目标：0 站直，1 最低",
+   "type": "object",
+   "nullable": true,
+   "range": "0 到 1"
+  },
+  "extras[].ground.edge": {
+   "desc": "立刃比平衡需要的多出多少",
+   "unit": "度",
+   "type": "object",
+   "nullable": true
+  },
+  "extras[].ground.dur[]": {
+   "desc": "最短和最长，两个数一样就是固定时长",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.6, 3.2]
+  },
+  "extras[].ground.half": {
+   "desc": "转几个半圈",
+   "unit": "半圈",
+   "type": "number",
+   "nullable": true,
+   "seen": [1, 1]
+  },
+  "extras[].ground.h": {
+   "desc": "弹起的高度目标",
+   "unit": "米",
+   "type": "object",
+   "nullable": true
+  },
+  "extras[].ground.lay": {
+   "desc": "身子放倒的角度",
+   "unit": "度",
+   "type": "object",
+   "nullable": true
+  },
+  "extras[].ground.slash": {
+   "desc": "板多横出去多少，用来扬雪",
+   "unit": "度",
+   "type": "object",
+   "nullable": true
+  },
+  "extras[].ground.snow": {
+   "desc": "只在这种雪上给：ice 冰面和冻湖，soft 松雪",
+   "type": "object",
+   "nullable": true
+  },
+  "extras[].ground.hand": {
+   "desc": "true = 一只手撑雪",
+   "type": "boolean"
+  },
+  "extras[].ground.roll": {
+   "desc": "true = 前一半踩板头，后一半踩板尾",
+   "type": "boolean"
+  },
+  "extras[].cut[]": {
+   "desc": "进度条上的两个分界：起手结束、做动作结束",
+   "type": "number",
+   "range": "0 到 1"
+  },
+  "extras[].turns": {
+   "desc": "计分用的圈数。压弯类按实际拐过的圈数算，这里是 0",
+   "unit": "圈",
+   "type": "number",
+   "seen": [0, 0.5]
+  },
+  "extras[].hold[].id": {
+   "desc": "人物真正做的抓法：indy 后手抓前刃，melon 前手抓后刃，mute 前手抓前刃，stale 后手从身后抓后刃，nose 前手抓板头，tail 后手抓板尾",
+   "type": "string",
+   "seen": [
+    "nose"
+   ]
+  },
+  "extras[].hold[].from": {
+   "desc": "手从姿势时间轴的哪里开始抓：0 到 1 起手，1 到 2 做动作，2 到 3 收尾",
+   "type": "number",
+   "seen": [0.92, 0.92]
+  },
+  "extras[].hold[].to": {
+   "desc": "到哪里松手",
+   "type": "number",
+   "seen": [2.02, 2.02]
+  }
+ },
+ "about": [
+  "48 个动作，每个流派 12 个，Q 和 E 各 6 个。extras 是附带动作，不用解锁，不计分。",
+  "玩家只按 Q 或 E，做哪个由游戏挑：只在前方预测做得成的时候亮提示，按下去就做提示上那个。",
+  "动作只借物理给的滞空和转动，不凭空加速、加高。",
+  "姿势数据另有一份，这里只写规则。解锁条件和 unlocks.json 一致。"
+ ],
+ "pace": {
+  "every": 16,
+  "wall": 0.54,
+  "slip": 0.9,
+  "again": 4,
+  "late": 0.25,
+  "hold": 0.5,
+  "life": 1.5,
+  "lead": 0.9,
+  "press": 0.15,
+  "crouch": 0.3,
+  "perfect": 0.12,
+  "chain": 0.6,
+  "gap": {
+   "1": 3.4,
+   "2": 1.6,
+   "3": 0.4
+  },
+  "home": {
+   "1": 2.6,
+   "2": 1.2,
+   "3": 0.2
+  },
+  "after": 1.5,
+  "dodge": 1.4,
+  "dry": 5.5,
+  "wait": 3,
+  "idle": 7
+ },
+ "prompt": {
+  "near": 0.12,
+  "known": 3,
+  "first": {
+   "x": 0.27,
+   "y": 0.6
+  },
+  "gap": 1.15,
+  "show": 0.12,
+  "keep": 0.45,
+  "blink": 0.1,
+  "press": 0.34
+ },
+ "slow": {
+  "t": 0.24,
+  "k": 0.38
+ },
+ "fly": {
+  "Lspin": 20,
+  "Lflip": 62,
+  "tail": 0.05,
+  "ramp": 0.09,
+  "open": 0.35,
+  "tight": 1,
+  "normRate": 3.2,
+  "flipGap": 0.1,
+  "flipFrom": 0.35
+ },
+ "out": 0.4,
+ "borrow": {
+  "Q": [
+   "indy",
+   "melon",
+   "toe_drag",
+   "heel_drag",
+   "press_nose"
+  ],
+  "E": [
+   "sp180",
+   "swap",
+   "sp360",
+   "press_tail",
+   "deep"
+  ]
+ },
+ "whys": [
+  {
+   "id": "lip",
+   "code": 1,
+   "desc": "大台口"
+  },
+  {
+   "id": "roll",
+   "code": 2,
+   "desc": "小台口、起伏"
+  },
+  {
+   "id": "steep",
+   "code": 3,
+   "desc": "坡突然变陡"
+  },
+  {
+   "id": "wall",
+   "code": 4,
+   "desc": "半管或沟壁"
+  },
+  {
+   "id": "bank",
+   "code": 5,
+   "desc": "侧壁"
+  },
+  {
+   "id": "hop",
+   "code": 6,
+   "desc": "平地起跳"
+  },
+  {
+   "id": "bump",
+   "code": 7,
+   "desc": "被颠起来了"
+  },
+  {
+   "id": "arc",
+   "code": 8,
+   "desc": "正在拐弯"
+  },
+  {
+   "id": "link",
+   "code": 9,
+   "desc": "换刃的空当"
+  },
+  {
+   "id": "rhythm",
+   "code": 10,
+   "desc": "连着第三个弯以后"
+  },
+  {
+   "id": "cruise",
+   "code": 11,
+   "desc": "平稳滑行"
+  },
+  {
+   "id": "brake",
+   "code": 12,
+   "desc": "刹车或倒滑"
+  },
+  {
+   "id": "ice",
+   "code": 13,
+   "desc": "冰面"
+  },
+  {
+   "id": "powder",
+   "code": 14,
+   "desc": "松雪"
+  },
+  {
+   "id": "object",
+   "code": 15,
+   "desc": "路上有矮桩、矮石头"
+  },
+  {
+   "id": "sapling",
+   "code": 16,
+   "desc": "身边有幼树"
+  },
+  {
+   "id": "gap",
+   "code": 17,
+   "desc": "豁口"
+  },
+  {
+   "id": "gate",
+   "code": 18,
+   "desc": "身边有旗杆、立柱"
+  },
+  {
+   "id": "land",
+   "code": 19,
+   "desc": "落地后 1 秒内"
+  },
+  {
+   "id": "save",
+   "code": 20,
+   "desc": "手撑了一下雪"
+  },
+  {
+   "id": "gust",
+   "code": 21,
+   "desc": "大跳时有阵风"
+  },
+  {
+   "id": "getup",
+   "code": 22,
+   "desc": "摔倒爬起来"
+  },
+  {
+   "id": "pose",
+   "code": 23,
+   "desc": "站定看风景"
+  }
+ ],
+ "rules": [
+  {
+   "id": "when",
+   "title": "什么时候看",
+   "text": [
+    "物理每秒 240 步，每 pace.every 步看一次前方。同一个机会连着两次都成立才亮，免得一闪就没。",
+    "这些时候不给：速度低于 2.5 米/秒；刚传送、倒带回来的保护时间；动作失败后 1.2 秒；活动刚结束；刹车超过三成（平花除外）。",
+    "先看半管沿口，再看台口，最后看就地能做的。有台口就把就地的小提示换掉。",
+    "前面 1.1 到 3 秒内有大机会时，小提示先让位，加起来最多让 pace.wait 秒。",
+    "前面 1.8 秒内不蹬也会飞下去的坎，不给小提示；3.5 秒没给过提示时改成 1.1 秒。"
+   ]
+  },
+  {
+   "id": "gap",
+   "title": "隔多久给一次",
+   "text": [
+    "从上一次提示亮起来算，按档位隔 pace.gap 秒；在流派主场隔 pace.home 秒。上一次收掉后至少再等 0.3 秒。",
+    "主场：刻滑是速度高于 8、坡小于 32°、松雪程度低于 0.3；平花是速度低于 10、坡小于 16°、松雪程度低于 0.5；自由式是速度高于 5、坡小于 34°；自由滑哪里都算。",
+    "连着 2 次没理会，小、中档的间隔乘 1.6；3 次以上改成 pace.idle。按一次就恢复。",
+    "不管怎样，pace.dry 秒没有让人看清的提示，就放宽条件给一个。"
+   ]
+  },
+  {
+   "id": "pick",
+   "title": "同一个键上挑哪个",
+   "text": [
+    "先从当前流派已解锁、没关掉、做得成的里面挑；没有再从 borrow 里借。就地动作总是把借来的也放进来比。",
+    "得分 = 档位 × 1.5 + 需要的滞空秒数。上一个刚做过的减 4，再往前依次减 2.6、1.5、0.7。标了常用加 1.6；刚解锁还没做过的加 20。借来的减 2.2，借来的压板减 5。",
+    "取分最高的。同分按本文件的顺序，保证同样的输入每次结果一样。",
+    "按键时正推着前后方向，提示又是空翻，会换成同方向的空翻（同流派、滞空够）：同方向加 6，反方向减 3。"
+   ]
+  },
+  {
+   "id": "lip",
+   "title": "台口",
+   "text": [
+    "在前方 0.36 到 1.2 秒内找最好的起跳点，蹬力试 1.14、0.8、0.45、0.2 四档，从大到小取第一个落得稳的。",
+    "滞空至少 0.62 秒，并且比平地起跳长 16% 以上才算台口。起跳处坡度正切超过 0.6 算墙，不走这条。",
+    "动作要的滞空（need）得小于：滞空 × 0.94，以及 0.4 × 滞空 + 0.6 × 早蹬晚蹬里最差的滞空，两者取小；滞空超过 1 秒再乘 0.97。翻和偏轴只能用身子四面都让得开雪面的那段滞空。",
+    "档位：滞空超过 0.94 秒或动作是大档，给 3；其余给 2。",
+    "最佳按键时刻 = 起蹬时刻往前 pace.crouch 秒。露面以后每次重看都跟着新的预测挪，每次最多挪 0.05 秒。"
+   ]
+  },
+  {
+   "id": "wall",
+   "title": "半管和沟壁",
+   "text": [
+    "按能量守恒估出沿口还剩多少速度，滞空 = 2 × 竖直速度 ÷ 重力，再乘 0.92。",
+    "滞空到 0.55 秒、离沿口 0.12 到 0.75 秒才给。滞空超过 0.9 秒给 3 档，否则 2 档。",
+    "不给空翻、偏轴、先压板的、伸展的和贴树的。其余动作转体不超过一圈半，滞空的八成要够。倒立翻转只在滞空 0.55 到 1.05 秒时给。",
+    "按下后不蹬，由墙把人送出去。"
+   ]
+  },
+  {
+   "id": "spot",
+   "title": "就地",
+   "text": [
+    "空中动作：不翻，转体不超过一圈，按 0.3 秒后起蹬估出的滞空够，落点稳。",
+    "贴雪动作：条件见 acts。",
+    "小、中档做完以后，照现在的方向和现在的弯往前看 pace.after 秒，路上都要没有障碍。",
+    "圈收到底要 pace.lead 秒，没人按就在 pace.life 秒时收掉。连段窗口里改成 0.45 秒收到底。",
+    "侧向加速度目标不小于 1.6、速度高于 10.5 时，按 3 档显示。"
+   ]
+  },
+  {
+   "id": "change",
+   "title": "提示亮着时条件变了",
+   "text": [
+    "露面不到 pace.hold 秒的不收。这时按下去，做同一个键上当时做得成的。",
+    "过了这段时间，同一个键换成做得成的动作，圈接着走；一个都没有才收掉。",
+    "前面 pace.dodge 秒内会撞上，两个键一起换成「闪开」。两边都没空就收掉提示。"
+   ]
+  },
+  {
+   "id": "press",
+   "title": "按下以后",
+   "text": [
+    "和最佳时刻差不超过 pace.perfect 秒算完美。早按晚按只影响完美，不影响能不能做成。写实档时机不准会少转一点，最多少 13%。",
+    "空中动作：先蹲。至少蹲 pace.crouch 秒，先压板的多 15%。到点自动起蹬，蹲 0.34 秒蓄满，完美时蹬力多 5%。",
+    "离地时发现滞空不够，自动换成做得完的小动作，不硬转。被颠了一下又落回来的不算起跳，接着等台口，1 秒内还没飞起来就收掉，不扣连段。",
+    "没有提示时按键：就地做本流派的一个小动作，分数减半；慢到 1.5 米/秒以下只压板，不计分；1.95 秒内会撞上就改成闪开或减速。",
+    "落地前按的键最多记 1 秒，落稳就做。"
+   ]
+  },
+  {
+   "id": "air",
+   "title": "在空中再按",
+   "text": [
+    "离落地还有 0.8 秒以上、落得稳，会再给一次提示。",
+    "Q：手上没抓板、动作也不是伸展时，加一个抓板，落稳了多算一个小动作。",
+    "E：转体没转过 75%、角动量够时，多转半圈，换成转体多半圈的那个已解锁动作。",
+    "没做动作时在空中按，滞空还剩 0.32 秒以上就抓一下前刃。"
+   ]
+  },
+  {
+   "id": "phase",
+   "title": "三个阶段",
+   "text": [
+    "起手 wind、做动作 go、收尾 out。进度从 0 到 1，前两段在 cut 处分开。收尾固定 0.4 秒，这时已经能接下一个动作。",
+    "压弯：倾斜到目标的七成或过了 0.55 秒进入第二段。拐到接近横着、并且做满最短时长的六成就结束，最长做满 dur 的第二个数。",
+    "整圈刻滑按转过的角度走进度，最长 7 秒。",
+    "压板、板上转、横板、躺转按 dur 走，停着做的只用八成时间。",
+    "空中动作的第二段从离地到落地。"
+   ]
+  },
+  {
+   "id": "land",
+   "title": "落地",
+   "text": [
+    "干净、勉强、手扶地都算做成；摔倒不算，连段清零。",
+    "落地后 pace.chain 秒内接上下一个算连段。连段里前三个动作可以不等间隔就给提示，不过只给本流派的中、大档动作和弹起换刃。",
+    "踩准最佳时刻的大档动作（不含没有提示时做的）慢放 slow.t 秒，设置里能关。"
+   ]
+  },
+  {
+   "id": "show",
+   "title": "提示怎么画",
+   "text": [
+    "小档稳住 prompt.show 秒才显示，至少显示 prompt.keep 秒，中断 prompt.blink 秒以内当作没断。",
+    "大提示有键帽、名字、一句说明和往里收的圈；小提示只有键帽和名字。同一个动作做成 prompt.known 次后不再写说明。",
+    "按下后键帽亮 prompt.press 秒，另一个键的提示这时不出来。",
+    "走路、上下板、摔倒、倒带时不显示。速度低于 0.5 时只留看风景和摆姿势。"
+   ]
+  }
+ ],
+ "acts": [
+  {
+   "id": "arc",
+   "desc": "压弯：往正在拐的那边压低身子，拉一道弧",
+   "cond": [
+    "正在拐弯；side 不是 0 时，那边要正好是这条刃",
+    "速度不低于 v，不超过 24 米/秒；坡不超过 38°；1.1 秒内坡度突变不超过 0.5",
+    "刚学会这个流派、还没解锁新动作时，速度下限放到 5.5（v 更低的用 v）",
+    "snow = soft 要松雪程度 0.55 以上；没写 snow 的，冰面上只给 g 不超过 1.1 的",
+    "离横到滑不动还能拐 0.35 弧度以上；沿着这道弧看 1.3 秒，不会被颠离雪面"
+   ]
+  },
+  {
+   "id": "loop",
+   "desc": "整圈刻滑：沿一条弧转满 360°",
+   "cond": [
+    "正在拐弯；速度高于 v，低于 12.8 米/秒；坡小于 14°，松雪程度小于 0.6，不在冰面",
+    "行进方向离正下坡 8° 到 50°",
+    "圆里没有树石，没有岩石、冰面、木头，坡不超过 12.5°；上坡那半圈速度够",
+    "做的时候速度掉到 3 以下就算没做成"
+   ]
+  },
+  {
+   "id": "hop",
+   "desc": "弹起换刃：借弯底的劲离地，落到另一条刃上",
+   "cond": [
+    "身子倾斜 16° 以上，或 0.7 秒内刚拐过弯；倾斜不超过 50°，写实档不超过 44°",
+    "速度高于 v，低于 22 米/秒；坡小于 43°；坡度突变小于 0.4；前方 1.2 秒没有障碍",
+    "写实档不主动给提示，按了照做；换动作时也不会换成它"
+   ]
+  },
+  {
+   "id": "press",
+   "desc": "压板：重心移到一头，另一头翘起来",
+   "cond": [
+    "速度高于 v，低于 11 米/秒；坡小于 25°；坡度突变小于 0.3；倾斜小于 26°",
+    "雪深：压板头要小于 0.35 米，压板尾要小于 1.1 米",
+    "太久没有提示时放宽：速度到 16，坡到 44°，倾斜到 34°"
+   ]
+  },
+  {
+   "id": "spin",
+   "desc": "板上转：踩着一头（或踩平）在雪上转",
+   "cond": [
+    "速度高于 v，低于 10 米/秒；坡小于 17°；坡度突变小于 0.22；倾斜小于 26°；雪深小于 0.2 米",
+    "前方 1.2 秒没有障碍",
+    "转角按五次平滑曲线走，起手和收尾转速为 0"
+   ]
+  },
+  {
+   "id": "slide",
+   "desc": "横板：板转到横向 84° 滑一段，再转回来",
+   "cond": [
+    "条件同 spin"
+   ]
+  },
+  {
+   "id": "layspin",
+   "desc": "躺低身子，在雪上转一圈",
+   "cond": [
+    "hand = false：速度高于 v，低于 14 米/秒；坡小于 20°；坡度突变小于 0.25；松雪程度小于 0.6；前方 1.6 秒没有障碍",
+    "hand = true：条件同 spin"
+   ]
+  },
+  {
+   "id": "kip",
+   "desc": "从雪里弹起来，剩下的起身时间缩短一半左右",
+   "cond": [
+    "只在摔倒爬起来的前段给"
+   ]
+  },
+  {
+   "id": "pose",
+   "desc": "停下来摆姿势",
+   "cond": [
+    "站定 2 秒后给一次，走开 15 米以上才再给",
+    "一滑起来或改变转向输入就结束"
+   ]
+  },
+  {
+   "id": "dodge",
+   "desc": "往空的一边拐，刚好让开就停",
+   "cond": [
+    "侧向加速度从 0.4、0.65、0.9 倍重力里取够用的最小一档",
+    "玩家往反方向按就立刻停"
+   ]
+  },
+  {
+   "id": "check",
+   "desc": "横板减速",
+   "cond": [
+    "两边都没有空的时候，按键就做它"
+   ]
+  }
+ ],
+ "moves": [
+  {
+   "id": "indy",
+   "slot": "Q",
+   "key": "act1",
+   "style": "free",
+   "name": {
+    "key": "bind.grab1",
+    "zh": "抓前刃",
+    "en": "Indy"
+   },
+   "what": {
+    "key": "move.indy.what",
+    "zh": "收腿，后手抓住前刃",
+    "en": "Tuck up, back hand on the toe edge"
+   },
+   "size": 1,
+   "kind": "air",
+   "air": {
+    "half": 0,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 1,
+    "min": 0.42,
+    "tweak": {
+     "pitch": 0,
+     "roll": 10,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 0,
+   "hold": [
+    {
+     "id": "indy",
+     "from": 1.18,
+     "to": 1.74
+    }
+   ],
+   "where": [
+    "lip",
+    "wall",
+    "spot",
+    "air"
+   ],
+   "need": {
+    "casual": {
+     "free": 0.42,
+     "carve": 0.42,
+     "flat": 0.42,
+     "park": 0.42
+    },
+    "standard": {
+     "free": 0.42,
+     "carve": 0.42,
+     "flat": 0.42,
+     "park": 0.42
+    },
+    "real": {
+     "free": 0.42,
+     "carve": 0.42,
+     "flat": 0.42,
+     "park": 0.42
+    }
+   },
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 1.07,
+    "mid": 1.27,
+    "p90": 1.58
+   }
+  },
+  {
+   "id": "melon",
+   "slot": "Q",
+   "key": "act1",
+   "style": "free",
+   "name": {
+    "key": "bind.grab2",
+    "zh": "抓后刃",
+    "en": "Melon"
+   },
+   "what": {
+    "key": "move.melon.what",
+    "zh": "收腿，前手抓住后刃",
+    "en": "Tuck up, front hand on the heel edge"
+   },
+   "size": 1,
+   "kind": "air",
+   "air": {
+    "half": 0,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 2,
+    "min": 0.46,
+    "tweak": {
+     "pitch": 0,
+     "roll": -12,
+     "yaw": 10
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 0,
+   "hold": [
+    {
+     "id": "melon",
+     "from": 1.18,
+     "to": 1.74
+    }
+   ],
+   "where": [
+    "lip",
+    "wall",
+    "spot",
+    "air"
+   ],
+   "need": {
+    "casual": {
+     "free": 0.46,
+     "carve": 0.46,
+     "flat": 0.46,
+     "park": 0.46
+    },
+    "standard": {
+     "free": 0.46,
+     "carve": 0.46,
+     "flat": 0.46,
+     "park": 0.46
+    },
+    "real": {
+     "free": 0.46,
+     "carve": 0.46,
+     "flat": 0.46,
+     "park": 0.46
+    }
+   },
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 1.1,
+    "mid": 1.32,
+    "p90": 1.5
+   }
+  },
+  {
+   "id": "sp180",
+   "slot": "E",
+   "key": "act2",
+   "style": "free",
+   "name": {
+    "key": "move.sp180.name",
+    "zh": "转体 180",
+    "en": "180"
+   },
+   "what": {
+    "key": "move.sp180.what",
+    "zh": "跳起转半圈，倒滑落地",
+    "en": "Pop a half spin, land switch"
+   },
+   "size": 1,
+   "kind": "air",
+   "air": {
+    "half": 1,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 0,
+    "min": 0.42,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 0.5,
+   "hold": [],
+   "where": [
+    "lip",
+    "wall",
+    "spot"
+   ],
+   "need": {
+    "casual": {
+     "free": 0.555,
+     "carve": 0.693,
+     "flat": 0.508,
+     "park": 0.445
+    },
+    "standard": {
+     "free": 0.555,
+     "carve": 0.693,
+     "flat": 0.508,
+     "park": 0.445
+    },
+    "real": {
+     "free": 0.555,
+     "carve": 0.693,
+     "flat": 0.508,
+     "park": 0.445
+    }
+   },
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 1.27,
+    "mid": 1.33,
+    "p90": 1.75
+   }
+  },
+  {
+   "id": "sp360",
+   "slot": "E",
+   "key": "act2",
+   "style": "free",
+   "name": {
+    "key": "move.sp360.name",
+    "zh": "转体 360",
+    "en": "360"
+   },
+   "what": {
+    "key": "move.sp360.what",
+    "zh": "跳起转一整圈",
+    "en": "Pop and spin all the way around"
+   },
+   "size": 2,
+   "kind": "air",
+   "air": {
+    "half": 2,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 0,
+    "min": 0.72,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 1,
+   "hold": [],
+   "where": [
+    "lip",
+    "wall",
+    "spot"
+   ],
+   "need": {
+    "casual": {
+     "free": 0.909,
+     "carve": 1.185,
+     "flat": 0.817,
+     "park": 0.72
+    },
+    "standard": {
+     "free": 0.909,
+     "carve": 1.185,
+     "flat": 0.817,
+     "park": 0.72
+    },
+    "real": {
+     "free": 0.909,
+     "carve": 1.185,
+     "flat": 0.817,
+     "park": 0.72
+    }
+   },
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 1.38,
+    "mid": 1.65,
+    "p90": 1.92
+   }
+  },
+  {
+   "id": "nose",
+   "slot": "Q",
+   "key": "act1",
+   "style": "free",
+   "name": {
+    "key": "bind.grab3",
+    "zh": "抓板头",
+    "en": "Nose grab"
+   },
+   "what": {
+    "key": "move.nose.what",
+    "zh": "板头抬高，前手抓住",
+    "en": "Lift the nose and grab it"
+   },
+   "size": 2,
+   "kind": "air",
+   "air": {
+    "half": 0,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 3,
+    "min": 0.55,
+    "tweak": {
+     "pitch": 20,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 0,
+   "hold": [
+    {
+     "id": "nose",
+     "from": 1.18,
+     "to": 1.74
+    }
+   ],
+   "where": [
+    "lip",
+    "wall",
+    "spot",
+    "air"
+   ],
+   "need": {
+    "casual": {
+     "free": 0.55,
+     "carve": 0.55,
+     "flat": 0.55,
+     "park": 0.55
+    },
+    "standard": {
+     "free": 0.55,
+     "carve": 0.55,
+     "flat": 0.55,
+     "park": 0.55
+    },
+    "real": {
+     "free": 0.55,
+     "carve": 0.55,
+     "flat": 0.55,
+     "park": 0.55
+    }
+   },
+   "unlock": {
+    "id": "lone-pine"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.25,
+    "mid": 1.3,
+    "p90": 1.62
+   }
+  },
+  {
+   "id": "tail",
+   "slot": "Q",
+   "key": "act1",
+   "style": "free",
+   "name": {
+    "key": "bind.grab5",
+    "zh": "抓板尾",
+    "en": "Tail grab"
+   },
+   "what": {
+    "key": "move.tail.what",
+    "zh": "板尾抬高，后手抓住",
+    "en": "Lift the tail and grab it"
+   },
+   "size": 2,
+   "kind": "air",
+   "air": {
+    "half": 0,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 5,
+    "min": 0.55,
+    "tweak": {
+     "pitch": -20,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 0,
+   "hold": [
+    {
+     "id": "tail",
+     "from": 1.18,
+     "to": 1.74
+    }
+   ],
+   "where": [
+    "lip",
+    "wall",
+    "spot",
+    "air"
+   ],
+   "need": {
+    "casual": {
+     "free": 0.55,
+     "carve": 0.55,
+     "flat": 0.55,
+     "park": 0.55
+    },
+    "standard": {
+     "free": 0.55,
+     "carve": 0.55,
+     "flat": 0.55,
+     "park": 0.55
+    },
+    "real": {
+     "free": 0.55,
+     "carve": 0.55,
+     "flat": 0.55,
+     "park": 0.55
+    }
+   },
+   "unlock": {
+    "id": "eyrie"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.28,
+    "mid": 1.38,
+    "p90": 1.7
+   }
+  },
+  {
+   "id": "method",
+   "slot": "Q",
+   "key": "act1",
+   "style": "free",
+   "name": {
+    "key": "move.method.name",
+    "zh": "直腿拉板",
+    "en": "Method"
+   },
+   "what": {
+    "key": "move.method.what",
+    "zh": "挺身把板拉到背后",
+    "en": "Arch back, board pulled up behind you"
+   },
+   "size": 2,
+   "kind": "air",
+   "air": {
+    "half": 0,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 2,
+    "min": 0.7,
+    "tweak": {
+     "pitch": 0,
+     "roll": -34,
+     "yaw": 26
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 0,
+   "hold": [
+    {
+     "id": "melon",
+     "from": 1.16,
+     "to": 1.76
+    }
+   ],
+   "where": [
+    "lip",
+    "wall",
+    "spot",
+    "air"
+   ],
+   "need": {
+    "casual": {
+     "free": 0.7,
+     "carve": 0.7,
+     "flat": 0.7,
+     "park": 0.7
+    },
+    "standard": {
+     "free": 0.7,
+     "carve": 0.7,
+     "flat": 0.7,
+     "park": 0.7
+    },
+    "real": {
+     "free": 0.7,
+     "carve": 0.7,
+     "flat": 0.7,
+     "park": 0.7
+    }
+   },
+   "unlock": {
+    "id": "col"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.28,
+    "mid": 1.4,
+    "p90": 1.95
+   }
+  },
+  {
+   "id": "sw360",
+   "slot": "E",
+   "key": "act2",
+   "style": "free",
+   "name": {
+    "key": "move.sw360.name",
+    "zh": "倒滑 360",
+    "en": "Switch 360"
+   },
+   "what": {
+    "key": "move.sw360.what",
+    "zh": "倒滑起跳转一整圈",
+    "en": "Take off switch, spin all the way round"
+   },
+   "size": 2,
+   "kind": "air",
+   "air": {
+    "half": 2,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 0,
+    "min": 0.72,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": true,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 1,
+   "hold": [],
+   "where": [
+    "lip",
+    "wall",
+    "spot"
+   ],
+   "need": {
+    "casual": {
+     "free": 0.909,
+     "carve": 1.185,
+     "flat": 0.817,
+     "park": 0.72
+    },
+    "standard": {
+     "free": 0.909,
+     "carve": 1.185,
+     "flat": 0.817,
+     "park": 0.72
+    },
+    "real": {
+     "free": 0.909,
+     "carve": 1.185,
+     "flat": 0.817,
+     "park": 0.72
+    }
+   },
+   "unlock": {
+    "task": "switch",
+    "n": 100
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.52,
+    "mid": 1.72,
+    "p90": 1.98
+   }
+  },
+  {
+   "id": "sp540",
+   "slot": "E",
+   "key": "act2",
+   "style": "free",
+   "name": {
+    "key": "move.sp540.name",
+    "zh": "转体 540",
+    "en": "540"
+   },
+   "what": {
+    "key": "move.sp540.what",
+    "zh": "跳起转一圈半",
+    "en": "One and a half spins"
+   },
+   "size": 3,
+   "kind": "air",
+   "air": {
+    "half": 3,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 0,
+    "min": 1.02,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 1.5,
+   "hold": [
+    {
+     "id": "mute",
+     "from": 1.14,
+     "to": 1.72
+    }
+   ],
+   "where": [
+    "lip",
+    "wall"
+   ],
+   "need": {
+    "casual": {
+     "free": 1.264,
+     "carve": 1.678,
+     "flat": 1.125,
+     "park": 1.02
+    },
+    "standard": {
+     "free": 1.264,
+     "carve": 1.678,
+     "flat": 1.125,
+     "park": 1.02
+    },
+    "real": {
+     "free": 1.264,
+     "carve": 1.678,
+     "flat": 1.125,
+     "park": 1.02
+    }
+   },
+   "unlock": {
+    "lines": 3
+   },
+   "time": {
+    "n": 19,
+    "p10": 1.45,
+    "mid": 1.9,
+    "p90": 2.05
+   }
+  },
+  {
+   "id": "stretch",
+   "slot": "Q",
+   "key": "act1",
+   "style": "free",
+   "name": {
+    "key": "move.stretch.name",
+    "zh": "崖跳大伸展",
+    "en": "Laid-out air"
+   },
+   "what": {
+    "key": "move.stretch.what",
+    "zh": "空中整个人舒展开",
+    "en": "Stretch out and float the drop"
+   },
+   "size": 3,
+   "kind": "air",
+   "air": {
+    "half": 0,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 0,
+    "min": 0.95,
+    "tweak": {
+     "pitch": 8,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": true,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 0,
+   "hold": [],
+   "where": [
+    "lip",
+    "spot",
+    "air"
+   ],
+   "need": {
+    "casual": {
+     "free": 0.95,
+     "carve": 0.95,
+     "flat": 0.95,
+     "park": 0.95
+    },
+    "standard": {
+     "free": 0.95,
+     "carve": 0.95,
+     "flat": 0.95,
+     "park": 0.95
+    },
+    "real": {
+     "free": 0.95,
+     "carve": 0.95,
+     "flat": 0.95,
+     "park": 0.95
+    }
+   },
+   "unlock": {
+    "act": "cliff-small"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.33,
+    "mid": 1.7,
+    "p90": 1.97
+   }
+  },
+  {
+   "id": "slow360",
+   "slot": "E",
+   "key": "act2",
+   "style": "free",
+   "name": {
+    "key": "move.slow360.name",
+    "zh": "慢转 360 抓板",
+    "en": "Slow 360 Stalefish"
+   },
+   "what": {
+    "key": "move.slow360.what",
+    "zh": "抓着板慢慢转一圈",
+    "en": "One lazy spin, holding the grab"
+   },
+   "size": 3,
+   "kind": "air",
+   "air": {
+    "half": 2,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 4,
+    "min": 1.1,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 1,
+   "hold": [
+    {
+     "id": "stale",
+     "from": 1.16,
+     "to": 1.78
+    }
+   ],
+   "where": [
+    "lip",
+    "wall",
+    "spot"
+   ],
+   "need": {
+    "casual": {
+     "free": 1.1,
+     "carve": 1.185,
+     "flat": 1.1,
+     "park": 1.1
+    },
+    "standard": {
+     "free": 1.1,
+     "carve": 1.185,
+     "flat": 1.1,
+     "park": 1.1
+    },
+    "real": {
+     "free": 1.1,
+     "carve": 1.185,
+     "flat": 1.1,
+     "park": 1.1
+    }
+   },
+   "unlock": {
+    "act": "cliff-mid"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.72,
+    "mid": 1.97,
+    "p90": 2.3
+   }
+  },
+  {
+   "id": "treesweep",
+   "slot": "Q",
+   "key": "act1",
+   "style": "free",
+   "name": {
+    "key": "move.treesweep.name",
+    "zh": "树梢扫雪",
+    "en": "Treetop tap"
+   },
+   "what": {
+    "key": "move.treesweep.what",
+    "zh": "擦过树顶，伸手扫雪",
+    "en": "Clear a tree, brush snow off the top"
+   },
+   "size": 2,
+   "kind": "air",
+   "air": {
+    "half": 0,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 1,
+    "min": 0.5,
+    "tweak": {
+     "pitch": 0,
+     "roll": 16,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": true,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 0,
+   "hold": [
+    {
+     "id": "indy",
+     "from": 1.14,
+     "to": 1.8
+    }
+   ],
+   "where": [
+    "lip"
+   ],
+   "need": {
+    "casual": {
+     "free": 0.5,
+     "carve": 0.5,
+     "flat": 0.5,
+     "park": 0.5
+    },
+    "standard": {
+     "free": 0.5,
+     "carve": 0.5,
+     "flat": 0.5,
+     "park": 0.5
+    },
+    "real": {
+     "free": 0.5,
+     "carve": 0.5,
+     "flat": 0.5,
+     "park": 0.5
+    }
+   },
+   "unlock": {
+    "id": "old-tree"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.82,
+    "mid": 1.98,
+    "p90": 2.1
+   }
+  },
+  {
+   "id": "toe_drag",
+   "slot": "Q",
+   "key": "act1",
+   "style": "carve",
+   "name": {
+    "key": "move.toe_drag.name",
+    "zh": "前刃扫雪",
+    "en": "Toeside hand drag"
+   },
+   "what": {
+    "key": "move.toe_drag.what",
+    "zh": "前刃压弯，手扫过雪面",
+    "en": "Toeside turn, hand skims the snow"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "arc",
+    "side": 1,
+    "end": null,
+    "v": 7,
+    "g": 1.3,
+    "low": 0.55,
+    "edge": 9,
+    "dur": [0.9, 1.7],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.18, 0.82],
+   "turns": 0,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 0.65,
+    "mid": 0.77,
+    "p90": 1.35
+   }
+  },
+  {
+   "id": "heel_drag",
+   "slot": "Q",
+   "key": "act1",
+   "style": "carve",
+   "name": {
+    "key": "move.heel_drag.name",
+    "zh": "后刃扫雪",
+    "en": "Heelside hand drag"
+   },
+   "what": {
+    "key": "move.heel_drag.what",
+    "zh": "后刃压弯，手扫过雪面",
+    "en": "Heelside turn, hand skims the snow"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "arc",
+    "side": -1,
+    "end": null,
+    "v": 7,
+    "g": 1.3,
+    "low": 0.55,
+    "edge": 9,
+    "dur": [0.9, 1.7],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.18, 0.82],
+   "turns": 0,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 0.65,
+    "mid": 0.72,
+    "p90": 1.08
+   }
+  },
+  {
+   "id": "swap",
+   "slot": "E",
+   "key": "act2",
+   "style": "carve",
+   "name": {
+    "key": "move.swap.name",
+    "zh": "弹起换刃",
+    "en": "Pop edge change"
+   },
+   "what": {
+    "key": "move.swap.what",
+    "zh": "借回弹离地，换到另一刃",
+    "en": "Rebound off the snow onto the new edge"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "hop",
+    "side": null,
+    "end": null,
+    "v": 7,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": null,
+    "half": 0,
+    "h": 0.24,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.25, 0.78],
+   "turns": 0,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 0.2,
+    "mid": 0.22,
+    "p90": 0.5
+   }
+  },
+  {
+   "id": "deep",
+   "slot": "E",
+   "key": "act2",
+   "style": "carve",
+   "name": {
+    "key": "move.deep.name",
+    "zh": "深弯压板",
+    "en": "Deep compression"
+   },
+   "what": {
+    "key": "move.deep.what",
+    "zh": "压低身体，拉一个深弯",
+    "en": "Get low and hold one long, deep turn"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "arc",
+    "side": 0,
+    "end": null,
+    "v": 6,
+    "g": 1.05,
+    "low": 0.75,
+    "edge": 8,
+    "dur": [0.9, 1.9],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.18, 0.82],
+   "turns": 0,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 0.62,
+    "mid": 0.68,
+    "p90": 1.28
+   }
+  },
+  {
+   "id": "toe_lay",
+   "slot": "Q",
+   "key": "act1",
+   "style": "carve",
+   "name": {
+    "key": "move.toe_lay.name",
+    "zh": "前刃贴地",
+    "en": "Laid-out toeside"
+   },
+   "what": {
+    "key": "move.toe_lay.what",
+    "zh": "整个人贴着雪面拉弧",
+    "en": "Lay your whole body into a toeside arc"
+   },
+   "size": 2,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "arc",
+    "side": 1,
+    "end": null,
+    "v": 9,
+    "g": 1.9,
+    "low": 0.2,
+    "edge": 14,
+    "dur": [1.2, 2.2],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.18, 0.82],
+   "turns": 0,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": {
+    "task": "carve",
+    "n": 6
+   },
+   "time": {
+    "n": 40,
+    "p10": 0.82,
+    "mid": 0.88,
+    "p90": 0.95
+   }
+  },
+  {
+   "id": "heel_lay",
+   "slot": "Q",
+   "key": "act1",
+   "style": "carve",
+   "name": {
+    "key": "move.heel_lay.name",
+    "zh": "后刃躺倒",
+    "en": "Laid-out heelside"
+   },
+   "what": {
+    "key": "move.heel_lay.what",
+    "zh": "向后躺到雪面上拉弧",
+    "en": "Lie back into a heelside arc"
+   },
+   "size": 2,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "arc",
+    "side": -1,
+    "end": null,
+    "v": 9,
+    "g": 1.9,
+    "low": 0.2,
+    "edge": 14,
+    "dur": [1.2, 2.2],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.18, 0.82],
+   "turns": 0,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": {
+    "id": "glacier-hut"
+   },
+   "time": {
+    "n": 40,
+    "p10": 0.82,
+    "mid": 0.9,
+    "p90": 0.98
+   }
+  },
+  {
+   "id": "push2",
+   "slot": "Q",
+   "key": "act1",
+   "style": "carve",
+   "name": {
+    "key": "move.push2.name",
+    "zh": "双手推雪",
+    "en": "Two-hand toeside"
+   },
+   "what": {
+    "key": "move.push2.what",
+    "zh": "前刃压弯，双手推开雪",
+    "en": "Toeside arc, both hands on the snow"
+   },
+   "size": 2,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "arc",
+    "side": 1,
+    "end": null,
+    "v": 8.5,
+    "g": 1.65,
+    "low": 0.3,
+    "edge": 14,
+    "dur": [1.1, 2],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.18, 0.82],
+   "turns": 0,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": {
+    "act": "gates-blue"
+   },
+   "time": {
+    "n": 40,
+    "p10": 0.73,
+    "mid": 0.83,
+    "p90": 1.05
+   }
+  },
+  {
+   "id": "carve360",
+   "slot": "E",
+   "key": "act2",
+   "style": "carve",
+   "name": {
+    "key": "move.carve360.name",
+    "zh": "刻滑 360",
+    "en": "Carved 360"
+   },
+   "what": {
+    "key": "move.carve360.what",
+    "zh": "沿一条弧线转满一整圈",
+    "en": "Ride one arc all the way around"
+   },
+   "size": 3,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "loop",
+    "side": null,
+    "end": null,
+    "v": 10.5,
+    "g": 1.6,
+    "low": 0.4,
+    "edge": 10,
+    "dur": null,
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.08, 0.92],
+   "turns": 0,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": {
+    "act": "gs-summit"
+   },
+   "time": {
+    "n": 40,
+    "p10": 3.85,
+    "mid": 4.28,
+    "p90": 6.28
+   }
+  },
+  {
+   "id": "swap180",
+   "slot": "E",
+   "key": "act2",
+   "style": "carve",
+   "name": {
+    "key": "move.swap180.name",
+    "zh": "换刃转 180",
+    "en": "180 edge change"
+   },
+   "what": {
+    "key": "move.swap180.what",
+    "zh": "弹起半圈，倒滑接弯",
+    "en": "Pop a 180 and carve away switch"
+   },
+   "size": 2,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "hop",
+    "side": null,
+    "end": null,
+    "v": 7.5,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": null,
+    "half": 1,
+    "h": 0.3,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.25, 0.78],
+   "turns": 0.5,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": {
+    "id": "station"
+   },
+   "time": {
+    "n": 40,
+    "p10": 0.2,
+    "mid": 0.27,
+    "p90": 0.4
+   }
+  },
+  {
+   "id": "layspin",
+   "slot": "E",
+   "key": "act2",
+   "style": "carve",
+   "name": {
+    "key": "move.layspin.name",
+    "zh": "贴地转一圈",
+    "en": "Layback spin"
+   },
+   "what": {
+    "key": "move.layspin.what",
+    "zh": "躺低身体，在雪上转一圈",
+    "en": "Lie low and spin a full turn"
+   },
+   "size": 2,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "layspin",
+    "side": -1,
+    "end": null,
+    "v": 6,
+    "g": null,
+    "low": null,
+    "edge": 13,
+    "dur": [1.5, 1.5],
+    "half": 2,
+    "h": null,
+    "lay": 61,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.22, 0.82],
+   "turns": 1,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": {
+    "id": "white-sea"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.5,
+    "mid": 1.5,
+    "p90": 1.5
+   }
+  },
+  {
+   "id": "ice_arc",
+   "slot": "Q",
+   "key": "act1",
+   "style": "carve",
+   "name": {
+    "key": "move.ice_arc.name",
+    "zh": "冰面长弧",
+    "en": "Ice arc"
+   },
+   "what": {
+    "key": "move.ice_arc.what",
+    "zh": "在冰上拉一道长弧",
+    "en": "Hold one long edge on ice"
+   },
+   "size": 2,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "arc",
+    "side": 0,
+    "end": null,
+    "v": 7,
+    "g": 0.8,
+    "low": null,
+    "edge": null,
+    "dur": [1.6, 2.6],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": "ice",
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.18, 0.82],
+   "turns": 0,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": {
+    "act": "gs-glacier"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.5,
+    "mid": 2.67,
+    "p90": 3.13
+   }
+  },
+  {
+   "id": "wall",
+   "slot": "Q",
+   "key": "act1",
+   "style": "carve",
+   "name": {
+    "key": "move.wall.name",
+    "zh": "雪墙大弯",
+    "en": "Powder slash"
+   },
+   "what": {
+    "key": "move.wall.what",
+    "zh": "猛压一弯，扬起整面雪",
+    "en": "Bury the edge, throw a wall of snow"
+   },
+   "size": 3,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "arc",
+    "side": 0,
+    "end": null,
+    "v": 9,
+    "g": 1.3,
+    "low": null,
+    "edge": null,
+    "dur": [0.8, 1.4],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": 24,
+    "snow": "soft",
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.18, 0.82],
+   "turns": 0,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": {
+    "task": "bowl",
+    "n": 5
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.4,
+    "mid": 1.95,
+    "p90": 1.95
+   }
+  },
+  {
+   "id": "press_nose",
+   "slot": "Q",
+   "key": "act1",
+   "style": "flat",
+   "name": {
+    "key": "move.press_nose.name",
+    "zh": "板头压板",
+    "en": "Nose press"
+   },
+   "what": {
+    "key": "move.press_nose.what",
+    "zh": "压住板头，板尾翘起来",
+    "en": "Weight on the nose, tail up"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "press",
+    "side": null,
+    "end": 1,
+    "v": 2.5,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [1.1, 1.1],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.24, 0.78],
+   "turns": 0,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 1.1,
+    "mid": 1.1,
+    "p90": 1.1
+   }
+  },
+  {
+   "id": "press_tail",
+   "slot": "E",
+   "key": "act2",
+   "style": "flat",
+   "name": {
+    "key": "move.press_tail.name",
+    "zh": "板尾压板",
+    "en": "Tail press"
+   },
+   "what": {
+    "key": "move.press_tail.what",
+    "zh": "压住板尾，板头翘起来",
+    "en": "Weight on the tail, nose up"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "press",
+    "side": null,
+    "end": -1,
+    "v": 2.5,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [1.1, 1.1],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.24, 0.78],
+   "turns": 0,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 1.1,
+    "mid": 1.1,
+    "p90": 1.1
+   }
+  },
+  {
+   "id": "nose180",
+   "slot": "Q",
+   "key": "act1",
+   "style": "flat",
+   "name": {
+    "key": "move.nose180.name",
+    "zh": "板头转 180",
+    "en": "Nose butter 180"
+   },
+   "what": {
+    "key": "move.nose180.what",
+    "zh": "踩着板头转半圈",
+    "en": "Half a turn on the nose"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "spin",
+    "side": null,
+    "end": 1,
+    "v": 2.5,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [0.85, 0.85],
+    "half": 1,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.2, 0.84],
+   "turns": 0.5,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 0.85,
+    "mid": 0.85,
+    "p90": 0.85
+   }
+  },
+  {
+   "id": "tail180",
+   "slot": "E",
+   "key": "act2",
+   "style": "flat",
+   "name": {
+    "key": "move.tail180.name",
+    "zh": "板尾弹起 180",
+    "en": "Tail pop 180"
+   },
+   "what": {
+    "key": "move.tail180.what",
+    "zh": "压板尾弹起，空中转半圈",
+    "en": "Press the tail, pop a half spin"
+   },
+   "size": 1,
+   "kind": "air",
+   "air": {
+    "half": 1,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 0,
+    "min": 0.36,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": -1,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 0.5,
+   "hold": [],
+   "where": [
+    "lip",
+    "spot"
+   ],
+   "need": {
+    "casual": {
+     "free": 0.555,
+     "carve": 0.693,
+     "flat": 0.508,
+     "park": 0.445
+    },
+    "standard": {
+     "free": 0.555,
+     "carve": 0.693,
+     "flat": 0.508,
+     "park": 0.445
+    },
+    "real": {
+     "free": 0.555,
+     "carve": 0.693,
+     "flat": 0.508,
+     "park": 0.445
+    }
+   },
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 1.2,
+    "mid": 1.23,
+    "p90": 1.53
+   }
+  },
+  {
+   "id": "nose360",
+   "slot": "Q",
+   "key": "act1",
+   "style": "flat",
+   "name": {
+    "key": "move.nose360.name",
+    "zh": "板头转 360",
+    "en": "Nose butter 360"
+   },
+   "what": {
+    "key": "move.nose360.what",
+    "zh": "踩着板头转一整圈",
+    "en": "Full turn on the nose"
+   },
+   "size": 2,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "spin",
+    "side": null,
+    "end": 1,
+    "v": 3,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [1.35, 1.35],
+    "half": 2,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.2, 0.84],
+   "turns": 1,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": {
+    "id": "meadow"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.35,
+    "mid": 1.35,
+    "p90": 1.35
+   }
+  },
+  {
+   "id": "tail360",
+   "slot": "E",
+   "key": "act2",
+   "style": "flat",
+   "name": {
+    "key": "move.tail360.name",
+    "zh": "板尾转 360",
+    "en": "Tail butter 360"
+   },
+   "what": {
+    "key": "move.tail360.what",
+    "zh": "踩着板尾转一整圈",
+    "en": "Full turn on the tail"
+   },
+   "size": 2,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "spin",
+    "side": null,
+    "end": -1,
+    "v": 3,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [1.35, 1.35],
+    "half": 2,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.2, 0.84],
+   "turns": 1,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": {
+    "id": "fisher"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.35,
+    "mid": 1.35,
+    "p90": 1.35
+   }
+  },
+  {
+   "id": "nosepop360",
+   "slot": "Q",
+   "key": "act1",
+   "style": "flat",
+   "name": {
+    "key": "move.nosepop360.name",
+    "zh": "板头弹起 360",
+    "en": "Nose pop 360"
+   },
+   "what": {
+    "key": "move.nosepop360.what",
+    "zh": "压板头弹起，转一整圈",
+    "en": "Press the nose, pop a full spin"
+   },
+   "size": 2,
+   "kind": "air",
+   "air": {
+    "half": 2,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 0,
+    "min": 0.6,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 1,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 1,
+   "hold": [],
+   "where": [
+    "lip",
+    "spot"
+   ],
+   "need": {
+    "casual": {
+     "free": 0.909,
+     "carve": 1.185,
+     "flat": 0.817,
+     "park": 0.689
+    },
+    "standard": {
+     "free": 0.909,
+     "carve": 1.185,
+     "flat": 0.817,
+     "park": 0.689
+    },
+    "real": {
+     "free": 0.909,
+     "carve": 1.185,
+     "flat": 0.817,
+     "park": 0.689
+    }
+   },
+   "unlock": {
+    "task": "flat",
+    "n": 4
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.35,
+    "mid": 1.5,
+    "p90": 1.82
+   }
+  },
+  {
+   "id": "swaproll",
+   "slot": "E",
+   "key": "act2",
+   "style": "flat",
+   "name": {
+    "key": "move.swaproll.name",
+    "zh": "换脚连转",
+    "en": "Nose-tail roll"
+   },
+   "what": {
+    "key": "move.swaproll.what",
+    "zh": "板头板尾轮流踩着转",
+    "en": "Roll nose to tail, turning all the way"
+   },
+   "size": 2,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "spin",
+    "side": null,
+    "end": 1,
+    "v": 3,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [1.7, 1.7],
+    "half": 2,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": true
+   },
+   "cut": [0.2, 0.84],
+   "turns": 1,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": {
+    "task": "flat",
+    "n": 6
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.7,
+    "mid": 1.7,
+    "p90": 1.7
+   }
+  },
+  {
+   "id": "boardslide",
+   "slot": "Q",
+   "key": "act1",
+   "style": "flat",
+   "name": {
+    "key": "move.boardslide.name",
+    "zh": "横板滑转",
+    "en": "Flat-spin slide"
+   },
+   "what": {
+    "key": "move.boardslide.what",
+    "zh": "板横过来滑，再转回去",
+    "en": "Slide sideways, then bring it back"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "slide",
+    "side": null,
+    "end": null,
+    "v": 3,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [1.3, 1.3],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.2, 0.8],
+   "turns": 0,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": {
+    "id": "lake-view"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.3,
+    "mid": 1.3,
+    "p90": 1.3
+   }
+  },
+  {
+   "id": "hand_spin",
+   "slot": "E",
+   "key": "act2",
+   "style": "flat",
+   "name": {
+    "key": "move.hand_spin.name",
+    "zh": "单手撑雪转",
+    "en": "One-hand spin"
+   },
+   "what": {
+    "key": "move.hand_spin.what",
+    "zh": "一手撑雪，板绕着手转",
+    "en": "Plant a hand and spin around it"
+   },
+   "size": 2,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "layspin",
+    "side": 1,
+    "end": null,
+    "v": 2.5,
+    "g": null,
+    "low": null,
+    "edge": 5,
+    "dur": [1.4, 1.4],
+    "half": 2,
+    "h": null,
+    "lay": 27,
+    "slash": null,
+    "snow": null,
+    "hand": true,
+    "roll": false
+   },
+   "cut": [0.22, 0.82],
+   "turns": 1,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": {
+    "id": "herder"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.4,
+    "mid": 1.4,
+    "p90": 1.4
+   }
+  },
+  {
+   "id": "nose_flip",
+   "slot": "Q",
+   "key": "act1",
+   "style": "flat",
+   "name": {
+    "key": "move.nose_flip.name",
+    "zh": "板头弹起后空翻",
+    "en": "Nose pop backflip"
+   },
+   "what": {
+    "key": "move.nose_flip.what",
+    "zh": "压板头弹起，向后翻一周",
+    "en": "Press the nose, pop a backflip"
+   },
+   "size": 3,
+   "kind": "air",
+   "air": {
+    "half": 0,
+    "flip": -1,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 0,
+    "min": 0.72,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 1,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 1,
+   "hold": [],
+   "where": [
+    "lip"
+   ],
+   "need": {
+    "casual": {
+     "free": 1.153,
+     "carve": 1.561,
+     "flat": 1.153,
+     "park": 0.933
+    },
+    "standard": {
+     "free": 1.153,
+     "carve": 1.561,
+     "flat": 1.153,
+     "park": 0.933
+    },
+    "real": {
+     "free": 1.153,
+     "carve": 1.561,
+     "flat": 1.153,
+     "park": 0.933
+    }
+   },
+   "unlock": {
+    "id": "spring"
+   },
+   "time": {
+    "n": 10,
+    "p10": 1.68,
+    "mid": 1.78,
+    "p90": 2.27
+   }
+  },
+  {
+   "id": "ice720",
+   "slot": "E",
+   "key": "act2",
+   "style": "flat",
+   "name": {
+    "key": "move.ice720.name",
+    "zh": "冰上连转 720",
+    "en": "Ice 720"
+   },
+   "what": {
+    "key": "move.ice720.what",
+    "zh": "在冰面上连转两圈",
+    "en": "Two full spins on the ice"
+   },
+   "size": 2,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "spin",
+    "side": null,
+    "end": 0,
+    "v": 3,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [2.3, 2.3],
+    "half": 4,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": "ice",
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.2, 0.84],
+   "turns": 2,
+   "hold": [],
+   "where": [
+    "spot"
+   ],
+   "need": null,
+   "unlock": {
+    "act": "gs-lake"
+   },
+   "time": {
+    "n": 40,
+    "p10": 2.28,
+    "mid": 2.28,
+    "p90": 2.28
+   }
+  },
+  {
+   "id": "backflip",
+   "slot": "Q",
+   "key": "act1",
+   "style": "park",
+   "name": {
+    "key": "move.backflip.name",
+    "zh": "后空翻",
+    "en": "Backflip"
+   },
+   "what": {
+    "key": "move.backflip.what",
+    "zh": "向后翻一整周",
+    "en": "One full flip backward"
+   },
+   "size": 2,
+   "kind": "air",
+   "air": {
+    "half": 0,
+    "flip": -1,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 0,
+    "min": 0.78,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 1,
+   "hold": [],
+   "where": [
+    "lip"
+   ],
+   "need": {
+    "casual": {
+     "free": 1.153,
+     "carve": 1.561,
+     "flat": 1.153,
+     "park": 0.933
+    },
+    "standard": {
+     "free": 1.153,
+     "carve": 1.561,
+     "flat": 1.153,
+     "park": 0.933
+    },
+    "real": {
+     "free": 1.153,
+     "carve": 1.561,
+     "flat": 1.153,
+     "park": 0.933
+    }
+   },
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 1.4,
+    "mid": 1.65,
+    "p90": 1.93
+   }
+  },
+  {
+   "id": "frontflip",
+   "slot": "Q",
+   "key": "act1",
+   "style": "park",
+   "name": {
+    "key": "move.frontflip.name",
+    "zh": "前空翻",
+    "en": "Frontflip"
+   },
+   "what": {
+    "key": "move.frontflip.what",
+    "zh": "向前翻一整周",
+    "en": "One full flip forward"
+   },
+   "size": 2,
+   "kind": "air",
+   "air": {
+    "half": 0,
+    "flip": 1,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 0,
+    "min": 0.78,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 1,
+   "hold": [],
+   "where": [
+    "lip"
+   ],
+   "need": {
+    "casual": {
+     "free": 1.153,
+     "carve": 1.561,
+     "flat": 1.153,
+     "park": 0.933
+    },
+    "standard": {
+     "free": 1.153,
+     "carve": 1.561,
+     "flat": 1.153,
+     "park": 0.933
+    },
+    "real": {
+     "free": 1.153,
+     "carve": 1.561,
+     "flat": 1.153,
+     "park": 0.933
+    }
+   },
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 1.47,
+    "mid": 1.82,
+    "p90": 2.07
+   }
+  },
+  {
+   "id": "sp360g",
+   "slot": "E",
+   "key": "act2",
+   "style": "park",
+   "name": {
+    "key": "move.sp360g.name",
+    "zh": "转体 360 抓板",
+    "en": "360 Indy"
+   },
+   "what": {
+    "key": "move.sp360g.what",
+    "zh": "抓着前刃转一整圈",
+    "en": "Full spin with an indy grab"
+   },
+   "size": 1,
+   "kind": "air",
+   "air": {
+    "half": 2,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 1,
+    "min": 0.64,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 1,
+   "hold": [
+    {
+     "id": "indy",
+     "from": 1.12,
+     "to": 1.76
+    }
+   ],
+   "where": [
+    "lip",
+    "wall",
+    "spot"
+   ],
+   "need": {
+    "casual": {
+     "free": 0.909,
+     "carve": 1.185,
+     "flat": 0.817,
+     "park": 0.689
+    },
+    "standard": {
+     "free": 0.909,
+     "carve": 1.185,
+     "flat": 0.817,
+     "park": 0.689
+    },
+    "real": {
+     "free": 0.909,
+     "carve": 1.185,
+     "flat": 0.817,
+     "park": 0.689
+    }
+   },
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 1.38,
+    "mid": 1.52,
+    "p90": 1.82
+   }
+  },
+  {
+   "id": "sp540g",
+   "slot": "E",
+   "key": "act2",
+   "style": "park",
+   "name": {
+    "key": "move.sp540g.name",
+    "zh": "转体 540 抓板",
+    "en": "540 Melon"
+   },
+   "what": {
+    "key": "move.sp540g.what",
+    "zh": "抓着后刃转一圈半",
+    "en": "One and a half spins with a melon"
+   },
+   "size": 2,
+   "kind": "air",
+   "air": {
+    "half": 3,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 2,
+    "min": 0.88,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 1.5,
+   "hold": [
+    {
+     "id": "melon",
+     "from": 1.1,
+     "to": 1.76
+    }
+   ],
+   "where": [
+    "lip",
+    "wall"
+   ],
+   "need": {
+    "casual": {
+     "free": 1.264,
+     "carve": 1.678,
+     "flat": 1.125,
+     "park": 0.934
+    },
+    "standard": {
+     "free": 1.264,
+     "carve": 1.678,
+     "flat": 1.125,
+     "park": 0.934
+    },
+    "real": {
+     "free": 1.264,
+     "carve": 1.678,
+     "flat": 1.125,
+     "park": 0.934
+    }
+   },
+   "unlock": null,
+   "time": {
+    "n": 40,
+    "p10": 1.48,
+    "mid": 1.8,
+    "p90": 2.05
+   }
+  },
+  {
+   "id": "backflip_g",
+   "slot": "Q",
+   "key": "act1",
+   "style": "park",
+   "name": {
+    "key": "move.backflip_g.name",
+    "zh": "后空翻抓板",
+    "en": "Tail grab backflip"
+   },
+   "what": {
+    "key": "move.backflip_g.what",
+    "zh": "后空翻，翻的时候抓板",
+    "en": "Backflip, grab while upside down"
+   },
+   "size": 3,
+   "kind": "air",
+   "air": {
+    "half": 0,
+    "flip": -1,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 5,
+    "min": 0.95,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 1,
+   "hold": [
+    {
+     "id": "tail",
+     "from": 1.14,
+     "to": 1.72
+    }
+   ],
+   "where": [
+    "lip"
+   ],
+   "need": {
+    "casual": {
+     "free": 1.153,
+     "carve": 1.561,
+     "flat": 1.153,
+     "park": 0.95
+    },
+    "standard": {
+     "free": 1.153,
+     "carve": 1.561,
+     "flat": 1.153,
+     "park": 0.95
+    },
+    "real": {
+     "free": 1.153,
+     "carve": 1.561,
+     "flat": 1.153,
+     "park": 0.95
+    }
+   },
+   "unlock": {
+    "act": "bigair-park"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.63,
+    "mid": 1.87,
+    "p90": 2.18
+   }
+  },
+  {
+   "id": "cork540",
+   "slot": "Q",
+   "key": "act1",
+   "style": "park",
+   "name": {
+    "key": "move.cork540.name",
+    "zh": "偏轴 540",
+    "en": "Corked 540"
+   },
+   "what": {
+    "key": "move.cork540.what",
+    "zh": "身体斜着转一圈半",
+    "en": "Off-axis, one and a half spins"
+   },
+   "size": 2,
+   "kind": "air",
+   "air": {
+    "half": 3,
+    "flip": 0,
+    "tilt": 88,
+    "axis": 0,
+    "grab": 2,
+    "min": 1,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 1.5,
+   "hold": [
+    {
+     "id": "mute",
+     "from": 1.12,
+     "to": 1.74
+    }
+   ],
+   "where": [
+    "lip"
+   ],
+   "need": {
+    "casual": {
+     "free": 1.328,
+     "carve": 1.772,
+     "flat": 1.198,
+     "park": 1
+    },
+    "standard": {
+     "free": 1.328,
+     "carve": 1.772,
+     "flat": 1.198,
+     "park": 1
+    },
+    "real": {
+     "free": 1.328,
+     "carve": 1.772,
+     "flat": 1.198,
+     "park": 1
+    }
+   },
+   "unlock": {
+    "id": "tooth"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.55,
+    "mid": 1.77,
+    "p90": 1.88
+   }
+  },
+  {
+   "id": "handplant",
+   "slot": "Q",
+   "key": "act1",
+   "style": "park",
+   "name": {
+    "key": "move.handplant.name",
+    "zh": "倒立翻转 180",
+    "en": "Handplant 180"
+   },
+   "what": {
+    "key": "move.handplant.what",
+    "zh": "在墙顶单手倒立，转身下来",
+    "en": "One-hand stall on the lip, turn back in"
+   },
+   "size": 3,
+   "kind": "air",
+   "air": {
+    "half": 1,
+    "flip": 0,
+    "tilt": 128,
+    "axis": 0,
+    "grab": 0,
+    "min": 0.5,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": true,
+    "plant": true,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 0.5,
+   "hold": [
+    {
+     "id": "melon",
+     "from": 1.12,
+     "to": 1.47
+    }
+   ],
+   "where": [
+    "wall"
+   ],
+   "need": {
+    "casual": {
+     "free": 0.5,
+     "carve": 0.5,
+     "flat": 0.5,
+     "park": 0.5
+    },
+    "standard": {
+     "free": 0.5,
+     "carve": 0.5,
+     "flat": 0.5,
+     "park": 0.5
+    },
+    "real": {
+     "free": 0.5,
+     "carve": 0.5,
+     "flat": 0.5,
+     "park": 0.5
+    }
+   },
+   "unlock": {
+    "task": "pipe",
+    "n": 3
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.2,
+    "mid": 1.3,
+    "p90": 1.4
+   }
+  },
+  {
+   "id": "sp720",
+   "slot": "E",
+   "key": "act2",
+   "style": "park",
+   "name": {
+    "key": "move.sp720.name",
+    "zh": "转体 720",
+    "en": "720 Stalefish"
+   },
+   "what": {
+    "key": "move.sp720.what",
+    "zh": "抓着板转两整圈",
+    "en": "Two full spins, holding the grab"
+   },
+   "size": 3,
+   "kind": "air",
+   "air": {
+    "half": 4,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 4,
+    "min": 1.12,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 2,
+   "hold": [
+    {
+     "id": "stale",
+     "from": 1.1,
+     "to": 1.76
+    }
+   ],
+   "where": [
+    "lip"
+   ],
+   "need": {
+    "casual": {
+     "free": 1.619,
+     "carve": 2.17,
+     "flat": 1.434,
+     "park": 1.178
+    },
+    "standard": {
+     "free": 1.619,
+     "carve": 2.17,
+     "flat": 1.434,
+     "park": 1.178
+    },
+    "real": {
+     "free": 1.619,
+     "carve": 2.17,
+     "flat": 1.434,
+     "park": 1.178
+    }
+   },
+   "unlock": {
+    "act": "fs-park"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.72,
+    "mid": 2.03,
+    "p90": 2.2
+   }
+  },
+  {
+   "id": "cork720",
+   "slot": "Q",
+   "key": "act1",
+   "style": "park",
+   "name": {
+    "key": "move.cork720.name",
+    "zh": "偏轴 720",
+    "en": "Corked 720"
+   },
+   "what": {
+    "key": "move.cork720.what",
+    "zh": "斜着翻一周，转两圈",
+    "en": "Off-axis, two full spins"
+   },
+   "size": 3,
+   "kind": "air",
+   "air": {
+    "half": 4,
+    "flip": 0,
+    "tilt": 118,
+    "axis": 0,
+    "grab": 5,
+    "min": 1.25,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 2,
+   "hold": [
+    {
+     "id": "tail",
+     "from": 1.1,
+     "to": 1.76
+    }
+   ],
+   "where": [
+    "lip"
+   ],
+   "need": {
+    "casual": {
+     "free": 1.705,
+     "carve": 2.297,
+     "flat": 1.532,
+     "park": 1.252
+    },
+    "standard": {
+     "free": 1.705,
+     "carve": 2.297,
+     "flat": 1.532,
+     "park": 1.252
+    },
+    "real": {
+     "free": 1.705,
+     "carve": 2.297,
+     "flat": 1.532,
+     "park": 1.252
+    }
+   },
+   "unlock": {
+    "id": "icefall"
+   },
+   "time": {
+    "n": 40,
+    "p10": 2,
+    "mid": 2.13,
+    "p90": 2.35
+   }
+  },
+  {
+   "id": "sp900",
+   "slot": "E",
+   "key": "act2",
+   "style": "park",
+   "name": {
+    "key": "move.sp900.name",
+    "zh": "转体 900",
+    "en": "900"
+   },
+   "what": {
+    "key": "move.sp900.what",
+    "zh": "转两圈半，倒滑落地",
+    "en": "Two and a half spins, land switch"
+   },
+   "size": 3,
+   "kind": "air",
+   "air": {
+    "half": 5,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 1,
+    "min": 1.4,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 2.5,
+   "hold": [
+    {
+     "id": "indy",
+     "from": 1.09,
+     "to": 1.78
+    },
+    {
+     "id": "melon",
+     "from": 1.09,
+     "to": 1.78
+    }
+   ],
+   "where": [
+    "lip"
+   ],
+   "need": {
+    "casual": {
+     "free": 1.973,
+     "carve": 2.663,
+     "flat": 1.742,
+     "park": 1.423
+    },
+    "standard": {
+     "free": 1.973,
+     "carve": 2.663,
+     "flat": 1.742,
+     "park": 1.423
+    },
+    "real": {
+     "free": 1.973,
+     "carve": 2.663,
+     "flat": 1.742,
+     "park": 1.423
+    }
+   },
+   "unlock": {
+    "id": "narrows"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.9,
+    "mid": 2.15,
+    "p90": 2.47
+   }
+  },
+  {
+   "id": "dbackflip",
+   "slot": "Q",
+   "key": "act1",
+   "style": "park",
+   "name": {
+    "key": "move.dbackflip.name",
+    "zh": "双周后空翻",
+    "en": "Double backflip"
+   },
+   "what": {
+    "key": "move.dbackflip.what",
+    "zh": "向后连翻两周",
+    "en": "Two flips backward"
+   },
+   "size": 3,
+   "kind": "air",
+   "air": {
+    "half": 0,
+    "flip": -2,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 0,
+    "min": 1.5,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 2,
+   "hold": [],
+   "where": [
+    "lip"
+   ],
+   "need": {
+    "casual": {
+     "free": 2.105,
+     "carve": 2.922,
+     "flat": 2.105,
+     "park": 1.666
+    },
+    "standard": {
+     "free": 2.105,
+     "carve": 2.922,
+     "flat": 2.105,
+     "park": 1.666
+    },
+    "real": {
+     "free": 2.105,
+     "carve": 2.922,
+     "flat": 2.105,
+     "park": 1.666
+    }
+   },
+   "unlock": {
+    "act": "cliff-big"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.95,
+    "mid": 2.18,
+    "p90": 2.35
+   }
+  },
+  {
+   "id": "dcork1080",
+   "slot": "E",
+   "key": "act2",
+   "style": "park",
+   "name": {
+    "key": "move.dcork1080.name",
+    "zh": "双周偏轴 1080",
+    "en": "Double cork 1080"
+   },
+   "what": {
+    "key": "move.dcork1080.what",
+    "zh": "斜翻两周，转三圈",
+    "en": "Two off-axis flips, three spins"
+   },
+   "size": 3,
+   "kind": "air",
+   "air": {
+    "half": 2,
+    "flip": 2,
+    "tilt": 0,
+    "axis": 50,
+    "grab": 3,
+    "min": 1.7,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 3
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 3,
+   "hold": [
+    {
+     "id": "nose",
+     "from": 1.08,
+     "to": 1.78
+    }
+   ],
+   "where": [
+    "lip"
+   ],
+   "need": {
+    "casual": {
+     "free": 2.233,
+     "carve": 3.095,
+     "flat": 2.203,
+     "park": 1.745
+    },
+    "standard": {
+     "free": 2.233,
+     "carve": 3.095,
+     "flat": 2.203,
+     "park": 1.745
+    },
+    "real": {
+     "free": 2.233,
+     "carve": 3.095,
+     "flat": 2.203,
+     "park": 1.745
+    }
+   },
+   "unlock": {
+    "id": "east-ridge"
+   },
+   "time": {
+    "n": 40,
+    "p10": 1.98,
+    "mid": 2.17,
+    "p90": 2.4
+   }
+  }
+ ],
+ "extras": [
+  {
+   "id": "bonk",
+   "slot": "Q",
+   "key": "act1",
+   "name": {
+    "key": "move.bonk.name",
+    "zh": "蹭一下",
+    "en": "Bonk"
+   },
+   "what": {
+    "key": "move.bonk.what",
+    "zh": "用板头蹭过去",
+    "en": "Tap it with the nose"
+   },
+   "size": 1,
+   "kind": "air",
+   "air": {
+    "half": 0,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 0,
+    "min": 0.34,
+    "tweak": {
+     "pitch": -8,
+     "roll": 0,
+     "yaw": 0
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
+   "turns": 0,
+   "hold": []
+  },
+  {
+   "id": "save_spin",
+   "slot": "E",
+   "key": "act2",
+   "name": {
+    "key": "move.save_spin.name",
+    "zh": "撑一把转出来",
+    "en": "Hand-drag save"
+   },
+   "what": {
+    "key": "move.save_spin.what",
+    "zh": "手撑雪，顺势转半圈站住",
+    "en": "Hand down, spin it out, ride away"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "spin",
+    "side": null,
+    "end": 0,
+    "v": 2.5,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [0.85, 0.85],
+    "half": 1,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": true,
+    "roll": false
+   },
+   "cut": [0.2, 0.84],
+   "turns": 0.5,
+   "hold": []
+  },
+  {
+   "id": "kipup",
+   "slot": "E",
+   "key": "act2",
+   "name": {
+    "key": "move.kipup.name",
+    "zh": "弹起来",
+    "en": "Kip-up"
+   },
+   "what": {
+    "key": "move.kipup.what",
+    "zh": "从雪里一下弹起来接着滑",
+    "en": "Snap back up and keep riding"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "kip",
+    "side": null,
+    "end": null,
+    "v": null,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [0.6, 0.6],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.2, 0.9],
+   "turns": 0,
+   "hold": []
+  },
+  {
+   "id": "pose_a",
+   "slot": "Q",
+   "key": "act1",
+   "name": {
+    "key": "move.pose_a.name",
+    "zh": "看看风景",
+    "en": "Take it in"
+   },
+   "what": {
+    "key": "move.pose_a.what",
+    "zh": "停下来站一会儿",
+    "en": "Stop for the view"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "pose",
+    "side": null,
+    "end": null,
+    "v": null,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [3.2, 3.2],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.15, 0.85],
+   "turns": 0,
+   "hold": []
+  },
+  {
+   "id": "pose_b",
+   "slot": "E",
+   "key": "act2",
+   "name": {
+    "key": "move.pose_b.name",
+    "zh": "摆个姿势",
+    "en": "Strike a pose"
+   },
+   "what": {
+    "key": "move.pose_b.what",
+    "zh": "停下来摆个姿势",
+    "en": "Stop and pose"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "pose",
+    "side": null,
+    "end": null,
+    "v": null,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [2.6, 2.6],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.15, 0.85],
+   "turns": 0,
+   "hold": [
+    {
+     "id": "nose",
+     "from": 0.92,
+     "to": 2.02
+    }
+   ]
+  },
+  {
+   "id": "dodge_l",
+   "slot": "Q",
+   "key": "act1",
+   "name": {
+    "key": "move.dodge_l.name",
+    "zh": "← 闪开",
+    "en": "← Dodge"
+   },
+   "what": {
+    "key": "move.dodge_l.what",
+    "zh": "往左拐，让开前面的东西",
+    "en": "Cut left, clear of what’s ahead"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "dodge",
+    "side": -1,
+    "end": null,
+    "v": null,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [1.2, 1.2],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.1, 0.9],
+   "turns": 0,
+   "hold": []
+  },
+  {
+   "id": "dodge_r",
+   "slot": "E",
+   "key": "act2",
+   "name": {
+    "key": "move.dodge_r.name",
+    "zh": "闪开 →",
+    "en": "Dodge →"
+   },
+   "what": {
+    "key": "move.dodge_r.what",
+    "zh": "往右拐，让开前面的东西",
+    "en": "Cut right, clear of what’s ahead"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "dodge",
+    "side": 1,
+    "end": null,
+    "v": null,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [1.2, 1.2],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.1, 0.9],
+   "turns": 0,
+   "hold": []
+  },
+  {
+   "id": "check",
+   "slot": "E",
+   "key": "act2",
+   "name": {
+    "key": "move.check.name",
+    "zh": "刹一下",
+    "en": "Speed check"
+   },
+   "what": {
+    "key": "move.check.what",
+    "zh": "两边都没空，横板减速",
+    "en": "No way round: skid and slow down"
+   },
+   "size": 1,
+   "kind": "ground",
+   "air": null,
+   "ground": {
+    "act": "check",
+    "side": null,
+    "end": null,
+    "v": null,
+    "g": null,
+    "low": null,
+    "edge": null,
+    "dur": [0.7, 0.7],
+    "half": null,
+    "h": null,
+    "lay": null,
+    "slash": null,
+    "snow": null,
+    "hand": false,
+    "roll": false
+   },
+   "cut": [0.1, 0.9],
+   "turns": 0,
+   "hold": []
+  }
+ ]
+}

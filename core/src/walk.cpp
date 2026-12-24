@@ -48,7 +48,7 @@ bool route(Core& sim, double x, double z, const Cols& cols, bool hasKeep, double
     for (int32_t n = 0; n < 8; n++) { const int32_t I = i + DI[n], J = j + DJ[n]; if (I < 0 || J < 0 || I >= RN || J >= RN) continue; const int32_t m = J * RN + I; const double d = RG * (n < 4 ? 1 : 1.4142), dh = H[m] - H[k], g = dh / d; double c = 0.09 * d + (dh > 0 ? 1.5 * dh * (1 + 6 * mx(0, g - steepMax)) : 0) + 1.2 * mx(0, -g - 1.2); for (int32_t q = 0; q < cols.n; q++) if (at(*cols.v[q], m)) { c += 5; break; } if (B[k] + c < B[m] - 1e-9) { B[m] = B[k] + c; w.from[m] = static_cast<int16_t>(k); push(m, B[m]); } }
   }
   if (end < 0) return false; double up = 0, steep = 0; out = WayState{};
-  for (int32_t k = end; k >= 0; k = w.from[k]) { if (out.n >= kWayCap) { sim.overflow = true; break; } out.pts[out.n * 2] = x + ((k % RN) - RC) * RG; out.pts[out.n * 2 + 1] = z + ((k / RN) - RC) * RG; out.n++; const int32_t p = w.from[k]; if (p >= 0) { const double d = RG * jhypot((k % RN) - (p % RN), (k / RN) - (p / RN)), dh = H[k] - H[p]; if (dh > 0) { up += dh; steep = mx(steep, dh / d); } } }
+  for (int32_t k = end; k >= 0; k = w.from[k]) { if (out.n >= kWayCap) { sim.overflow = true; break; } out.pts[out.n * 2] = x + ((k % RN) - RC) * RG; out.pts[out.n * 2 + 1] = z + ((k / RN) - RC) * RG; out.n++; SB_PEAK("walk.way", out.n, kWayCap); const int32_t p = w.from[k]; if (p >= 0) { const double d = RG * jhypot((k % RN) - (p % RN), (k / RN) - (p / RN)), dh = H[k] - H[p]; if (dh > 0) { up += dh; steep = mx(steep, dh / d); } } }
   out.has = true; out.up = up; out.steep = steep; out.x = out.pts[0]; out.z = out.pts[1]; return true; // pts 从出口往回排，最后一个是脚下
 }
 /* 沿着认准的路走：给出前方三四米处的方向；偏离太远返回 false，要重新找 */

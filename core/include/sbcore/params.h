@@ -336,5 +336,5 @@ inline void applyStyle(int32_t style, Params& P, AssistParams& A) {
   }
 }
 /* 固定器角度（度，前脚、后脚，正 = 朝板头）和两脚距离（米） */
-constexpr double kStance[4][3] = {{15.0, -9.0, 0.54}, {33.0, 21.0, 0.48}, {15.0, -15.0, 0.56}, {15.0, -12.0, 0.58}};
+constexpr double kStance[4][3] = {{15.0, -9.0, 0.55}, {39.0, 27.0, 0.48}, {15.0, -15.0, 0.51}, {15.0, -13.0, 0.6}};
 } // namespace sbcore

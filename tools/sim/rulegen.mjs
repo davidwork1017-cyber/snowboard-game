@@ -1,9 +1,10 @@
-/* 从网页版的内容生成 C++ 核心用的活动和线路表：node tools/sim/rulegen.mjs [--check]，写出 cpp/src/rules_table.cpp。
-   地形、雪道、活动、线路、参考时间或金牌分数改了就重跑。 */
+/* 从网页版的内容生成 C++ 核心用的活动、线路和课程表：node tools/sim/rulegen.mjs [--check]，写出 cpp/src/rules_table.cpp 和 school_table.cpp。
+   地形、雪道、活动、线路、课程、参考时间或金牌分数改了就重跑。 */
 import fs from 'node:fs';
 import { loadTerrain } from '../../src/world/terrain.js';
 import { buildContent } from '../../src/game/content.js';
 import { goldOf } from '../../src/game/adventure.js';
+import { COACHES, COURSES, SCHOOL, onPiste } from '../../src/game/school.js';
 import { setLang, L } from '../../src/i18n/index.js';
 const T = await loadTerrain(); await T.loadAll(); setLang('zh'); const C = buildContent(T);
 const num = (v) => { const s = Object.is(v, -0) ? '-0.0' : String(v); return /[.e]/.test(s) ? s : s + '.0'; }, str = (s) => JSON.stringify(s || ''), both = (f) => ['zh', 'en'].map((l) => { setLang(l); const s = str(L(f())); setLang('zh'); return s; });
@@ -19,4 +20,10 @@ C.lines.forEach((q, i) => {
   l += `  {${str(q.id)}, ${both(() => q.name).join(', ')}, ${str(q.diff)}, ${num(q.start.x)}, ${num(q.start.z)}, ${num(q.start.yaw)}, c${i}, ${q.cps.length}, p${i}, ${q.pts.length}, ${num(q.len)}, ${num(q.par || 0)}},\n`;
 });
 out += `} // namespace\n\nconst ActivityDef kActivities[] = {\n${a}};\nconst int32_t kActivityCount = ${C.activities.length};\nconst LineDef kLines[] = {\n${l}};\nconst int32_t kLineCount = ${C.lines.length};\n} // namespace sbcore\n`;
-const file = new URL('../../cpp/src/rules_table.cpp', import.meta.url); if (process.argv.includes('--check')) { const ok = fs.existsSync(file) && fs.readFileSync(file, 'utf8') === out; console.log(ok ? '活动和线路表是最新的' : '活动和线路表过期了，重跑 rulegen.mjs'); process.exit(ok ? 0 : 1); } fs.writeFileSync(file, out); console.log(`${C.activities.length} 个活动，${C.lines.length} 条线路，${out.length} 字节`);
+/* 课程：每一步的起点按雪道中线算好 */
+const TEXT = Object.fromEntries('b1 b2 b3 b4 b5 b6 p1 p2 p3 c1 c2 c3 f1 f2 f3'.split(' ').map((k) => ['ls.' + k, k.toUpperCase()])), NAME = { basic: 'Basic', park: 'Park', carve: 'Carve', flat: 'Flat' }; let w = '/* 由 tools/sim/rulegen.mjs 生成，不要手改。 */\n#include "sbcore/school.h"\n\nnamespace sbcore {\nnamespace {\n', cs = '', steps = 0;
+if (Object.keys(COURSES).join() !== Object.keys(NAME).join()) throw new Error('courses'); if (SCHOOL.good !== 1.1 || SCHOOL.fall !== 1.5 || SCHOOL.idle !== 16) throw new Error('SCHOOL 变了，改 cpp/src/school.cpp');
+for (const [id, c] of Object.entries(COURSES)) { w += `const CourseStep k${NAME[id]}[] = {\n${c.steps.map((d) => { if (!TEXT[d.text]) throw new Error('step ' + d.text); steps++; const [p, m, v] = d.at, q = onPiste(T, p, m); return `  {SchoolText::${TEXT[d.text]}, ${d.keys.includes('Q')}, ${d.keys.includes('E')}, {${[q.x, q.z, q.yaw, v].map(num).join(', ')}}, ${num(d.len)}, ${d.tries || SCHOOL.tries}, ${num(d.max || 0)}, ${!!d.rest}, ${!!d.back}},\n`; }).join('')}};\n`; cs += `  {${str(id)}, ${c.style ? STYLE.indexOf(c.style) : -1}, ${c.steps.length}, k${NAME[id]}},\n`; }
+w += `} // namespace\n\nconst CourseDef kCourses[kCourseCount] = {\n${cs}};\nconst CoachDef kCoaches[kCoachCount] = {\n${COACHES.map((c) => { const q = onPiste(T, c.piste, c.d, c.side); return `  {${str(c.id)}, Course::${NAME[c.style]}, ${[q.x, q.z, q.yaw].map(num).join(', ')}},\n`; }).join('')}};\n} // namespace sbcore\n`;
+const files = [['rules_table.cpp', out], ['school_table.cpp', w]].map(([n, s]) => [new URL('../../cpp/src/' + n, import.meta.url), s]);
+if (process.argv.includes('--check')) { const ok = files.every(([f, s]) => fs.existsSync(f) && fs.readFileSync(f, 'utf8') === s); console.log(ok ? '活动、线路和课程表是最新的' : '活动、线路或课程表过期了，重跑 rulegen.mjs'); process.exit(ok ? 0 : 1); } for (const [f, s] of files) fs.writeFileSync(f, s); console.log(`${C.activities.length} 个活动，${C.lines.length} 条线路，${COACHES.length} 位教练，${steps} 步课，${out.length + w.length} 字节`);

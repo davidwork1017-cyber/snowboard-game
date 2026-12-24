@@ -14,14 +14,17 @@ struct Input {                        // 超范围的值会夹住，非有限值
   double moveX = 0, moveZ = 0;        // 步行：世界方向，长度 0 到 1
   double face = 0, lean = 0;          // 步行时身体朝向；空翻的前后倾向，不给就用 crouch - brake
 };
+/* 存档格式开始 */
 struct Weather { double windX = 0, windZ = 0, gust = 0, tempC = -5, freshSnow = 0; };
+/* 存档格式结束 */
 
+/* 存档格式开始 */
 enum class Mode : int32_t { Ready, Ride, Skate, Air, Crash, Getup, Hike, Lift };
 enum class Assist : int32_t { Casual, Standard, Real };
 enum class Style : int32_t { Free, Carve, Flat, Park };
 enum class Stage : int32_t { Wind, Go, Leave };               // 动作三段：起手、做动作、收尾
 /* 摔倒的种类和原因、落地原因、撞到什么，共用一套编号 */
-enum class Cause : int32_t { None, Land, Catch, Washout, Nosedive, Rock, Tree, Post, Wall, Other, Bottom, Tilt, Yaw, Forward, Backward, Spin, Edge, Grip, Fore, Powder, Scrape };
+enum class Cause : int32_t { None, Land, Catch, Washout, Nosedive, Rock, Tree, Post, Wall, Other, Bottom, Tilt, Yaw, Forward, Backward, Spin, Edge, Grip, Fore, Powder, Scrape, Pole, Net };
 enum class LandKind : int32_t { Clean, Sketchy, Hand, Crash };
 enum class Miss : int32_t { None, NoLift, Bump, Crash, Speed, Style, Hike, Lift };       // 动作没做成的原因
 enum class CutWhy : int32_t { Jump, Lift, SafePoint, Rewind, Load };
@@ -30,6 +33,7 @@ enum class Gait : int32_t { Stand, Walk, Jog, Climb, Slide, Air, Leave, Enter };
 enum class Foot : int32_t { Leave, Walk, Enter };             // 正在脱板、走、正在上板
 /* 提示的缘由，和 moves.js 的 WHY 一样 */
 enum class Why : int32_t { None, Lip, Roll, Steep, Wall, Bank, Hop, Bump, Arc, Link, Rhythm, Cruise, Brake, Ice, Powder, Object, Sapling, Gap, Gate, Land, Save, Gust, Getup, Pose };
+/* 存档格式结束 */
 
 /* 事件。v 里按下面的顺序放数；布尔写 0 / 1，编号用上面的枚举 */
 enum class EventKind : int32_t {
@@ -59,5 +63,6 @@ enum class EventKind : int32_t {
   Bump,        // Cause, soft, v, h
   Bounds, Stuck /* flat */, Rescue, SafePoint /* x, z */, Rewind /* sec */, Lift /* on, 编号 */, StyleChange /* from, to */
 };
+enum class Board : int32_t { Ok, NotNow, BadLine, TooLong }; // 上缆车的结果：上去了 / 现在的状态上不了（空中、摔倒、已经在车上）/ 线不到两个点 / 点数超过 kLiftCap
 struct Event { EventKind kind = EventKind::Start; int64_t tick = 0; double t = 0; int32_t n = 0; double v[25] = {}; };
 } // namespace sbcore

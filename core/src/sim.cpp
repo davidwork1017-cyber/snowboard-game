@@ -4,7 +4,7 @@
 namespace sbcore {
 namespace {
 double num(double v, double d = 0) { return std::isfinite(v) ? v : d; }
-Cause causeOf(ColliderKind k) { switch (k) { case ColliderKind::Tree: return Cause::Tree; case ColliderKind::Rock: return Cause::Rock; case ColliderKind::Post: return Cause::Post; case ColliderKind::Wall: return Cause::Wall; default: return Cause::Other; } }
+Cause causeOf(ColliderKind k) { switch (k) { case ColliderKind::Tree: return Cause::Tree; case ColliderKind::Rock: return Cause::Rock; case ColliderKind::Post: return Cause::Post; case ColliderKind::Wall: return Cause::Wall; case ColliderKind::Pole: return Cause::Pole; case ColliderKind::Net: return Cause::Net; default: return Cause::Other; } }
 /* 撞树、撞石头的接触冲量：打在重心下面一点，带一点切向摩擦，所以人会往前翻，也会绕着树转 */
 Hit hitOf(const Params& P, const Vec3& v, double nx, double nz, double vn) { const double m = P.body.mass, tx = -nz, tz = nx, vt = v.x * tx + v.z * tz, f = clampv(-vt, 0.35 * vn, -0.35 * vn), k = 0.3 * m; return {V((-vn * nx + f * tx) * k, 0, (-vn * nz + f * tz) * k), -0.3, V(-nx * P.hit.rider, 0, -nz * P.hit.rider)}; }
 bool finite4(double a, double b, double c, double d) { return std::isfinite(a) && std::isfinite(b) && std::isfinite(c) && std::isfinite(d); }
@@ -22,8 +22,8 @@ bool Core::setStyle(int32_t id, bool force) { if (id < 0 || id > 3) return false
 
 /* 放到雪面上站好。没给朝向就朝下坡 */
 void Core::put(State& s, double x, double z, bool hasYaw, double heading, double speed) {
-  const double e = 0.6, gx = (T.height(x + e, z) - T.height(x - e, z)) / (2 * e), gz = (T.height(x, z + e) - T.height(x, z - e)) / (2 * e);
-  s.n = norm(V(-gx, 1, -gz)); const double down = jhypot(gx, gz) > 0.02 ? jatan2(-gx, gz) : 0, yw = hasYaw ? heading : down;
+  const double e = 0.6, dhx = (T.height(x + e, z) - T.height(x - e, z)) / (2 * e), dhz = (T.height(x, z + e) - T.height(x, z - e)) / (2 * e);
+  s.n = norm(V(-dhx, 1, -dhz)); const double down = jhypot(dhx, dhz) > 0.02 ? jatan2(-dhx, dhz) : 0, yw = hasYaw ? heading : down;
   { const double hx = jsin(yw), hz = -jcos(yw); s.t = norm(V(hx, -(hx * s.n.x + hz * s.n.z) / s.n.y, hz)); } s.leg0 = P.body.legStand; s.pen = s.mean = 0; s.p = V(x, T.height(x, z), z);
   s.v = mul(s.t, speed); s.dir = 1; s.w = s.phi = s.phiV = s.zeta = s.zetaV = s.th = s.thV = 0; s.sn = SnowState{}; s.aN = 9.81 * s.n.y; { const double pitch = s.look.pitch; s.look = LookState{}; s.look.yaw = yw; s.look.pitch = pitch; } s.pred = Landing{}; s.air = AirState{}; s.free = 0; s.launch = false; s.pushT = 0; s.charge = 0; s.dive = 0; s.hand = 0; s.aF = s.aT = s.aFr = s.aTr = 0; s.lift.has = false; s.hasHT = false; s.hT = 0; s.hv = s.gap = 0; s.hasRelV = false; s.relV = V(); s.skateF = 0; s.flow = s.flowT = s.flowS = 0; s.drv = DriveState{}; s.stuckT = 0; s.warned = false; s.brkSide = 0; s.bal = 1; s.e = 0; s.beta = s.drift = 0;
   const double g = P.g; s.phi = jatan2(g * cross(s.t, s.n).y, g * s.n.y); s.zeta = clampv(jatan2(g * s.t.y, g * s.n.y), -0.45, 0.45) * smooth(1.5, 0, speed); // 站在坡上，身体是竖直的
@@ -141,8 +141,9 @@ void Core::crash(Cause kind, double impulse, Vec3 v, Cause why, const Hit* hit) 
 
 /* ---------- 步行与缆车 ---------- */
 void Core::toHike(State& s) { moveAbort(*this, s, Miss::Hike); s.pk = s.pkV = 0; walkStart(*this, s); }
-bool Core::boardLift(int32_t id, const Vec3* pts, int32_t n, double speed, double along) { // pts 是座椅处的雪面高度或板底高度
-  if (!pts || n < 2 || n > kLiftCap || !(isRide(S) || is(S, Mode::Hike) || is(S, Mode::Ready))) return false; moveAbort(*this, S, Miss::Lift); S.pk = S.pkV = 0; setMode(S, Mode::Lift); S.modeT = 0; LiftState& L = S.lift; L.has = true; L.id = id; L.n = n; for (int32_t i = 0; i < n; i++) L.pts[i] = pts[i]; L.speed = speed != 0 ? speed : P.move.liftSpeed; L.d = along; L.p0 = S.p; L.h = 0.9; S.v = V(); S.th = S.phi = S.zeta = 0; emit(EventKind::Lift, {1.0, double(id)}); return true;
+Board Core::boardLift(int32_t id, const Vec3* pts, int32_t n, double speed, double along) { // pts 是座椅处的雪面高度或板底高度
+  if (!pts || n < 2) return Board::BadLine; if (n > kLiftCap) return Board::TooLong; SB_PEAK("lift.points", n, kLiftCap);
+  if (!(isRide(S) || is(S, Mode::Hike) || is(S, Mode::Ready))) return Board::NotNow; moveAbort(*this, S, Miss::Lift); S.pk = S.pkV = 0; setMode(S, Mode::Lift); S.modeT = 0; LiftState& L = S.lift; L.has = true; L.id = id; L.n = n; for (int32_t i = 0; i < n; i++) L.pts[i] = pts[i]; L.speed = speed != 0 ? speed : P.move.liftSpeed; L.d = along; L.p0 = S.p; L.h = 0.9; S.v = V(); S.th = S.phi = S.zeta = 0; emit(EventKind::Lift, {1.0, double(id)}); return Board::Ok;
 }
 bool Core::exitLift(bool force) {
   if (!is(S, Mode::Lift)) return false; const LiftState& L = S.lift; const Vec3 e = force ? S.p : L.pts[L.n - 1], a = L.pts[L.n - 2], b = L.pts[L.n - 1]; const int32_t id = L.id; const LookState l = S.look; const bool jumped = jhypot(e.x - S.p.x, e.z - S.p.z) > 4; put(S, e.x, e.z, true, jatan2(b.x - a.x, -(b.z - a.z)), 1.5); S.look = l; setMode(S, Mode::Ride); S.modeT = 0; S.graceT = 1.5; emit(EventKind::Lift, {0.0, double(id)}); if (jumped) cut(CutWhy::Lift); return true;
@@ -163,7 +164,7 @@ int32_t Core::around(double x, double z, double r) { const int32_t n = query(x, 
 void Core::collide(State& s, double ox, double oz, double dt) {
   touching = false; if (is(s, Mode::Getup)) return; const auto& H = P.hit;
   if (!close.has || jhypot(s.p.x - close.x, s.p.z - close.z) > H.look * 0.5 || jhypot(ox - close.x, oz - close.z) > H.look * 0.6) {
-    const double step = jhypot(s.p.x - ox, s.p.z - oz); const int32_t n = query(s.p.x, s.p.z, H.look + 3 + step); close.has = true; close.x = s.p.x; close.z = s.p.z; close.n = n < kNearCap ? n : kNearCap; if (n > kNearCap) overflow = true; for (int32_t i = 0; i < close.n; i++) close.v[i] = buf[i];
+    const double step = jhypot(s.p.x - ox, s.p.z - oz); const int32_t n = query(s.p.x, s.p.z, H.look + 3 + step); close.has = true; close.x = s.p.x; close.z = s.p.z; close.n = n < kNearCap ? n : kNearCap; SB_PEAK("sim.close", n, kNearCap); if (n > kNearCap) overflow = true; for (int32_t i = 0; i < close.n; i++) close.v[i] = buf[i];
   }
   const double sx = ox, sz = oz; bool stop = false;
   for (int32_t it = 0; it < 3 && !stop; it++) {
@@ -205,7 +206,7 @@ void Core::stuck(State& s, const Input& i, double dt) { // 有操作但几秒内
   if ((s.stuckT > C.warn || s.loopT > C.loop - 6) && !s.warned) { s.warned = true; emit(EventKind::Stuck, {s.n.y > 0.995 ? 1.0 : 0.0}); } if (s.stuckT > C.rescue * (hike ? 2 : 1) || s.loopT > C.loop) { s.stuckT = s.loopT = 0; emit(EventKind::Rescue); rescue(); }
 }
 /* 从 (x, z) 顺着坡往下走能掉多少米：掉得多说明滑得出去 */
-double Core::runout(double x, double z) const { const double h0 = T.height(x, z); double h = h0; for (int32_t k = 0; k < 30; k++) { const double e = 2, gx = T.height(x + e, z) - T.height(x - e, z), gz = T.height(x, z + e) - T.height(x, z - e), l = jhypot(gx, gz); if (l < 0.06) break; x -= gx / l * 4; z -= gz / l * 4; const double q = T.height(x, z); if (q > h - 0.05) break; h = q; } return h0 - h; }
+double Core::runout(double x, double z) const { const double h0 = T.height(x, z); double h = h0; for (int32_t k = 0; k < 30; k++) { const double e = 2, dhx = T.height(x + e, z) - T.height(x - e, z), dhz = T.height(x, z + e) - T.height(x, z - e), l = jhypot(dhx, dhz); if (l < 0.06) break; x -= dhx / l * 4; z -= dhz / l * 4; const double q = T.height(x, z); if (q > h - 0.05) break; h = q; } return h0 - h; }
 /* 在周围由近到远找一个站得住、顺坡能滑出至少 12 m 落差的点；找不到就回安全点 */
 void Core::rescue() {
   const double x0 = S.p.x, z0 = S.p.z; const Bounds b = T.bounds(); bool has = false; double bx = 0, bz = 0;
@@ -225,6 +226,6 @@ void Core::toSafePoint(int32_t back) { // back = 1：跳过离当前位置太近
 double Core::rewind(double sec) { // 倒回 sec 秒前（最多约 12 s），返回实际倒回的秒数
   const double t1 = S.time - sec; const State* s = nullptr; while (ringN) { ringAt = (ringAt + kRing - 1) % kRing; ringN--; s = &ring[ringAt]; if (s->time <= t1) break; } if (!s) return 0; const double d = S.time - s->time; S = *s; acc = 0; close.has = false; close.n = 0; S.graceT = mx(S.graceT, 0.5); emit(EventKind::Rewind, {d}); cut(CutWhy::Rewind); posed(); return d;
 }
-void Core::save(Snapshot& o) const { o.S = S; o.close = close; o.moves = moves; o.wx = wx; o.safeN = safeN; for (int32_t i = 0; i < safeN; i++) o.safe[i] = safe[i]; for (int32_t i = safeN; i < 25; i++) o.safe[i] = SafePoint{}; o.acc = acc; o.style = style; o.assist = assist; }
-void Core::load(const Snapshot& o) { S = o.S; close = o.close; moves = o.moves; wx = o.wx; safeN = o.safeN; for (int32_t i = 0; i < safeN; i++) safe[i] = o.safe[i]; acc = o.acc; style = o.style; assist = o.assist; tune(); ringAt = ringN = 0; cut(CutWhy::Load); posed(); }
+void Core::save(Snapshot& o) const { o.version = kSnapshotVersion; o.S = S; o.close = close; o.moves = moves; o.wx = wx; o.safeN = safeN; for (int32_t i = 0; i < safeN; i++) o.safe[i] = safe[i]; for (int32_t i = safeN; i < 25; i++) o.safe[i] = SafePoint{}; o.acc = acc; o.style = style; o.assist = assist; }
+bool Core::load(const Snapshot& o) { if (o.version != kSnapshotVersion || o.safeN < 0 || o.safeN > 25) return false; S = o.S; close = o.close; moves = o.moves; wx = o.wx; safeN = o.safeN; for (int32_t i = 0; i < safeN; i++) safe[i] = o.safe[i]; acc = o.acc; style = o.style; assist = o.assist; tune(); ringAt = ringN = 0; cut(CutWhy::Load); posed(); return true; }
 } // namespace sbcore

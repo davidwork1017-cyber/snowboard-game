@@ -1,10 +1,12 @@
 /* 核心内部的声明，不对外。函数按网页版 src/sim 的文件分组，名字和写法都照着来，方便两边对着看。
    改动时别“顺手化简”算式：加法、乘法的先后一变，末位就和网页版不同。 */
 #pragma once
+#include "peaks.h"
 #include "sbcore/params.h"
 #include "sbcore/state.h"
 
 namespace sbcore {
+struct MoveChoice;
 constexpr double DEG = kDeg, PRESS = 13 * kDeg; // 压板时板抬起的角度
 constexpr int32_t kEventCap = 400, kQueryCap = 4096, kRouteN = 61, kRing = 120, kSafeCap = 24;
 
@@ -42,9 +44,9 @@ struct Core {
   bool overflow = false;                                            // 某次查询装不下了，结果可能少了几个障碍
 
   void tune();
-  Event& emit(EventKind k) { if (evN >= kEventCap) { evLost++; for (int32_t i = 1; i < evN; i++) ev[i - 1] = ev[i]; evN--; } Event& e = ev[evN++]; e = Event{}; e.kind = k; e.tick = tickOf(S); e.t = S.time; return e; }
-  void emit(EventKind k, std::initializer_list<double> v) { Event& e = emit(k); for (double d : v) if (e.n < 25) e.v[e.n++] = d; }
-  int32_t query(double x, double z, double r) { const int32_t n = T.colliders(x, z, r, buf, kQueryCap); if (n >= kQueryCap) overflow = true; return n; }
+  Event& emit(EventKind k) { if (evN >= kEventCap) { evLost++; for (int32_t i = 1; i < evN; i++) ev[i - 1] = ev[i]; evN--; } Event& e = ev[evN++]; SB_PEAK("sim.events", evN, kEventCap); e = Event{}; e.kind = k; e.tick = tickOf(S); e.t = S.time; return e; }
+  void emit(EventKind k, std::initializer_list<double> v) { Event& e = emit(k); for (double d : v) if (e.n < 25) e.v[e.n++] = d; SB_PEAK("event.values", v.size(), 25); }
+  int32_t query(double x, double z, double r) { const int32_t n = T.colliders(x, z, r, buf, kQueryCap); SB_PEAK("sim.query", n, kQueryCap); if (n >= kQueryCap) overflow = true; return n; }
   int32_t around(double x, double z, double r);                     // 结果在 buf 里
 
   void sub(double dt, const Input& raw);
@@ -58,8 +60,8 @@ struct Core {
   void toHike(State& S); void liftStep(State& S, double dt); bool exitLift(bool force);
   void collide(State& S, double ox, double oz, double dt); void bodyHit(State& S, double dt); void bounds(State& S, double dt); void stuck(State& S, const Input& i, double dt);
   double runout(double x, double z) const; void rescue(); bool edge(double x, double z, double m, SafePoint& q) const; void toSafePoint(int32_t back = 0); void addSafe(double x, double z, double yaw);
-  void reset(double x, double z, bool hasYaw, double heading, double speed); bool setStyle(int32_t id, bool force); bool boardLift(int32_t id, const Vec3* pts, int32_t n, double speed, double along); double rewind(double sec);
-  void save(Snapshot& o) const; void load(const Snapshot& o); void sampleWeather(); void posed() { if (!S.pose.has) poseNow(); } void poseNow();
+  void reset(double x, double z, bool hasYaw, double heading, double speed); bool setStyle(int32_t id, bool force); void startRide(double speed); void setMoves(const MoveChoice& c); Board boardLift(int32_t id, const Vec3* pts, int32_t n, double speed, double along); double rewind(double sec);
+  void save(Snapshot& o) const; bool load(const Snapshot& o); void sampleWeather(); void posed() { if (!S.pose.has) poseNow(); } void poseNow();
 };
 
 /* snow */
@@ -132,4 +134,5 @@ void flyStep(Core& sim, State& S, MoveState& m, double dt);
 void moveStep(Core& sim, State& S, Input& i, double dt); void moveGetup(Core& sim, State& S, const Input& i, double dt);
 bool moveTakeoff(Core& sim, State& S, bool pushing); void moveLand(Core& sim, State& S, LandKind kind); void moveAir(Core& sim, State& S, const Input& i, double left);
 void moveAbort(Core& sim, State& S, Miss why); void pressBoard(State& S, double want, double dt, double w = 13);
+struct CourseSpot; void placeCourse(Core& c, const CourseSpot& s, int32_t style); // 见 school.cpp
 } // namespace sbcore

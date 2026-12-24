@@ -35,9 +35,10 @@ python3 example.py
 | 文件 | 内容 |
 |---|---|
 | `skeleton.json` | 75 根骨头的父骨、参考姿势；四个流派的固定器角度、脚底落点、板形；板弯公式 |
-| `moves/*.json.gz` | 48 个动作，每个一份 |
+| `manifest.json` | 清单：动作和片段的名字、数目，每个文件的大小和 SHA-256 |
+| `moves/*.json.gz` | 48 个动作和 5 个附带动作，每个一份 |
 | `poses.json.gz` | 滑行用的关键姿势和混合规则，正滑、倒滑各一套 |
-| `base/*.json.gz` | 44 段基础片段：换刃、刹车、走路、上下板、缆车、摔倒等 |
+| `base/*.json.gz` | 45 段基础片段：换刃、刹车、走路、上下板、缆车、摔倒等 |
 | `layers.md` | 姿势一层层怎么叠，哪些要实时算 |
 | `gear.md` | 外套、裤子、头盔、雪镜、手套、板、固定器的模型和贴图 |
 | `glb/` | 三档精度的模型，两个带动画的 glb |
@@ -89,7 +90,9 @@ moves/indy.json.gz
 - 版本名里 `left`、`right` 是转体方向，`toe`、`heel` 是压哪条刃，`toToe`、`toHeel` 是换到哪条刃，`perfect` 是完美时机，`alt1`、`alt2` 是同一动作的轻微变化。`switch` 开头的是倒滑版，方向按倒滑时实际转的那边写。
 - `stages` 里 `windup`、`action`、`recover` 是蓄力、动作、收尾的帧区间；`takeoff`、`land` 是离地和落地的帧；`open` 是展开的区间；`hands` 是每只手开始伸、抓住、松开、收完的帧。
 - **转体和翻转在 `path` 里，骨头里没有。** 游戏里由物理转动整个人时，不要再播 `path`，否则会转两遍。
-- `path` 来自一段平整斜坡上的合成轨迹，只适合预览。空中动作的时长每次都变，运行时按 `s` 找帧，算法见 `layers.md`。
+- 附带动作 `bonk`、`save_spin`、`kipup`、`pose_a`、`pose_b` 带 `"extra": true`，是用真实物理录的。`kipup` 多一个 `getup`，写明爬起的进度。它们怎么触发、怎么接，见 `layers.md` 的「动作层」。
+- `dodge_l`、`dodge_r`、`check` 没有片段，姿势全由滑行混合出来，也写在 `layers.md` 里。
+- `path` 来自一段平整斜坡上的轨迹，只适合预览。空中动作的时长每次都变，运行时按 `s` 找帧，算法见 `layers.md`。
 
 右脚在前的人，把左脚在前的结果左右镜像：
 
@@ -111,7 +114,7 @@ moves/indy.json.gz
 
 `sw360` 本来就是倒滑起步。其余动作的倒滑版分两种办法。
 
-**直接用导出的倒滑版**，14 个：刻滑的全部 12 个，加上 `sp900` 和 `handplant`。版本名以 `switch` 开头。它们用镜像推不准：
+**直接用导出的倒滑版**：刻滑的全部 12 个、`sp900`、`handplant`，还有 5 个附带动作。版本名以 `switch` 开头。前面 14 个用镜像推不准：
 
 - 刻滑两只脚都朝板头，倒滑时膝盖的朝向变了，镜像加 IK 后膝盖最多差 34 厘米。
 - `sp900` 两只手同时抓板，躯干和头最多差 42 厘米。
@@ -141,8 +144,8 @@ moves/indy.json.gz
 
 | 文件 | 内容 |
 |---|---|
-| `rider_moves.glb` | 48 个动作，每个取第一个版本，动画名就是动作的英文 id |
-| `rider_base.glb` | 44 段基础片段 |
+| `rider_moves.glb` | 48 个动作和 5 个附带动作，每个取第一个版本，动画名就是动作的英文 id |
+| `rider_base.glb` | 45 段基础片段 |
 | `rider_mesh_lod0–2.glb` | 三档精度的模型，不带动画 |
 
 带动画的 glb 用最粗的一档网格。所有 glb 都不带贴图，只有底色；材质用哪几张贴图，写在 `gear.md` 和材质的 `extras.textures` 里。
@@ -150,7 +153,7 @@ moves/indy.json.gz
 全部版本和 972 个关键姿势不放 glb，用 `make_glb.py` 生成，只要 Python，每个几秒钟：
 
 ```bash
-python3 make_glb.py variants    # 228 段，名字是 动作__版本，约 54 MB
+python3 make_glb.py variants    # 272 段，名字是 动作__版本，约 63 MB
 python3 make_glb.py poses       # 972 段，每段一帧，约 29 MB
 python3 make_glb.py moves --mesh glb/rider_mesh_lod0.glb --only indy,sp540 --out test.glb
 ```
@@ -165,9 +168,9 @@ python3 make_glb.py moves --mesh glb/rider_mesh_lod0.glb --only indy,sp540 --out
 
 | 核对 | 最大误差 |
 |---|---|
-| 48 个动作（含倒滑版）：骨头 | 0.025 毫米 |
-| 48 个动作：脚底到固定器 | 0.026 毫米 |
-| 48 个动作：掌心到抓点的距离，和游戏的差 | 0.021 毫米 |
+| 53 个动作（含倒滑版）：骨头 | 0.025 毫米 |
+| 53 个动作：脚底到固定器 | 0.026 毫米 |
+| 53 个动作：掌心到抓点的距离，和游戏的差 | 0.021 毫米 |
 | 基础片段、关键姿势：骨头 | 0.025 毫米 |
 | 四种动画 glb 在 Blender 里的关节，和 JSON 的差 | 0.04 毫米 |
 | 板用 17 节骨头弯，和精确公式的差 | 14 毫米（`tail180` 板尖），多数动作 3.1 毫米以内 |
@@ -176,7 +179,7 @@ python3 make_glb.py moves --mesh glb/rider_mesh_lod0.glb --only indy,sp540 --out
 
 ## 要留意的
 
-- **固定器角度以 `src/rider/styles.js` 为准**：自由滑 15 / −9，刻滑 39 / 27，平花 15 / −15，自由式 15 / −13。`src/game/styles.data.js` 里刻滑写 33 / 21、自由式写 15 / −12，是旧数，不要用。
+- 固定器角度：自由滑 15 / −9，刻滑 39 / 27，平花 15 / −15，自由式 15 / −13。
 - `walk_start` 从站定直接按小跑，第一步步幅 1.63 米，胯降到 0.54 米，看着像劈叉。网页版就是这样，UE 版建议改成先小步再加速。
 - 摔倒的片段是布娃娃跑出来的一次结果，适合当参考。游戏里每次摔都不一样，UE 用物理模拟。
 - 循环片段首尾的接缝：走路 15 毫米，换刃和小跑 6–9 毫米。播放时用几帧过渡抹掉。
@@ -184,12 +187,12 @@ python3 make_glb.py moves --mesh glb/rider_mesh_lod0.glb --only indy,sp540 --out
 
 ## 重新导出
 
-要有网页版的仓库，在仓库根目录运行。依次是导出 JSON、核对、出模型：
+要有网页版的仓库，还要有 Node.js、Python（装 NumPy、Pillow）和 Blender 5.2。在仓库根目录运行，一条命令全部重导：
 
 ```bash
-node tools/handover/anim-moves.mjs && node tools/handover/anim-base.mjs
-node tools/handover/anim-verify.mjs && node tools/handover/anim-verify-base.mjs && node tools/handover/anim-verify-rules.mjs && node tools/handover/anim-switch.mjs
-node tools/handover/anim-glb.mjs
+TEX=现有的贴图目录 bash tools/handover/anim-all.sh 网页版提交号
 ```
 
-贴图来自人物资产脚本 `art/rider/`，再用 `tools/handover/anim-png.py` 无损压小。想要颜色已经烘好、能直接贴上去的预览贴图，用 `anim-textures.py`。输出在 `out/handover/anim/`，不进仓库。
+它依次导出 JSON、和游戏逐帧比、出模型、在 Blender 里逐帧核对，最后查大小、提交号和本机信息。有一项不过就停下。游戏文件和给的提交号对不上，也会停下。输出在 `out/handover/anim/`，不进仓库。
+
+贴图来自人物资产脚本 `art/rider/`，用 `tools/handover/anim-png.py` 无损压小过，这条命令只是照抄。想要颜色已经烘好、能直接贴上去的预览贴图，用 `anim-textures.py`。

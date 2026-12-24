@@ -1,0 +1,323 @@
+{
+ "format": 1,
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
+ "what": "键盘和手柄的默认按键",
+ "fields": {
+  "how[]": {
+   "desc": "说明",
+   "type": "string"
+  },
+  "actions[].id": {
+   "desc": "动作 id，存档 bind 里也用它",
+   "type": "string"
+  },
+  "actions[].name.key": {
+   "desc": "用途，对应 words.csv 的 key",
+   "type": "string"
+  },
+  "actions[].name.zh": {
+   "desc": "用途，中文",
+   "type": "string"
+  },
+  "actions[].name.en": {
+   "desc": "用途，英文",
+   "type": "string"
+  },
+  "actions[].keys[]": {
+   "desc": "默认键，几个都能用",
+   "type": "string"
+  },
+  "actions[].pad": {
+   "desc": "手柄键，按 Xbox 叫法；null = 用摇杆",
+   "type": "string",
+   "nullable": true
+  },
+  "actions[].airOnly": {
+   "desc": "true = 手柄键只在空中有效",
+   "type": "boolean"
+  },
+  "actions[].advanced": {
+   "desc": "true = 打开进阶操作才有效",
+   "type": "boolean"
+  }
+ },
+ "how": [
+  "左右转、加速、刹车、起跳是按住生效，其余按一下生效；倒带按住往回放，松手接着滑。",
+  "E（act2）一键两用：能互动时互动，否则做动作。优先级和提示见 docs/app.md。",
+  "手柄：左摇杆转弯，右摇杆转视角，RT 加速，LT 刹车，B 返回。摇杆死区 0.14，扳机超过 0.4 算按下。",
+  "进阶操作打开后，空中左右键转体，加速和刹车键翻转，抓板键才有用。手柄在空中用十字键和左摇杆按下抓板，这时十字键右不是重来。",
+  "键名用浏览器的 KeyboardEvent.code，表示物理键位，和键盘语言无关。"
+ ],
+ "actions": [
+  {
+   "id": "left",
+   "name": {
+    "key": "bind.left",
+    "zh": "左转",
+    "en": "Turn left"
+   },
+   "keys": [
+    "KeyA",
+    "ArrowLeft"
+   ],
+   "pad": null,
+   "airOnly": false,
+   "advanced": false
+  },
+  {
+   "id": "right",
+   "name": {
+    "key": "bind.right",
+    "zh": "右转",
+    "en": "Turn right"
+   },
+   "keys": [
+    "KeyD",
+    "ArrowRight"
+   ],
+   "pad": null,
+   "airOnly": false,
+   "advanced": false
+  },
+  {
+   "id": "crouch",
+   "name": {
+    "key": "bind.crouch",
+    "zh": "加速",
+    "en": "Speed up"
+   },
+   "keys": [
+    "KeyW",
+    "ArrowUp"
+   ],
+   "pad": "RT",
+   "airOnly": false,
+   "advanced": false
+  },
+  {
+   "id": "brake",
+   "name": {
+    "key": "bind.brake",
+    "zh": "刹车",
+    "en": "Brake"
+   },
+   "keys": [
+    "KeyS",
+    "ArrowDown"
+   ],
+   "pad": "LT",
+   "airOnly": false,
+   "advanced": false
+  },
+  {
+   "id": "jump",
+   "name": {
+    "key": "bind.jump",
+    "zh": "起跳",
+    "en": "Jump"
+   },
+   "keys": [
+    "Space"
+   ],
+   "pad": "A",
+   "airOnly": false,
+   "advanced": false
+  },
+  {
+   "id": "act1",
+   "name": {
+    "key": "bind.act1",
+    "zh": "动作一",
+    "en": "Trick 1"
+   },
+   "keys": [
+    "KeyQ"
+   ],
+   "pad": "X",
+   "airOnly": false,
+   "advanced": false
+  },
+  {
+   "id": "act2",
+   "name": {
+    "key": "bind.act2",
+    "zh": "动作二 / 互动",
+    "en": "Trick 2 / interact"
+   },
+   "keys": [
+    "KeyE"
+   ],
+   "pad": "Y",
+   "airOnly": false,
+   "advanced": false
+  },
+  {
+   "id": "walk",
+   "name": {
+    "key": "bind.walk",
+    "zh": "步行 / 上板",
+    "en": "Walk / strap in"
+   },
+   "keys": [
+    "KeyF"
+   ],
+   "pad": "LS",
+   "airOnly": false,
+   "advanced": false
+  },
+  {
+   "id": "view",
+   "name": {
+    "key": "bind.view",
+    "zh": "切换视角",
+    "en": "Switch view"
+   },
+   "keys": [
+    "KeyC"
+   ],
+   "pad": "RS",
+   "airOnly": false,
+   "advanced": false
+  },
+  {
+   "id": "style",
+   "name": {
+    "key": "bind.style",
+    "zh": "换流派",
+    "en": "Switch style"
+   },
+   "keys": [
+    "Tab"
+   ],
+   "pad": "RB",
+   "airOnly": false,
+   "advanced": false
+  },
+  {
+   "id": "map",
+   "name": {
+    "key": "bind.map",
+    "zh": "地图",
+    "en": "Map"
+   },
+   "keys": [
+    "KeyM"
+   ],
+   "pad": "View",
+   "airOnly": false,
+   "advanced": false
+  },
+  {
+   "id": "rewind",
+   "name": {
+    "key": "bind.rewind",
+    "zh": "倒带",
+    "en": "Rewind"
+   },
+   "keys": [
+    "KeyR"
+   ],
+   "pad": "LB",
+   "airOnly": false,
+   "advanced": false
+  },
+  {
+   "id": "retry",
+   "name": {
+    "key": "bind.retry",
+    "zh": "重来",
+    "en": "Restart"
+   },
+   "keys": [
+    "KeyG"
+   ],
+   "pad": "DPadRight",
+   "airOnly": false,
+   "advanced": false
+  },
+  {
+   "id": "pause",
+   "name": {
+    "key": "bind.pause",
+    "zh": "暂停",
+    "en": "Pause"
+   },
+   "keys": [
+    "Escape"
+   ],
+   "pad": "Menu",
+   "airOnly": false,
+   "advanced": false
+  },
+  {
+   "id": "grab1",
+   "name": {
+    "key": "bind.grab1",
+    "zh": "抓前刃",
+    "en": "Indy"
+   },
+   "keys": [
+    "KeyJ"
+   ],
+   "pad": "DPadUp",
+   "airOnly": true,
+   "advanced": true
+  },
+  {
+   "id": "grab2",
+   "name": {
+    "key": "bind.grab2",
+    "zh": "抓后刃",
+    "en": "Melon"
+   },
+   "keys": [
+    "KeyK"
+   ],
+   "pad": "DPadDown",
+   "airOnly": true,
+   "advanced": true
+  },
+  {
+   "id": "grab3",
+   "name": {
+    "key": "bind.grab3",
+    "zh": "抓板头",
+    "en": "Nose grab"
+   },
+   "keys": [
+    "KeyL"
+   ],
+   "pad": "DPadLeft",
+   "airOnly": true,
+   "advanced": true
+  },
+  {
+   "id": "grab4",
+   "name": {
+    "key": "bind.grab4",
+    "zh": "反手抓后刃",
+    "en": "Stalefish"
+   },
+   "keys": [
+    "KeyU"
+   ],
+   "pad": "DPadRight",
+   "airOnly": true,
+   "advanced": true
+  },
+  {
+   "id": "grab5",
+   "name": {
+    "key": "bind.grab5",
+    "zh": "抓板尾",
+    "en": "Tail grab"
+   },
+   "keys": [
+    "KeyI"
+   ],
+   "pad": "LS",
+   "airOnly": true,
+   "advanced": true
+  }
+ ]
+}

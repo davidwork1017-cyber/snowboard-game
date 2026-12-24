@@ -1,0 +1,635 @@
+{
+ "format": 1,
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
+ "what": "包里的全部文件（不含本文件）：大小（字节）和 SHA-256",
+ "counts": {
+  "moves": 53,
+  "base": 45,
+  "moveVariants": 272,
+  "poses": 972
+ },
+ "moves": [
+  "backflip",
+  "backflip_g",
+  "boardslide",
+  "bonk",
+  "carve360",
+  "cork540",
+  "cork720",
+  "dbackflip",
+  "dcork1080",
+  "deep",
+  "frontflip",
+  "hand_spin",
+  "handplant",
+  "heel_drag",
+  "heel_lay",
+  "ice720",
+  "ice_arc",
+  "indy",
+  "kipup",
+  "layspin",
+  "melon",
+  "method",
+  "nose",
+  "nose180",
+  "nose360",
+  "nose_flip",
+  "nosepop360",
+  "pose_a",
+  "pose_b",
+  "press_nose",
+  "press_tail",
+  "push2",
+  "save_spin",
+  "slow360",
+  "sp180",
+  "sp360",
+  "sp360g",
+  "sp540",
+  "sp540g",
+  "sp720",
+  "sp900",
+  "stretch",
+  "sw360",
+  "swap",
+  "swap180",
+  "swaproll",
+  "tail",
+  "tail180",
+  "tail360",
+  "toe_drag",
+  "toe_lay",
+  "treesweep",
+  "wall"
+ ],
+ "base": [
+  "brake_carve",
+  "brake_flat",
+  "brake_free",
+  "brake_park",
+  "dive",
+  "fall_heel",
+  "fall_kipup",
+  "fall_land",
+  "fall_over",
+  "fall_powder",
+  "fall_side",
+  "fall_slow",
+  "fall_toe",
+  "fall_tree",
+  "finish",
+  "flail",
+  "grab_indy",
+  "grab_melon",
+  "grab_nose",
+  "grab_stale",
+  "grab_tail",
+  "idle_carve",
+  "idle_flat",
+  "idle_free",
+  "idle_park",
+  "jog_loop",
+  "jump",
+  "lift_ride",
+  "lift_sit",
+  "pump_loop",
+  "push_loop",
+  "straight",
+  "strap_off",
+  "strap_on",
+  "strap_on_run",
+  "to_switch",
+  "tuck",
+  "turns_carve",
+  "turns_flat",
+  "turns_free",
+  "turns_park",
+  "walk_idle",
+  "walk_loop",
+  "walk_start",
+  "walk_stop"
+ ],
+ "files": {
+  "LICENSES.md": {
+   "bytes": 2742,
+   "sha256": "f8b48de00c4cc05c10cb98d7958e62d5075b7ce4c277b0fbd9940c3a11acf8ea"
+  },
+  "README.md": {
+   "bytes": 11084,
+   "sha256": "1eef4c69dcee9d9f26e0c53b847891db7526ccf497ff287ae316bb2d0f666707"
+  },
+  "base/brake_carve.json.gz": {
+   "bytes": 88257,
+   "sha256": "8e2880e14385c6051fd4b5354d5812dcca669ac9cecb8daa92ca250afbc19381"
+  },
+  "base/brake_flat.json.gz": {
+   "bytes": 90074,
+   "sha256": "28014764445ecf14461fecbec71e2808102afd68376ea17874fc91bb7df3d304"
+  },
+  "base/brake_free.json.gz": {
+   "bytes": 88868,
+   "sha256": "88e3cf6b75ceb969733aa57c7d42e2585e5ebaad3708a0e84b92a8551299e4ae"
+  },
+  "base/brake_park.json.gz": {
+   "bytes": 91157,
+   "sha256": "52d78418eb57c05d4678ae169c47b35ca71d5e65d283641ebf95656545386a2e"
+  },
+  "base/dive.json.gz": {
+   "bytes": 135143,
+   "sha256": "393247e2c9933dff95e42e64987276bf2f4196c79a86574c74e4013dd5ec7f35"
+  },
+  "base/fall_heel.json.gz": {
+   "bytes": 152690,
+   "sha256": "827ad3724a22a2cac41a6abb8748fc27a432aaee77e5e5bf919f38284a92e616"
+  },
+  "base/fall_kipup.json.gz": {
+   "bytes": 108557,
+   "sha256": "8b09ba8a9478dcdab947647c357722cdd1367980814123182aefac08e83be7a6"
+  },
+  "base/fall_land.json.gz": {
+   "bytes": 134910,
+   "sha256": "9fd5fe6e2372e265d4866291f4fbcb090421a412099aa2f45b5f8a6a26662966"
+  },
+  "base/fall_over.json.gz": {
+   "bytes": 118252,
+   "sha256": "54f84f86c065cfee111982e6df92d6da2ca10b322fc5e00eec6ea7b25863e8e6"
+  },
+  "base/fall_powder.json.gz": {
+   "bytes": 167709,
+   "sha256": "af603865fcf745be8478c71c72d78a7c6c74b15d4e640ec883c5ebb9102e024a"
+  },
+  "base/fall_side.json.gz": {
+   "bytes": 109275,
+   "sha256": "8cdbd82e0174339c2cf3916b0138818ffdf2136b9ab3ec8518eb2e867df8bd92"
+  },
+  "base/fall_slow.json.gz": {
+   "bytes": 103513,
+   "sha256": "f811434df8f4fb243d2025333150ecd098ba10c89405c26f8844da483adbcfca"
+  },
+  "base/fall_toe.json.gz": {
+   "bytes": 166939,
+   "sha256": "0321c7b49a5ef66cebf03706b3eca0af5f38d7b978a96ca7aa0e0fc0fe06f952"
+  },
+  "base/fall_tree.json.gz": {
+   "bytes": 97518,
+   "sha256": "533557e5659ca6b7ab7830fc0d5aceee245da25567237bb30a55e94d69a7c147"
+  },
+  "base/finish.json.gz": {
+   "bytes": 129992,
+   "sha256": "740c9065d6c83c844f3e79110126b9f411098e3ed0566c80eafd956e7575e74b"
+  },
+  "base/flail.json.gz": {
+   "bytes": 120966,
+   "sha256": "284b9e0edf53084bb6cd3e5c6079e59d05aa4d8f6030862ef791ecad0d273438"
+  },
+  "base/grab_indy.json.gz": {
+   "bytes": 115198,
+   "sha256": "a03b39ab68b76b4735c2e12d85393f74e1a6f8d9fc56c330e5470350b7a0d304"
+  },
+  "base/grab_melon.json.gz": {
+   "bytes": 114203,
+   "sha256": "8d2fc637cbbaea0019188aa9db04e2ef8872ae8e64622b71c3746c7c0bcde7d6"
+  },
+  "base/grab_nose.json.gz": {
+   "bytes": 114442,
+   "sha256": "68d8eb5ee77c1b6934d93452dbac09624e9cae153d731b2f1545b5712fff4fd0"
+  },
+  "base/grab_stale.json.gz": {
+   "bytes": 115212,
+   "sha256": "0f02a02e1f22abd4612c0d60b31680847e12ef4033aff1fd91bf0ad017ee08fd"
+  },
+  "base/grab_tail.json.gz": {
+   "bytes": 114738,
+   "sha256": "8890265aea32b22fac0e333ba8ece399b62ea512e253b51d2d2976e7e3c8a44f"
+  },
+  "base/idle_carve.json.gz": {
+   "bytes": 751087,
+   "sha256": "01264a8e735c5e18ad660123a1e950c6b95713da04a64dd7d26fc60d1fd6946a"
+  },
+  "base/idle_flat.json.gz": {
+   "bytes": 749495,
+   "sha256": "b06c07e32b80c7e1ad0d325ce591dc1d58b0a6559749eb8e38b7b4bb3a5b9f33"
+  },
+  "base/idle_free.json.gz": {
+   "bytes": 748666,
+   "sha256": "6965c7188916f21f5b8a41034af71adf334b1324c27f342901391bb984daf5cf"
+  },
+  "base/idle_park.json.gz": {
+   "bytes": 752181,
+   "sha256": "c5eadba3c0010cd285bb0c5a4f8f88b75cf08a47b1831cf1b62520d5eaa5b85c"
+  },
+  "base/jog_loop.json.gz": {
+   "bytes": 21663,
+   "sha256": "d886aae30bc04a37ca72725a2a48100252ff878a99d78af3a86ce91da8cbf8b4"
+  },
+  "base/jump.json.gz": {
+   "bytes": 112526,
+   "sha256": "accb2eb5e130b988a0a8b264c5ece1e955299fa5fa4fa9c795833ea7654ca783"
+  },
+  "base/lift_ride.json.gz": {
+   "bytes": 309933,
+   "sha256": "3ca7b4468c333ba16e64539176465784cc0361410ab5a704c6ad17eb713bf78b"
+  },
+  "base/lift_sit.json.gz": {
+   "bytes": 95322,
+   "sha256": "88e70c7ec4dfd2e6d8b9159bd767f9ab13934195c58220e8f7ca05712773cb6c"
+  },
+  "base/pump_loop.json.gz": {
+   "bytes": 51293,
+   "sha256": "00b5c4f89f7003d1bb320228e41bbb3aa914e4db9735a9767c1bed63cb815d69"
+  },
+  "base/push_loop.json.gz": {
+   "bytes": 25597,
+   "sha256": "fd2be0ecfd3e6988a0abf493624251490245708a2e3b56ea6789b96dbaacbfb3"
+  },
+  "base/straight.json.gz": {
+   "bytes": 70413,
+   "sha256": "8694147054986ff588fc15c7cb8d5918e0e6f57d4460bcc8f8895832d6ea10e5"
+  },
+  "base/strap_off.json.gz": {
+   "bytes": 69037,
+   "sha256": "5b02ebf0df4d540b82791de890b5b9c7cab245016a2cd92373c7a86c016cdb4a"
+  },
+  "base/strap_on.json.gz": {
+   "bytes": 79517,
+   "sha256": "d51516c918b28b89129a201b4ef5bff74b8428fbce2fcefa25aae899addd8491"
+  },
+  "base/strap_on_run.json.gz": {
+   "bytes": 69276,
+   "sha256": "7f1576327f63f25a174d78fe9160c3306fa1f8326a82fa35aa91f25fb4eb9555"
+  },
+  "base/to_switch.json.gz": {
+   "bytes": 93148,
+   "sha256": "0c90df5a639173a3ee71a99c66b1880bf5cdb636835be52384d0b3261b10314d"
+  },
+  "base/tuck.json.gz": {
+   "bytes": 106249,
+   "sha256": "d54d85009d8fce37372c4a4c70c421879e8ef4d76891791718f5bf2d5edffe49"
+  },
+  "base/turns_carve.json.gz": {
+   "bytes": 107964,
+   "sha256": "234dc4efdd4cbdb4e7f09fd741f07d330a71e1c65b1e4609e408df8614a8f334"
+  },
+  "base/turns_flat.json.gz": {
+   "bytes": 101296,
+   "sha256": "a82a6912e0f906b81f0dbee3c2dbe451028b1af81641ff7d7b9dbfa9d4bb0c72"
+  },
+  "base/turns_free.json.gz": {
+   "bytes": 106902,
+   "sha256": "bfd55971b71260d576697506cae17f38a1cb35d6f6bab0cc8101ef7608ca61e6"
+  },
+  "base/turns_park.json.gz": {
+   "bytes": 105076,
+   "sha256": "95070001ab0a4dac3b1d197d267dfc062ce9a16f0e9695943f4c498c0d24b94e"
+  },
+  "base/walk_idle.json.gz": {
+   "bytes": 28912,
+   "sha256": "372c89e4b6a19712031f4f18281644b5430e2f8d8cc8380bd1a8a8160614ff6a"
+  },
+  "base/walk_loop.json.gz": {
+   "bytes": 27618,
+   "sha256": "9cd46c96c70b7c602ceb5d21ff711b8979a7c21d330782130fbba1ee3e06dff1"
+  },
+  "base/walk_start.json.gz": {
+   "bytes": 67689,
+   "sha256": "2c01be076b380a9a10568aa812e940846f872bdd537e0524e11bdc9e51d6278e"
+  },
+  "base/walk_stop.json.gz": {
+   "bytes": 41739,
+   "sha256": "520e32865d0ee505f48f3869d27991c1d7ebcf33a473c145739fc0abaa4e0d65"
+  },
+  "example.json": {
+   "bytes": 1724,
+   "sha256": "26beb8617338bcedab569ebac5dc8f8006790c3a766671c5f240b3e36b0a6b0d"
+  },
+  "example.py": {
+   "bytes": 3271,
+   "sha256": "ed6065bd5cb86268f9e8f4c80ad9e9288af05760e956313b51e67d3257829d95"
+  },
+  "gear.md": {
+   "bytes": 6734,
+   "sha256": "130cfa3da66ed4c8c61e73cf6db48e9e6012113fa81f834306cca812980ecf44"
+  },
+  "glb/rider_base.glb": {
+   "bytes": 19499380,
+   "sha256": "29aa1b43f6c54cecb668fea41e3d1990b360701de9a0ae6d883324b5338ca8da"
+  },
+  "glb/rider_mesh_lod0.glb": {
+   "bytes": 4637972,
+   "sha256": "2688d8628fbf7e5cb15669e1939770999cc0521c830d2ea929902f10ec3b5292"
+  },
+  "glb/rider_mesh_lod1.glb": {
+   "bytes": 2239964,
+   "sha256": "4d028a038484d00af254fee261853ae81aeb7ffc36acd8636d3251eb8c63d206"
+  },
+  "glb/rider_mesh_lod2.glb": {
+   "bytes": 868896,
+   "sha256": "3fd6df2c1b9893e9ee790cc238440c2015b540e1bc4973da84e977bc97138e0e"
+  },
+  "glb/rider_moves.glb": {
+   "bytes": 13834056,
+   "sha256": "1d33af3559c55d73e7ccb870922067943042fe3cdd20c14d0b2c17b1c815554a"
+  },
+  "layers.md": {
+   "bytes": 18857,
+   "sha256": "0cc91d8da4fa49a94c14b838d3b5739698932ec58795da346cf1bf18b2ff1e7f"
+  },
+  "make_glb.py": {
+   "bytes": 6084,
+   "sha256": "8114144e36a5c4852f75cc95dacc07487ea339350c805fd437dc3db504df63ec"
+  },
+  "moves/backflip.json.gz": {
+   "bytes": 365060,
+   "sha256": "ed59fbdf2700bbb6eaaa0a5b54360947303a4143514697561579d2fdb2b78379"
+  },
+  "moves/backflip_g.json.gz": {
+   "bytes": 351729,
+   "sha256": "2230cdc9ae39e09a6143e0dfe1c4eccc737feb950bf9f098ffe976ec900b3c38"
+  },
+  "moves/boardslide.json.gz": {
+   "bytes": 367283,
+   "sha256": "f31c13234517bd7fb1f0a05d442b25c3aaed5bee8dc7c9960f5d4e78c70a8bed"
+  },
+  "moves/bonk.json.gz": {
+   "bytes": 462361,
+   "sha256": "95a20eef21857385540b237bbd374704bcf36a3813c76ea3306b326ce570d71f"
+  },
+  "moves/carve360.json.gz": {
+   "bytes": 780923,
+   "sha256": "561f319fc1930dd001c37a4558528435d7fdd19b51b0781ef605c7084a5f9b14"
+  },
+  "moves/cork540.json.gz": {
+   "bytes": 370429,
+   "sha256": "dda6aff738fa047cc4bbadf40b988c4376d12bb1453e9fd07775fd6873a7827e"
+  },
+  "moves/cork720.json.gz": {
+   "bytes": 390284,
+   "sha256": "816fcf0ebb60018a5173e1525d32e574f6ab11e94651cd8554ae2358a169e4e4"
+  },
+  "moves/dbackflip.json.gz": {
+   "bytes": 407191,
+   "sha256": "c593526057f4f9250e4db3d65ec4cb24c50e99ccc49d5ab096ea0768289456af"
+  },
+  "moves/dcork1080.json.gz": {
+   "bytes": 433484,
+   "sha256": "503831bd100265cfdff98c8ebb4511409956ccad28ccd42f20e06870eb7b3aa4"
+  },
+  "moves/deep.json.gz": {
+   "bytes": 865800,
+   "sha256": "0b482b5e1b140c1ed870490e5b81edc5041cc9dc11e7430c7bb06912f4f8934d"
+  },
+  "moves/frontflip.json.gz": {
+   "bytes": 363369,
+   "sha256": "67c48e727ad622a01bb1b07a3122ee44ab6e988f49ec23a68edc2be6f892c1c3"
+  },
+  "moves/hand_spin.json.gz": {
+   "bytes": 348568,
+   "sha256": "f6b0b5bd44e38e8d0c0ea9a16bd3f21352aca600fb158e7da01d649850e4bfd5"
+  },
+  "moves/handplant.json.gz": {
+   "bytes": 756699,
+   "sha256": "0be88f96c3f449b96e530f7ef684bda295a10428308566a480f72926357e3df7"
+  },
+  "moves/heel_drag.json.gz": {
+   "bytes": 533976,
+   "sha256": "4730d0a2036cc0d783da4db33071368a5529a9241c16a7880abf947014688f7b"
+  },
+  "moves/heel_lay.json.gz": {
+   "bytes": 356169,
+   "sha256": "be5a44c2a7afcd766a0ed4d33f8b9bf4d1928f2dd9732b48c75657bb691ce1b6"
+  },
+  "moves/ice720.json.gz": {
+   "bytes": 499068,
+   "sha256": "26d809d8b25f0b881448716d9b1100a7b4d21eab936fb9abfaffa33308fe10ba"
+  },
+  "moves/ice_arc.json.gz": {
+   "bytes": 777713,
+   "sha256": "e785e2bc553275ee415b67b1a076e0703c5e8a62c3d725d74fb9f99e5e575163"
+  },
+  "moves/indy.json.gz": {
+   "bytes": 320263,
+   "sha256": "ab8b3dfaef35753f79d2912a9aabf25e6967104648f844f91755196458537a69"
+  },
+  "moves/kipup.json.gz": {
+   "bytes": 393799,
+   "sha256": "46574c132687ea164f33857753e0e3d9891c238451763e1e8aa938e5df49db0d"
+  },
+  "moves/layspin.json.gz": {
+   "bytes": 679183,
+   "sha256": "99bd4e38b7bad73c80e519f6bb51a6fef0e547775250e78577e9e832a7033cb9"
+  },
+  "moves/melon.json.gz": {
+   "bytes": 322681,
+   "sha256": "fdeafdfdc2fcbbe8e46bcf47f649a1c70645dc189d79aa0ac3c1f70fa3041343"
+  },
+  "moves/method.json.gz": {
+   "bytes": 171952,
+   "sha256": "a6dcf2787f2b191f427c0aae43bce92c7e69bb764b53a2b0e4a6a53482123f88"
+  },
+  "moves/nose.json.gz": {
+   "bytes": 165963,
+   "sha256": "0d96d1bee8304091726e7314bee9d946cf4cd77b756faedaa119b956cdb339e8"
+  },
+  "moves/nose180.json.gz": {
+   "bytes": 307027,
+   "sha256": "0bc83bccbd9e62c3b4bea45853c28b0fc2786e5c5d616525c05bcad294296708"
+  },
+  "moves/nose360.json.gz": {
+   "bytes": 392883,
+   "sha256": "0f085febb3fcf782da0c614b2bfcbd1d9baa8420e53f176a45488a3c0a2b80d2"
+  },
+  "moves/nose_flip.json.gz": {
+   "bytes": 342017,
+   "sha256": "f2f39f5d04df5940c8a3f6f46e03bbab5c51f1362da39830cb52a5ae066faa67"
+  },
+  "moves/nosepop360.json.gz": {
+   "bytes": 313377,
+   "sha256": "e46651d8afb44e6b304668ab7e51fb1576a706268ee106a2f38b84856d52aa11"
+  },
+  "moves/pose_a.json.gz": {
+   "bytes": 662051,
+   "sha256": "888e57da7d9bbfcc0abc4ada0380bbaed866b4e5d4c12ece34b316f39f4183fb"
+  },
+  "moves/pose_b.json.gz": {
+   "bytes": 594041,
+   "sha256": "b14fd1b89a053467a133daf398a31d2505f12a9f7c48f8850130578c7a360181"
+  },
+  "moves/press_nose.json.gz": {
+   "bytes": 321311,
+   "sha256": "13a93205be3de2e767b8e6e762e2041d9801ab10f1712ebe3c87f7477e00c7a9"
+  },
+  "moves/press_tail.json.gz": {
+   "bytes": 320038,
+   "sha256": "3dc45bab8ec416410221024b3067386a801d716b434927757190731e78a54e99"
+  },
+  "moves/push2.json.gz": {
+   "bytes": 370284,
+   "sha256": "3608b23fa303d934e34fc69ce505be6795ba0d13d057f12bc7e9acf0e81dbf6d"
+  },
+  "moves/save_spin.json.gz": {
+   "bytes": 958492,
+   "sha256": "b588e6d7d1a97956eb8b562d530bcf2f7364616520c27a65da404e90051ead1e"
+  },
+  "moves/slow360.json.gz": {
+   "bytes": 380803,
+   "sha256": "f5ba09dee7f2835b8ab8d088f85d692d64b1d6e5ba836f3362ed74d752ab3851"
+  },
+  "moves/sp180.json.gz": {
+   "bytes": 470579,
+   "sha256": "7f981bd0fd0fd31e8b98668cf0d09823315fe81cbc3a18dab276ab75ddfb1f97"
+  },
+  "moves/sp360.json.gz": {
+   "bytes": 344913,
+   "sha256": "0ac7c8dc4afc16957fdc0006b32433c5fbeaa41180a6dff9966f74ad37cac5d6"
+  },
+  "moves/sp360g.json.gz": {
+   "bytes": 330290,
+   "sha256": "3f34cd30eb33f8158eba3417ac133d46bed527f270fe740e145ba2c728154dc4"
+  },
+  "moves/sp540.json.gz": {
+   "bytes": 365192,
+   "sha256": "6f4316f91bf28aa34a0b740a56f0d92240c0819c2007ca7bdd1227974f65e2a2"
+  },
+  "moves/sp540g.json.gz": {
+   "bytes": 359304,
+   "sha256": "6fb7ab97ec4a55d4ce21fb4b3b8884e6e36bfec154b2a96a6eeb62fa776017ad"
+  },
+  "moves/sp720.json.gz": {
+   "bytes": 379007,
+   "sha256": "5c238bee4df492bfccc1bbebba0a7ccc2b5ffa383921e73d8fb0b744e5debd11"
+  },
+  "moves/sp900.json.gz": {
+   "bytes": 829032,
+   "sha256": "081c9bfd66cc67a06caad61a0638a49726c313b2287ca8137178ff4dd55d0723"
+  },
+  "moves/stretch.json.gz": {
+   "bytes": 191135,
+   "sha256": "86ecc621a4ddb2e35c75332024312c17151799c2b05aefcbab8dfb1d17e4a9cb"
+  },
+  "moves/sw360.json.gz": {
+   "bytes": 345802,
+   "sha256": "944c072b4b76f77698735effa0b45f3b8f98190f3c92ad1e6a34f55ed1ec0366"
+  },
+  "moves/swap.json.gz": {
+   "bytes": 566590,
+   "sha256": "436f757b8f4f2311abff7ce35aab8cd30e49eccc5a1dc6752dba8ef68c7efd4c"
+  },
+  "moves/swap180.json.gz": {
+   "bytes": 540988,
+   "sha256": "7e3899c7cb78668101697125be29338e0269aec7a652dc3a06b149391c30548a"
+  },
+  "moves/swaproll.json.gz": {
+   "bytes": 392906,
+   "sha256": "b09d010aea303e2f2335c46e926e45bafc06b2f52ac2cf4e0209a44fe14fe67f"
+  },
+  "moves/tail.json.gz": {
+   "bytes": 163828,
+   "sha256": "3eabf12466c7ae6b83e571a599e1a093f00dee415d2761eac79527c3ba66fa97"
+  },
+  "moves/tail180.json.gz": {
+   "bytes": 281887,
+   "sha256": "51a7407089ea9f1e26e3f423407f1cec66c9bbd0c0902a8afd7501bb0a0ee48e"
+  },
+  "moves/tail360.json.gz": {
+   "bytes": 403871,
+   "sha256": "3d0e6e2b87d58ba8536f78a54dfd54f2c84f5216a32d3897cdf3181ebcf7273c"
+  },
+  "moves/toe_drag.json.gz": {
+   "bytes": 522510,
+   "sha256": "dfd82dec8b70065fc1007bc4777962223b4506dda9f471968b022c437196058b"
+  },
+  "moves/toe_lay.json.gz": {
+   "bytes": 378444,
+   "sha256": "1298f0be65603317c3a7acbdc3f1d1475a2de753d0c525d3e7b5ce3cb62672a3"
+  },
+  "moves/treesweep.json.gz": {
+   "bytes": 162252,
+   "sha256": "75395a29657392c20ad86ea1f6112175c930b088175554730960c734587173ab"
+  },
+  "moves/wall.json.gz": {
+   "bytes": 704677,
+   "sha256": "44dc7878d959e410411306ee1d0749f15fd2e7d3c71c5c3cef5e51ae47ac98a9"
+  },
+  "poses.json.gz": {
+   "bytes": 659849,
+   "sha256": "862390d6551b6c1bc8a83cdfb4c3b5dd94ffcd5bec4cef5747fd85a902de655d"
+  },
+  "skeleton.json": {
+   "bytes": 17895,
+   "sha256": "5734fa2be58b6e84b47bdee8ebe3780b8b9ffff0612c26c941169fa2336d8698"
+  },
+  "textures/board_birch.png": {
+   "bytes": 354492,
+   "sha256": "8f0de9ced8bdd96128533105a187b0b70199ed638a54190f98fa0a4ba9793b00"
+  },
+  "textures/board_contour.png": {
+   "bytes": 350731,
+   "sha256": "44b606c2cd4f80ff7d72cf5a104843c7ca9f60fbd0b3a60bd48e3e5b4aa62539"
+  },
+  "textures/board_ember.png": {
+   "bytes": 944226,
+   "sha256": "801dba6ba91743dcc7e226856bdfa8bec9e5d8f75368bd398c228eb5da0b1533"
+  },
+  "textures/board_orm.png": {
+   "bytes": 73235,
+   "sha256": "e0eaaa88193d5033fbfb77dc9fea6d7154423938bae38a5d40ef79086ab3c69d"
+  },
+  "textures/board_raven.png": {
+   "bytes": 813244,
+   "sha256": "7feb3f474fb38228193473ad39f9c6279a67ee9ec23d8fb6c508976dfa48ce88"
+  },
+  "textures/board_rime.png": {
+   "bytes": 1381058,
+   "sha256": "efd0df0f48b595720e5e09b23f0c28896bbd798694a6ed3c2864d845b555b4f9"
+  },
+  "textures/board_summit.png": {
+   "bytes": 181124,
+   "sha256": "9afe3a94941b74328dc91e8d40d3b5e91ba38f0a9be042985e1cd5172ea3e761"
+  },
+  "textures/cloth_color.png": {
+   "bytes": 2005082,
+   "sha256": "74f1c5cdcb37207bb0ba522252d26daead70f1832fe0fb55ecad821ac7d3d912"
+  },
+  "textures/cloth_normal.png": {
+   "bytes": 5714907,
+   "sha256": "ea4125a7be4c9cb5600d00e0e8cb449119198457570a23c38a4ab4c732495c40"
+  },
+  "textures/cloth_orm.png": {
+   "bytes": 3491158,
+   "sha256": "58daacc5e924e756bfe4ebd6e0da3df4335352bdf667edaab6d251008db17a2d"
+  },
+  "textures/gear_color.png": {
+   "bytes": 3349571,
+   "sha256": "66c5d847ed2abd996955c1eecc8dfb48bc6ddf0919bbedd61007b85cf39decc6"
+  },
+  "textures/gear_normal.png": {
+   "bytes": 2474015,
+   "sha256": "d13677e8456f8663d13190c78c1834cb8c5a1ddcd0b02e8495877a22117006a4"
+  },
+  "textures/gear_orm.png": {
+   "bytes": 4372883,
+   "sha256": "ab74c72876aaf2dbf6d7b406a0aa587bb10938f7cc57524cbeafce21a5a63a61"
+  },
+  "verify-base.json": {
+   "bytes": 16834,
+   "sha256": "23fa00095b5211da14d24f03d12e8290fca996a377c7db50d66ddcc8e64616ff"
+  },
+  "verify-blender.json": {
+   "bytes": 113661,
+   "sha256": "9817b6f4cfd11a3a884e21c110a3766ba921080c820e315a93ccf2247e42f071"
+  },
+  "verify-rules.json": {
+   "bytes": 817,
+   "sha256": "52a91c0dca2cf83bc90ab51a300ea48f718ee5f6bd47f004be5bc069f4d4b75f"
+  },
+  "verify-switch.json": {
+   "bytes": 117476,
+   "sha256": "1d30de19cca9e941ea5640efd132c5a1bf0e41b5376affff452b9f09ad609cbb"
+  },
+  "verify.json": {
+   "bytes": 13587,
+   "sha256": "2f3faddee0346b8f90d586307e9e1f81984f0062481d28e16ab2168936d86cc4"
+  }
+ }
+}

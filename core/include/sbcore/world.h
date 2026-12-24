@@ -12,9 +12,11 @@ struct Surface {
   double depth = 0, hardness = 0;                                     // 松雪厚 m，硬度 0 到 1
   double groomed = 0, ice = 0, windpack = 0, rock = 0, crust = 0; bool lake = false; // 各成分权重
 };
-enum class ColliderKind : int32_t { Tree, Rock, Post, Wall, Other };
+enum class ColliderKind : int32_t { Tree, Rock, Post, Wall, Other, Pole, Net }; // Post 是立柱、灯柱、牌子和房子拆成的圆，Pole 是细杆，Net 是围网。world.bin 里没有 Wall 和 Other
 /* 竖直圆柱。h 是树高（没有写 0），log 表示倒木 */
+/* 存档格式开始 */
 struct Collider { double x = 0, z = 0, r = 0, top = 0, h = 0; ColliderKind kind = ColliderKind::Tree; int32_t log = 0; };
+/* 存档格式结束 */
 struct Kicker { double x, z, dx, dz, h, table, lip, speed, knuckle, land; };
 /* 半管：grid 那几个数定位置和朝向，paint 是压雪范围的 [沿程, 半宽] */
 struct Pipe { double x, z, dx, dz, w, l, s0, t0, cs, len, rim, flat, r, depth, deck; int32_t paintN; double paint[16][2]; };

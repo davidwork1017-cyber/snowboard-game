@@ -1,0 +1,341 @@
+{
+ "format": 1,
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
+ "what": "动作得分、连段和弯的评分",
+ "fields": {
+  "move.base{}": {
+   "desc": "基础分，键是档位 1 到 3",
+   "unit": "分",
+   "type": "number",
+   "seen": [120, 520]
+  },
+  "move.turn": {
+   "desc": "每多转一圈加几成",
+   "type": "number",
+   "seen": [0.35, 0.35]
+  },
+  "move.turnFree": {
+   "desc": "前多少圈不加",
+   "unit": "圈",
+   "type": "number",
+   "seen": [0.5, 0.5]
+  },
+  "move.airSec": {
+   "desc": "每秒滞空多少分",
+   "unit": "分/秒",
+   "type": "number",
+   "seen": [90, 90]
+  },
+  "move.perfect": {
+   "desc": "完美时乘几",
+   "type": "number",
+   "seen": [1.5, 1.5]
+  },
+  "move.small": {
+   "desc": "没有提示时做的小动作乘几",
+   "type": "number",
+   "seen": [0.5, 0.5]
+  },
+  "move.land[]": {
+   "desc": "落地质量：保底几成、其余几成看质量",
+   "type": "number",
+   "seen": [0.5, 0.5]
+  },
+  "move.repeat[]": {
+   "desc": "最近做过 0、1、2、3 次以上时乘几",
+   "type": "number",
+   "seen": [0.3, 1]
+  },
+  "move.recent": {
+   "desc": "往回看几次计分",
+   "unit": "次",
+   "type": "number",
+   "seen": [6, 6]
+  },
+  "manual.minAir": {
+   "desc": "滞空短于它不算",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.35, 0.35]
+  },
+  "manual.half": {
+   "desc": "每半圈多少分",
+   "unit": "分",
+   "type": "number",
+   "seen": [100, 100]
+  },
+  "manual.flip": {
+   "desc": "每翻一周多少分",
+   "unit": "分",
+   "type": "number",
+   "seen": [320, 320]
+  },
+  "manual.grab": {
+   "desc": "抓板的基数",
+   "unit": "分",
+   "type": "number",
+   "seen": [90, 90]
+  },
+  "manual.airSec": {
+   "desc": "每秒滞空",
+   "unit": "分/秒",
+   "type": "number",
+   "seen": [90, 90]
+  },
+  "manual.height": {
+   "desc": "每米高度",
+   "unit": "分/米",
+   "type": "number",
+   "seen": [45, 45]
+  },
+  "manual.offAxis": {
+   "desc": "又转又翻乘几",
+   "type": "number",
+   "seen": [1.25, 1.25]
+  },
+  "manual.switchTake": {
+   "desc": "倒滑起跳乘几",
+   "type": "number",
+   "seen": [1.15, 1.15]
+  },
+  "manual.repeat[]": {
+   "desc": "重复折扣，同上",
+   "type": "number",
+   "seen": [0.3, 1]
+  },
+  "manual.slack": {
+   "desc": "转体差多少还算转满",
+   "unit": "度",
+   "type": "number",
+   "seen": [55, 55]
+  },
+  "manual.land[]": {
+   "desc": "落地质量，同上",
+   "type": "number",
+   "seen": [0.5, 0.5]
+  },
+  "manual.plain": {
+   "desc": "什么都没做的一跳乘几",
+   "type": "number",
+   "seen": [0.5, 0.5]
+  },
+  "manual.flipSlack": {
+   "desc": "翻转差多少还算翻满",
+   "unit": "度",
+   "type": "number",
+   "seen": [60, 60]
+  },
+  "manual.halfMore": {
+   "desc": "每多半圈再加几成",
+   "type": "number",
+   "seen": [0.12, 0.12]
+  },
+  "manual.flipMore": {
+   "desc": "每多翻一周再加几成",
+   "type": "number",
+   "seen": [0.3, 0.3]
+  },
+  "manual.grabMin": {
+   "desc": "抓多久才算抓板",
+   "unit": "秒",
+   "type": "number",
+   "seen": [0.25, 0.25]
+  },
+  "combo.window": {
+   "desc": "多久没有新动作就入账",
+   "unit": "秒",
+   "type": "number",
+   "seen": [4.5, 4.5]
+  },
+  "combo.carveKeep": {
+   "desc": "走刃时倒计时的快慢，1 = 正常",
+   "type": "number",
+   "seen": [0.6, 0.6]
+  },
+  "combo.step": {
+   "desc": "每个动作加的倍数",
+   "type": "number",
+   "seen": [0.5, 0.5]
+  },
+  "combo.max": {
+   "desc": "倍数上限",
+   "type": "number",
+   "seen": [5, 5]
+  },
+  "turn.edge": {
+   "desc": "立刃多少才算在弯里",
+   "unit": "度",
+   "type": "number",
+   "seen": [6, 6]
+  },
+  "turn.slip": {
+   "desc": "侧滑超过它不算",
+   "unit": "度",
+   "type": "number",
+   "seen": [60, 60]
+  },
+  "turn.minLen": {
+   "desc": "弯至少多长",
+   "unit": "米",
+   "type": "number",
+   "seen": [6, 6]
+  },
+  "turn.minAngle": {
+   "desc": "至少拐过多少",
+   "unit": "度",
+   "type": "number",
+   "seen": [15, 15]
+  },
+  "turn.minSpeed": {
+   "desc": "慢于它不算弯",
+   "unit": "米/秒",
+   "type": "number",
+   "seen": [2.5, 2.5]
+  },
+  "turn.clean": {
+   "desc": "质量到多少算漂亮",
+   "unit": "分",
+   "type": "number",
+   "range": "0 到 100"
+  },
+  "turn.deep": {
+   "desc": "拐过多少算满深",
+   "unit": "度",
+   "type": "number",
+   "seen": [75, 75]
+  },
+  "flatWindow": {
+   "desc": "平花小任务里两个动作最多隔多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [4.5, 4.5]
+  },
+  "rules[].id": {
+   "desc": "规则编号",
+   "type": "string",
+   "seen": [
+    "move",
+    "manual",
+    "combo",
+    "turn"
+   ]
+  },
+  "rules[].title": {
+   "desc": "标题",
+   "type": "string",
+   "seen": [
+    "Q / E 动作",
+    "自己跳、自己转、自己抓",
+    "连段",
+    "弯"
+   ]
+  },
+  "rules[].text[]": {
+   "desc": "规则",
+   "type": "string"
+  }
+ },
+ "move": {
+  "base": {
+   "1": 120,
+   "2": 260,
+   "3": 520
+  },
+  "turn": 0.35,
+  "turnFree": 0.5,
+  "airSec": 90,
+  "perfect": 1.5,
+  "small": 0.5,
+  "land": [0.5, 0.5],
+  "repeat": [
+   1,
+   0.7,
+   0.45,
+   0.3
+  ],
+  "recent": 6
+ },
+ "manual": {
+  "minAir": 0.35,
+  "half": 100,
+  "flip": 320,
+  "grab": 90,
+  "airSec": 90,
+  "height": 45,
+  "offAxis": 1.25,
+  "switchTake": 1.15,
+  "repeat": [
+   1,
+   0.7,
+   0.45,
+   0.3
+  ],
+  "slack": 55,
+  "land": [0.5, 0.5],
+  "plain": 0.5,
+  "flipSlack": 60,
+  "halfMore": 0.12,
+  "flipMore": 0.3,
+  "grabMin": 0.25
+ },
+ "combo": {
+  "window": 4.5,
+  "carveKeep": 0.6,
+  "step": 0.5,
+  "max": 5
+ },
+ "turn": {
+  "edge": 6,
+  "slip": 60,
+  "minLen": 6,
+  "minAngle": 15,
+  "minSpeed": 2.5,
+  "clean": 70,
+  "deep": 75
+ },
+ "flatWindow": 4.5,
+ "rules": [
+  {
+   "id": "move",
+   "title": "Q / E 动作",
+   "text": [
+    "一个动作的分 =（base[档位] × (1 + turn × 超过半圈的圈数) + airSec × 滞空秒数）× 完美 × 小动作，四舍五入。只有空中动作算滞空。",
+    "再乘落地质量和重复折扣，四舍五入，就是显示出来的分。落地质量 = land[0] + land[1] × 质量，只管空中动作。",
+    "重复折扣看最近 recent 次计分里同一个动作出现过几次，第四次起都按最后一档。",
+    "空中加的抓板另算一个小动作：没有转体分，滞空、完美、落地质量照算。",
+    "停着做的、附带动作、没做成的都没有分。存档 moves 里的最高分没乘落地质量和重复折扣。"
+   ]
+  },
+  {
+   "id": "manual",
+   "title": "自己跳、自己转、自己抓",
+   "text": [
+    "短于 minAir 不算。分 = airSec × 滞空 + height × 高度 + half × 半圈数 × (1 + 0.12 × (半圈数 − 1)) + flip × 周数 × (1 + 0.3 × (周数 − 1))。",
+    "抓板超过 0.25 秒：加 grab × min(2, 0.5 + 1.5 × 抓的秒数)。",
+    "又转又翻乘 offAxis；倒滑起跳并且转了或翻了，乘 switchTake；没转没翻没抓乘 plain。最后乘落地质量和重复折扣。",
+    "转体差 slack 以内按转满算，翻转差 flipSlack 以内按翻满算。",
+    "同一跳用了 Q / E 就只按 Q / E 的算，这里不再给分。"
+   ]
+  },
+  {
+   "id": "combo",
+   "title": "连段",
+   "text": [
+    "每个有分的动作让连段加一，倍数 = 1 + step × (个数 − 1)，最高 max。",
+    "window 秒内没有新动作就入账：分数总和 × 当时的倍数。走刃超过七成时倒计时走得慢，只按 carveKeep 算；人在空中时停住不走。",
+    "摔倒、倒带、回安全点，这一串分全丢。手动动作手扶地落稳的，那一刻倍数减 1，最低是 1。",
+    "自由式活动时间到了，手里的连段马上入账。"
+   ]
+  },
+  {
+   "id": "turn",
+   "title": "弯",
+   "text": [
+    "换刃时结算上一个弯。立刃超过 edge 度、侧滑小于 slip 度才算在弯里。短于 minLen 米或拐过不到 minAngle 度的不算。",
+    "走刃比例 = 按距离平均的走刃程度。圆顺 = 1.25 − 曲率的标准差 ÷ 平均曲率，限在 0 到 1，半径 80 米以上的段不参与。弯深 = 拐过的角度 ÷ deep，最多 1。",
+    "质量 = 100 × 走刃比例 × (0.55 + 0.25 × 圆顺 + 0.2 × 弯深)，四舍五入。",
+    "质量到 clean 的弯，总分加质量 ÷ 10，不进连段。"
+   ]
+  }
+ ]
+}

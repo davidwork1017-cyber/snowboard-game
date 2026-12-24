@@ -1,6 +1,6 @@
 {
  "format": 1,
- "web": "49f31a4d3ad850e07b9b40d54b913ec8ac55c863",
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
  "what": "还原误差，每个动作取所有版本里最大的",
  "limit": "骨头、板、手的世界位置、脚底到落脚点都不超过 1 毫米；掌心到抓点的距离和游戏相差不超过 1 毫米",
  "moves": {
@@ -531,6 +531,61 @@
    "soleToBindingDiff_mm": 0.0207,
    "palmToHold_mm": 0.2992,
    "palmToHoldDiff_mm": 0.0166
+  },
+  "bonk": {
+   "bone_mm": 0.0218,
+   "at": "footR@13",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0286,
+   "board_mm": 0.007,
+   "soleToBinding_mm": 0.023,
+   "soleToBindingDiff_mm": 0.0227,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "save_spin": {
+   "bone_mm": 0.0231,
+   "at": "footR@22",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0371,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0.0232,
+   "soleToBindingDiff_mm": 0.0228,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "kipup": {
+   "bone_mm": 0.0232,
+   "at": "ring3L@44",
+   "rot_deg": 0,
+   "handWorld_mm": 0.03,
+   "board_mm": 0.005,
+   "soleToBinding_mm": 0.0212,
+   "soleToBindingDiff_mm": 0.0207,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "pose_a": {
+   "bone_mm": 0.0229,
+   "at": "footR@143",
+   "rot_deg": 0,
+   "handWorld_mm": 0.024,
+   "board_mm": 0.0049,
+   "soleToBinding_mm": 0.0242,
+   "soleToBindingDiff_mm": 0.0238,
+   "palmToHold_mm": null,
+   "palmToHoldDiff_mm": 0
+  },
+  "pose_b": {
+   "bone_mm": 0.0219,
+   "at": "middle3R@75",
+   "rot_deg": 0,
+   "handWorld_mm": 0.0229,
+   "board_mm": 0.0043,
+   "soleToBinding_mm": 0.0213,
+   "soleToBindingDiff_mm": 0.0208,
+   "palmToHold_mm": 0.1202,
+   "palmToHoldDiff_mm": 0.0191
   }
  }
 }

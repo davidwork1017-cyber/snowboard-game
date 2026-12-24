@@ -1,0 +1,486 @@
+{
+ "format": 1,
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
+ "what": "四个流派",
+ "fields": {
+  "how[]": {
+   "desc": "说明",
+   "type": "string"
+  },
+  "order[]": {
+   "desc": "界面上的顺序，按键轮换也按它",
+   "type": "string",
+   "seen": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  "styles[].id": {
+   "desc": "流派 id，存档里也用它",
+   "type": "string",
+   "seen": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  "styles[].name.key": {
+   "desc": "流派名，对应 words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "style.free.name",
+    "style.carve.name",
+    "style.flat.name",
+    "style.park.name"
+   ]
+  },
+  "styles[].name.zh": {
+   "desc": "流派名，中文",
+   "type": "string",
+   "seen": [
+    "自由滑",
+    "刻滑",
+    "平花",
+    "自由式"
+   ]
+  },
+  "styles[].name.en": {
+   "desc": "流派名，英文",
+   "type": "string",
+   "seen": [
+    "Freeride",
+    "Carving",
+    "Butters",
+    "Freestyle"
+   ]
+  },
+  "styles[].line.key": {
+   "desc": "一句话介绍，对应 words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "style.free.line",
+    "style.carve.line",
+    "style.flat.line",
+    "style.park.line"
+   ]
+  },
+  "styles[].line.zh": {
+   "desc": "一句话介绍，中文",
+   "type": "string",
+   "seen": [
+    "哪儿都能滑",
+    "高速立刃，身体贴着雪面拉弧",
+    "慢速在板头板尾上转、按、弹",
+    "跳台、半管、天然小包上翻和转"
+   ]
+  },
+  "styles[].line.en": {
+   "desc": "一句话介绍，英文",
+   "type": "string"
+  },
+  "styles[].board": {
+   "desc": "用哪块板",
+   "type": "string",
+   "seen": [
+    "allmtn",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  "styles[].stance.front": {
+   "desc": "前脚固定器角度，相对板的横向，朝板头为正",
+   "unit": "度",
+   "type": "number",
+   "seen": [15, 39]
+  },
+  "styles[].stance.rear": {
+   "desc": "后脚固定器角度，同上",
+   "unit": "度",
+   "type": "number",
+   "seen": [-15, 27]
+  },
+  "styles[].stance.width": {
+   "desc": "两脚中心的距离",
+   "unit": "米",
+   "type": "number",
+   "seen": [0.48, 0.6]
+  },
+  "styles[].learn": {
+   "desc": "怎么学会；null = 开局就会",
+   "type": "object",
+   "nullable": true
+  },
+  "styles[].learn.coach": {
+   "desc": "找哪位教练，见 lessons.json",
+   "type": "string",
+   "seen": [
+    "coach-carve",
+    "coach-flat",
+    "coach-park"
+   ]
+  },
+  "styles[].learn.course": {
+   "desc": "上哪门课，见 lessons.json",
+   "type": "string",
+   "seen": [
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  "styles[].mul[].path": {
+   "desc": "物理参数路径，含义见 docs/physics.md",
+   "type": "string"
+  },
+  "styles[].mul[].k": {
+   "desc": "倍数",
+   "type": "number",
+   "seen": [0.364, 1.7]
+  }
+ },
+ "how": [
+  "开局会自由滑，其余三个找教练上课，上完就学会并换上。",
+  "站姿角度和站距和人物模型用的是同一套数。",
+  "mul 是在自由滑参数上乘的倍数，键名是物理参数的路径，assist 开头的指当前辅助档。没写的就是 1。"
+ ],
+ "order": [
+  "free",
+  "carve",
+  "flat",
+  "park"
+ ],
+ "styles": [
+  {
+   "id": "free",
+   "name": {
+    "key": "style.free.name",
+    "zh": "自由滑",
+    "en": "Freeride"
+   },
+   "line": {
+    "key": "style.free.line",
+    "zh": "哪儿都能滑",
+    "en": "Ride anywhere"
+   },
+   "board": "allmtn",
+   "stance": {
+    "front": 15,
+    "rear": -9,
+    "width": 0.55
+   },
+   "learn": null,
+   "mul": []
+  },
+  {
+   "id": "carve",
+   "name": {
+    "key": "style.carve.name",
+    "zh": "刻滑",
+    "en": "Carving"
+   },
+   "line": {
+    "key": "style.carve.line",
+    "zh": "高速立刃，身体贴着雪面拉弧",
+    "en": "High edge, high speed, body to the snow"
+   },
+   "board": "carve",
+   "stance": {
+    "front": 39,
+    "rear": 27,
+    "width": 0.48
+   },
+   "learn": {
+    "coach": "coach-carve",
+    "course": "carve"
+   },
+   "mul": [
+    {
+     "path": "board.sidecut",
+     "k": 1.28
+    },
+    {
+     "path": "board.EI",
+     "k": 1.375
+    },
+    {
+     "path": "board.length",
+     "k": 1.051
+    },
+    {
+     "path": "board.effEdge",
+     "k": 1.111
+    },
+    {
+     "path": "board.waist",
+     "k": 0.937
+    },
+    {
+     "path": "board.drift",
+     "k": 0.364
+    },
+    {
+     "path": "board.detwist",
+     "k": 0.72
+    },
+    {
+     "path": "assist.gmax",
+     "k": 1.3
+    },
+    {
+     "path": "assist.leanAcc",
+     "k": 1.3
+    },
+    {
+     "path": "assist.lean",
+     "k": 1.04
+    },
+    {
+     "path": "snap.angle",
+     "k": 1.14
+    },
+    {
+     "path": "snap.freq",
+     "k": 1.22
+    },
+    {
+     "path": "body.cdaTuck",
+     "k": 0.88
+    },
+    {
+     "path": "edge.kShear",
+     "k": 1.25
+    },
+    {
+     "path": "body.cdaStand",
+     "k": 0.88
+    },
+    {
+     "path": "assist.rmin",
+     "k": 1.15
+    },
+    {
+     "path": "assist.travMax",
+     "k": 1.12
+    },
+    {
+     "path": "push.speed",
+     "k": 0.8
+    },
+    {
+     "path": "push.Lspin",
+     "k": 0.72
+    },
+    {
+     "path": "push.Lflip",
+     "k": 0.7
+    },
+    {
+     "path": "body.twist",
+     "k": 0.85
+    }
+   ]
+  },
+  {
+   "id": "flat",
+   "name": {
+    "key": "style.flat.name",
+    "zh": "平花",
+    "en": "Butters"
+   },
+   "line": {
+    "key": "style.flat.line",
+    "zh": "慢速在板头板尾上转、按、弹",
+    "en": "Slow presses, spins and pops"
+   },
+   "board": "flat",
+   "stance": {
+    "front": 15,
+    "rear": -15,
+    "width": 0.51
+   },
+   "learn": {
+    "coach": "coach-flat",
+    "course": "flat"
+   },
+   "mul": [
+    {
+     "path": "board.sidecut",
+     "k": 0.841
+    },
+    {
+     "path": "board.EI",
+     "k": 0.542
+    },
+    {
+     "path": "board.length",
+     "k": 0.936
+    },
+    {
+     "path": "board.effEdge",
+     "k": 0.897
+    },
+    {
+     "path": "board.waist",
+     "k": 0.992
+    },
+    {
+     "path": "board.yawInertia",
+     "k": 0.731
+    },
+    {
+     "path": "assist.gmax",
+     "k": 1.06
+    },
+    {
+     "path": "assist.rmin",
+     "k": 0.6
+    },
+    {
+     "path": "push.Lspin",
+     "k": 1.15
+    },
+    {
+     "path": "snap.angle",
+     "k": 1.5
+    },
+    {
+     "path": "snap.slow",
+     "k": 1.5
+    },
+    {
+     "path": "snap.freq",
+     "k": 1.4
+    },
+    {
+     "path": "body.cdaTuck",
+     "k": 1.2
+    },
+    {
+     "path": "assist.twistK",
+     "k": 1.45
+    },
+    {
+     "path": "edge.kShear",
+     "k": 0.72
+    },
+    {
+     "path": "keys.start",
+     "k": 1.25
+    },
+    {
+     "path": "push.charge",
+     "k": 0.62
+    },
+    {
+     "path": "push.speed",
+     "k": 1.04
+    },
+    {
+     "path": "push.pop",
+     "k": 1.7
+    },
+    {
+     "path": "body.cdaStand",
+     "k": 1.25
+    },
+    {
+     "path": "assist.glide",
+     "k": 0.7
+    }
+   ]
+  },
+  {
+   "id": "park",
+   "name": {
+    "key": "style.park.name",
+    "zh": "自由式",
+    "en": "Freestyle"
+   },
+   "line": {
+    "key": "style.park.line",
+    "zh": "跳台、半管、天然小包上翻和转",
+    "en": "Spin and flip off anything"
+   },
+   "board": "park",
+   "stance": {
+    "front": 15,
+    "rear": -13,
+    "width": 0.6
+   },
+   "learn": {
+    "coach": "coach-park",
+    "course": "park"
+   },
+   "mul": [
+    {
+     "path": "board.sidecut",
+     "k": 0.951
+    },
+    {
+     "path": "board.length",
+     "k": 0.981
+    },
+    {
+     "path": "board.effEdge",
+     "k": 0.966
+    },
+    {
+     "path": "assist.gmax",
+     "k": 1.08
+    },
+    {
+     "path": "assist.rmin",
+     "k": 0.85
+    },
+    {
+     "path": "snap.angle",
+     "k": 1.25
+    },
+    {
+     "path": "snap.freq",
+     "k": 1.25
+    },
+    {
+     "path": "push.speed",
+     "k": 1.22
+    },
+    {
+     "path": "push.pop",
+     "k": 1.25
+    },
+    {
+     "path": "push.charge",
+     "k": 0.82
+    },
+    {
+     "path": "push.Lspin",
+     "k": 1.45
+    },
+    {
+     "path": "push.Lflip",
+     "k": 1.3
+    },
+    {
+     "path": "air.shapeRate",
+     "k": 1.2
+    },
+    {
+     "path": "assist.tol",
+     "k": 1.15
+    },
+    {
+     "path": "assist.leg",
+     "k": 1.12
+    },
+    {
+     "path": "assist.twistK",
+     "k": 1.15
+    }
+   ]
+  }
+ ]
+}

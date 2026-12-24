@@ -58,7 +58,8 @@ class Sim {
   void setWeather(const Weather& w);                         // 每 12 步取一次
   void setMoves(const MoveChoice& c); void clearMoves();     // 没调用过 setMoves 时整套动作不开
   void setLookTarget(bool on, double x = 0, double z = 0);
-  bool boardLift(int32_t id, const Vec3* points, int32_t n, double speed = 0, double along = 0); bool exitLift(bool force = false);
+  Board boardLift(int32_t id, const Vec3* points, int32_t n, double speed = 0, double along = 0); // 点会抄进状态里，最多 kLiftCap 个；结果一定要看，不是 Board::Ok 就没上去
+  bool exitLift(bool force = false);
   void crash(Cause kind, Cause why, double impulse);         // 外部造成的摔倒，比如被雪崩追上
 
   void step(const Input& in);                                // 恰好一步
@@ -66,10 +67,10 @@ class Sim {
 
   const State& state() const; void view(View& out) const;
   int32_t eventCount() const; const Event& event(int32_t i) const; int64_t eventsLost() const; void clearEvents(); // 最多存 400 条，满了丢最旧的
-  void save(Snapshot& s) const; void load(const Snapshot& s);
+  void save(Snapshot& s) const; bool load(const Snapshot& s); // 格式版本不对返回假，状态不变。只用于倒带、换线程推演和同一次运行里的保存恢复，不要当玩家存档
   void teleport(double x, double z, double yaw);             // 换个地方站好，速度清零，倒带快照清空
   double rewind(double seconds); void toSafePoint(bool skipNear = false); void setRecording(bool on); // 倒带快照每 0.1 秒一份，最多 12 秒
-  bool overflowed() const;                                   // 某次查询障碍装不下，漏了几个：树石太密时才会出现
+  bool overflowed() const;                                   // 有东西装不下，漏掉了一些（障碍、绕行点）。正常内容不会出现，出现就是错，要报出来
 
   /* 只读：从重心位置和速度推算落点，任何线程都能调 */
   static bool predictLanding(const World& w, const Vec3& com, const Vec3& vel, Landing& out);

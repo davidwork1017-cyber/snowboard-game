@@ -1,0 +1,540 @@
+{
+ "format": 1,
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
+ "what": "存档字段、设置和回放格式",
+ "fields": [
+  {
+   "id": "seen",
+   "type": "map",
+   "desc": "发现过的地点：地点 id → 发现时刻（毫秒时间戳）",
+   "def": {}
+  },
+  {
+   "id": "clue",
+   "type": "map",
+   "desc": "给过线索的地点：地点 id → 1",
+   "def": {}
+  },
+  {
+   "id": "regions",
+   "type": "map",
+   "desc": "去过的区域：区域 id → 1",
+   "def": {}
+  },
+  {
+   "id": "fog",
+   "type": "string",
+   "desc": "点亮的地图：每格 1 位，从西北角逐行排，每字节低位在前，再转成 base64（字母表末两位是 - 和 _，不补等号）",
+   "def": ""
+  },
+  {
+   "id": "lines",
+   "type": "map",
+   "desc": "线路成绩：线路 id → { runs 滑完次数, best 见 lineBest }",
+   "def": {}
+  },
+  {
+   "id": "acts",
+   "type": "map",
+   "desc": "活动成绩：活动 id → { kind 类型, runs 次数, best 见 actBest }",
+   "def": {}
+  },
+  {
+   "id": "gear",
+   "type": "map",
+   "desc": "身上穿的：部位 → 装备 id",
+   "def": {}
+  },
+  {
+   "id": "got",
+   "type": "map",
+   "desc": "拿到的东西 → 1，写法见 unlocks.json",
+   "def": {}
+  },
+  {
+   "id": "env",
+   "type": "object",
+   "desc": "选定的天气和时间，编号见 unlocks.json",
+   "def": {
+    "weather": "auto",
+    "time": "auto"
+   }
+  },
+  {
+   "id": "lessons",
+   "type": "map",
+   "desc": "学会的上手提示：提示 id → 1",
+   "def": {}
+  },
+  {
+   "id": "stats",
+   "type": "object",
+   "desc": "统计，见 stats",
+   "def": {
+    "time": 0,
+    "dist": 0,
+    "drop": 0,
+    "crash": 0,
+    "top": 0,
+    "air": 0
+   }
+  },
+  {
+   "id": "style",
+   "type": "string",
+   "desc": "现在用的流派",
+   "def": "free"
+  },
+  {
+   "id": "styles",
+   "type": "map",
+   "desc": "学会的流派 → 1",
+   "def": {
+    "free": 1
+   }
+  },
+  {
+   "id": "moves",
+   "type": "map",
+   "desc": "动作记录：动作 id → { n 做成次数, perfect 完美次数, best 最高分 }。分数是物理那边给的，不含落地质量和重复折扣",
+   "def": {}
+  },
+  {
+   "id": "fav",
+   "type": "map",
+   "desc": "动作册里标了常用的动作 → 1",
+   "def": {}
+  },
+  {
+   "id": "off",
+   "type": "map",
+   "desc": "动作册里关掉的动作 → 1",
+   "def": {}
+  },
+  {
+   "id": "task",
+   "type": "map",
+   "desc": "小任务历史最好：小任务 id → 数量",
+   "def": {}
+  },
+  {
+   "id": "school",
+   "type": "map",
+   "desc": "课程：课程 id → 1 表示上过；walk 是下板步行过几次；keys 表示看过按键说明",
+   "def": {}
+  },
+  {
+   "id": "last",
+   "type": "object|null",
+   "desc": "上次离开的位置 { x, z, yaw }，米和弧度",
+   "def": null
+  },
+  {
+   "id": "marker",
+   "type": "object|null",
+   "desc": "地图上自己钉的标记 { x, z }，米",
+   "def": null
+  },
+  {
+   "id": "perf",
+   "type": "object",
+   "desc": "首次实测的画质结果。跟着设备走，UE 版不用搬",
+   "def": {}
+  },
+  {
+   "id": "settings",
+   "type": "object",
+   "desc": "设置，见 settings",
+   "def": null
+  }
+ ],
+ "version": 1,
+ "migrations": 0,
+ "how": [
+  "a、b 两份轮流写，每份带版本号 v、序号 seq、校验 sum 和正文 body。读的时候用校验正确、序号最大的那份；一份坏了用另一份，并告诉玩家；两份都坏了从头开始，原文另存一份。",
+  "校验是对 body 这个字符串逐字符做 32 位 FNV-1a（按 UTF-16 编码单元），结果写成 36 进制。",
+  "存档比程序新时，另留一份原样，再把能认的读进来。",
+  "读档时逐字段检查，类型不对或不是有限数的丢掉，用默认值补上。成绩里坏掉的主值当作没有，次数和奖牌留着。",
+  "有变化时隔 3 秒以上存一次，没变化也每 30 秒存一次。坐缆车和在空中时不更新 last。",
+  "「清空进度」保留设置和实测画质，其余全部回到初始值，回放一起删。",
+  "网页版存档不需要迁到 UE 版时，这份只当字段清单用。"
+ ],
+ "stats": [
+  {
+   "id": "time",
+   "unit": "秒",
+   "desc": "玩了多久"
+  },
+  {
+   "id": "dist",
+   "unit": "米",
+   "desc": "总里程"
+  },
+  {
+   "id": "drop",
+   "unit": "米",
+   "desc": "累计下降"
+  },
+  {
+   "id": "crash",
+   "unit": "次",
+   "desc": "摔倒次数"
+  },
+  {
+   "id": "top",
+   "unit": "米/秒",
+   "desc": "最高速度"
+  },
+  {
+   "id": "air",
+   "unit": "秒",
+   "desc": "最长滞空"
+  }
+ ],
+ "lineBest": [
+  {
+   "id": "time",
+   "unit": "秒",
+   "desc": "用时"
+  },
+  {
+   "id": "score",
+   "unit": "分",
+   "desc": "这一趟的得分"
+  },
+  {
+   "id": "top",
+   "unit": "米/秒",
+   "desc": "这一趟的最高速度"
+  },
+  {
+   "id": "air",
+   "unit": "秒",
+   "desc": "这一趟的最长滞空"
+  },
+  {
+   "id": "splits",
+   "unit": "秒",
+   "desc": "过每个检查点的时刻，数组"
+  },
+  {
+   "id": "grade",
+   "unit": "",
+   "desc": "奖牌：3 金 2 银 1 铜 0 没有。历史最高"
+  },
+  {
+   "id": "assist",
+   "unit": "",
+   "desc": "当时的辅助档"
+  },
+  {
+   "id": "maxScore",
+   "unit": "分",
+   "desc": "历史最高分"
+  },
+  {
+   "id": "maxTop",
+   "unit": "米/秒",
+   "desc": "历史最高速度"
+  },
+  {
+   "id": "maxAir",
+   "unit": "秒",
+   "desc": "历史最长滞空"
+  },
+  {
+   "id": "sv",
+   "unit": "",
+   "desc": "计分版本"
+  },
+  {
+   "id": "void",
+   "unit": "",
+   "desc": "1 = 只有倒带过的成绩：算滑完，不算纪录，新成绩直接换掉它"
+  }
+ ],
+ "actBest": [
+  {
+   "id": "time",
+   "unit": "秒",
+   "desc": "用时，旗门和穿林已含漏门加的时间"
+  },
+  {
+   "id": "score",
+   "unit": "分",
+   "desc": "得分"
+  },
+  {
+   "id": "missed",
+   "unit": "道",
+   "desc": "漏门数"
+  },
+  {
+   "id": "drop",
+   "unit": "米",
+   "desc": "跳崖的落差"
+  },
+  {
+   "id": "grade",
+   "unit": "",
+   "desc": "奖牌，同上"
+  },
+  {
+   "id": "assist",
+   "unit": "",
+   "desc": "当时的辅助档"
+  },
+  {
+   "id": "sv",
+   "unit": "",
+   "desc": "计分版本"
+  }
+ ],
+ "settings": [
+  {
+   "id": "quality",
+   "desc": "画质",
+   "def": "auto",
+   "values": [
+    "auto",
+    "low",
+    "mid",
+    "high",
+    "ultra"
+   ],
+   "range": null
+  },
+  {
+   "id": "view",
+   "desc": "视角：third 第三人称，first 第一人称",
+   "def": "third",
+   "values": [
+    "third",
+    "first"
+   ],
+   "range": null
+  },
+  {
+   "id": "shake",
+   "desc": "镜头晃动",
+   "def": 0.6,
+   "values": null,
+   "range": [0, 1]
+  },
+  {
+   "id": "goggles",
+   "desc": "第一人称雪镜：none 无，light 轻，full 完整",
+   "def": "light",
+   "values": [
+    "none",
+    "light",
+    "full"
+   ],
+   "range": null
+  },
+  {
+   "id": "tumble",
+   "desc": "摔倒时镜头翻滚：full 完整，soft 轻，off 关",
+   "def": "full",
+   "values": [
+    "full",
+    "soft",
+    "off"
+   ],
+   "range": null
+  },
+  {
+   "id": "assist",
+   "desc": "辅助档：casual 轻松，standard 标准，real 写实",
+   "def": "standard",
+   "values": [
+    "casual",
+    "standard",
+    "real"
+   ],
+   "range": null
+  },
+  {
+   "id": "master",
+   "desc": "总音量",
+   "def": 0.8,
+   "values": null,
+   "range": [0, 1]
+  },
+  {
+   "id": "fx",
+   "desc": "音效音量",
+   "def": 0.9,
+   "values": null,
+   "range": [0, 1]
+  },
+  {
+   "id": "wind",
+   "desc": "风声音量",
+   "def": 0.7,
+   "values": null,
+   "range": [0, 1]
+  },
+  {
+   "id": "music",
+   "desc": "音乐音量",
+   "def": 0.5,
+   "values": null,
+   "range": [0, 1]
+  },
+  {
+   "id": "units",
+   "desc": "速度单位",
+   "def": "kmh",
+   "values": [
+    "kmh",
+    "mph",
+    "ms"
+   ],
+   "range": null
+  },
+  {
+   "id": "rumble",
+   "desc": "手柄震动",
+   "def": true,
+   "values": null,
+   "range": null
+  },
+  {
+   "id": "look",
+   "desc": "转视角的灵敏度，倍数",
+   "def": 1,
+   "values": null,
+   "range": [0.3, 2.5]
+  },
+  {
+   "id": "invertY",
+   "desc": "上下反转",
+   "def": false,
+   "values": null,
+   "range": null
+  },
+  {
+   "id": "lookMode",
+   "desc": "鼠标转视角：lock 移动就转，hold 按住才转",
+   "def": "lock",
+   "values": [
+    "lock",
+    "hold"
+   ],
+   "range": null
+  },
+  {
+   "id": "autoLook",
+   "desc": "松手后视角自动回正",
+   "def": true,
+   "values": null,
+   "range": null
+  },
+  {
+   "id": "advanced",
+   "desc": "进阶操作：手动转体、翻转和抓板",
+   "def": false,
+   "values": null,
+   "range": null
+  },
+  {
+   "id": "slowmo",
+   "desc": "大档动作做成完美时短暂放慢画面",
+   "def": true,
+   "values": null,
+   "range": null
+  },
+  {
+   "id": "splash",
+   "desc": "镜头上的雪：off 关，low 少，full 全",
+   "def": "full",
+   "values": [
+    "off",
+    "low",
+    "full"
+   ],
+   "range": null
+  },
+  {
+   "id": "lang",
+   "desc": "语言；空 = 还没选过，跟系统走",
+   "def": "",
+   "values": [
+    "",
+    "zh",
+    "en"
+   ],
+   "range": null
+  },
+  {
+   "id": "keys2",
+   "desc": "内部标记：键位已按新版整理过。UE 版不用搬",
+   "def": true,
+   "values": null,
+   "range": null
+  },
+  {
+   "id": "hud",
+   "desc": "界面显示：auto 自动，full 全开，off 关",
+   "def": "auto",
+   "values": [
+    "auto",
+    "full",
+    "off"
+   ],
+   "range": null
+  },
+  {
+   "id": "tips",
+   "desc": "上手提示",
+   "def": true,
+   "values": null,
+   "range": null
+  },
+  {
+   "id": "guide",
+   "desc": "指路",
+   "def": true,
+   "values": null,
+   "range": null
+  },
+  {
+   "id": "touchSide",
+   "desc": "触屏动作键放哪边。PC 版不用搬",
+   "def": "right",
+   "values": [
+    "right",
+    "left"
+   ],
+   "range": null
+  },
+  {
+   "id": "bind",
+   "desc": "改过的键位：动作 id 对应按键列表，每个动作最多 3 个；没改过的不写",
+   "def": {},
+   "values": null,
+   "range": null
+  }
+ ],
+ "ghost": {
+  "every": 0.2,
+  "step": 0.1,
+  "maxPoints": 2400,
+  "maxTotal": 1500000,
+  "modes": [
+   "ride",
+   "air",
+   "crash",
+   "hike"
+  ],
+  "layout": [
+   "第 1 字节：格式版本，现在是 1",
+   "第 2 字节：点的间隔 × 20，四舍五入",
+   "接着是点数，变长整数：每字节低 7 位是数据，低位在前，最高位 1 表示后面还有",
+   "每个点依次写 x、y、z：单位 0.1 米，先取和上一点的差，再取和上一次差的差，正负交错编码（n ≥ 0 写 2n，n < 0 写 −2n − 1）后写成变长整数。第 1 个点直接和 0 比，写完把「上一次差」清零",
+   "每个点最后 1 字节：低 6 位是朝向，一圈分 64 份；高 2 位是状态，见 modes",
+   "整体转成 base64，字母表同 fog"
+  ]
+ }
+}

@@ -103,7 +103,7 @@ void preview(Core& sim, const State& S, const Profile& B, double tc, double tp, 
 }
 /* 在 [t0, t1] 秒里挑开始蹬的时刻：飞得久，而且早一点晚一点蹬也差不多久。crouch = 蹬之前蹲多久，负数表示已经在蹲 */
 Flight& bestPush(Core& sim, const State& S, const Profile& B, double k, double t0, double t1, Flight& out, double crouch, double step) {
-  Flight* TR = sim.TR; const int32_t n = static_cast<int32_t>(mn(48, 1 + mx(0, jround((t1 - t0) / step)))); int32_t bi = -1; double bv = 0; out.i = -1; out.t = 0;
+  Flight* TR = sim.TR; SB_PEAK("predict.takeoffs", 1 + mx(0, jround((t1 - t0) / step)), 48); const int32_t n = static_cast<int32_t>(mn(48, 1 + mx(0, jround((t1 - t0) / step)))); int32_t bi = -1; double bv = 0; out.i = -1; out.t = 0;
   for (int32_t i = 0; i < n; i++) { const double tp = t0 + i * step; preview(sim, S, B, crouch < 0 ? 0 : mx(0, tp - crouch), tp, k, TR[i]); }
   for (int32_t i = 0; i < n; i++) { const Flight& T = TR[i]; if (!(T.t > 0)) continue; const double a = i ? TR[i - 1].t : T.t, b = i < n - 1 ? TR[i + 1].t : T.t, v = 0.45 * T.t + 0.55 * mn(T.t, a, b) - 0.03 * T.tp; if (v > bv) { bv = v; bi = i; } }
   if (bi < 0) return out; out = TR[bi]; out.edge = bi == n - 1; out.hasWorst = true; out.worst = mn(TR[bi > 0 ? bi - 1 : 0].t, TR[bi < n - 1 ? bi + 1 : n - 1].t, out.t); return out;

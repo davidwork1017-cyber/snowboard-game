@@ -1,5 +1,6 @@
 /* 独立测试：sbtest math <样本> ；sbtest terrain <world.bin> <样本>
    样本由 tools/sim/coresample.mjs 生成。逐位比较，全同才返回 0。 */
+#include "sbcore/rules.h"
 #include "sbcore/terrain.h"
 #include <cstdio>
 #include <cstdlib>
@@ -48,6 +49,7 @@ int replaySchema(); int replay(const World& W); int testSelf(const World& W);
 static int withWorld(const char* world, int (*fn)(const World&)) { static std::vector<double> w; w = readAll(world); static Terrain T; const char* why = ""; if (w.empty() || !T.attach(w.data(), w.size() * 8, &why)) { std::printf("world: %s\n", why); return 2; } return fn(T); }
 int main(int n, char** a) {
   if (n == 2 && !std::strcmp(a[1], "schema")) return replaySchema();
+  if (n == 2 && !std::strcmp(a[1], "medals")) { for (int i = 0; i < sbcore::kActivityCount; i++) { std::printf("%s", sbcore::kActivities[i].id); for (int k = 0; k <= 40; k++) std::printf(" %d", sbcore::medalCap(sbcore::kActivities[i], k)); std::printf("\n"); } return 0; }
   if (n == 3 && !std::strcmp(a[1], "replay")) return withWorld(a[2], replay);
   if (n == 3 && !std::strcmp(a[1], "self")) return withWorld(a[2], testSelf);
   if (n == 3 && !std::strcmp(a[1], "math")) return testMath(a[2]);

@@ -1,0 +1,51 @@
+{
+ "format": 1,
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
+ "what": "文件清单",
+ "files": {
+  "activities.json": {
+   "bytes": 63314,
+   "sha256": "8fb23a7ef90b633d6104dffe8c3a98ce36bc0e885cc90b9fa9f48fe301fde7a8"
+  },
+  "input.json": {
+   "bytes": 5582,
+   "sha256": "7e441aaa8af4c6feac88184dee98c3d8d7b19293cff4941ecf5b328067fa78fc"
+  },
+  "lessons.json": {
+   "bytes": 26433,
+   "sha256": "fec382827ff0cbb07e1658cfe4c1cc4825ef3cc85d46936e2fdc456ad5385332"
+  },
+  "lines.json": {
+   "bytes": 58582,
+   "sha256": "849788e8b6361b5436b5f4982d6e3bbfbbad2cf377abec408d219a95c76e7e1c"
+  },
+  "moves.json": {
+   "bytes": 95464,
+   "sha256": "1e13540ecf952a59e2a2a1de50393554d7e7120446cce9eabcdc9e69785853c7"
+  },
+  "places.json": {
+   "bytes": 109677,
+   "sha256": "586fab8ecbb6afa774c03dc5d75b6ed4c7580df89f19108f2854865c9af9fe45"
+  },
+  "save.json": {
+   "bytes": 10666,
+   "sha256": "176fb57576d9cb7c4be59fb174d24485611203e04a2e8f2b201aa8bbcbb61dad"
+  },
+  "scoring.json": {
+   "bytes": 8235,
+   "sha256": "a46b08e54fedb6ee1bccd4ed648de94e597fd1e92bb561b48348184916b7564d"
+  },
+  "styles.json": {
+   "bytes": 8144,
+   "sha256": "3381217808c0a5d8f46eaa6d4aee9683d15bf6450b5903edad40a75b731e792c"
+  },
+  "unlocks.json": {
+   "bytes": 20291,
+   "sha256": "a8cc0b4aefed613fcf2262a31e4f1162b2e0e46aed7bc5e325d89eb94f4b3a1d"
+  },
+  "words.csv": {
+   "bytes": 110260,
+   "sha256": "15a130a9225f47c8583d347b27bb17163fa6fece3e1a3b8df18ca378a4767390"
+  }
+ }
+}

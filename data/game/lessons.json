@@ -1,0 +1,1070 @@
+{
+ "format": 1,
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
+ "what": "基础课、教练课和上手提示",
+ "fields": {
+  "how[]": {
+   "desc": "说明",
+   "type": "string"
+  },
+  "constants.good": {
+   "desc": "做到之后停多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [1.1, 1.1]
+  },
+  "constants.fall": {
+   "desc": "摔倒多久后重来",
+   "unit": "秒",
+   "type": "number",
+   "seen": [1.5, 1.5]
+  },
+  "constants.idle": {
+   "desc": "速度低于 0.6 多久后重来",
+   "unit": "秒",
+   "type": "number",
+   "seen": [16, 16]
+  },
+  "constants.tries": {
+   "desc": "默认失败几次后放行",
+   "unit": "次",
+   "type": "number",
+   "seen": [5, 5]
+  },
+  "constants.coachR": {
+   "desc": "离教练多近能开始上课",
+   "unit": "米",
+   "type": "number",
+   "seen": [26, 26]
+  },
+  "constants.tipMax": {
+   "desc": "一条上手提示最多留多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [11, 11]
+  },
+  "constants.tipTries": {
+   "desc": "一条上手提示最多说几次",
+   "unit": "次",
+   "type": "number",
+   "seen": [3, 3]
+  },
+  "coaches[].id": {
+   "desc": "教练 id",
+   "type": "string",
+   "seen": [
+    "coach-park",
+    "coach-carve",
+    "coach-flat"
+   ]
+  },
+  "coaches[].style": {
+   "desc": "教哪个流派",
+   "type": "string",
+   "seen": [
+    "park",
+    "carve",
+    "flat"
+   ]
+  },
+  "coaches[].x": {
+   "desc": "位置",
+   "unit": "米",
+   "type": "number",
+   "seen": [-1914.4094, -1535.4814]
+  },
+  "coaches[].y": {
+   "desc": "位置处的雪面高度",
+   "unit": "米",
+   "type": "number",
+   "seen": [281.9957, 521.6056]
+  },
+  "coaches[].z": {
+   "desc": "位置",
+   "unit": "米",
+   "type": "number",
+   "seen": [-583.0218, -22.6772]
+  },
+  "coaches[].yaw": {
+   "desc": "雪道往下的方向",
+   "unit": "弧度，北为 0，顺时针为正",
+   "type": "number",
+   "seen": [0.5033, 1.4402]
+  },
+  "coaches[].piste": {
+   "desc": "在哪条雪道边",
+   "type": "string",
+   "seen": [
+    "park",
+    "red",
+    "blue"
+   ]
+  },
+  "coaches[].d": {
+   "desc": "沿雪道中线从起点量",
+   "unit": "米",
+   "type": "number",
+   "seen": [296, 1196]
+  },
+  "coaches[].side": {
+   "desc": "往右离中线多远",
+   "unit": "米",
+   "type": "number",
+   "seen": [7.5, 8]
+  },
+  "coaches[].place.key": {
+   "desc": "地点说法，对应 words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "coach.park.place",
+    "coach.carve.place",
+    "coach.flat.place"
+   ]
+  },
+  "coaches[].place.zh": {
+   "desc": "地点说法，中文",
+   "type": "string",
+   "seen": [
+    "公园道第二个跳台上面",
+    "云脊直下的上段",
+    "绕山线下段的缓坡"
+   ]
+  },
+  "coaches[].place.en": {
+   "desc": "地点说法，英文",
+   "type": "string"
+  },
+  "courses[].id": {
+   "desc": "课程 id：basic 是基础课，其余和流派 id 相同",
+   "type": "string",
+   "seen": [
+    "basic",
+    "park",
+    "carve",
+    "flat"
+   ]
+  },
+  "courses[].style": {
+   "desc": "上课时换成哪个流派；null = 不换",
+   "type": "string",
+   "nullable": true,
+   "seen": [
+    "park",
+    "carve",
+    "flat"
+   ]
+  },
+  "courses[].steps[].text.key": {
+   "desc": "要做的事，对应 words.csv 的 key",
+   "type": "string"
+  },
+  "courses[].steps[].text.zh": {
+   "desc": "要做的事，中文",
+   "type": "string"
+  },
+  "courses[].steps[].text.en": {
+   "desc": "要做的事，英文",
+   "type": "string"
+  },
+  "courses[].steps[].keys[]": {
+   "desc": "这一步亮哪些动作键",
+   "type": "string",
+   "seen": [
+    "Q",
+    "E"
+   ]
+  },
+  "courses[].steps[].start.piste": {
+   "desc": "起点在哪条雪道",
+   "type": "string",
+   "seen": [
+    "park",
+    "red",
+    "blue"
+   ]
+  },
+  "courses[].steps[].start.d": {
+   "desc": "沿中线从雪道起点量",
+   "unit": "米",
+   "type": "number",
+   "seen": [88, 1290]
+  },
+  "courses[].steps[].start.v": {
+   "desc": "起步速度",
+   "unit": "米/秒",
+   "type": "number",
+   "seen": [3, 9.5]
+  },
+  "courses[].steps[].len": {
+   "desc": "滑出多远还没做到就重来",
+   "unit": "米",
+   "type": "number",
+   "seen": [120, 320]
+  },
+  "courses[].steps[].tries": {
+   "desc": "失败几次后放行",
+   "unit": "次",
+   "type": "number",
+   "seen": [1, 5]
+  },
+  "courses[].steps[].max": {
+   "desc": "超过这么久、人又不在步行，就放行；null = 没有",
+   "unit": "秒",
+   "type": "number",
+   "nullable": true,
+   "seen": [22, 22]
+  },
+  "courses[].steps[].back": {
+   "desc": "true = 一定把人送回起点",
+   "type": "boolean"
+  },
+  "courses[].steps[].rest": {
+   "desc": "true = 停着不动也不重来",
+   "type": "boolean"
+  },
+  "courses[].steps[].done": {
+   "desc": "怎样算做到",
+   "type": "string"
+  },
+  "courses[].steps[].doneCode": {
+   "desc": "网页版的判断代码，说明有疑问时以它为准",
+   "type": "string"
+  },
+  "courses[].steps[].fix[].text.key": {
+   "desc": "这种情况下换成的提示，对应 words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "ui.ls.b2b",
+    "ui.ls.b6b",
+    "ui.ls.b6c",
+    "ui.ls.f.slow",
+    "ui.ls.f.fast"
+   ]
+  },
+  "courses[].steps[].fix[].text.zh": {
+   "desc": "这种情况下换成的提示，中文",
+   "type": "string"
+  },
+  "courses[].steps[].fix[].text.en": {
+   "desc": "这种情况下换成的提示，英文",
+   "type": "string"
+  },
+  "courses[].steps[].fix[].when": {
+   "desc": "什么情况",
+   "type": "string",
+   "seen": [
+    "速度低于 3 米/秒，并且还没刹过车",
+    "已经下板，走了不到 2 米",
+    "已经下板，走了 2 米以上",
+    "速度低于 6 米/秒",
+    "速度低于 2.2 米/秒",
+    "速度高于 10.5 米/秒"
+   ]
+  },
+  "tips[].id": {
+   "desc": "提示 id，存档 lessons 里也用它",
+   "type": "string",
+   "seen": [
+    "steer",
+    "brake",
+    "crouch",
+    "jump",
+    "push",
+    "hike",
+    "unhike",
+    "lift",
+    "liftlook",
+    "map",
+    "rewind",
+    "view"
+   ]
+  },
+  "tips[].text.key": {
+   "desc": "提示，对应 words.csv 的 key",
+   "type": "string",
+   "seen": [
+    "tip.steer",
+    "tip.brake",
+    "tip.crouch",
+    "tip.jump",
+    "tip.push",
+    "ui.ls.wk1",
+    "ui.ls.wk2",
+    "tip.lift",
+    "tip.liftlook",
+    "tip.map",
+    "tip.rewind",
+    "tip.view"
+   ]
+  },
+  "tips[].text.zh": {
+   "desc": "提示，中文",
+   "type": "string"
+  },
+  "tips[].text.en": {
+   "desc": "提示，英文",
+   "type": "string"
+  },
+  "tips[].when": {
+   "desc": "什么时候说，速度单位米/秒",
+   "type": "string"
+  },
+  "tips[].done": {
+   "desc": "怎样算会了",
+   "type": "string",
+   "seen": [
+    "转弯累计 1.6 秒",
+    "刹车累计 0.8 秒",
+    "加速累计 1.5 秒",
+    "按起跳跳一次并落地",
+    "蹬行累计 1.2 秒",
+    "下板步行",
+    "上板",
+    "坐上缆车",
+    "下缆车",
+    "打开过地图",
+    "倒带一次",
+    "换过视角"
+   ]
+  },
+  "tips[].whenCode": {
+   "desc": "网页版的判断代码",
+   "type": "string"
+  },
+  "tips[].doneCode": {
+   "desc": "网页版的判断代码",
+   "type": "string"
+  },
+  "guide.first": {
+   "desc": "指路：开局多久说第一句",
+   "unit": "秒",
+   "type": "number",
+   "seen": [4, 4]
+  },
+  "guide.gap": {
+   "desc": "两句之间隔多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [3.5, 3.5]
+  },
+  "guide.talk": {
+   "desc": "一句话留多久",
+   "unit": "秒",
+   "type": "number",
+   "seen": [8, 8]
+  },
+  "guide.nudge": {
+   "desc": "没靠近时隔多久再提一次",
+   "unit": "秒",
+   "type": "number",
+   "seen": [36, 36]
+  },
+  "guide.nudges": {
+   "desc": "同一个目标最多提几次",
+   "unit": "次",
+   "type": "number",
+   "seen": [3, 3]
+  },
+  "guide.near": {
+   "desc": "自动挑目标的范围",
+   "unit": "米",
+   "type": "number",
+   "seen": [1900, 1900]
+  },
+  "guide.skip": {
+   "desc": "玩家换掉的目标多久内不再推荐",
+   "unit": "秒",
+   "type": "number",
+   "seen": [240, 240]
+  },
+  "guide.passed": {
+   "desc": "滑过头的目标多久内不再推荐。比最近时远了 260 米，或目标已经高出 45 米以上且比最近时远了 60 米，就算滑过头",
+   "unit": "秒",
+   "type": "number",
+   "seen": [90, 90]
+  }
+ },
+ "how": [
+  "新玩家先上基础课，可以随时跳过。教练站在坡上，走到 26 米内能开始上课，学会流派以后就不再出现。",
+  "每一步：写出要做的事，做到了显示「做到了」，停 good 秒后进下一步。摔倒 fall 秒、站着不动 idle 秒、或滑出 len 米还没做到，就回到这一步的起点再来。",
+  "同一步失败 tries 次就放行，直接进下一步，也算上完。",
+  "上课时只有 keys 里的动作键会亮提示。下一步的起点离得远（150 米以上）、已经滑过头 25 米以上、或 back 为 true 时，把人挪过去；否则接着滑。",
+  "上教练课时借用那个流派和它的起始动作，中途退出就换回来。",
+  "上手提示和课程分开：满足条件才说一句，自己做过的不再提。一次一句，最多留 11 秒，每条最多说 3 次。上课、活动、空中不说。"
+ ],
+ "constants": {
+  "good": 1.1,
+  "fall": 1.5,
+  "idle": 16,
+  "tries": 5,
+  "coachR": 26,
+  "tipMax": 11,
+  "tipTries": 3
+ },
+ "coaches": [
+  {
+   "id": "coach-park",
+   "style": "park",
+   "x": -1535.4814,
+   "y": 431.3652,
+   "z": -57.6439,
+   "yaw": 0.6794,
+   "piste": "park",
+   "d": 596,
+   "side": 7.5,
+   "place": {
+    "key": "coach.park.place",
+    "zh": "公园道第二个跳台上面",
+    "en": "the park, above the second jump"
+   }
+  },
+  {
+   "id": "coach-carve",
+   "style": "carve",
+   "x": -1914.4094,
+   "y": 521.6056,
+   "z": -22.6772,
+   "yaw": 0.5033,
+   "piste": "red",
+   "d": 296,
+   "side": 8,
+   "place": {
+    "key": "coach.carve.place",
+    "zh": "云脊直下的上段",
+    "en": "the top of Cloud Ridge Direct"
+   }
+  },
+  {
+   "id": "coach-flat",
+   "style": "flat",
+   "x": -1790.4512,
+   "y": 281.9957,
+   "z": -583.0218,
+   "yaw": 1.4402,
+   "piste": "blue",
+   "d": 1196,
+   "side": 7.5,
+   "place": {
+    "key": "coach.flat.place",
+    "zh": "绕山线下段的缓坡",
+    "en": "the flats low on the Long Way"
+   }
+  }
+ ],
+ "courses": [
+  {
+   "id": "basic",
+   "style": null,
+   "steps": [
+    {
+     "text": {
+      "key": "ui.ls.b1",
+      "zh": "按 {key_steer} 转弯，左右各转一次",
+      "en": "{key_steer} to turn. Go left, then right"
+     },
+     "keys": [],
+     "start": {
+      "piste": "park",
+      "d": 88,
+      "v": 4
+     },
+     "len": 170,
+     "tries": 5,
+     "max": null,
+     "back": false,
+     "rest": false,
+     "done": "速度超过 1.5 米/秒时，左转和右转各累计 0.45 秒",
+     "doneCode": "(c) => { const s = c.inp.steer || 0, m = c.m; if (c.st.speed > 1.5) { if (s < -0.4) m.l = (m.l || 0) + c.dt; if (s > 0.4) m.r = (m.r || 0) + c.dt; } return m.l > 0.45 && m.r > 0.45; }",
+     "fix": []
+    },
+    {
+     "text": {
+      "key": "ui.ls.b2",
+      "zh": "按住 {key_brake} 刹车，慢下来",
+      "en": "Hold {key_brake} to slow down"
+     },
+     "keys": [],
+     "start": {
+      "piste": "park",
+      "d": 150,
+      "v": 7
+     },
+     "len": 150,
+     "tries": 5,
+     "max": null,
+     "back": false,
+     "rest": false,
+     "done": "速度超过 2.5 米/秒时，刹车累计 0.55 秒",
+     "doneCode": "(c) => (c.m.b = (c.m.b || 0) + (c.inp.brake > 0.5 && c.st.speed > 2.5 ? c.dt : 0)) > 0.55",
+     "fix": [
+      {
+       "text": {
+        "key": "ui.ls.b2b",
+        "zh": "按住 {key_crouch} 加速，再试一次",
+        "en": "Hold {key_crouch} for speed, then try again"
+       },
+       "when": "速度低于 3 米/秒，并且还没刹过车"
+      }
+     ]
+    },
+    {
+     "text": {
+      "key": "ui.ls.b3",
+      "zh": "按住 {key_jump} 蓄力，松开跳起来",
+      "en": "Hold {key_jump} to load up, let go to pop"
+     },
+     "keys": [],
+     "start": {
+      "piste": "park",
+      "d": 200,
+      "v": 7
+     },
+     "len": 150,
+     "tries": 5,
+     "max": null,
+     "back": false,
+     "rest": false,
+     "done": "起跳一次并落地",
+     "doneCode": "(c) => { if (c.ev('pop')) c.m.p = 1; return !!c.m.p && c.ev('land'); }",
+     "fix": []
+    },
+    {
+     "text": {
+      "key": "ui.ls.b4",
+      "zh": "按 {key_act1} 或 {key_act2}，随时都能做个小动作",
+      "en": "{key_act1} or {key_act2} does a small trick any time"
+     },
+     "keys": [
+      "Q",
+      "E"
+     ],
+     "start": {
+      "piste": "park",
+      "d": 250,
+      "v": 7
+     },
+     "len": 140,
+     "tries": 5,
+     "max": null,
+     "back": false,
+     "rest": false,
+     "done": "按出任何一个动作",
+     "doneCode": "(c) => c.done.length > 0 || c.ev('move')",
+     "fix": []
+    },
+    {
+     "text": {
+      "key": "ui.ls.b5",
+      "zh": "前面有跳台。看到提示，按 {key_act1} 或 {key_act2}",
+      "en": "Jump ahead. Press {key_act1} or {key_act2} when it shows"
+     },
+     "keys": [
+      "Q",
+      "E"
+     ],
+     "start": {
+      "piste": "park",
+      "d": 352,
+      "v": 9.5
+     },
+     "len": 185,
+     "tries": 3,
+     "max": null,
+     "back": false,
+     "rest": false,
+     "done": "做成一个中档或大档的空中动作",
+     "doneCode": "(c) => did(c, (e) => !e.small && e.air && e.tier > 1)",
+     "fix": []
+    },
+    {
+     "text": {
+      "key": "ui.ls.b6",
+      "zh": "按 {key_walk} 下板，走几步",
+      "en": "{key_walk} to step off and walk"
+     },
+     "keys": [],
+     "start": {
+      "piste": "park",
+      "d": 520,
+      "v": 3
+     },
+     "len": 220,
+     "tries": 1,
+     "max": 22,
+     "back": false,
+     "rest": true,
+     "done": "下板，走超过 1 米，再上板。22 秒内没下板也放行",
+     "doneCode": "(c) => { if (c.st.mode === 'hike') { c.m.off = 1; if (!c.st.hike || c.st.hike.ph === 'walk') c.m.w = (c.m.w || 0) + c.st.speed * c.dt; } return !!c.m.off && c.m.w > 1 && c.st.mode !== 'hike'; }",
+     "fix": [
+      {
+       "text": {
+        "key": "ui.ls.b6b",
+        "zh": "用 {key_steer} 和 {key_crouch} 走几步",
+        "en": "Walk a few steps with {key_crouch} and {key_steer}"
+       },
+       "when": "已经下板，走了不到 2 米"
+      },
+      {
+       "text": {
+        "key": "ui.ls.b6c",
+        "zh": "再按 {key_walk} 上板接着滑",
+        "en": "{key_walk} again to strap in and ride on"
+       },
+       "when": "已经下板，走了 2 米以上"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "park",
+   "style": "park",
+   "steps": [
+    {
+     "text": {
+      "key": "ui.ls.p1",
+      "zh": "直着冲跳台，圈收到底时按 {key_act2}，转一圈",
+      "en": "Straight at the jump. {key_act2} as the ring closes to spin"
+     },
+     "keys": [
+      "E"
+     ],
+     "start": {
+      "piste": "park",
+      "d": 660,
+      "v": 9.5
+     },
+     "len": 120,
+     "tries": 5,
+     "max": null,
+     "back": false,
+     "rest": false,
+     "done": "用 E 做成一个空中动作（小跳凑数的不算）",
+     "doneCode": "(c) => did(c, (e) => e.air && !e.small && c.MOVE[e.id].slot === 'E')",
+     "fix": []
+    },
+    {
+     "text": {
+      "key": "ui.ls.p2",
+      "zh": "再来，这次按 {key_act1}，翻一个",
+      "en": "Again. This time {key_act1} for a flip"
+     },
+     "keys": [
+      "Q"
+     ],
+     "start": {
+      "piste": "park",
+      "d": 660,
+      "v": 9.5
+     },
+     "len": 120,
+     "tries": 5,
+     "max": null,
+     "back": true,
+     "rest": false,
+     "done": "用 Q 做成一个空中动作（同上）",
+     "doneCode": "(c) => did(c, (e) => e.air && !e.small && c.MOVE[e.id].slot === 'Q')",
+     "fix": []
+    },
+    {
+     "text": {
+      "key": "ui.ls.p3",
+      "zh": "最后一跳，做哪个都行，稳稳落地",
+      "en": "Last one, your pick. Stomp it"
+     },
+     "keys": [
+      "Q",
+      "E"
+     ],
+     "start": {
+      "piste": "park",
+      "d": 875,
+      "v": 9.5
+     },
+     "len": 150,
+     "tries": 5,
+     "max": null,
+     "back": false,
+     "rest": false,
+     "done": "用 Q 或 E 做成一个空中动作（同上）",
+     "doneCode": "(c) => did(c, (e) => e.air && !e.small)",
+     "fix": []
+    }
+   ]
+  },
+  {
+   "id": "carve",
+   "style": "carve",
+   "steps": [
+    {
+     "text": {
+      "key": "ui.ls.c1",
+      "zh": "按住 {key_crouch}，先把速度提起来",
+      "en": "Hold {key_crouch} and build some speed"
+     },
+     "keys": [],
+     "start": {
+      "piste": "red",
+      "d": 312,
+      "v": 6
+     },
+     "len": 220,
+     "tries": 5,
+     "max": null,
+     "back": false,
+     "rest": false,
+     "done": "速度超过 8.5 米/秒",
+     "doneCode": "(c) => c.st.speed > 8.5",
+     "fix": []
+    },
+    {
+     "text": {
+      "key": "ui.ls.c2",
+      "zh": "按住 {key_steer} 压住一个弯，这时按 {key_act1}，手扫过雪面",
+      "en": "Hold {key_steer} to carve, then {key_act1} to drag a hand"
+     },
+     "keys": [
+      "Q"
+     ],
+     "start": {
+      "piste": "red",
+      "d": 400,
+      "v": 9
+     },
+     "len": 300,
+     "tries": 5,
+     "max": null,
+     "back": false,
+     "rest": false,
+     "done": "做成一个刻滑流派的 Q 动作",
+     "doneCode": "(c) => slot(c, 'Q')",
+     "fix": [
+      {
+       "text": {
+        "key": "ui.ls.f.slow",
+        "zh": "再快一点，按住 {key_crouch}",
+        "en": "Bit more speed. Hold {key_crouch}"
+       },
+       "when": "速度低于 6 米/秒"
+      }
+     ]
+    },
+    {
+     "text": {
+      "key": "ui.ls.c3",
+      "zh": "弯快结束时按 {key_act2}，弹起来换到另一条边",
+      "en": "As the turn ends, press {key_act2} to pop to the other edge"
+     },
+     "keys": [
+      "E"
+     ],
+     "start": {
+      "piste": "red",
+      "d": 470,
+      "v": 9
+     },
+     "len": 320,
+     "tries": 5,
+     "max": null,
+     "back": false,
+     "rest": false,
+     "done": "做成弹起换刃（swap）",
+     "doneCode": "(c) => did(c, (e) => e.id === 'swap')",
+     "fix": [
+      {
+       "text": {
+        "key": "ui.ls.f.slow",
+        "zh": "再快一点，按住 {key_crouch}",
+        "en": "Bit more speed. Hold {key_crouch}"
+       },
+       "when": "速度低于 6 米/秒"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flat",
+   "style": "flat",
+   "steps": [
+    {
+     "text": {
+      "key": "ui.ls.f1",
+      "zh": "慢慢直滑。按 {key_act1} 压住板头，板尾会翘起来",
+      "en": "Ride slow and straight. {key_act1} presses the nose"
+     },
+     "keys": [
+      "Q"
+     ],
+     "start": {
+      "piste": "blue",
+      "d": 1212,
+      "v": 5
+     },
+     "len": 170,
+     "tries": 5,
+     "max": null,
+     "back": false,
+     "rest": false,
+     "done": "做成一个平花流派的 Q 动作",
+     "doneCode": "(c) => slot(c, 'Q')",
+     "fix": [
+      {
+       "text": {
+        "key": "ui.ls.f.slow",
+        "zh": "再快一点，按住 {key_crouch}",
+        "en": "Bit more speed. Hold {key_crouch}"
+       },
+       "when": "速度低于 2.2 米/秒"
+      },
+      {
+       "text": {
+        "key": "ui.ls.f.fast",
+        "zh": "太快了，按 {key_brake} 慢下来",
+        "en": "Too fast. Ease off with {key_brake}"
+       },
+       "when": "速度高于 10.5 米/秒"
+      }
+     ]
+    },
+    {
+     "text": {
+      "key": "ui.ls.f2",
+      "zh": "按 {key_act2} 压住板尾，或者弹起来转半圈",
+      "en": "{key_act2} presses the tail, or pops a 180"
+     },
+     "keys": [
+      "E"
+     ],
+     "start": {
+      "piste": "blue",
+      "d": 1260,
+      "v": 5.5
+     },
+     "len": 170,
+     "tries": 5,
+     "max": null,
+     "back": false,
+     "rest": false,
+     "done": "做成一个平花流派的 E 动作",
+     "doneCode": "(c) => slot(c, 'E')",
+     "fix": [
+      {
+       "text": {
+        "key": "ui.ls.f.slow",
+        "zh": "再快一点，按住 {key_crouch}",
+        "en": "Bit more speed. Hold {key_crouch}"
+       },
+       "when": "速度低于 2.2 米/秒"
+      },
+      {
+       "text": {
+        "key": "ui.ls.f.fast",
+        "zh": "太快了，按 {key_brake} 慢下来",
+        "en": "Too fast. Ease off with {key_brake}"
+       },
+       "when": "速度高于 10.5 米/秒"
+      }
+     ]
+    },
+    {
+     "text": {
+      "key": "ui.ls.f3",
+      "zh": "做完一个，看到提示马上接下一个，连做两个",
+      "en": "Press the next one as the last one ends. Link two"
+     },
+     "keys": [
+      "Q",
+      "E"
+     ],
+     "start": {
+      "piste": "blue",
+      "d": 1290,
+      "v": 5.5
+     },
+     "len": 200,
+     "tries": 5,
+     "max": null,
+     "back": false,
+     "rest": false,
+     "done": "5 秒内连着做成两个动作",
+     "doneCode": "(c) => { c.m.w = (c.m.w ?? 99) + c.dt; if (!c.done.length) return false; const ok = c.m.w < 5 || c.done.some((e) => e.chain > 1); c.m.w = 0; return ok; }",
+     "fix": [
+      {
+       "text": {
+        "key": "ui.ls.f.slow",
+        "zh": "再快一点，按住 {key_crouch}",
+        "en": "Bit more speed. Hold {key_crouch}"
+       },
+       "when": "速度低于 2.2 米/秒"
+      },
+      {
+       "text": {
+        "key": "ui.ls.f.fast",
+        "zh": "太快了，按 {key_brake} 慢下来",
+        "en": "Too fast. Ease off with {key_brake}"
+       },
+       "when": "速度高于 10.5 米/秒"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "tips": [
+  {
+   "id": "steer",
+   "text": {
+    "key": "tip.steer",
+    "zh": "{key_steer} 转弯",
+    "en": "{key_steer} to turn"
+   },
+   "when": "滑了 1 秒以上，速度超过 2",
+   "done": "转弯累计 1.6 秒",
+   "whenCode": "(c) => c.st.mode === 'ride' && c.rode > 1 && c.st.speed > 2",
+   "doneCode": "(c) => (c.m.steer = (c.m.steer || 0) + (Math.abs(c.inp.steer) > 0.4 && c.st.speed > 2 ? c.dt : 0)) > 1.6"
+  },
+  {
+   "id": "brake",
+   "text": {
+    "key": "tip.brake",
+    "zh": "按住 {key_brake} 把板横过来，减速",
+    "en": "Hold {key_brake} to turn the board sideways and slow down"
+   },
+   "when": "速度超过 9",
+   "done": "刹车累计 0.8 秒",
+   "whenCode": "(c) => c.st.mode === 'ride' && c.st.speed > 9",
+   "doneCode": "(c) => (c.m.brake = (c.m.brake || 0) + (c.inp.brake > 0.5 && c.st.speed > 3 ? c.dt : 0)) > 0.8"
+  },
+  {
+   "id": "crouch",
+   "text": {
+    "key": "tip.crouch",
+    "zh": "按住 {key_crouch} 压低身体，滑得更快",
+    "en": "Hold {key_crouch} to tuck and go faster"
+   },
+   "when": "滑了 14 秒以上，速度在 4 到 13 之间",
+   "done": "加速累计 1.5 秒",
+   "whenCode": "(c) => c.st.mode === 'ride' && c.rode > 14 && c.st.speed > 4 && c.st.speed < 13",
+   "doneCode": "(c) => (c.m.crouch = (c.m.crouch || 0) + (c.inp.crouch > 0.5 && c.st.speed > 4 ? c.dt : 0)) > 1.5"
+  },
+  {
+   "id": "jump",
+   "text": {
+    "key": "tip.jump",
+    "zh": "按住 {key_jump} 蓄力，松开起跳",
+    "en": "Hold {key_jump} to load up, let go to jump"
+   },
+   "when": "滑了 22 秒以上，速度超过 5，学会了转弯",
+   "done": "按起跳跳一次并落地",
+   "whenCode": "(c) => c.st.mode === 'ride' && c.rode > 22 && c.st.speed > 5 && c.has('steer')",
+   "doneCode": "(c) => c.ev('land', (e) => !e.minor && c.m.pop) || (c.ev('pop') && ((c.m.pop = 1), false))"
+  },
+  {
+   "id": "push",
+   "text": {
+    "key": "tip.push",
+    "zh": "停下来了。按住 {key_push} 蹬着走",
+    "en": "You've stopped. Hold {key_push} to push along"
+   },
+   "when": "慢到 0.8 以下超过 2.5 秒，地面接近水平（法线 y 大于 0.985）",
+   "done": "蹬行累计 1.2 秒",
+   "whenCode": "(c) => c.st.mode === 'ride' && c.slow > 2.5 && c.st.normal.y > 0.985",
+   "doneCode": "(c) => (c.m.push = (c.m.push || 0) + (c.st.mode === 'skate' ? c.dt : 0)) > 1.2"
+  },
+  {
+   "id": "hike",
+   "text": {
+    "key": "ui.ls.wk1",
+    "zh": "往上走：按 {key_walk} 下板",
+    "en": "Going up? {key_walk} to step off"
+   },
+   "when": "慢到 0.8 以下超过 5 秒，地面有坡",
+   "done": "下板步行",
+   "whenCode": "(c) => c.st.mode === 'ride' && c.slow > 5 && c.st.normal.y <= 0.985",
+   "doneCode": "(c) => c.st.mode === 'hike'"
+  },
+  {
+   "id": "unhike",
+   "text": {
+    "key": "ui.ls.wk2",
+    "zh": "按 {key_walk} 上板，接着滑",
+    "en": "{key_walk} to strap in and ride on"
+   },
+   "when": "步行超过 9 秒",
+   "done": "上板",
+   "whenCode": "(c) => c.st.mode === 'hike' && c.hiked > 9 && c.st.hike?.ph !== 'on'",
+   "doneCode": "(c) => c.st.hike?.ph === 'on' && c.st.mode === 'hike' || c.ev('hike', (e) => !e.on)"
+  },
+  {
+   "id": "lift",
+   "text": {
+    "key": "tip.lift",
+    "zh": "这里能坐缆车，按 {key_interact} 上去",
+    "en": "You can take the lift here. Press {key_interact} to get on"
+   },
+   "when": "在缆车下站附近",
+   "done": "坐上缆车",
+   "whenCode": "(c) => c.nearLift",
+   "doneCode": "(c) => c.st.mode === 'lift'"
+  },
+  {
+   "id": "liftlook",
+   "text": {
+    "key": "tip.liftlook",
+    "zh": "{key_look} 四处看看。按住 {key_jump} 直接到顶",
+    "en": "{key_look} to look around. Hold {key_jump} to skip to the top"
+   },
+   "when": "正在坐缆车",
+   "done": "下缆车",
+   "whenCode": "(c) => c.st.mode === 'lift'",
+   "doneCode": "(c) => c.ev('lift', (e) => !e.on)"
+  },
+  {
+   "id": "map",
+   "text": {
+    "key": "tip.map",
+    "zh": "新地方会记在地图上。按 {key_map} 打开",
+    "en": "New places go on your map. Press {key_map} to open it"
+   },
+   "when": "发现过地点，已经过了 7 秒，人不在空中",
+   "done": "打开过地图",
+   "whenCode": "(c) => c.found >= 1 && c.st.mode !== 'air' && c.sinceFind > 7",
+   "doneCode": "(c) => c.opened.map"
+  },
+  {
+   "id": "rewind",
+   "text": {
+    "key": "tip.rewind",
+    "zh": "摔了也没事。按住 {key_rewind} 往回倒几秒",
+    "en": "Falling is fine. Hold {key_rewind} to go back a few seconds"
+   },
+   "when": "摔倒后 1.2 到 9 秒",
+   "done": "倒带一次",
+   "whenCode": "(c) => c.crashed > 0 && c.sinceCrash < 9 && c.sinceCrash > 1.2",
+   "doneCode": "(c) => c.ev('rewind')"
+  },
+  {
+   "id": "view",
+   "text": {
+    "key": "tip.view",
+    "zh": "按 {key_view} 换成第一人称看看",
+    "en": "Press {key_view} to try first person"
+   },
+   "when": "滑了 100 秒以上",
+   "done": "换过视角",
+   "whenCode": "(c) => c.st.mode === 'ride' && c.rode > 100",
+   "doneCode": "(c) => c.opened.view"
+  }
+ ],
+ "guide": {
+  "first": 4,
+  "gap": 3.5,
+  "talk": 8,
+  "nudge": 36,
+  "nudges": 3,
+  "near": 1900,
+  "skip": 240,
+  "passed": 90
+ }
+}

@@ -16,6 +16,7 @@ class Pilot {
   void setRoute(const Vec3* pts, int32_t n);                 // 沿给定的点滑（只用 x、z）；卡住或偏远了再自己找路
   const Input& input();
   bool arrived() const; bool failed() const; bool planning() const; bool reached() const; // reached：找到了通到目标的路，不只是到最近处
+  bool overflowed() const;                                   // 路线折点、周围障碍或待查的格子超过上限
   int32_t replans() const; double planTime() const;          // 找到的路预计几秒
   int32_t path(const double (*&pts)[2]) const;               // 现在的路线折点，返回个数
  private:

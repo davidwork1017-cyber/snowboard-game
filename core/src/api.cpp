@@ -8,18 +8,20 @@ Sim::Sim(const World& world) : p_(new (std::nothrow) Core(world)) { if (p_) p_->
 Sim::~Sim() { delete p_; }
 void Sim::reset(double x, double z, double speed) { p_->reset(x, z, false, 0, speed); }
 void Sim::reset(double x, double z, double heading, double speed) { p_->reset(x, z, true, heading, speed); }
-void Sim::start(double speed) { State& S = p_->S; if (is(S, Mode::Ready)) { setMode(S, Mode::Ride); S.modeT = 0; S.v = mul(S.t, speed); p_->emit(EventKind::Start); } }
+void Sim::start(double speed) { p_->startRide(speed); }
+void Core::startRide(double speed) { if (is(S, Mode::Ready)) { setMode(S, Mode::Ride); S.modeT = 0; S.v = mul(S.t, speed); emit(EventKind::Start); } }
 void Sim::finish() { p_->S.finished = true; p_->emit(EventKind::Finish, {p_->S.time}); }
 bool Sim::setStyle(Style s, bool force) { return p_->setStyle(code(s), force); }
 void Sim::setAssist(Assist a) { p_->assist = code(a) >= 0 && code(a) <= 2 ? code(a) : 1; p_->tune(); }
 void Sim::setGoofy(bool on) { p_->P.goofy = on; p_->tune(); }
 void Sim::setWeather(const Weather& w) { p_->weather = w; }
-void Sim::setMoves(const MoveChoice& c) {
-  MoveSet& M = p_->moves; const MoveSet old = M; M = MoveSet{}; M.on = true; M.scout = c.scout; for (int32_t i = 0; i < kMoveCount; i++) { M.owned[i] = c.owned && c.owned[i]; M.fav[i] = c.favourite && c.favourite[i]; M.off[i] = c.off && c.off[i]; M.fresh[i] = old.fresh[i] || (M.owned[i] && ((old.on && !old.owned[i]) || (c.fresh && c.fresh[i]))); if (M.owned[i] && !kMoves[i].starter) M.more[kMoves[i].style]++; }
+void Sim::setMoves(const MoveChoice& c) { p_->setMoves(c); }
+void Core::setMoves(const MoveChoice& c) {
+  MoveSet& M = moves; const MoveSet old = M; M = MoveSet{}; M.on = true; M.scout = c.scout; for (int32_t i = 0; i < kMoveCount; i++) { M.owned[i] = c.owned && c.owned[i]; M.fav[i] = c.favourite && c.favourite[i]; M.off[i] = c.off && c.off[i]; M.fresh[i] = old.fresh[i] || (M.owned[i] && ((old.on && !old.owned[i]) || (c.fresh && c.fresh[i]))); if (M.owned[i] && !kMoves[i].starter) M.more[kMoves[i].style]++; }
 }
 void Sim::clearMoves() { p_->moves = MoveSet{}; MoveMind& m = p_->S.mo; m.offerN = 0; m.a = m.b = OfferState{}; }
 void Sim::setLookTarget(bool on, double x, double z) { p_->hasLook = on; p_->lookX = x; p_->lookZ = z; }
-bool Sim::boardLift(int32_t id, const Vec3* pts, int32_t n, double speed, double along) { return p_->boardLift(id, pts, n, speed, along); }
+Board Sim::boardLift(int32_t id, const Vec3* pts, int32_t n, double speed, double along) { return p_->boardLift(id, pts, n, speed, along); }
 bool Sim::exitLift(bool force) { const bool r = p_->exitLift(force); p_->posed(); return r; }
 void Sim::crash(Cause kind, Cause why, double impulse) { p_->crash(kind, impulse, p_->S.v, why); }
 void Sim::step(const Input& in) { p_->sub(p_->P.step, in); p_->posed(); }
@@ -33,7 +35,7 @@ const Event& Sim::event(int32_t i) const { return p_->ev[i]; }
 int64_t Sim::eventsLost() const { return p_->evLost; }
 void Sim::clearEvents() { p_->evN = 0; }
 void Sim::save(Snapshot& s) const { p_->save(s); }
-void Sim::load(const Snapshot& s) { p_->load(s); }
+bool Sim::load(const Snapshot& s) { return p_->load(s); }
 double Sim::rewind(double sec) { return p_->rewind(sec); }
 void Sim::toSafePoint(bool skipNear) { p_->toSafePoint(skipNear ? 1 : 0); }
 void Sim::teleport(double x, double z, double yaw) { p_->addSafe(x, z, yaw); p_->toSafePoint(0); p_->ringN = 0; }
