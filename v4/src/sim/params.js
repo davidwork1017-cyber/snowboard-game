@@ -156,6 +156,9 @@ export const PARAMS = {
     hikeFlat: 1.35, hikeTurn: 2.2, hikeMaxSlope: 63 * DEG, strap: 1.8, strapHurry: 2.5, // 徒步：平地速度、转身速度、能走的最陡坡、穿脱板时间、按着操作键时加快几倍
     liftSpeed: 5,
   },
+  /* 步行：up / down 上坡、下坡的角度 → 速度 m/s，across 横着走过很陡的坡时最快多少；snow、rock 雪坡和岩壁最陡爬多陡（正切），sit 不动时多陡就站不住，slideAt 往下走时多陡改成坐着滑；
+     step 能直接跨过的高度 m，jump 起跳速度 m/s，turn 转身 rad/s，off / on 脱板、上板用时 s，beside 人站在离板多远的地方 m，slow 多慢才能脱板 m/s，runOn 跑多快时直接跳上板 m/s */
+  walk: { up: [[0, 3.35], [15, 2.55], [25, 1.95], [35, 1.4], [45, 1.0], [55, 0.8], [63, 0.6], [71, 0.42], [79, 0.24]], down: [[0, 3.35], [12, 3.4], [25, 2.7], [35, 1.9], [48, 1.2], [60, 0.7]], across: 1.5, snow: 2.9, rock: 1.19, sit: 1.33, slideAt: 0.66, step: 0.62, jump: 2.75, turn: 8, off: 0.58, on: 1.05, hop: 0.63, tail: 0.6, beside: 0.50, slow: 3, runOn: 1.9 },
   /* 低速脱困：低于 on（m/s）开始管、高于 off 放手；turn 原地拧板的角速度；push 陷雪时腿往前拱的平均推力 N；climb 能帮着蹬上去的最大坡度（正弦）；hop 原地跳时往前蹬的力 N；heed 按着方向时听玩家的程度。
      窄沟（两侧 span 米内都高出 rise 米以上）：calm 横着荡的速度每秒掉多少比例，hold 再加的固定减速度 m/s²，stop 按住刹车时的减速度 m/s²，vmax 按 W 时多快以下帮着把板头拧到沟的方向 m/s */
   escape: { on: 1.5, off: 2.2, turn: 2.3, push: 190, climb: 0.42, hop: 620, heed: 1.6, gut: { span: 7, rise: 2.5, calm: 1.6, hold: 1.5, stop: 6.5, vmax: 9 } },

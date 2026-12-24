@@ -9,8 +9,8 @@ import { progress, claim, outfit, met } from './rewards.js';
 import { ENV } from './content.js';
 import { better } from './activities.js';
 const hyp = Math.hypot;
-/* 建议给 sim 的参数：徒步按真人速度要走十几分钟才到主峰，游戏里走快一倍 */
-export const SIM_PARAMS = { move: { hikeFlat: 2.7 } };
+/* 建议给 sim 的参数。步行速度现在由物理按坡度和雪深定，这里不再改 */
+export const SIM_PARAMS = {};
 export const TRAVEL = { liftR: 28, actR: 16, stopR: 60 };
 
 export class Adventure {

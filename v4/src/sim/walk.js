@@ -90,7 +90,7 @@ export function escapeStep(sim, S, i, dt) {
   if (!on) { if (E0) { E0.k -= dt / 0.25; E0.w = Math.min(E0.w, E0.k); if (E0.k <= 0) S.esc = null; } S.slowT = Math.max(0, (S.slowT || 0) - 2 * dt); return; }
   if (!E0) S.esc = { k: 0, w: 0, yaw: 0, rate: 0, lift: 0, err: 0, scan: 0, held: 0, up: 0, steep: 0, go: null };
   /* 该不该提示改成步行：按着往前却挪不动一秒半，或者困在沟里、出口太高太陡 */
-  const e = S.esc; e.k = Math.min(1, e.k + dt / 0.12); S.slowT = S.sp < E.on && (W > 0.1 || i.jump) ? (S.slowT || 0) + dt : Math.max(0, (S.slowT || 0) - dt); if (S.slowT > 1.5 || (trap && (e.up > 3 || e.steep > 0.5 || S.trap.t > 7)) || (g && W > 0.1 && (S.gutT = (S.gutT || 0) + dt) > 11)) S.hintT = 2; e.held = st ? e.held + dt : 0;
+  const e = S.esc; e.k = Math.min(1, e.k + dt / 0.12); S.slowT = S.sp < E.on && (W > 0.1 || i.jump) ? (S.slowT || 0) + dt : Math.max(0, (S.slowT || 0) - dt); if (S.slowT > 1.5 || (trap && (e.up > 3 || e.steep > 0.5 || S.trap.t > 7)) || (g && W > 0.1 && (S.gutT = (S.gutT || 0) + dt) > 8)) S.hintT = 2; e.held = st ? e.held + dt : 0;
   let hd = Math.atan2(S.t.x * S.dir, -S.t.z * S.dir); const go = W > 0.1 || hop || i.jump, own = st && (g || e.held < 1.2); // own：方向归玩家
   if (go) { // 玩家按着方向就听他的；没按、或者按了很久还挪不动，才按地形来
     if ((e.scan -= dt) <= 0) {

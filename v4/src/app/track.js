@@ -23,7 +23,7 @@ export class Tracks {
   }
   /* 徒步：鞋底压到雪面时留一个脚印。feet = [[脚踝, 脚尖], …]，世界坐标 */
   steps(feet) {
-    const T = this.T; feet.forEach(([a, b], i) => { const h = T.height(a.x, a.z), l = Math.hypot(b.x - a.x, b.z - a.z) || 1, dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, k = 'st' + i, o = this[k]; if (a.y - h > 0.145) { this[k] = null; return; } if (o && Math.hypot(a.x - o.x, a.z - o.z) < 0.22) return; this[k] = { x: a.x, z: a.z }; const s = T.surface(a.x, a.z), d = s.type === 'rock' ? 0 : Math.min(0.2, 0.012 + (s.groomed ? 0.01 : 0.6 * (s.depth || 0))) * (1 - 0.9 * (s.ice || 0)); if (d < 0.004) return;
+    const T = this.T; feet.forEach(([a, b], i) => { const h = T.height(a.x, a.z), l = Math.hypot(b.x - a.x, b.z - a.z) || 1, dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, k = 'st' + i, o = this[k]; if ((a.y - h) * T.normal(a.x, a.z, {}).y > 0.145) { this[k] = null; return; } if (o && Math.hypot(a.x - o.x, a.z - o.z) < 0.22) return; this[k] = { x: a.x, z: a.z }; const s = T.surface(a.x, a.z), d = s.type === 'rock' ? 0 : Math.min(0.2, 0.012 + (s.groomed ? 0.01 : 0.6 * (s.depth || 0))) * (1 - 0.9 * (s.ice || 0)); if (d < 0.004) return;
       this.deform.stamp({ x0: a.x - dx * 0.05, z0: a.z - dz * 0.05, x1: a.x + dx * 0.17, z1: a.z + dz * 0.17, half: 0.07, depth: d, rim: d * 0.22, side: 0 }); });
   }
   /* 雪粉跟着人进出山影：顺着太阳方向在高度图上找遮挡，背阴处只剩天光 */

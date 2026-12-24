@@ -40,7 +40,8 @@ export class Control {
       case 'bump': return S({ type: e.kind === 'rock' ? 'rock' : e.kind === 'tree' ? 'tree' : 'thud', v: num(e.v, 2) });
       case 'bottom': return num(e.v) > 0.25 ? S({ type: 'bottom', v: e.v }) : undefined;
       case 'getup': return S({ type: 'getup' });
-      case 'hike': return S({ type: 'strap', on: !e.on }); // 进入徒步 = 解固定器
+      case 'strap': return S({ type: 'strap', on: !!e.on, one: true }); // 每只脚松开、扣上各响一次，和动作对得上
+      case 'step': return e.jump ? S({ type: 'step', foot: 0, a: 0.7 }) : undefined; // 小跳的蹬地
       case 'lift': return S({ type: 'chair', on: e.on });
       case 'near': return S({ type: 'brush', v: num(s.speed, 8), az: num(e.az) });
       case 'discover': case 'poi': return this.send({ type: 'discover' });
@@ -66,9 +67,10 @@ export class Control {
     // —— 身体
     const p = this.ps, comp = num(st.compress), lat = num(st.lean && st.lean.lateral), av = st.angVel || { x: 0, y: 0, z: 0 }, g = num(st.gForce, 1); let mot = 0; if (p && dt > 0) mot = Math.abs(comp - p.comp) / dt * 0.45 + Math.abs(lat - p.lat) / dt * 0.35 + (mode === 'air' || mode === 'crash' ? hyp(av.x, av.y, av.z) * 0.13 : 0); if (mode === 'hike') mot += 0.2 * num(st.hike && st.hike.speed); if (mode === 'skate') mot += 0.35; this.ps = { comp, lat }; this.mot += (Math.min(mot, 1.6) - this.mot) * (1 - Math.exp(-dt * 9)); put('motion', this.mot); put('flap', smooth(9, 32, U)); put('drag', mode === 'crash' && st.crash ? v * smooth(0.0, 0.25, num(st.crash.t, 1)) : 0);
     const hs = num(st.hike && st.hike.speed), work = mode === 'hike' ? 0.35 + 0.5 * smooth(0, 0.35, num(n.y ? 1 - n.y : 0)) + 0.15 * smooth(0.05, 0.4, depth) : mode === 'skate' ? 0.55 : mode === 'ride' ? 0.12 + 0.3 * smooth(1.05, 2.4, g) + 0.18 * smooth(6, 24, v) + 0.1 * this.mot : mode === 'crash' ? 0.7 : 0.08, k = work > this.eff ? 0.05 : 0.025; this.eff += (work - this.eff) * (1 - Math.exp(-dt * k)); const E = Number.isFinite(env.stamina) ? Math.max(this.eff, 1 - env.stamina) : this.eff; put('effort', mode === 'hike' && hs < 0.05 ? E * 0.9 : E); put('breath', this.breath ? (mode === 'air' ? 0.05 : 1) : 0);
-    if (mode === 'hike' && hs > 0.08) { // 脚步：步幅随坡度变短
-      const stride = lerp(0.62, 0.34, smooth(0.2, 1.3, 1.35 - hs)) * (1 - 0.15 * smooth(0.1, 0.5, depth)); this.step += hs * dt / stride; if (this.step >= 1) { this.step %= 1; this.foot ^= 1; this.send({ type: 'step', foot: this.foot, surf: type, depth, temp: num(w.tempC, -5), a: 0.85 + 0.3 * smooth(0.3, 1.3, hs) }); }
-    } else this.step = 0.6;
+    if (mode === 'hike' && hs > 0.08) { // 脚步：跟着物理的步子走，半步一脚
+      const ft = Math.floor(num(st.hike.phase) * 2); if (!['air', 'slide'].includes(st.hike.gait) && ft !== this.foot) { this.foot = ft; this.send({ type: 'step', foot: this.foot, surf: type, depth, temp: num(w.tempC, -5), a: 0.85 + 0.3 * smooth(0.3, 1.3, hs) }); }
+    }
+    { const ld = mode === 'hike' ? num(st.hike && st.hike.land) : 0; if (ld > 0.12 && !(this.land > 0.12)) this.send({ type: 'step', foot: 0, surf: type, depth, temp: num(w.tempC, -5), a: 0.9 + 0.9 * ld }); this.land = ld; } // 跳下来那一脚重一点
     const push = !!(st.skate && st.skate.push); if (push && !this.push) this.send({ type: 'push', surf: type, depth }); this.push = push;
     const grab = num(st.air && st.air.grab); if (grab && !this.grab) this.send({ type: 'grab', surf: type }); this.grab = grab; this.mode = mode;
     // —— 音乐、视角、定点声源

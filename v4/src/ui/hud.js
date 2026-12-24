@@ -12,7 +12,7 @@ export class Hud {
     this.ui = ui; this.idle = 0; this.q = []; this.feed = []; const T = (this.el = h('div.hud'));
     this.spd = h('b', '0'); this.unit = h('span'); this.sub = h('div.sub'); this.speedo = h('div.speed', h('div.v', this.spd, this.unit), this.sub);
     this.strip = h('div.cp-s'); this.marks = h('div.cp-m'); this.goal = h('div.cp-g'); this.comp = h('div.compass', h('div.cp-w', this.strip, this.marks), h('i.cp-c'), this.goal); this._strip();
-    this.run = h('div.run'); this.tip = h('div.tip', { role: 'status' }); this.offer = h('button.offer', { type: 'button', onclick: () => ui.act('interact') }); this.big = h('div.big', { role: 'status' }); this.trick = h('div.trick'); this.side = h('div.feed', { role: 'status' }); this.lift = h('div.lift'); this.rw = h('div.rw'); this.fall = h('div.fall'); this.res = h('div.res', { role: 'status' }); put(T, [h('i.scrim.a'), h('i.scrim.b'), this.speedo, this.comp, this.run, this.res, this.big, this.trick, this.side, h('div.low', this.tip, this.offer, this.lift, this.fall, this.rw)]); this.pool = [];
+    this.run = h('div.run'); this.tip = h('div.tip', { role: 'status' }); this.wk = h('div.wk'); this.offer = h('button.offer', { type: 'button', onclick: () => ui.act('interact') }); this.big = h('div.big', { role: 'status' }); this.trick = h('div.trick'); this.side = h('div.feed', { role: 'status' }); this.lift = h('div.lift'); this.rw = h('div.rw'); this.fall = h('div.fall'); this.res = h('div.res', { role: 'status' }); put(T, [h('i.scrim.a'), h('i.scrim.b'), this.speedo, this.comp, this.run, this.res, this.big, this.trick, this.side, h('div.low', this.tip, this.wk, this.offer, this.lift, this.fall, this.rw)]); this.pool = [];
   }
   _strip() { const N = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'], o = []; for (let k = -1; k <= 1; k++) for (let a = 0; a < 360; a += 15) { const n = a % 45 === 0; o.push(h('i' + (n ? (a % 90 ? '.n.s' : '.n') : ''), { style: { left: `${(a + k * 360) / SPAN * 100}%` } }, n ? N[a / 45] : '')); } swap(this.strip, o); }
   /* 按键名的写法统一：{动作} → 键帽 */
@@ -42,6 +42,7 @@ export class Hud {
       case 'comboBank': if (e.combo > 1) { this.tk = { t: 2.4 }; swap(this.trick, h('p.n', `连击 ${e.combo} 个`), h('p.s', int(e.score))); this._re(this.trick); } break;
       case 'coach': if (ui.set.tips && !A.hud.lesson && A.sim.state.mode !== 'crash') this.coach = { s: e.text, t: 5 }; break;
       case 'crash': this.fallT = 0; this.fell = true; break;
+      case 'hike': if (e.on) A.data.stats.walk++; break;
       case 'stuck': this.coach = { s: '卡住了？按 {safe} 回安全点', t: 5 }; break;
       case 'bounds': this.push('b', h('span', '再往外就下山了，已经送你回来')); break;
       case 'rescue': this.push('b', h('span', '送你回到了安全点')); break;
@@ -53,6 +54,12 @@ export class Hud {
   cp(s, c = '') { this.flash = { s, c, t: 1.7 }; }
   result(o) { this.rs = { ...o, t: 11 }; swap(this.res, h('p.k', o.glyph, o.kind), h('p.n', o.name), h('div.m', h('b', o.main), o.unit ? h('span', o.unit) : null, medal(o.grade)), o.best || o.prev ? h('p.d' + (o.better || o.best ? '.up' : ''), o.best ? '新纪录 ' : '比最佳 ', o.prev || '') : null, h('dl', o.rows.map((r) => h('div', h('dt', r[0]), h('dd', r[1])))), o.note ? h('p.nt', o.note) : null, o.retry ? h('button.rt', { type: 'button', onclick: () => { this.rs = null; o.retry(); } }, this.cap('retry'), '再来一次') : null); this._re(this.res); }
   retry() { const r = this.rs; if (!r || !r.retry) return false; this.rs = null; r.retry(); return true; }
+
+  /* 「F 步行」「F 上板」：慢于 1.5 m/s 超过 1.5 秒、按着 W 也走不动，或者走到了能滑的下坡。用过三次以后晚一点、淡一点。爬了 10 秒没上去，提示回安全点 */
+  _walk(dt, st, inp) {
+    if (st.hint === 'safe') return 'safe'; const hike = st.mode === 'hike', n = this.ui.adv.data.stats.walk || 0, still = !hike && ['ride', 'skate'].includes(st.mode) && st.speed < 1.5; this.wkT = still ? (this.wkT || 0) + dt * (inp && inp.crouch > 0.5 && st.speed < 0.6 ? 2 : 1) : 0; this.wbT = hike && st.hint === 'board' ? (this.wbT || 0) + dt : 0;
+    return hike ? (this.wbT > (n > 3 ? 2.5 : 0.6) && (n <= 3 || this.wbT < 7) ? 'board' : '') : st.hint === 'walk' || this.wkT > (n > 3 ? 5 : 1.5) ? (n > 3 && this.wkT > 10 ? '' : 'walk') : '';
+  }
 
   /* ---------- 每帧 ---------- */
   frame(dt, live) {
@@ -72,6 +79,7 @@ export class Hud {
     if (st.mode === 'crash' || st.mode === 'getup') this.fallT = (this.fallT || 0) + dt; else if (this.fell) { this.fell = false; } const rw = ui.rewinding, fall = !rw && this.fell && this.fallT > 1.1, of = !rw && !fall && !L && !H.moving && H.offer; vis(this.rw, rw); if (rw) this._rw(); vis(this.fall, !!fall && !off); if (fall && this.fk !== ui.input.device) { this.fk = ui.input.device; swap(this.fall, h('button', { type: 'button', 'data-hold': 'rewind' }, this.cap('rewind'), '按住倒带'), h('button', { type: 'button', onclick: () => ui.act('safe') }, this.cap('safe'), '回安全点')); }
     vis(this.lift, !rw && !!L); if (L) this._lift(L, touch); const ok = of ? (of.type === 'lift' ? 'l' + of.lift.id : 'a' + of.act.id) + ui.input.device : ''; if (ok && ok !== this.ok) swap(this.offer, this.cap('interact'), of.type === 'lift' ? h('span', h('b', '乘' + of.lift.name)) : h('span', h('b', of.act.name), h('em', ACT[of.act.kind], h('i'), of.best ? '最佳 ' + ui.actBest(of.act, of.best) : of.act.note))); if (ok) this.ok = ok; vis(this.offer, !!ok);
     if (this.coach && (this.coach.t -= dt) <= 0) this.coach = null; const ls = H.lesson && H.lesson.id !== 'lift' ? H.lesson.text : this.coach ? this.coach.s : '', tk = ls + ui.input.device, on = !!ls && !rw && !fall && !ok && !(L && H.lesson && H.lesson.id !== 'liftlook'); if (ls && tk !== this.tk0) { this.tk0 = tk; swap(this.tip, this.keys(ls)); } vis(this.tip, on);
+    const wm = this._walk(dt, st, ui.input.out), safe = wm === 'safe', wo = !!wm && !off && (safe || !on) && !ok && !rw && !fall && !L && (safe || !touch); const wq = wo ? wm + ui.input.device + ui.input.label(safe ? 'safe' : 'walk') : ''; if (wo && this.wk0 !== wq) { this.wk0 = wq; swap(this.wk, safe ? h('button', { type: 'button', onclick: () => ui.act('safe') }, this.cap('safe'), '回安全点') : [this.cap('walk'), h('span', wm === 'walk' ? '步行' : '上板')]); this.wk.classList.toggle('dim', !safe && (A.data.stats.walk || 0) > 3); } vis(this.wk, wo); if (wo && safe) vis(this.tip, false);
   }
   _run(H, dt) {
     const a = H.act, l = H.line, key = a ? 'a' + a.id + a.phase : 'l' + l.id; if (key !== this.rk) { this.rk = key; const t = (this.rt = h('b')), n = (this.rn = h('span.g')), f = (this.rf = h('span.f')); swap(this.run, a ? h('p.k', icon(a.kind), a.name) : h('p.k', diff(l.diff), l.name), h('div.m', t, f), n, (this.rb = h('i.pb'))); }

@@ -5,7 +5,7 @@ export const VERSION = 1;
 export const SETTINGS = { quality: 'auto', view: 'third', shake: 0.6, goggles: true, assist: 'standard', master: 0.8, fx: 0.9, wind: 0.7, units: 'kmh', rumble: true, look: 1, invertY: false, hud: 'auto', tips: true, touchSide: 'right', bind: {} };
 const ENUM = { quality: ['auto', 'low', 'mid', 'high', 'ultra'], view: ['third', 'first'], assist: ['casual', 'standard', 'real'], units: ['kmh', 'mph', 'ms'], hud: ['auto', 'full', 'off'], touchSide: ['right', 'left'] };
 const RANGE = { shake: [0, 1], master: [0, 1], fx: [0, 1], wind: [0, 1], look: [0.3, 2.5] };
-export const blank = () => ({ seen: {}, clue: {}, regions: {}, fog: '', lines: {}, acts: {}, gear: {}, got: {}, env: { weather: 'auto', time: 'auto' }, lessons: {}, stats: { time: 0, dist: 0, drop: 0, crash: 0, top: 0, air: 0 }, last: null, marker: null, settings: { ...SETTINGS, bind: {} } });
+export const blank = () => ({ seen: {}, clue: {}, regions: {}, fog: '', lines: {}, acts: {}, gear: {}, got: {}, env: { weather: 'auto', time: 'auto' }, lessons: {}, stats: { time: 0, dist: 0, drop: 0, crash: 0, top: 0, air: 0, walk: 0 }, last: null, marker: null, settings: { ...SETTINGS, bind: {} } });
 /* 从旧版本逐级升上来：MIGRATE[n] 把 n 版的数据改成 n + 1 版 */
 export const MIGRATE = {};
 

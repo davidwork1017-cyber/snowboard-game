@@ -18,7 +18,8 @@ export class Stepper {
   reset() { this.acc = 0; this.cut = this.sim.state.cut; this.prev = { ...this.sim.state }; this.alpha = 1; blend(this.sim.state, this.sim.state, 1, this.view); }
   /* 返回走了几步。dt 封顶：卡顿或从后台回来时宁可慢一拍，也不一口气补很多步 */
   advance(dt, input) {
-    const S = this.sim, h = this.h; this.acc += Math.min(this.max, Math.max(0, Number.isFinite(dt) ? dt : 0)); const n = Math.floor(this.acc / h + 1e-9);
+    const S = this.sim, h = this.h; /* 屏幕比物理快时有的帧一步都不走，上下板的按键留给下一帧 */ if (this.late && input) { input.walk = true; this.late = false; } this.acc += Math.min(this.max, Math.max(0, Number.isFinite(dt) ? dt : 0)); const n = Math.floor(this.acc / h + 1e-9);
+    if (!n && input && input.walk) this.late = true;
     if (n > 0) { this.acc = Math.max(0, this.acc - n * h); if (n > 1) S.step((n - 1) * h, input); this.prev = { ...S.state }; S.step(h, input); }
     /* 物理用 state.cut 计数告知位置不连续（倒带、读档、回安全点、瞬移、跳过缆车）。画面停在原地，由调用方切镜头并 reset()。没有这个计数时按距离判断 */
     const a = this.view.pos, b = S.state.pos; this.jumped = b.cut !== undefined ? b.cut !== this.cut : !!a && Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 1.2 + (S.state.speed + 4) * Math.min(this.max, dt || 0) * 1.6; if (this.jumped) return n;
