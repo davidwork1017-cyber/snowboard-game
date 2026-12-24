@@ -3,7 +3,7 @@
    中央椭圆（宽 60%、高 65%）、人物、Q/E 提示的矩形内一律不画：CPU 不往里放、滑动时绕开，着色器再兜底一次。
    const L = new LensSnow(renderer, W); L.hit({ k 0..1, x, y 来的方向, ice }); L.splash(k); L.update(dt, cam, {...}); L.render() */
 import * as THREE from 'three';
-import { G } from '../render/common.js';
+import { G, ONCE } from '../render/common.js';
 import { SAFE } from './settings.data.js';
 const N = 72, ST = 12, cam0 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), clamp = (v, a, b) => (v < a ? a : v > b ? b : v), sm = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export class LensSnow {
@@ -30,7 +30,7 @@ export class LensSnow {
           float body = max(0., 1.12 - r / (1.02 - .32 * m)); float hw = max(body, tr * .55), wa = smoothstep(.03, .16, hw) * smoothstep(.02, .22, m) * .92; wa *= 1. - smoothstep(.82, 1., m);
           vec2 gr = vec2(dFdx(hw), dFdy(hw)) / max(length(vec2(dFdx(vS.y), dFdy(vS.y))), 1e-5) * .012; gr = clamp(gr, -.8, .8); vec3 rf = texture2D(tS, clamp(vS - gr * vec2(.075 / uAsp, .075), .002, .998)).rgb; float hl = smoothstep(.25, .75, -dot(normalize(gr + 1e-5), normalize(vec2(-.45, .8))) * length(gr) * 1.6); rf = mix(rf, bg, .25) * (1.0 - .07 * dot(gr, gr)) + hl * .14 * lum;
           vec3 sc = white * mix(vec3(.90, .95, 1.02), vec3(1.0), thick) * (.95 + .07 * (n2 - .5) + .12 * dot(gr, vec2(-.4, .7))); float sA = sn * mix(.45, .95, thick); float a = 1. - (1. - wa) * (1. - sA); vec3 c = (rf * wa * (1. - sA) + sc * sA); float k = al * ok; if (uMask > .5) { gl_FragColor = vec4(a * k); return; } if (a * k < .004) discard; gl_FragColor = vec4(c * k, a * k); }` });
-    const o = new THREE.Mesh(g, this.mat); o.frustumCulled = false; this.scene = new THREE.Scene(); this.scene.add(o); this.scene.matrixWorldAutoUpdate = false;
+    const o = new THREE.Mesh(g, this.mat); o.frustumCulled = false; this.scene = new THREE.Scene(); this.scene.add(o); ONCE.push({ scene: this.scene, screen: true }); this.scene.matrixWorldAutoUpdate = false;
   }
   R() { this.s = Math.imul(this.s, 1103515245) + 12345 | 0; return ((this.s >>> 8) & 65535) / 65536; }
   /* 某处离干净区还有多远：<0 在里面 */

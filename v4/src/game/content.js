@@ -20,6 +20,7 @@ export const POIS = [
   { id: 'patrol', kind: 'hut', r: 40, x: -1632, z: 312, name: '巡山屋', note: '巡逻队的备用屋。门边挂着一卷旧绳子，墙上记着每年第一场雪的日期。', hint: '顶站东边的缓坡上，离压雪道不远。', say: '离压雪道不远，在一片缓坡上。' },
   { id: 'old-tower', kind: 'landmark', r: 38, x: -2568, z: 72, name: '老索塔', note: '第一代缆车只剩这座塔。上面的轮子早就冻住了。', hint: '顶站西边的山包上立着一座铁塔。', say: '山包上立着一座铁塔。' },
   { id: 'halfpipe', kind: 'landmark', r: 34, pipe: true, name: '云脊半管', note: '一百五十米长，墙高五米半。直着上墙，直着下来；倒立、抓板、转体都来这儿练。管尾接绕山线，滑到底再坐缆车上来，或者沿着边上走回去。', hint: '顶站往西，绕山线外侧有一条挖出来的大槽。', say: '绕山线外侧，雪地里挖出来的一条大槽。' },
+  { id: 'bigair', kind: 'landmark', r: 34, big: true, name: '云脊大跳台', note: '全山最大的跳台，两周的空翻只有这儿放得下。从牌子那儿直着往下滑就行。', hint: '半管起滑的地方往西，跟着橙色的杆子走。', say: '离半管起滑的地方不远，跟着橙色的杆子走。' },
   // 悬崖带
   { id: 'cliffs', kind: 'start', cat: true, r: 40, name: '断崖顶', note: '站在边上先看落点，再决定跳不跳。往西有几处矮的，适合先练。', hint: '顶站往南，翻过山脊。', say: '和雪场隔着一道山脊。' },
   { id: 'tooth', kind: 'landmark', cat: true, r: 36, x: -1008, z: 864, name: '犬牙石', note: '山脊上最尖的一块石头。绕到南侧能看到整个大碗。', hint: '悬崖带最东头，山脊上有块尖石头。', say: '悬崖带尽头，山脊上有块尖石头。' },
@@ -84,6 +85,7 @@ export const ACT_DEFS = [
   { id: 'gates-blue', kind: 'gates', region: 'resort', name: '绕山线旗门', note: '红蓝门交替，漏一个加 3 秒。' },
   { id: 'bigair-park', kind: 'bigair', region: 'resort', name: '公园大跳', note: '三个跳台，三跳的分数加起来。', radius: 500 },
   { id: 'fs-park', kind: 'freestyle', region: 'resort', name: '公园自由式', note: '90 秒，动作不要重复。', at: [-1985, 226], time: 90, radius: 1200 },
+  { id: 'bigair-ridge', kind: 'bigair', region: 'resort', name: '云脊大跳', note: '只跳一次。按住 W 直着滑到台口，别拐弯，能在空中待两秒。', radius: 420, big: true },
   { id: 'pipe-run', kind: 'pipe', region: 'resort', name: '一管到底', note: '一趟里每落稳一个动作，下一个就多算一点。摔了从头累计，已得的分不丢。', pipe: true },
   { id: 'gs-summit', kind: 'gates', region: 'summit', name: '西肩大回转', note: '门距大，速度快，提前一个门看线。', along: 'westshoulder', from: 90, to: 1150, step: 96, off: 4, half: 10 },
   { id: 'cliff-cornice', kind: 'cliff', region: 'summit', name: '雪檐', note: '落地坡很陡，板头对准坡下。', at: [1500, 215] },
@@ -129,6 +131,8 @@ export const ENV = {
 /* 半管的位置来自地形数据（T.meta.pipe）。没有补丁文件时没有这条管，地点和活动也就不出现 */
 /* 地点、传送落点和活动起点：管口上方 20 m，偏一侧 4 m，斜 15° 对着第一面墙。照提示玩的玩家一趟上墙近 5 次，四分之三是中、大动作；起点放到 30 m 以上进管太快，只够上三四次 */
 const PIPE_IN = [-20, 4, -.26], PIPE_POI = [-17, 0, -.26]; // 地点和传送落点往下挪 3 m：起滑处坡 30°，地点不放在 28° 以上
+/* 超大跳台的起滑处（T.meta.bigair，来自 bigair.js） */
+const bigStart = (T) => { const k = T.meta && T.meta.bigair; return k ? { x: k.x + k.dx * k.start, z: k.z + k.dz * k.start, yaw: k.heading } : null; };
 const pipeAt = (T, s, t = 0, turn = 0) => { const p = T.meta && T.meta.pipe; if (!p) return null; const g = p.grid; return { x: g.x + g.dx * s - g.dz * t, z: g.z + g.dz * s + g.dx * t, tx: g.dx, tz: g.dz, yaw: p.yaw + turn, len: p.len }; };
 const hyp = Math.hypot, fallYaw = (T, x, z) => { const f = T.fall ? T.fall(x, z) : { x: 0, z: -1 }; return Math.atan2(f.x, -f.z); };
 /* 折线：按路程取点，返回 {len, at(d) → {x,z,tx,tz}} */
@@ -142,7 +146,7 @@ export function gatesAlong(pts, { from, to, step, off, half }) { const L = polyl
 /* 把内容接到地形上。不改 T；返回 {pois, lines, activities, lifts}，活动格式和 Game / Run 要的一致 */
 export function buildContent(T) {
   const base = new Map((T.pois || []).map((p) => [p.id, p])), pois = [], lines = [], activities = [];
-  for (const p of [...POIS, ...SIGNS]) { const b = base.get(p.id), k = p.pipe ? pipeAt(T, ...PIPE_POI) : null, x = b ? b.x : k ? k.x : p.x, z = b ? b.z : k ? k.z : p.z; if (x === undefined) continue; pois.push({ ...p, ...(SOUNDS[p.id] ? { sound: SOUNDS[p.id] } : {}), ...(p.id === 'icefall' ? { sx: -1422, sz: -1419 } : {}), x, z, yaw: k ? k.yaw : b && b.yaw !== undefined ? b.yaw : fallYaw(T, x, z), region: p.region || regionOf(T, x, z) }); base.delete(p.id); }
+  for (const p of [...POIS, ...SIGNS]) { const b = base.get(p.id), k = p.pipe ? pipeAt(T, ...PIPE_POI) : p.big ? bigStart(T) : null, x = b ? b.x : k ? k.x : p.x, z = b ? b.z : k ? k.z : p.z; if (x === undefined) continue; pois.push({ ...p, ...(SOUNDS[p.id] ? { sound: SOUNDS[p.id] } : {}), ...(p.id === 'icefall' ? { sx: -1422, sz: -1419 } : {}), x, z, yaw: k ? k.yaw : b && b.yaw !== undefined ? b.yaw : fallYaw(T, x, z), region: p.region || regionOf(T, x, z) }); base.delete(p.id); }
   for (const b of base.values()) pois.push({ r: 40, note: '', hint: '', ...b, region: regionOf(T, b.x, b.z) }); // places.js 新加的条目，没写说明也照样能发现
   const pistes = new Map(((T.meta && T.meta.pistes) || []).map((p) => [p.id, p]));
   for (const d of LINE_DEFS) { const baked = LINES[d.id], pts = d.piste && pistes.has(d.piste) ? pistes.get(d.piste).line.slice(0, -2) : baked && baked.pts; if (!pts) continue; lines.push(makeLine(T, { ...d, pts, par: PAR[d.id] })); }
@@ -151,6 +155,7 @@ export function buildContent(T) {
     const b = acts.get(d.id); acts.delete(d.id); const o = { id: d.id, kind: d.kind, name: d.name, note: d.note, region: d.region, par: PAR[d.id], ...(d.radius ? { radius: d.radius } : {}), ...(d.time ? { time: d.time } : {}), ...(d.gold ? { gold: d.gold } : {}), ...(d.par ? { par: d.par } : {}), ...(d.wide ? { wide: true } : {}) };
     if (b) { activities.push({ ...b, ...o, par: b.par || o.par }); continue; }
     if (d.pipe) { const s = pipeAt(T, ...PIPE_IN); if (s) { const f = pipeAt(T, s.len + 16); activities.push({ ...o, start: { x: s.x, z: s.z, yaw: s.yaw }, checkpoints: [], finish: { x: f.x, z: f.z, tx: f.tx, tz: f.tz, half: 24 } }); } continue; }
+    if (d.big) { const s = bigStart(T), k = T.meta && T.meta.bigair; if (s) activities.push({ ...o, start: s, checkpoints: [{ i: 0, x: k.x, z: k.z, h: k.h, table: k.table }] }); continue; }
     if (d.at) activities.push({ ...o, start: { x: d.at[0], z: d.at[1], yaw: fallYaw(T, ...d.at) }, checkpoints: [] });
     else if (d.along || d.line || d.pts) { const l = d.pts ? d : d.along ? lines.find((q) => q.id === d.along) : LINES[d.id]; if (!l) continue; const g = gatesAlong(l.pts, d), s = g.start; activities.push({ ...o, start: { x: s.x, z: s.z, yaw: Math.atan2(s.tx, -s.tz) }, checkpoints: g.gates, finish: g.finish }); }
   }

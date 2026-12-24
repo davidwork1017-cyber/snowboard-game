@@ -13,6 +13,7 @@ import { lookStep } from './look.js';
 import { STYLES, setMoves, freshMo, moveStep, moveGetup, moveAbort, publishMove, pk } from './moves.js';
 import { walkStart, walkStep, walkPublish, walkBrake, low } from './foot.js';
 import { escapeStep } from './walk.js';
+import { fastStep } from './kick.js';
 
 export { makeParams, PARAMS } from './params.js';
 export { Autopilot } from './autopilot.js';
@@ -89,6 +90,7 @@ export class Sim {
     const i = { steer: clamp(num(raw.steer), -1, 1), crouch: clamp(num(raw.crouch), 0, 1), brake: clamp(num(raw.brake), 0, 1), jump: !!raw.jump, spin: clamp(num(raw.spin), -1, 1), flip: clamp(num(raw.flip), -1, 1), grab: [1, 2, 3, 4, 5].includes(raw.grab) ? raw.grab : 0, push: clamp(num(raw.push), 0, 1), interact: !!raw.interact, walk: !!raw.walk, move: raw.move && Number.isFinite(raw.move.x + raw.move.z) ? raw.move : null, face: Number.isFinite(raw.face) ? raw.face : undefined, analog: !!raw.analog, act: raw.act === 1 || raw.act === 2 ? raw.act : 0, lean: clamp(num(raw.lean, num(raw.crouch) - num(raw.brake)), -1, 1) };
     if (S.finished) { i.steer = i.crouch = i.spin = i.flip = i.grab = i.push = 0; i.jump = i.interact = false; i.act = 0; i.brake = S.sp > 0.6 ? 0.8 : 0.5; }
     if (S.tick % 12 === 0) this._weather();
+    if (S.tick % 16 === 0) fastStep(this, S, Math.max(i.push, i.crouch), i.brake);
     if (this.rec !== false && S.tick % Math.round(P.rewind.every / dt) === 0) { this.ring.push(clone(S)); if (this.ring.length > P.rewind.span / P.rewind.every) this.ring.shift(); }
     S.tick++; S.time += dt; S.modeT += dt; S.graceT = Math.max(0, S.graceT - dt);
     const ox = S.p.x, oy = S.p.y, oz = S.p.z, mode0 = S.mode;
@@ -229,7 +231,7 @@ export class Sim {
       }
       if (!best) break; const o = best, R = o.r + H.rider + 0.004; let nx = ox + dx * bt - o.x, nz = oz + dz * bt - o.z, l = Math.hypot(nx, nz); if (l < 1e-5) { nx = -S.v.x || 1; nz = -S.v.z; l = Math.hypot(nx, nz) || 1; } nx /= l; nz /= l;
       let mx = o.x + nx * R - S.p.x, mz = o.z + nz * R - S.p.z; { const m = Math.hypot(mx, mz), lim = Math.max(0, -(dx * nx + dz * nz)) + Math.min(1.5, 8 * m) * dt; if (inside(o) && m > lim) { const k = lim / m; mx *= k; mz *= k; stop = true; } } // 已经在里面的（比如从石头顶上落下来）慢慢挤出去，不一步弹开
-      this.touching = true; S.hitT = S.time; S.p.x += mx; S.p.z += mz; S.c.x += mx; S.c.z += mz;
+      this.touching = true; S.hitT = S.time; S.hitN = { x: nx, z: nz }; S.p.x += mx; S.p.z += mz; S.c.x += mx; S.c.z += mz;
       const v0 = { ...S.v }, vn = S.v.x * nx + S.v.z * nz; if (vn < 0) { const e = S.mode === 'hike' ? 1 : 1.22; S.v.x -= e * vn * nx; S.v.z -= e * vn * nz; }
       if (S.mode === 'ride' || S.mode === 'air' || S.mode === 'skate') {
         if (S.mode !== 'air') S.c.y = Math.max(S.c.y, this.T.height(S.p.x, S.p.z) + 0.3);
@@ -293,6 +295,6 @@ export class Sim {
     const sn = S.sn, r = cross(S.t, S.n), vr = dot(S.v, r), len1 = P.board.effEdge * Math.abs(Math.sin(S.beta)) + P.board.waist * 0.5, rate = S.N > 0 && sn && ground ? (sn.depth > 0.03 ? sn.rhop : sn.rho) * S.e * len1 * S.sp * (0.12 + 0.88 * Math.abs(Math.sin(S.beta))) * 0.5 : 0;
     const sd = Math.abs(vr) > 0.3 ? Math.sign(vr) : -Math.sign(S.th) || 1; o.spray = { rate: Math.min(rate, 60), dir: norm(add(add(mul(S.v, 0.5 / Math.max(1, S.sp)), mul(r, sd * 0.7)), mul(S.n, 0.55))), side: sd };
     o.penetration = S.mode === 'ride' || S.mode === 'skate' ? S.e : 0; o.mode = S.finished && (S.mode === 'ride' || S.mode === 'skate') ? 'finish' : S.mode; o.crash = S.crash ? { kind: S.crash.kind, why: S.crash.why, impulse: S.crash.impulse, dir: S.crash.dir, t: S.crash.t, speed: S.crash.speed, side: S.crash.side } : null;
-    o.speed = S.sp; o.time = S.time; o.look = { yaw: S.look.yaw, pitch: S.look.pitch }; o.surface = S.surf; o.normal = S.mode === 'air' ? { ...this.T.normal(S.p.x, S.p.z, V()) } : { ...S.n }; /* 空中给板正下方雪面的朝向 */ o.heading = Math.atan2(S.t.x, -S.t.z); o.charge = S.charge; o.windup = { spin: S.wind, flip: S.windF }; o.catchRisk = S.mode === 'ride' ? S.catchRisk : 0; o.dive = S.dive; o.hand = S.hand > 0; o.balance = S.bal; o.brake = S.brk; o.crouch = S.leg0; o.radius = S.sp > 1 && Math.abs(S.aP) > 0.3 ? S.sp * S.sp / S.aP : Infinity; o.skate = S.mode === 'skate' ? { phase: S.drv.ph, push: S.drv.ph < 0.5 && S.skateF > 0 } : null; { const d = S.drv, on = d.kind && (S.mode === 'ride' || S.mode === 'skate') && d.on > 0.05; o.pump = on ? { kind: d.kind, phase: d.kind === 'tuck' ? 0 : d.ph, power: clamp(d.on, 0, 1), side: d.kind === 'pump' ? d.side : 0 } : null; } o.hint = (S.mode === 'ride' || S.mode === 'skate' || S.mode === 'ready') && S.hintT > 0 && !S.finished ? 'walk' : null; o.hike = null; if (S.mode === 'hike') walkPublish(this, S, o); o.lift = S.lift && S.mode === 'lift' ? { id: S.lift.id, d: S.lift.d } : null; o.waiting = !S.wasReady; o.odometer = S.odo; o.up = S.mode === 'getup' ? S.modeT / S.up.D : 0; o.wind = this.windAt(S); publishMove(this, S, o);
+    o.speed = S.sp; o.time = S.time; o.look = { yaw: S.look.yaw, pitch: S.look.pitch }; o.surface = S.surf; o.normal = S.mode === 'air' ? { ...this.T.normal(S.p.x, S.p.z, V()) } : { ...S.n }; /* 空中给板正下方雪面的朝向 */ o.heading = Math.atan2(S.t.x, -S.t.z); o.charge = S.charge; o.windup = { spin: S.wind, flip: S.windF }; o.catchRisk = S.mode === 'ride' ? S.catchRisk : 0; o.dive = S.dive; o.fast = !!S.fast; /* 冲跳台太快，该收一点 */ o.hand = S.hand > 0; o.balance = S.bal; o.brake = S.brk; o.crouch = S.leg0; o.radius = S.sp > 1 && Math.abs(S.aP) > 0.3 ? S.sp * S.sp / S.aP : Infinity; o.skate = S.mode === 'skate' ? { phase: S.drv.ph, push: S.drv.ph < 0.5 && S.skateF > 0 } : null; { const d = S.drv, on = d.kind && (S.mode === 'ride' || S.mode === 'skate') && d.on > 0.05; o.pump = on ? { kind: d.kind, phase: d.kind === 'tuck' ? 0 : d.ph, power: clamp(d.on, 0, 1), side: d.kind === 'pump' ? d.side : 0 } : null; } o.hint = (S.mode === 'ride' || S.mode === 'skate' || S.mode === 'ready') && S.hintT > 0 && !S.finished ? 'walk' : null; o.hike = null; if (S.mode === 'hike') walkPublish(this, S, o); o.lift = S.lift && S.mode === 'lift' ? { id: S.lift.id, d: S.lift.d } : null; o.waiting = !S.wasReady; o.odometer = S.odo; o.up = S.mode === 'getup' ? S.modeT / S.up.D : 0; o.wind = this.windAt(S); publishMove(this, S, o);
   }
 }

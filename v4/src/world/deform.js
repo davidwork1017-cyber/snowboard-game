@@ -10,7 +10,7 @@
      deform.update(x, z, dt, snowfall, scour)
      deform.reset()  传送时调用：只断开当前这条线，不清历史；deform.clear() 全清 */
 import * as THREE from 'three';
-import { rtArray } from '../render/common.js';
+import { ONCE, rtArray } from '../render/common.js';
 export const REC = 20, HALF = 3072, CELL = 64;
 const MAX = 2048, HIST = 24000;
 export const cellKey = (x, z) => (Math.floor((x + HALF) / CELL) + 64) * 1024 + Math.floor((z + HALF) / CELL) + 64;
@@ -60,7 +60,7 @@ export class Deform {
     this.m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, uniforms: { uS: { value: 1 }, uO: { value: new THREE.Vector2() }, uMinW: { value: 0 }, uEnc: { value: new THREE.Vector2(1, 1) } }, vertexShader: VERT, fragmentShader: FRAG });
     this.mesh = new THREE.Mesh(g, this.m); this.mesh.frustumCulled = false; this.sc = new THREE.Scene(); this.sc.add(this.mesh); this.cam = new THREE.Camera();
     this.fm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, uniforms: { k: { value: 1 } }, vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'uniform float k; void main(){ gl_FragColor = vec4(k); }' })); this.fm.frustumCulled = false; this.fs = new THREE.Scene(); this.fs.add(this.fm);
-    this.old = null; /* oldtracks.js 接进来 */ this.clear();
+    ONCE.push({ scene: this.sc }, { scene: this.fs }); this.old = null; /* oldtracks.js 接进来 */ this.clear();
   }
   clear() { this.hist = new Float32Array(HIST * REC); this.birth = new Float32Array(HIST); this.hn = 0; this.hcell = new Map(); this.q = []; this.line = new Map(); this.acc = 0; this.fk = [0, 0, 0, 0]; this.dirtyAll = true; }
   reset() { this.line.clear(); }

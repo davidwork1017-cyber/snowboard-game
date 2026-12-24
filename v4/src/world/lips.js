@@ -1,5 +1,6 @@
 /* 崖顶的雪檐和冰裂隙的边沿。线来自 tools/world/lips.mjs（沿真实地形的边沿描出来的）；这里照线挤出截面，
    迎风一侧和地面齐平，挑出去的部分只有外观没有碰撞。每 256 m 一块合成一个网格，走近了才建。 */
+import { blank } from './kit.js';
 import * as THREE from 'three';
 import { lit } from '../render/common.js';
 import { SNOWCAP, SNOW_LIGHT } from './rocks.js';
@@ -7,6 +8,7 @@ import { hash } from './scatter.js';
 const n1 = (x, k) => { const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f); return hash(i, k, 93) * (1 - s) + hash(i + 1, k, 93) * s; }, sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, CELL = 256;
 export class Lips {
   constructor(T, q) { this.T = T; this.q = q; this.group = new THREE.Group(); this.group.name = 'lips'; this.pend = []; this.U = { uFresh: { value: .3 } }; }
+  warm() { return this.mat ? [blank(this.mat, { aU: 1 })] : []; } // 网格等地形到了才造，着色器先编
   async init(base) {
     const L = await (await fetch(new URL('lips.json', base))).json(), C = new Map(); L.forEach((o, id) => { const n = o.p.length >> 2 << 1, k = (Math.floor(o.p[n] / 10 / CELL) * 512 + Math.floor(o.p[n + 1] / 10 / CELL)) * 2 + o.k; if (!C.has(k)) C.set(k, []); C.get(k).push({ ...o, id }); }); for (const v of C.values()) { let x = 0, z = 0, n = 0; for (const o of v) for (let i = 0; i < o.p.length; i += 2) { x += o.p[i]; z += o.p[i + 1]; n++; } this.pend.push({ x: x / n / 10, z: z / n / 10, v }); }
     /* aU：0 雪面 → 1 雪檐背面 → 2 冰壁顶 → 3 冰壁深处 */

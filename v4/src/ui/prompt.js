@@ -4,6 +4,7 @@
 import { h, swap } from './dom.js';
 import { moveName, moveWhat } from '../game/styles.js';
 import { t } from '../i18n/index.js';
+import { renamed } from '../game/tricks.js';
 /* 现在能亮哪些动作提示：走路、上下板时都不出；踩着板站着只留看风景、摆姿势；步行提示亮着（walk）时全部让位。按键、触屏按钮和提示牌都问这里 */
 const POSE = ['pose_a', 'pose_b'];
 export const shown = (st, walk) => { const o = st.offers || []; return st.mode === 'hike' || walk ? [] : ['ride', 'skate', 'ready'].includes(st.mode) && st.speed < 0.5 ? o.filter((q) => POSE.includes(q.id)) : o; };
@@ -56,9 +57,11 @@ export class Prompts {
 export class ComboView {
   constructor(ui) { this.ui = ui; this.pf = h('p.pf', t('q.perfect')); this.name = h('p.n'); this.sc = h('b'); this.mu = h('em'); this.bar = h('i.cb'); this.el = h('div.combo', this.pf, this.name, h('p.s', this.sc, this.mu), this.bar); this.t = 0; this.v = 0; this.to = 0; }
   _re(e, c) { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); }
-  trick(e, c) { this.name.textContent = e.name; this.to = Math.round(c.points * c.mult); this.mu.textContent = c.count > 1 ? `×${c.mult.toFixed(1)}` : ''; this.t = 2.4; this.live = true; this.lost = false; this.el.classList.toggle('sm', !!e.small || e.tier === 1); this.el.classList.toggle('pfon', !!e.perfect); if (e.perfect) { this.pfT = 1; this._re(this.pf, 'go'); } this._re(this.sc, 'go'); }
-  bank(e) { if (e.combo < 2 && !this.live) return; this.live = false; this.to = Math.round(e.score); this.t = e.combo > 1 ? 2.2 : 0.8; if (e.combo > 1) { this.name.textContent = t('q.combo', { n: e.combo }); this.mu.textContent = ''; } }
-  drop() { if (!this.live) return; this.live = false; this.lost = true; this.name.textContent = t('q.lost'); this.to = 0; this.mu.textContent = ''; this.t = 0.9; }
+  _say(f) { this.nm = f; this.name.textContent = f(); }
+  lang() { if (this.nm) this._say(this.nm); }
+  trick(e, c) { this._say(() => renamed(e.name)); this.to = Math.round(c.points * c.mult); this.mu.textContent = c.count > 1 ? `×${c.mult.toFixed(1)}` : ''; this.t = 2.4; this.live = true; this.lost = false; this.el.classList.toggle('sm', !!e.small || e.tier === 1); this.el.classList.toggle('pfon', !!e.perfect); if (e.perfect) { this.pfT = 1; this._re(this.pf, 'go'); } this._re(this.sc, 'go'); }
+  bank(e) { if (e.combo < 2 && !this.live) return; this.live = false; this.to = Math.round(e.score); this.t = e.combo > 1 ? 2.2 : 0.8; if (e.combo > 1) { this._say(() => t('q.combo', { n: e.combo })); this.mu.textContent = ''; } }
+  drop() { if (!this.live) return; this.live = false; this.lost = true; this._say(() => t('q.lost')); this.to = 0; this.mu.textContent = ''; this.t = 0.9; }
   frame(dt, c, off) { this.pfT = Math.max(0, (this.pfT || 0) - dt); if (this.live && c.count) this.t = Math.max(this.t, 0.4); this.t = Math.max(0, this.t - dt); const on = this.t > 0 && !off; if (this.on !== on) { this.on = on; this.el.classList.toggle('on', on); if (!on) this.v = 0; } if (!on) return; const d = this.to - this.v; this.v = Math.abs(d) < 1 ? this.to : this.v + d * (1 - Math.exp(-dt * 14)); const s = this.lost ? '' : Math.round(this.v).toLocaleString('en-US'); if (s !== this._s) { this._s = s; this.sc.textContent = s; } this.bar.style.transform = `scaleX(${this.live ? clamp(c.left, 0, 1).toFixed(3) : 0})`; }
 }
 
@@ -66,7 +69,8 @@ export class ComboView {
 export class UnlockCard {
   constructor(ui) { this.ui = ui; this.q = []; this.el = h('div.unlock', { role: 'status' }); this.t = 0; }
   add(o) { this.q.push(o); }
-  frame(dt, st, hold) { if (this.t > 0) { this.t -= dt; if (this.t <= 0) { this.el.classList.remove('on'); this.gap = 0.5; } return; } if ((this.gap = Math.max(0, (this.gap || 0) - dt)) > 0 || !this.q.length || hold || ['air', 'crash', 'getup', 'lift'].includes(st.mode)) return; const o = this.q.shift(); swap(this.el, h('p.k', o.kind), h('p.n', o.key ? h('kbd', o.key) : null, h('b', o.name)), o.note ? h('p.w', o.note) : null); this.t = this.q.length > 1 ? 1.6 : 2.7; this.el.classList.add('on'); }
+  _fill(o) { this.o = o; swap(this.el, h('p.k', o.kind), h('p.n', o.key ? h('kbd', o.key) : null, h('b', o.name)), o.note ? h('p.w', o.note) : null); }
+  frame(dt, st, hold) { if (this.t > 0) { this.t -= dt; if (this.t <= 0) { this.el.classList.remove('on'); this.gap = 0.5; } return; } if ((this.gap = Math.max(0, (this.gap || 0) - dt)) > 0 || !this.q.length || hold || ['air', 'crash', 'getup', 'lift'].includes(st.mode)) return; const o = this.q.shift(); this._fill(o); this.t = this.q.length > 1 ? 1.6 : 2.7; this.el.classList.add('on'); }
   get showing() { return this.t > 0; }
   /* 连淡出的半秒也算 */
   get busy() { return this.t > 0 || this.gap > 0; }

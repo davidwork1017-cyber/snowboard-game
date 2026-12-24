@@ -6,7 +6,7 @@ import { ICON, DIFF_PATH, h, put, swap, icon, diff, medal, clock, dist, int } fr
 import { bookSpot } from '../game/tryspot.js';
 import { REGION_NAMES } from '../game/explore.js';
 import { styleName, moveName } from '../game/styles.js';
-import { t, L as lx, cap } from '../i18n/index.js';
+import { t, L as lx, cap, lang } from '../i18n/index.js';
 import { KIND, ACT, DIFF } from '../game/content.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), INK = '#10202b', PAPER = '#e9eef1', FLAG = '#e2532b', COL = { green: '#23885a', blue: '#1f63b0', black: '#14191d', double: '#14191d' };
 const hash = (s) => { let v = 7; for (const c of s) v = Math.imul(v ^ c.charCodeAt(0), 16777619); return ((v ^ (v >>> 13)) >>> 0) / 4294967296; };
@@ -118,7 +118,7 @@ export class MapView {
   _curve(p) { const c = this.cx, X = (i) => this.X(p[i][0]), Y = (i) => this.Y(p[i][1]), n = p.length - 1; c.moveTo(X(0), Y(0)); for (let i = 1; i < n; i++) c.quadraticCurveTo(X(i), Y(i), i === n - 1 ? X(n) : (X(i) + X(i + 1)) / 2, i === n - 1 ? Y(n) : (Y(i) + Y(i + 1)) / 2); if (n < 2) c.lineTo(X(n), Y(n)); }
   _lineName(L, put1) { const c = this.cx, name = lx(L.name); for (const f of [0.42, 0.58, 0.3, 0.72]) { const g = L.path.at(L.len * f), x = this.X(g.x), y = this.Y(g.z); if (x < 20 || y < 20 || x > this.w - 20 || y > this.h - 20) continue; c.font = `600 12px ${this.ui.font}`; const tw = c.measureText(name).width, W = tw + 22, b = [x - W / 2, y - 10, x + W / 2, y + 10]; if (!put1(b)) continue; c.beginPath(); c.roundRect(b[0], b[1], W, 20, 3); c.fillStyle = COL[L.diff]; c.fill(); this._path(DIFF_PATH[L.diff], b[0] + 4, y - 6, 0.5, '#fff'); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(name, b[0] + 18, y + 0.5); this.items.push({ px: x, py: y, o: { t: 'line', o: L, x: L.start.x, z: L.start.z } }); return; } }
   _lift(l) { const c = this.cx, a = [this.X(l.base.x), this.Y(l.base.z)], b = [this.X(l.top.x), this.Y(l.top.z)], d = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.7; c.beginPath(); c.moveTo(...a); c.lineTo(...b); for (let i = 12; i < d - 6; i += 24) { const x = a[0] + ux * i, y = a[1] + uy * i; c.moveTo(x - uy * 4, y + ux * 4); c.lineTo(x + uy * 4, y - ux * 4); } c.stroke(); }
-  _scale() { const L = [100, 200, 500, 1000, 2000].find((m) => m / this.v.s > 70) || 2000; if (this.sc === L + '|' + this.v.s.toFixed(3)) return; this.sc = L + '|' + this.v.s.toFixed(3); swap(this.scale, h('i', { style: { width: L / this.v.s + 'px' } }), h('span', L < 1000 ? lx('{n} 米', { n: L }) : lx('{n} 公里', { n: L / 1000 }))); }
+  _scale() { const L = [100, 200, 500, 1000, 2000].find((m) => m / this.v.s > 70) || 2000; if (this.sc === L + '|' + this.v.s.toFixed(3) + lang()) return; this.sc = L + '|' + this.v.s.toFixed(3) + lang(); swap(this.scale, h('i', { style: { width: L / this.v.s + 'px' } }), h('span', L < 1000 ? lx('{n} 米', { n: L }) : lx('{n} 公里', { n: L / 1000 }))); }
 }
 /* 把图标的 svg 片段转成 Path2D：只用到 path 和 circle */
 function parse(s) { const p = new Path2D(); for (const m of s.matchAll(/<path d="([^"]+)"/g)) p.addPath(new Path2D(m[1])); for (const m of s.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)) { const q = new Path2D(); q.arc(+m[1], +m[2], +m[3], 0, 7); p.addPath(q); } return p; }

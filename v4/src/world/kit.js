@@ -53,3 +53,7 @@ export function batch(group, bag, mat, far = 1800) { const o = new THREE.Mesh(ba
 export const LAMPS = [];
 export function lamp(x, y, z, k = 14) { LAMPS.push({ x, y, z, k }); }
 export function pickLamps(e) { const a = LAMPS.map((l) => [Math.hypot(l.x - e.x, l.y - e.y, l.z - e.z), l]).filter((q) => q[0] < 260).sort((p, q) => p[0] - q[0]); G.uLamp.value.forEach((v, i) => { const l = a[i]; if (l) v.set(l[1].x, l[1].y, l[1].z, l[1].k); else v.w = 0; }); }
+/* 旗面：随风抖。雪场旗门和各条线路的旗子共用一份，加载时就编好 */
+let flag = null; export const flagMat = () => (flag ||= propMat('flag', { side: THREE.DoubleSide }, 'float fw = sin(fract(aK) * 78.5) ; transformed += normal * sin(uTime * 9. + position.x * 3. + position.y * 5.) * .035 * clamp(length(uWind) * .22, .15, 1.4) * step(.001, fract(aK));'));
+/* 只用来提前编着色器的小方块：几何属性和真的积木一样，extra 补上那种材质自己的顶点数据 { 名字: 分量数 }，不进场景 */
+export const blank = (mat, extra = {}) => { const g = new Bag().at(0, 0, 0).box(1, 1, 1, 0, 0, 0, STEEL, 0).build(), o = new THREE.Mesh(g, mat); for (const k in extra) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * extra[k]), extra[k])); o.castShadow = o.receiveShadow = true; return o; };

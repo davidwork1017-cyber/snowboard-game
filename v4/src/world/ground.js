@@ -57,12 +57,24 @@ export class Ground {
     const depth = new THREE.MeshDepthMaterial(); depth.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VPARS).replace('#include <begin_vertex>', DEPTH_MOVE); }; depth.customProgramCacheKey = () => 'groundDepth';
     const mesh = (this.mesh = new THREE.Mesh(geo, mat)); mesh.name = 'ground'; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.castShadow = this.q.terrainShadow; mesh.customDepthMaterial = depth; mesh.layers.enable(1); mesh.onBeforeShadow = () => { geo.instanceCount = this.nearN; }; mesh.onAfterShadow = () => { geo.instanceCount = this.count; };
     this.bounds = new Bounds(T); // 真实的包围高度，做剔除
-    this.dirty = false; T.onChunk((i, j) => this._chunk(i, j)); this.frus = new THREE.Frustum(); this.pm = new THREE.Matrix4(); this.sunKey = ''; return this;
+    this.up = []; this.stale = false; T.onChunk((i, j) => this._chunk(i, j)); this.frus = new THREE.Frustum(); this.pm = new THREE.Matrix4(); this.sunKey = ''; return this;
   }
-  /* 块到了：整张贴图延后一帧合并上传（64 块最多传 64 次，加载期内每 0.4 秒至多一次） */
-  _chunk(i, j) { this.dirty = true; this.bounds.chunk(i, j); }
-  flush(now) { if (!this.dirty || (now - (this.lastUp || -1) < 0.4 && this.T.loaded < NC * NC)) return false; this.dirty = false; this.lastUp = now; this.mData.set(this.T.M[0], 0); this.mData.set(this.T.M[1], NM * NM * 4); this.tH.needsUpdate = true; this.tM.needsUpdate = true; this.bounds.settle(); this.pN.render(this.r, this.rN); this.sunKey = ''; return true; }
-  shadowPass(force) { const s = G.uSunDir.value, k = [s.x, s.y, s.z].map((v) => v.toFixed(3)).join(); if (k === this.sunKey && !force) return; this.sunKey = k; this.pS.render(this.r, this.rS); }
+  /* 块到了先排队，每帧最多传两块（约 1.8 MB，两三毫秒），高度、遮罩、坡度同一帧换好；整张重传 38 MB 会卡三十多毫秒 */
+  _chunk(i, j) { this.up.push([i, j]); this.bounds.chunk(i, j); }
+  _send(list) { this._span(`terrain upload x${list.length}`, () => this._sendNow(list)); }
+  _sendNow(list) {
+    const r = this.r, T = this.T, n = NH / NC, m = NM / NC, a = this.box ||= new THREE.Box3(), b = this.box2 ||= new THREE.Box2(), p = this.at ||= new THREE.Vector3(), N = this.rN;
+    /* 只当数据源用的壳：和正式贴图共用数组，自己从不上显卡 */ this.sH ||= new THREE.DataTexture(T.H, NH, NH, THREE.RedFormat, THREE.FloatType); this.sM ||= new THREE.Data3DTexture(this.mData, NM, NM, 2);
+    list.forEach(([i, j], k) => { const last = k === list.length - 1; b.min.set(i * n, j * n); b.max.set((i + 1) * n, (j + 1) * n); r.copyTextureToTexture(this.sH, this.tH, b, p.set(i * n, j * n, 0));
+      for (let l = 0; l < 2; l++) for (let y = j * m; y < (j + 1) * m; y++) { const s = (y * NM + i * m) * 4; this.mData.set(T.M[l].subarray(s, s + m * 4), l * NM * NM * 4 + s); } a.min.set(i * m, j * m, 0); a.max.set((i + 1) * m, (j + 1) * m, 2); this.tM.mipmapsAutoUpdate = last; r.copyTextureToTexture(this.sM, this.tM, a, p.set(i * m, j * m, 0));
+      /* 坡度取 3×3，往外多算一格 */ const x = Math.max(0, i * n - 1), z = Math.max(0, j * n - 1); N.scissorTest = true; N.scissor.set(x, z, Math.min(NH, (i + 1) * n + 1) - x, Math.min(NH, (j + 1) * n + 1) - z); N.texture.generateMipmaps = last; this._span('slope redraw', () => this.pN.render(r, N)); });
+    this.tM.mipmapsAutoUpdate = N.texture.generateMipmaps = true; N.scissorTest = false;
+  }
+  /* all：遮罩盖着换地方时一次传完。山影和天光每 0.4 秒至多重算一次，返回真表示该重算了 */
+  flush(now, all) { const q = this.up; if (q.length) { this._send(q.splice(0, all ? q.length : 2)); this.stale = true; } if (!this.stale || (!all && q.length && now - (this.lastUp ?? -1) < 0.4)) return false; this.lastUp = now; this.stale = false; if (!q.length) this.bounds.settle(); this.sunKey = ''; return true; }
+  shadowPass(force) { const s = G.uSunDir.value, k = [s.x, s.y, s.z].map((v) => v.toFixed(3)).join(); if (k === this.sunKey && !force) return; this.sunKey = k; this._span('sun shadow', () => this.pS.render(this.r, this.rS)); }
+  /* debug=1 或 manual=1 时在性能录制的「时间」一栏标出这一段（只含主线程提交，显卡上的部分看同一帧的 GPU 栏）；平常不打 */
+  _span(name, f) { if (!this.marks) { f(); return; } const t = performance.now(); f(); performance.measure(name, { start: t }); }
   update(cam, eye) {
     const agl = Math.max(0, eye.y - this.T.height(eye.x, eye.z)); this.U.uEye.value.set(eye.x, agl, eye.z); this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.frus.setFromProjectionMatrix(this.pm);
     const o = select(this.bounds, this.frus.planes, eye, agl, this.nodes.array); this.nodes.needsUpdate = true; this.nearN = o.near; this.count = this.geo.instanceCount = o.n;

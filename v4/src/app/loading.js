@@ -7,7 +7,7 @@ export class Loading {
     this.f0 = window.fetch; this.f1 = window.fetch = steady((a, b) => me.f0.call(window, a, b), { onRetry: on, onBytes: (n, name) => { me.got += n; let q = me.files.find((f) => f.url === name); if (!q) me.files.push((q = { url: name, bytes: 0 })); q.bytes += n; if (n > 0 && me.again) { me.again = 0; me.hint(''); } me.draw(); } }); if (ImageLoader) this.f2 = steadyImages(ImageLoader, { onRetry: on }); }
   /* 重试时盖住当前那句话，恢复下载后换回来 */
   hint(s) { this.txt.textContent = s || this.now || ''; }
-  say(s) { this.now = L(s); this.txt.textContent = this.now; this.marks.push([s, performance.now()]); this.draw(); }
+  say(s) { this.now = L(s); this.txt.textContent = this.now; if (this.txt.firstChild) this.txt.firstChild.zh = s; /* 换语言时照原文重写 */ this.marks.push([s, performance.now()]); this.draw(); }
   work(done, of) { this.steps = done; this.of = of; this.draw(); }
   draw() { const v = 0.8 * Math.min(1, this.got / BOOT_BYTES) + 0.2 * (this.steps / this.of); this.shown = Math.max(this.shown, Math.min(1, v)); if (this.bar) this.bar.style.transform = `scaleX(${this.shown.toFixed(4)})`; if (this.pct) this.pct.textContent = Math.floor(this.shown * 100) + '%'; }
   /* 收尾：淡出后移除，返回各阶段毫秒数 */

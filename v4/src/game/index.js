@@ -1,8 +1,8 @@
 /* 玩法层：读 sim 的状态和事件，管活动、动作计分、连击、弯道质量和教练提示。不改物理，确定性，不依赖 three。
    主循环：sim.step(dt, input); game.update(dt); …界面读 game.state / game.events…; sim.events.length = 0; game.events.length = 0; */
-import { describe, score, TRICK } from './tricks.js';
+import { describe, score, landed, TRICK } from './tricks.js';
 import { CarveMeter } from './carve.js';
-import { moveName } from './styles.js';
+import { moveName, MOVE } from './styles.js';
 import { Run, RULES, better, outdated, SCORE_V } from './activities.js';
 export { RULES } from './activities.js';
 export { TRICK } from './tricks.js';
@@ -54,9 +54,9 @@ export class Game {
     return t;
   }
   _air(e) { const B = this.best; if (e.kind === 'crash') return; B.air = Math.max(B.air, e.time); B.height = Math.max(B.height, e.height); B.dist = Math.max(B.dist, e.dist); }
-  /* Q / E 动作：sim 给的分已含时机，这里只管重复衰减和连段。没分的（停着做的小动作）不进连段 */
+  /* Q / E 动作：sim 给的分已含时机，这里管落地质量、重复衰减和连段。没分的（停着做的小动作）不进连段 */
   _move(e) {
-    if (!(e.score > 0)) return null; const key = 'm:' + e.id, rep = this.recent.filter((k) => k === key).length, pts = Math.round(e.score * TRICK.repeat[Math.min(rep, TRICK.repeat.length - 1)]), c = this.combo, a = this.mv && this.mv.trick; this.recent.push(key); if (this.recent.length > 6) this.recent.shift();
+    if (!(e.score > 0)) return null; const key = 'm:' + e.id, rep = this.recent.filter((k) => k === key).length, a = this.mv && this.mv.trick, pts = Math.round(e.score * (a && MOVE[e.id] && MOVE[e.id].kind === 'air' ? landed(a.quality) : 1) * TRICK.repeat[Math.min(rep, TRICK.repeat.length - 1)]), c = this.combo; this.recent.push(key); if (this.recent.length > 6) this.recent.shift();
     c.n++; c.mult = Math.min(COMBO.max, 1 + COMBO.step * (c.n - 1)); c.pts += pts; c.left = COMBO.window; if (e.perfect) c.perfect = (c.perfect || 0) + 1; if (pts > this.best.trick) { this.best.trick = pts; this.best.trickName = moveName(e.id); } this.last = { name: moveName(e.id), score: pts, kind: 'move', mult: c.mult };
     const o = { id: e.id, name: moveName(e.id), score: pts, kind: 'move', style: e.style, perfect: e.perfect, tier: e.tier, small: e.small, quality: a ? a.quality : 1, mult: c.mult, combo: c.n, spin: 0, flip: 0, time: a ? a.time : 0, height: a ? a.height : 0, dist: a ? a.dist : 0, rep }; this.emit('trick', o); return { ...o, move: true };
   }

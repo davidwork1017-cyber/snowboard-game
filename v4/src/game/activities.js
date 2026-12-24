@@ -5,7 +5,7 @@ const hyp = Math.hypot, clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const RULES = {
   startR: 12, // 起点范围 m
   missPenalty: 3, // 漏一个旗门加几秒
-  freestyle: 90, bigairJumps: 3, away: 260, lost: 25, lostD: 70, // 自由式时长 s；大跳取前几跳；离开场地多远算放弃 m；旗门：离下一道门 lostD 米以外、又这么多秒没过门，算不玩了
+  freestyle: 90, bigairJumps: 3, bigairDist: 4, /* 大跳：每米几分，再乘落地质量 */ away: 260, lost: 25, lostD: 70, // 自由式时长 s；大跳取前几跳；离开场地多远算放弃 m；旗门：离下一道门 lostD 米以外、又这么多秒没过门，算不玩了
   link: { carve: 0.35, angle: 0.42, pts: 70, slack: 1, step: 0.1, max: 2 }, // 连弯：刻过去的比例、拐够的角度、每弧度几分、中间允许搓几下、每接一个加多少倍、封顶
   butter: { window: 3.5, step: 0.25, max: 3 }, // 平花：几秒内接上、每接一个加多少倍、封顶
   near: { d: 0.9, v: 6, pts: 25 }, // 擦着树过：净距、最低速度、得分
@@ -66,9 +66,10 @@ export class Run {
   }
   _bigair(dt, st, p, q, ev, tr, T, emit) {
     for (const e of ev) if (e.type === 'takeoff') { let bi = -1, bd = 14; this.gates.forEach((g, i) => { const d = hyp(e.x - g.x, e.z - g.z); if (d < bd) { bd = d; bi = i; } }); this.from = this.gates.length ? bi : 0; } // 只算从台子上起跳的
-    for (const t of tr) if (this.from >= 0 && this.from !== undefined) { const pts = t.kind === 'crash' ? 0 : t.score + Math.round(12 * t.dist); this.jumps.push({ kicker: this.from, name: t.name, pts, dist: t.dist, height: t.height }); this.best = Math.max(this.best, pts); emit('jump', this.jumps[this.jumps.length - 1]); this.i = Math.min(this.gates.length - 1, this.from + 1); this.from = -1; }
+    for (const t of tr) if (this.from >= 0 && this.from !== undefined) { const pts = t.kind === 'crash' ? 0 : t.score + Math.round(RULES.bigairDist * t.dist * (t.quality ?? 1)); this.jumps.push({ kicker: this.from, name: t.name, pts, dist: t.dist, height: t.height }); this.best = Math.max(this.best, pts); emit('jump', this.jumps[this.jumps.length - 1]); this.i = Math.min(this.gates.length - 1, this.from + 1); this.from = -1; }
     /* 滑过了没跳的台子不再等；下面没有台子了就按已有的跳结算 */
     let over = false; if (st.mode !== 'air' && !(this.from >= 0) && T.height) while (this.i < this.gates.length && T.height(this.gates[this.i].x, this.gates[this.i].z) > q.y + 22) { if (this.i === this.gates.length - 1) { over = T.height(this.gates[this.i].x, this.gates[this.i].z) > q.y + 45; break; } this.i++; }
+    /* 从最后一个台子旁边滑过去了：到过四十米以内，又往下离开了八十米 */ const g = this.gates[this.gates.length - 1]; if (g && st.mode !== 'air' && !(this.from >= 0)) { const d = hyp(q.x - g.x, q.z - g.z); this.near = Math.min(this.near ?? 1e9, d); if (this.near < 40 && d > 80 && T.height && T.height(g.x, g.z) > q.y + 3) over = true; }
     const n = Math.min(RULES.bigairJumps, this.gates.length || RULES.bigairJumps), s = this.jumps.map((j) => j.pts).sort((a, b) => b - a).slice(0, n); this.score = s.reduce((a, b) => a + b, 0);
     if (this.jumps.length >= n || over || this._far(q) || (st.mode !== 'air' && this._stray(dt, q))) return this.jumps.length ? this._done(emit, { score: this.score, best: this.best, jumps: this.jumps }) : this._quit(emit, over ? '跳台都过去了' : '离开场地'); return null;
   }
@@ -97,7 +98,7 @@ export class Run {
 }
 
 /* 是否刷新纪录：计时类比用时，其余比分数 */
-/* 计分版本。2：Q / E 做的一跳只算一次分，连段只加一。规则改到旧分数没法比时加一；只管自由式和大跳台：连弯、平花本来就只算一次，计时、穿林、跳崖不变 */
-export const SCORE_V = 2; const TRICKY = new Set(['freestyle', 'bigair']);
+/* 计分版本。2：Q / E 做的一跳只算一次分，连段只加一。3：落地质量管所有空中动作，没做动作的跳减半，大跳的距离分降低。规则改到旧分数没法比时加一；只管有空中动作的：自由式、大跳台、半管、平花。计时、穿林、跳崖、连弯不变 */
+export const SCORE_V = 3; const TRICKY = new Set(['freestyle', 'bigair', 'pipe', 'butter']);
 export const outdated = (kind, best) => !!best && TRICKY.has(kind) && (best.sv || 1) < SCORE_V;
 export function better(kind, a, b) { if (!b) return true; return kind === 'gates' ? a.time < b.time : (a.score || 0) > (b.score || 0); }

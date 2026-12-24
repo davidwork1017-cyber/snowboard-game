@@ -1,9 +1,13 @@
 /* 后期：HDR 场景（可多重采样）→ 环境光遮蔽 → 运动模糊 → 泛光 → 自动曝光 → 色调映射与调色 → SMAA。 */
 import * as THREE from 'three';
 import { SMAAPass } from '../../lib/addons/postprocessing/SMAAPass.js';
-import { G, Pass, rt, hdr } from './common.js';
+import { G, Pass, once, rt, hdr } from './common.js';
 import { Volume } from './volume.js';
 const DEPTH = 'uniform highp sampler2D tDepth; uniform highp mat4 uIP, uIV; vec3 vposi(ivec2 q){ ivec2 sz = textureSize(tDepth, 0); q = clamp(q, ivec2(0), sz - 1); vec2 uv = (vec2(q) + .5) / vec2(sz); /* 位置必须和取深度的那个像素对齐，否则平地会误判遮蔽 */ float z = texelFetch(tDepth, q, 0).r; vec4 p = uIP * vec4(vec3(uv, z) * 2. - 1., 1.); return p.xyz / p.w; }\nvec3 vpos(vec2 uv){ return vposi(ivec2(uv * vec2(textureSize(tDepth, 0)))); }\n';
+/* 抗锯齿。找边缘那一步遇到不是边缘的像素会跳过不写，所以两张中间图每帧都要先清成黑色、透明度 0，不然以前每一帧的边缘会一直留着，越积越多 */
+const CC = new THREE.Color();
+export function antialias(r, smaa, src) { const oc = r.autoClear, ca = r.getClearAlpha(); r.getClearColor(CC); r.autoClear = false; r.setClearColor(0, 0); smaa.renderToScreen = true; smaa.clear = true; smaa.render(r, null, src); r.setClearColor(CC, ca); r.autoClear = oc; }
+
 export class Post {
   constructor(renderer, q) { this.r = renderer; this.q = q; this.vol = q.volume === false ? null : new Volume(q); this.expo = 0; this.first = true; this.build(); this.prevVP = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.w = 0; this.passes = 0; }
   build() {
@@ -35,13 +39,13 @@ export class Post {
         if (uLens > .01) { vec2 g = vUv * uAsp * 7.; float m = 0.; for (int k = 0; k < 2; k++) { vec2 i = floor(g), f = fract(g) - .5; float h = hash(i + float(k) * 17.); vec2 o = (vec2(hash(i + 3.1), hash(i + 7.7)) - .5) * .7; float s = .10 + .30 * hash(i + 11.3); m = max(m, step(1. - uLens * (.35 + .5 * vg), h) * smoothstep(s, s * .25, length((f - o) * vec2(1., .8 + .5 * h)))); g = g * 2.3 + 5.; } c = mix(c, vec3(.80, .84, .90) * (.35 + .65 * uKey * 2.6), m * .62 * smoothstep(0., .3, uLens)); }
         c = tone(c); c = clamp(c, 0., 1.); c = mix(c, c * c * (3. - 2. * c), uCon); vec3 s = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c)); s += (hash(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * (1.6 / 255.); gl_FragColor = vec4(s, 1.); }`,
       { t: T(), tAO: T(), tB: T(), tL: T(), tDepth: T(), uBase: { value: .2 }, uAO: { value: q.ao ? 1 : 0 }, uKey: { value: .315 }, uBloom: { value: .06 }, uTime: { value: 0 }, uGog: { value: 0 }, uSat: { value: 1.06 }, uCon: { value: .10 }, uSunS: { value: new THREE.Vector3() }, uGrade: { value: new THREE.Vector2() }, uLens: { value: 0 }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uAsp: { value: new THREE.Vector2(1, 1) } });
-    this.copy = new Pass('uniform sampler2D t; void main(){ gl_FragColor = texture2D(t, vUv); }', { t: T() });
+    this.copy = new Pass('uniform sampler2D t; void main(){ gl_FragColor = texture2D(t, vUv); }', { t: T() }); this.copy.screen = true; this.copy.skip = q.smaa;
   }
   resize(w, h) {
     if (w === this.w && h === this.h) return; this.w = w; this.h = h; for (const k of ['scene', 'ao1', 'ao2', 'mb', 'ldr']) if (this[k]) this[k].dispose(); for (const b of this.bl || []) b.dispose();
     this.scene = hdr(w, h, { samples: this.q.msaa, depthBuffer: true }); this.scene.depthTexture = new THREE.DepthTexture(w, h, THREE.FloatType); const hw = Math.ceil(w / 2), hh = Math.ceil(h / 2);
     if (this.q.ao) { this.ao1 = rt(hw, hh, { format: THREE.RGFormat }); this.ao2 = rt(hw, hh, { format: THREE.RGFormat }); } if (this.q.mblur) this.mb = hdr(w, h); this.bl = []; let a = hw, b = hh; for (let i = 0; i < this.q.bloom; i++) { this.bl.push(hdr(Math.max(2, a), Math.max(2, b))); a >>= 1; b >>= 1; }
-    if (this.vol) this.vol.resize(w, h); this.ldr = rt(w, h, { type: THREE.UnsignedByteType }); if (this.q.smaa) { if (this.smaa) this.smaa.setSize(w, h); else { this.smaa = new SMAAPass(w, h); for (const k of ['_edgesRT', '_weightsRT']) if (this.smaa[k]) { this.smaa[k].texture.type = THREE.UnsignedByteType; if (k === '_edgesRT') this.smaa[k].texture.format = THREE.RGFormat; } this.smaa.setSize(w, h); } }
+    if (this.vol) this.vol.resize(w, h); this.ldr = rt(w, h, { type: THREE.UnsignedByteType }); if (this.q.smaa) { if (this.smaa) this.smaa.setSize(w, h); else { this.smaa = new SMAAPass(w, h); for (const k of ['_edgesRT', '_weightsRT']) if (this.smaa[k]) { this.smaa[k].texture.type = THREE.UnsignedByteType; if (k === '_edgesRT') this.smaa[k].texture.format = THREE.RGFormat; } this.smaa.setSize(w, h); once(this.smaa._materialEdges); once(this.smaa._materialWeights); once(this.smaa._materialBlend, true); } }
   }
   /* opt: base 曝光基准、blur 运动模糊强度（快门/帧间隔）、hold 不模糊的球、first 立即适应 */
   render(scene, camera, dt, opt) {
@@ -53,7 +57,7 @@ export class Post {
     const l = this.pLum.u; l.t.value = this.bl[Math.min(3, this.bl.length - 1)].texture; l.tO.value = this.lum[1].texture; l.uK.value = this.first || opt.first ? 1 : 1 - Math.exp(-dt * 1.4); this.pLum.render(r, this.lum[0]); this.lum.reverse();
     const u = this.pUp.u; for (let i = this.bl.length - 1; i > 0; i--) { const b = this.bl[i]; u.t.value = b.texture; u.uP.value.set(1 / b.width, 1 / b.height); u.uK.value = .55; this.pUp.render(r, this.bl[i - 1]); n++; }
     const o = this.pOut.u; o.t.value = src; o.tAO.value = q.ao ? this.ao1.texture : null; o.tB.value = this.bl[0].texture; o.tL.value = this.lum[1].texture; o.uBase.value = opt.base; o.uKey.value = opt.key || .315; if (opt.sat) o.uSat.value = opt.sat; { const s = this.sv || (this.sv = new THREE.Vector3()); s.copy(G.uSunDir.value).multiplyScalar(1000).add(camera.position).project(camera); const lum = Math.min(1, G.uSunCol.value.y / 12) * (1 - Math.min(1, G.uFogCol.value.w)); o.uSunS.value.set(s.x * .5 + .5, s.y * .5 + .5, s.z < 1 && Math.abs(s.x) < 1.15 && Math.abs(s.y) < 1.2 ? lum : 0); o.uLens.value = opt.lens || 0; o.tDepth.value = D; } if (opt.tint) o.uGrade.value.set(opt.dusk || 0, opt.wb || 0); o.uTint.value.set(...opt.tint); o.uTime.value = opt.time || 0; o.uGog.value = opt.goggles || 0; o.uAsp.value.set(this.w / this.h, 1); this.pOut.render(r, this.ldr); n += 2;
-    if (q.smaa) { const oc = r.autoClear; r.autoClear = false; this.smaa.renderToScreen = true; this.smaa.clear = false; this.smaa.render(r, null, this.ldr); r.autoClear = oc; n += 3; } else { this.copy.u.t.value = this.ldr.texture; this.copy.render(r, null); n++; } this.first = false; this.passes = n;
+    if (q.smaa) { antialias(r, this.smaa, this.ldr); n += 3; } else { this.copy.u.t.value = this.ldr.texture; this.copy.render(r, null); n++; } this.first = false; this.passes = n;
   }
   reset() { this.first = true; }
   dispose() { for (const k of ['scene', 'ao1', 'ao2', 'mb', 'ldr']) if (this[k]) this[k].dispose(); for (const b of [...(this.bl || []), ...this.lum]) b.dispose(); }

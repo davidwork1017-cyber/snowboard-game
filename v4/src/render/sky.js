@@ -1,6 +1,6 @@
 /* 物理天空：瑞利 + 米氏 + 臭氧单次散射（带多次散射近似）写进查找表；体积云光线步进到半球贴图；PMREM 环境光取自同一片天。 */
 import * as THREE from 'three';
-import { G, Pass, rt, hdr, COMMON_GLSL } from './common.js';
+import { G, Pass, ONCE, rt, hdr, COMMON_GLSL } from './common.js';
 const MOON = .045, RG = 6360e3, RT = 6420e3, HR = 8000, HM = 1200, ALT = 1900, SUN_E = 22, BR = [5.8e-6, 13.5e-6, 33.1e-6], BO = [0.65e-6, 1.5e-6, 0.085e-6];
 /* CPU 端：太阳到 y 高度的透过率（和着色器同一模型） */
 export function sunTransmit(elev, alt, bm) { let r = RG + ALT + alt; const mu = Math.sin(elev), b = r * mu, L = -b + Math.sqrt(Math.max(0, b * b - r * r + RT * RT)), n = 40, d = L / n; let oR = 0, oM = 0, oO = 0; for (let i = 0; i < n; i++) { const t = (i + 0.5) * d, h = Math.sqrt(r * r + t * t + 2 * r * mu * t) - RG; oR += Math.exp(-h / HR) * d; oM += Math.exp(-h / HM) * d; oO += Math.max(0, 1 - Math.abs(h - 25000) / 15000) * d; } return [0, 1, 2].map((c) => Math.exp(-(BR[c] * oR + bm * 1.1 * oM + BO[c] * oO))); }
@@ -68,7 +68,7 @@ export class Sky {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); this.mesh = new THREE.Mesh(g, this.pSky); this.mesh.frustumCulled = false; this.mesh.renderOrder = 900; this.mesh.name = 'sky';
     const inv = new THREE.Matrix4(), rot = new THREE.Matrix4(); this.mesh.onBeforeRender = (r, s, c) => { rot.extractRotation(c.matrixWorld); inv.copy(c.projectionMatrixInverse); this.su.uInv.value.multiplyMatrices(rot, inv); this.su.uStar.value.z = 1.3 / (c.projectionMatrix.elements[5] * .5 * (r.getRenderTarget() ? r.getRenderTarget().height : 900)); };
     const envMat = new THREE.ShaderMaterial({ uniforms: this.su, side: THREE.BackSide, depthWrite: false, toneMapped: false, vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec3 vD;\n' + fragE.replace('* uDisk;', '* uDisk * 0.;') + 'void main(){ vec3 d = normalize(vD); vec3 c = skyAll(vec3(d.x, max(d.y, .0), d.z)); c = mix(uGround * (.75 + .25 * smoothstep(0., -.4, d.y)), c, smoothstep(-.08, .02, d.y)); gl_FragColor = vec4(min(c, vec3(60.)), 1.); }' });
-    this.envScene = new THREE.Scene(); this.envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), envMat)); this.pm = new THREE.PMREMGenerator(renderer); this.env = null; this.key = ''; this.tile = -1; this.t = 0; this.last = -1e9;
+    this.envScene = new THREE.Scene(); this.envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), envMat)); ONCE.push({ scene: this.envScene }); this.pm = new THREE.PMREMGenerator(renderer); this.env = null; this.key = ''; this.tile = -1; this.t = 0; this.last = -1e9;
   }
   /* 依据天气算太阳、天光、曝光。返回 true 表示天空需要重画 */
   setup(w, time) {

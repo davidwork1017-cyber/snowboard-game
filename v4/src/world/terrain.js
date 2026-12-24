@@ -1,7 +1,7 @@
 /* 地形：整座山的高度、雪面、分区。纯 JS，不依赖 three，浏览器和 Node 通用；物理和渲染共用这一份数据。
    坐标：+y 向上，x 向东、z 向南，单位米，地图中心为原点，边长 6144 m；高度以山谷最低处附近为 0。
    高度 = 2 m 主网格（均匀三次 B 样条，C2 连续）+ 0.5 m 细节贴片（风吹雪垄 / 粉雪起伏 / 岩面）× 雪质遮罩；
-   跳台一带另有 0.25 m 的补丁叠在上面（patch.js）；
+   六处天然雪包（bumps.js）和超大跳台（bigair.js）在解压时叠进主网格；跳台和半管一带另有补丁叠在上面（patch.js）；
    主图以外 12 km 内用 12 m 远景网格，边缘平滑过渡。渲染端的顶点着色器用同一批数组、同一公式（terrain_glsl.js）。
 
    用法：
@@ -13,6 +13,8 @@
 import { makeScatter } from './scatter.js';
 import { buildWorldData } from './places.js';
 import { Patch } from './patch.js';
+import { addBumps } from './bumps.js';
+import { BIG, BIG_DIR, addBig, paintBig } from './bigair.js';
 
 export const REGIONS = ['summit', 'bowl', 'glacier', 'forest', 'canyon', 'cliffs', 'resort', 'lake'];
 export const REGION_NAMES = { summit: '主峰刀脊', bowl: '粉雪大碗', glacier: '冰川', forest: '老林', canyon: '峡谷', cliffs: '悬崖带', resort: '雪场', lake: '冰湖草甸' };
@@ -94,8 +96,9 @@ export class Terrain {
   _chunk(i, j, u8) {
     const h = dec16(u8, 0, 384, 384), o = this.meta.offsets[j * NC + i], q = this.meta.heightQ;
     for (let r = 0; r < 384; r++) { const d = (j * 384 + r) * NH + i * 384, s = r * 384; for (let c = 0; c < 384; c++) this.H[d + c] = (h[s + c] + o) / q; }
+    const box = [i * CHUNK - HALF, (i + 1) * CHUNK - HALF, j * CHUNK - HALF, (j + 1) * CHUNK - HALF]; if (this.extra) { addBumps(this.H, NH, CELL, HALF, box[0], box[2], box[1], box[3]); addBig(this.H, NH, CELL, HALF, box); }
     let at = 384 * 384 * 2; for (let k = 0; k < 8; k++, at += 192 * 192) { const m = dec8(u8, at, 192, 192), M = this.M[k >> 2]; for (let r = 0; r < 192; r++) for (let c = 0; c < 192; c++) M[((j * 192 + r) * NM + i * 192 + c) * 4 + (k & 3)] = m[r * 192 + c]; }
-    if (this.patch) this.patch.paint(this.M, NM, MCELL, HALF, i * CHUNK - HALF, j * CHUNK - HALF, (i + 1) * CHUNK - HALF, (j + 1) * CHUNK - HALF); this.have[j * NC + i] = 1; this.loaded++; if (this.scatter) this.scatter.invalidate(i * CHUNK - HALF, j * CHUNK - HALF, CHUNK); for (const f of this.listeners) f(i, j);
+    if (this.extra) paintBig(this.M, NM, MCELL, HALF, box); if (this.patch) this.patch.paint(this.M, NM, MCELL, HALF, i * CHUNK - HALF, j * CHUNK - HALF, (i + 1) * CHUNK - HALF, (j + 1) * CHUNK - HALF); this.have[j * NC + i] = 1; this.loaded++; if (this.scatter) this.scatter.invalidate(i * CHUNK - HALF, j * CHUNK - HALF, CHUNK); for (const f of this.listeners) f(i, j);
   }
   onChunk(f) { this.listeners.push(f); }
   _need(x, z, r, f) { const a = (v) => clamp(Math.floor((v + HALF) / CHUNK), 0, NC - 1), m = r + 8; for (let j = a(z - m); j <= a(z + m); j++) for (let i = a(x - m); i <= a(x + m); i++) if (f(i, j) === false) return false; return true; }
@@ -167,5 +170,5 @@ export class Terrain {
 export async function loadTerrain(opt = {}) {
   const base = new URL(opt.base || new URL('../../assets/world/terrain/', import.meta.url), typeof location !== 'undefined' ? location.href : undefined), f = opt.fetchBytes || defaultFetch;
   const [m, b, k] = await Promise.all([f(new URL('meta.json', base)), f(new URL('base.bin', base)).then(gunzip), opt.patch === false ? null : f(new URL('patch.bin', base)).then(gunzip).catch(() => null)]);
-  const T = new Terrain(JSON.parse(new TextDecoder().decode(m)), f, base); T._base(b); T.patch = k && new Patch(k); if (T.patch) { T.patch.bake(T.D); T.patch.paint(T.M, NM, MCELL, HALF); T.meta.kickers = T.patch.kickers; T.meta.pipe = T.patch.pipe; } T.scatter = makeScatter(T); Object.assign(T, buildWorldData(T)); return T;
+  const T = new Terrain(JSON.parse(new TextDecoder().decode(m)), f, base); T.extra = opt.extra !== false; T._base(b); T.patch = k && new Patch(k); if (T.patch) { T.patch.bake(T.D); T.patch.paint(T.M, NM, MCELL, HALF); T.meta.kickers = T.patch.kickers; T.meta.pipe = T.patch.pipe; } if (T.extra) { addBig(T.H, NH, CELL, HALF); paintBig(T.M, NM, MCELL, HALF); /* 块没到以前，远看也要有这座台 */ T.meta.bigair = { ...BIG, dx: BIG_DIR[0], dz: BIG_DIR[1], h: 3.5 }; } T.scatter = makeScatter(T); Object.assign(T, buildWorldData(T)); return T;
 }

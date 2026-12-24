@@ -7,7 +7,7 @@ import { Explorer, REGION_NAMES } from './explore.js';
 import { LineTracker, gradeOf } from './lines.js';
 import { SCORE_V, outdated } from './activities.js';
 import { GhostRecorder, Ghost } from './ghost.js';
-import { Lessons } from './lessons.js';
+import { Lessons, LESSONS } from './lessons.js';
 import { progress, claim, outfit, met } from './rewards.js';
 import { ENV } from './content.js';
 import { better } from './activities.js';
@@ -89,6 +89,8 @@ export class Adventure {
   setAssist(a) { this.sim.setAssist(a); }
   touch() { this.dirty = 1; }
   save() { const p = this.sim.state.pos, g = this.game.stat, S = this.data.stats, o = this.stat0; S.time += g.time - o.time; S.dist += Math.max(0, g.dist - o.dist); S.drop += g.drop - o.drop; S.crash += g.crash - o.crash; S.top = Math.max(S.top, this.game.best.speed); S.air = Math.max(S.air, this.game.best.air); this.stat0 = { ...g }; if (p && !['lift', 'air'].includes(this.sim.state.mode)) this.data.last = { x: +p.x.toFixed(1), z: +p.z.toFixed(1), yaw: +(this.sim.state.heading || 0).toFixed(2) }; this.data.fog = this.explorer.fog.save(); this.data.acts = this.game.records; this.dirty = 0; this.saveT = 0; return this.store.save(); }
+  /* 换语言：正说着的指路和上手提示重新取字 */
+  relang() { this.guide.relang(this.sim.state); const n = this.lessons.now, l = n && LESSONS.find((q) => q.id === n.id); if (l) n.text = l.text; }
   resetAll() { this.store.reset(); this.data = this.store.data; this.game.records = this.data.acts; this.explorer = new Explorer({ content: this.C, terrain: this.T, data: this.data }); this.lessons = new Lessons(this.data.lessons); this.guide = new Guide({ content: this.C, terrain: this.T, data: this.data, explorer: this.explorer }); this.fresh = true; this.rode = 0; this.invited = {}; this.styles = new Styles({ data: this.data, sim: this.sim }); this.school.stop(); claim(this.data, this.prog()); return this.begin(); }
 
   /* ---------- 幽灵 ---------- */
@@ -157,9 +159,9 @@ export class Adventure {
   interact() { const o = this.hud.offer; if (!o) return false; if (o.type === 'lift') return this.board(o.lift); if (o.type === 'coach') { this.emit('wantLesson', { id: o.coach.style }); return true; } const p = this.sim.state.pos, s = o.act.start; return this.startAct(o.act.id, hyp(s.x - p.x, s.z - p.z) > 10 ? p : null); }
 }
 /* 没有参考时间的活动按分数给奖牌 */
-export const SCORE_PAR = { bigair: 900, freestyle: 3000, cliff: 1200, pipe: 2700 };
-/* 金牌线。银牌六成、铜牌三成。按 tools/play/medals.mjs 和 cliffs.mjs 量的定：普通玩家够得着铜牌，熟练玩家够得着金牌；跳崖每处高低不同，各定各的 */
-export const GOLD = { 'fs-park': 15500, 'fs-bowl': 14500, 'fs-glacier': 18000, 'fs-mid': 6800, 'fs-open': 4000, 'butter-blue': 7000, 'butter-bend': 6000, 'link-red': 2000, 'link-blue': 2000, 'bigair-park': 1500, 'best-park': 850, 'spin-blue': 800, 'grab-red': 1000, 'flip-park': 600, 'cliff-cornice': 850, 'cliff-back': 800, 'cliff-bowl': 3000, 'cliff-glacier': 1900, 'cliff-canyon': 1600, 'cliff-canyon2': 1650, 'cliff-small': 360, 'cliff-mid': 400, 'cliff-big': 2000, 'cliff-lake': 1250 };
+export const SCORE_PAR = { bigair: 900, freestyle: 3000, cliff: 1200, pipe: 2300 };
+/* 金牌线。银牌六成、铜牌三成。按 tools/play/medals.mjs 和 cliffs.mjs 量的定：目标是普通玩家金牌两到三成、熟练玩家五到六成，大跳只直着跳最多铜牌；跳崖每处高低不同，各定各的 */
+export const GOLD = { 'fs-park': 17000, 'fs-bowl': 15500, 'fs-glacier': 19500, 'fs-mid': 6800, 'fs-open': 3750, 'pipe-run': 2300, 'butter-blue': 7000, 'butter-bend': 4750, 'link-red': 2450, 'link-blue': 1600, 'bigair-park': 1600, 'bigair-ridge': 850, 'best-park': 760, 'spin-blue': 850, 'grab-red': 1000, 'flip-park': 580, 'cliff-cornice': 850, 'cliff-back': 800, 'cliff-bowl': 3000, 'cliff-glacier': 1900, 'cliff-canyon': 1600, 'cliff-canyon2': 1650, 'cliff-small': 360, 'cliff-mid': 400, 'cliff-big': 2000, 'cliff-lake': 1250 };
 export const goldOf = (a) => GOLD[a.id] || a.gold || SCORE_PAR[a.kind] || 0;
 export function scoreGrade(a, r) { const k = (r.score || 0) / (goldOf(a) || 1e9); return k >= 1 ? 3 : k >= 0.6 ? 2 : k >= 0.3 ? 1 : 0; }
 export { better };

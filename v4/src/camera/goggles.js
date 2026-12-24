@@ -38,7 +38,7 @@ export class Goggles {
         vec3 tint = mix(vec3(1.), uTint, uFrame > .5 ? 1. : .55); T *= dot(tint, vec3(.33)); add *= tint; add += (tint - dot(tint, vec3(.33))) * .30 * T; add += vec3(.012, .016, .022) * rim; /* 镜框内侧一圈漫反射 */
         float k = fr; add = mix(add, vec3(.020, .021, .024) * (1. + .8 * smoothstep(.0, 1., d * 12. + .6)), k); T *= 1. - k; gl_FragColor = vec4(add, T); }`,
       { tS: { value: null }, uAsp: { value: 1 }, uWet: { value: 0 }, uFog: { value: 0 }, uRun: { value: 0 }, uT: { value: 0 }, uAmt: { value: 1 }, uFrame: { value: 0 }, uCake: { value: 0 }, uSlide: { value: 0 }, uSeed: { value: 0 }, uLit: { value: .6 }, uTint: { value: new THREE.Vector3(1.0, .955, .90) } },
-      { transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+      { transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); this.p.screen = true;
   }
   reset() { this.wet = this.ice = this.fog = this.cake = this.slide = 0; }
   setMode(m) { this.mode = GOGGLE_MODES[m] ? m : 'light'; this.edge = GOGGLE_MODES[this.mode]; this.on = this.mode !== 'none'; return this.mode; }

@@ -3,7 +3,7 @@
    每步：text 说按什么；done(c) 做到了；fix(c) 还差什么（返回另一句提示）；at 起点（雪道、沿线米数、起步速度）；len 滑过这么远还没做成就重来；keys 这一步要用的动作键，别的动作提示先不亮 */
 export const COACHES = [
   { style: 'park', id: 'coach-park', piste: 'park', d: 596, side: 7.5, place: { zh: '公园道第二个跳台上面', en: 'the park, above the second jump' } },
-  { style: 'carve', id: 'coach-carve', piste: 'red', d: 296, side: 8, place: { zh: '云脊直下的上段', en: 'the top of Ridge Run' } },
+  { style: 'carve', id: 'coach-carve', piste: 'red', d: 296, side: 8, place: { zh: '云脊直下的上段', en: 'the top of Cloud Ridge Direct' } },
   { style: 'flat', id: 'coach-flat', piste: 'blue', d: 1196, side: 7.5, place: { zh: '绕山线下段的缓坡', en: 'the flats low on the Long Way' } },
 ];
 const did = (c, f) => c.done.some((e) => c.MOVE[e.id] && (!c.style || c.MOVE[e.id].style === c.style) && f(e)), slot = (c, s) => did(c, (e) => c.MOVE[e.id].slot === s);

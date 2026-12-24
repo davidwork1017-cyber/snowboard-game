@@ -1,4 +1,5 @@
 /* 冻瀑布、冰挂、冰川融水洞。冰瀑贴着实际岩壁长：从谷底往上取剖面，再按冰柱起伏鼓出来，所以不会悬空或陷进墙里。 */
+import { blank } from './kit.js';
 import * as THREE from 'three';
 import { lit } from '../render/common.js';
 import { SNOWCAP, SNOW_LIGHT } from './rocks.js';
@@ -8,6 +9,7 @@ const n1 = (x, k) => { const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * 
 const FALLS = [[-1392, -1430, 1, 30], [-1536, -1848, -1, 15], [-1300, -1180, -1, 18], [-1460, -1600, -1, 12], [-1540, -1990, 1, 22], [-1440, -1530, 1, 9], [-1550, -2080, -1, 14], [-1230, -1010, 1, 12], [-1350, -1300, -1, 10]];
 export class Ice {
   constructor(T, q) { this.T = T; this.q = q; this.group = new THREE.Group(); this.group.name = 'ice'; }
+  warm() { return this.mat ? [blank(this.mat, { aI: 3 })] : []; } // 网格等地形到了才造，着色器先编
   init() {
     const U = (this.U = { uFresh: { value: .3 } }); this.mat = lit(new THREE.MeshStandardMaterial({ roughness: .22, side: THREE.DoubleSide }), { key: 'icefall', uniforms: U, vpars: 'attribute vec3 aI; varying vec3 vI;', vbegin: 'vec3 transformed = position; vI = aI;', fpars: 'uniform float uFresh; varying vec3 vI;\n' + SNOWCAP, f: {
       normal_fragment_maps: /* glsl */`vec3 Nw = transformNormalByInverseViewMatrix(normal, viewMatrix); float dz = length(vWp - uCam), nr = smoothstep(120., 15., dz); vec2 q = vec2(vI.x, vWp.y);

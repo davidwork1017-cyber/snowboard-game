@@ -1,6 +1,6 @@
 /* 界面总入口。用法见 docs/explore.md。
    const ui = new UI({ root, adv, host, name });  每帧：ui.step(dt)（推进物理、玩法、界面），或者自己分步调 ui.input / adv.update / ui.after。 */
-import { h, put, icon, clock, int } from './dom.js';
+import { h, put, icon, clock, int, relang } from './dom.js';
 import { Input } from './input.js';
 import { Nav } from './nav.js';
 import { MouseLock } from './lock.js';
@@ -11,7 +11,7 @@ import { photoPage } from './photo.js';
 import { stylesPage, movesPage } from './styles.js';
 import { COURSES } from '../game/school.js';
 import { shown } from './prompt.js';
-import { t, L } from '../i18n/index.js';
+import { t, L, lang, onLang } from '../i18n/index.js';
 import { ENV } from '../game/content.js';
 import { met } from '../game/rewards.js';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -21,7 +21,7 @@ export class UI {
     Object.assign(this, { root, adv, host, name, store: adv.store }); this.font = getComputedStyle(document.documentElement).getPropertyValue('--sans').trim() || 'system-ui, sans-serif'; this.stack = []; this.playing = false; this.rewinding = false; this.rwLeft = 0; this.skip = 0; this.trail = []; this.trT = 0; this.moving = false; this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.input = new Input({ settings: () => this.set, on: (a, down, e, pad) => this._action(a, down, e, pad), look: (x, y, k) => { if (!this.page && this.playing && host.look) host.look(x, y, k); } }); this.input.onDevice = (d) => this._device(d); this.nav = new Nav(); this.mapData = new MapData(adv.T, adv.C); this.hud = new Hud(this); this.fade = h('div.fade', h('p')); this.touch = this._touch();
     root.classList.add('ui'); put(root, [this.hud.el, this.touch, (this.layer = h('div.layer')), this.fade]); this.pages = { title: titlePage(this), pause: pausePage(this), map: new MapView(this), lines: linesPage(this), gear: gearPage(this), env: envPage(this), settings: settingsPage(this), photo: photoPage(this), styles: stylesPage(this), moves: movesPage(this, sheet), lessons: lessonsPage(this), news: newsPage(this) };
-    addEventListener('resize', () => this.hud.resize()); document.addEventListener('visibilitychange', () => { if (document.hidden) { this._away(); adv.save(); } }); addEventListener('blur', () => this._away()); addEventListener('pagehide', () => adv.save()); this._device(this.input.device); this._looks(); this._holds();
+    addEventListener('resize', () => this.hud.resize()); document.addEventListener('visibilitychange', () => { if (document.hidden) { this._away(); adv.save(); } }); addEventListener('blur', () => this._away()); addEventListener('pagehide', () => adv.save()); this._device(this.input.device); onLang(() => this._lang()); this._looks(); this._holds();
     /* 鼠标默认直接转视角。菜单、地图、拍照时放开；锁着时按 Esc 是浏览器先收走，丢锁就当按了暂停 */
     this.lock = new MouseLock({ el: root, want: () => this.playing && !this.page && !this.moving && this.set.lookMode === 'lock' && this.input.device === 'key', look: (x, y) => { const s = this.set, k = s.look; if (host.look) host.look(x * k, y * k * (s.invertY ? -1 : 1), 0.0022); }, lost: () => { if (!document.hidden) this.open('pause'); }, change: (on) => { this.input.locked = on; root.classList.toggle('locked', on); this.hud.tk0 = this.hud.gt = null; } });
   }
@@ -45,7 +45,7 @@ export class UI {
   lesson(id) { this.closeAll(); return this.travel(() => this.adv.startLesson(id), t(id === 'basic' ? 'ls.basic' : 'ls.coach', id === 'basic' ? null : { style: this.hud.styleName(id) })); }
   schoolText(s) { return COURSES[s.id].steps[s.i].text; }
   toTitle() { this.adv.save(); this.closeAll(); this.title(); }
-  resetAll() { this.travel(() => this.adv.resetAll(), ''); if (this.host.setGear) this.host.setGear(this.adv.outfit); }
+  resetAll() { this.set.lang ||= lang(); /* 清了进度就看不出是老玩家了，先把语言记下 */ this.travel(() => this.adv.resetAll(), ''); if (this.host.setGear) this.host.setGear(this.adv.outfit); }
   /* 换地方：画面过渡成雪白，等地形到齐再淡回来 */
   async travel(f, name) { if (this.moving) return; const p = f(); if (!p) return; this.moving = true; this.fade.firstChild.textContent = L(name || ''); this.fade.classList.add('on'); try { await Promise.all([p, sleep(this.reduced ? 200 : 620)]); this.adv.events.length && this.after(0); if (this.host.arrived) await this.host.arrived(); } catch (e) { console.error(e); } this.trail.push(null); this.moving = false; this.playing = true; this.closeAll(); this.fade.classList.remove('on'); }
   retry() { if (this.adv.lastAct) this.travel(() => this.adv.retry(), ''); }
@@ -54,6 +54,8 @@ export class UI {
   applied(k) { const S = this.set; if (k === 'assist') this.adv.setAssist(S.assist); if (this.host.apply) this.host.apply(k, S[k], S); if (k === 'lookMode') this.lock.sync(); this.root.dataset.side = S.touchSide; this.adv.touch(); }
   setView(v) { const S = this.set; S.view = v || (S.view === 'first' ? 'third' : 'first'); this.applied('view'); this.adv.lessons.opened_('view'); }
   _device(d) { this.root.dataset.dev = d; this.root.dataset.side = this.set.touchSide; this.hud.ok = this.hud.tk0 = this.hud.lk = null; }
+  /* 换语言：画面和每一页就地改字，不重新载入。拼出来的句子下一帧重算，正摆着的地名、成绩、解锁卡按新语言重摆 */
+  _lang() { relang(this.root); for (const k in this.pages) relang(this.pages[k].el); this.adv.relang(); this.hud.lang(); this._device(this.input.device); }
   download(blob, name) { const u = URL.createObjectURL(blob), a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
 
   /* ---------- 动作 ---------- */

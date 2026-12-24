@@ -2,7 +2,7 @@
    const W = await createWorld({ renderer, terrain, weather, quality, basePath }); W.update(dt, time, camera, focus); W.render(camera, dt, opt); */
 import * as THREE from 'three';
 import { ktxDone } from './tex.js';
-import { G, NCASC, caps } from './common.js';
+import { G, NCASC, caps, submitOnce } from './common.js';
 import { Sky } from './sky.js';
 import { Post } from './post.js';
 import { QUALITY } from './quality.js';
@@ -48,11 +48,12 @@ export async function createWorld({ renderer, terrain, weather, quality = 'high'
     if (W.sky.update(w, t, W.force)) scene.environment = W.sky.env.texture; w.night = 0; /* 夜光已在这里处理完 */ const A = W.sky.A, nt = G.uNight.value;
     const sc = G.uSunCol.value, F = G.uFogCol.value, o = F.w, amb = [.42, .74, 1.28].map((v, i) => (v * (A(.10) * 1.25 - (A(.10) - A(0)) * .25)) * (1 - o) + [F.x, F.y, F.z][i] * o * .85); /* 天光平均辐亮度 */
     G.uGround.value.set(...[sc.x, sc.y, sc.z].map((v, i) => .86 * (v * el / Math.PI + amb[i]))); { const L = sc.x * .3 + sc.y * .59 + sc.z * .11 + 1e-4, k = .62 * Math.min(1, el * 2.2) * (1 - o); W.tint = [sc.x, sc.y, sc.z].map((v) => Math.pow(L / (v + 1e-4), k)); } const nk = 1 - .60 * nt; const clr = (1 - o) * (1 - nt), dusk = clr * Math.min(1, Math.max(0, (.28 - w.sunElev) / .16)); W.dusk = dusk; W.key = (.300 + .100 * o + .135 * clr * (1 - dusk * .6)) * nk; W.sat = 1.06 * (1 - .34 * nt); W.tint = W.tint.map((v, i) => v * (1 + ([.74, .95, 1.36][i] - 1) * W.night) * (1 + ([1.0, .995, .985][i] - 1) * dusk)); /* 晨昏的白平衡往暖里收：阴影仍偏蓝，但不是整片蓝紫 */ W.wb = 1 - .75 * o - nt * .9 - dusk; W.exposure = nk * (.388 + .122 * o + .20 * clr * (1 - dusk * .7)) / (.86 * (sc.y * Math.max(el, .22) / Math.PI + amb[1]) + .02);
-    if (W.ground.flush(t)) W.force = true; W.ground.shadowPass(W.force); W.ground.U.uFresh.value = w.freshSnow; W.ground.U.uScour.value = w.scour; { const m = terrain.mask; const f0 = w.fog > .3 ? 0 : terrain.region ? 1 : 0; W.shaft = f0 * Math.min(1, m.call(terrain, 5, cam.position.x, cam.position.z) * 1.6); } W.ground.update(cam, cam.position); W.deform.update(focus.x, focus.z, dt, w.snowfall, w.scour); cascades(cam, focus); for (const m of W.mods) m.update && m.update(dt, t, cam, focus, w); W.force = false;
+    if (W.ground.flush(t, W.force)) W.force = true; W.ground.shadowPass(W.force); W.ground.U.uFresh.value = w.freshSnow; W.ground.U.uScour.value = w.scour; { const m = terrain.mask; const f0 = w.fog > .3 ? 0 : terrain.region ? 1 : 0; W.shaft = f0 * Math.min(1, m.call(terrain, 5, cam.position.x, cam.position.z) * 1.6); } W.ground.update(cam, cam.position); W.deform.update(focus.x, focus.z, dt, w.snowfall, w.scour); cascades(cam, focus); for (const m of W.mods) m.update && m.update(dt, t, cam, focus, w); W.force = false;
   };
   ktxDone();
   W.resize = (w, h, s) => { W.scale = s; W.post.resize(Math.max(2, Math.round(w * s)), Math.max(2, Math.round(h * s))); };
-  W.render = (cam, dt, opt = {}) => { renderer.info.reset(); W.post.render(scene, cam, dt, { base: W.exposure, tint: W.tint, key: W.key, time: G.uTime.value, sat: W.sat, dusk: W.dusk, wb: Math.max(0, W.wb), w: W.w, shaft: W.shaft, ground: W.ground, land: W.land, ...opt }); };
+  W.render = (cam, dt, opt = {}) => { if (W.gate) W.gate.flush(); renderer.info.reset(); W.post.render(scene, cam, dt, { base: W.exposure, tint: W.tint, key: W.key, time: G.uTime.value, sat: W.sat, dusk: W.dusk, wb: Math.max(0, W.wb), w: W.w, shaft: W.shaft, ground: W.ground, land: W.land, ...opt }); };
   W.add = (m) => { W.mods.push(m); return m; };
+  submitOnce(renderer); /* 等人物素材的工夫，后台先编着 */
   return W;
 }

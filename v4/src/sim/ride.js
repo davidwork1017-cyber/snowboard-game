@@ -105,7 +105,11 @@ export function rideStep(sim, S, inp, dt) {
   const run = Math.acos(clamp((sn.mu + 0.05 + 0.13 * S.loose) / Math.max(slope, 0.01), 0.12, 0.95)), hold0 = Math.min(lerp(A.travMax, Math.max(A.travMax, 74 * DEG), free), Math.acos(clamp((sn.mu + 0.05 + (0.2 * A.glideK - 0.07) * S.loose + A.glide * (1 + P.keys.slow * smooth(P.keys.slowV[1], P.keys.slowV[0], sp)) * (1 - free)) / Math.max(slope, 0.01), 0.12, 0.95)));
   if (A.trav && slope > 0.05 && ang * S.steer < 0) aStar *= 1 - A.trav * smooth(hold0, hold0 + 26 * DEG, Math.abs(ang) + 0.3 * Math.abs(S.aP) / Math.max(sp, 3)) * smooth(0.05, 0.12, slope);
   { const k = lipEdge(sim, S); if (k > 0.01) { const q = Math.sign(-(S.lipO.x * r.x + S.lipO.z * r.z)) || 1, a = q * Math.max(P.lip.back * g + P.lip.brake * (1 + 2.5 * smooth(0.1, 0.7, S.lipD)) * Math.max(0, S.lipV), aStar * q); /* 贴着凹墙沿口横着滑：眼睛看得见沿口，不会再往外拐，板头往管里放 */ aStar = lerp(aStar, a, k); } } // 往外冲的速度够就不管，那是要起飞
-  { const b = guardStep(sim, S, inp, aStar * D) * D; /* 避让按行进方向分左右，倒滑时和板的左右相反 */ aStar = clamp(aStar + b * (S.held ? 0.8 : 1), -1.25 * A.gmax * g, 1.25 * A.gmax * g); S.avoid = b; } // 看路避让
+  /* 松着手、已经横过头往坡上滑了：半秒后自己慢慢把板头放回坡下。冲上小包顶、半管墙面、窄沟里来回荡、按着 W 时都不管 */
+  const idle = Math.abs(S.steer) < 0.05 && br < 0.05 && !S.held && !mg && inp.crouch < 0.1 && !(inp.push > 0);
+  S.upT = idle && !S.gut && slope > 0.06 && n.y > 0.88 && Math.abs(ang) > 86 * DEG && sp > 3 ? Math.min(1.5, (S.upT || 0) + dt) : Math.max(0, (S.upT || 0) - 3 * dt);
+  if (S.upT > 0.4 && idle) aStar += D * Math.sign(ang) * smooth(0.4, 1, S.upT) * Math.min(1, A.fall) * Math.min(0.3 * g, sp * sp / 4);
+  { const b = guardStep(sim, S, inp, aStar * D, idle ? ang : null, slope) * D; /* 避让按行进方向分左右，倒滑时和板的左右相反 */ aStar = clamp(aStar + b * (S.held ? 0.8 : 1), -1.25 * A.gmax * g, 1.25 * A.gmax * g); S.avoid = b; } // 看路避让
   // 松手一会儿后，骑手把刃放平一点，不再把侧向重力全顶住：人和板慢慢被重力带向滚落线
   const eff = Math.max(Math.abs(S.steer), Math.min(1, Math.abs(S.avoid) / (0.5 * A.gmax * g))); // 玩家的舵和避让里大的那个：避让时也要真的转弯
   S.relax = eff < 0.05 && br < 0.05 && !S.held ? Math.min(1, (S.relax || 0) + dt / 0.6) : 0;
@@ -197,6 +201,9 @@ export function rideStep(sim, S, inp, dt) {
   let wRest = slope > 0.05 ? 2.6 * clamp(wrap(ang + S.steer * Math.min(62 * DEG, run)), -0.9, 0.9) : S.steer * 1.9;
   if (br > 0.2) wRest = slope > 0.04 ? 2.4 * wrap(ang - Math.sign(ang || 1) * Math.PI / 2) : 0;
   else if (Math.abs(S.steer) < 0.12 && slope > 0.03) wRest = A.fall * clamp(ang, -1.4, 1.4) * 1.2;
+  if (idle && S.hitN && S.time - S.hitT < 0.3 && sp < 1.2) { // 松着手顶在树干上：推一把，把板头转到贴着树能滑下去的那一侧，不会一直靠在那儿
+    const h = S.hitN, l = Math.hypot(ld.x, ld.z) || 1, x = ld.x / l, z = ld.z / l, s = -h.z * n.x + h.x * n.z > 0 ? 1 : -1, tx = -h.z * s + 0.25 * h.x, tz = h.x * s + 0.25 * h.z; if (x * h.x + z * h.z < 0.15) wRest = 2.2 * clamp(Math.atan2(-tx * z + tz * x, tx * x + tz * z), -1.2, 1.2);
+  }
   if (inp.push > 0 && slope < 0.09) wRest = S.steer * 1.9;
   wDes = lerp(wRest, wDes, moving);
   const esc = S.esc; if (esc) wDes = lerp(wDes, esc.rate, esc.w); // 低速脱困：把板拧向出得去的方向，见 walk.js

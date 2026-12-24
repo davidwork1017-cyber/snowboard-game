@@ -1,4 +1,5 @@
 /* 树和岩石的布局：按密度图逐格决定，只用整数哈希，任何机器上结果一致。渲染和碰撞共用。 */
+import { MARKS } from './bumps.js';
 const TC = 5.5, RC = 13, HALF = 3072, BLK = 64; // 树格、石格、缓存块（米）
 export function hash(x, y, k) { let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(k | 0, 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1103515245); h = Math.imul(h ^ (h >>> 16), 1597334677); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; }
 function vnoise(x, y, k) { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hash(i, j, k) * (1 - a) + hash(i + 1, j, k) * a) * (1 - b) + (hash(i, j + 1, k) * (1 - a) + hash(i + 1, j + 1, k) * a) * b; }
@@ -31,6 +32,7 @@ export function makeScatter(T) {
       const q = hash(i, j, 24), k = 0.55 + 2.6 * q * q * (0.35 + rk), y = T.height(x, z); const ro = { x, z, y, k, rot: hash(i, j, 25) * 6.2832, v: Math.floor(hash(i, j, 26) * 8), tilt: (hash(i, j, 27) - 0.5) * 0.7, sq: 0.7 + 0.5 * hash(i, j, 28) };
       b.rocks.push(ro); b.col.push({ kind: 'rock', x, z, r: 0.78 * k, top: y + 0.62 * k * ro.sq });
     }
+    if (T.extra) for (const o of MARKS) if (o.kind === 'stone' && o.x >= x0 && o.x < x0 + BLK && o.z >= z0 && o.z < z0 + BLK) b.rocks.push({ x: o.x, z: o.z, y: T.height(o.x, o.z), k: o.k, rot: o.rot, v: o.v, tilt: .3 * Math.sin(o.rot), sq: .8, bare: true }); // 雪包台口两头的碎石，不加碰撞、不扣圆雪帽
     cache.set(k, b); if (cache.size > 6000) cache.delete(cache.keys().next().value); return b;
   }
   return {

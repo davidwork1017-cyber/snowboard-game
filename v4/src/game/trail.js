@@ -78,7 +78,7 @@ export const LIFT_TALK = ['底下那三条雪道，从这儿看分得清清楚�
 export const SOUNDS = { icefall: 'icefall', patrol: 'fire', herder: 'fire', fisher: 'fire' };
 /* 半山腰的两个活动，滑着滑着就会碰上 */
 export const TRAIL_ACTS = [
-  { id: 'gates-fork', kind: 'gates', region: 'resort', name: '岔路小回转', note: '六道门，坡缓，门宽，随便绕绕。', pts: [[-1920, 96], [-1910, 74], [-1898, 56], [-1876, 22], [-1853, -11], [-1834, -46], [-1821, -83], [-1806, -118], [-1770, -168], [-1736, -210], [-1700, -250]], from: 40, to: 365, step: 42, off: 4, half: 8, par: 34, wide: true },
+  { id: 'gates-fork', kind: 'gates', region: 'resort', name: '岔路小回转', note: '八道门，坡缓，门宽，随便绕绕。', pts: [[-1920, 96], [-1910, 74], [-1898, 56], [-1876, 22], [-1853, -11], [-1834, -46], [-1821, -83], [-1806, -118], [-1770, -168], [-1736, -210], [-1700, -250]], from: 40, to: 365, step: 42, off: 4, half: 8, par: 34, wide: true },
   { id: 'gates-red', kind: 'gates', region: 'resort', name: '陡坡回转', note: '八道门，坡陡，早点转。', along: 'ridge', from: 285, to: 640, step: 48, off: 5, half: 8, par: 36, wide: true },
   { id: 'fs-mid', kind: 'freestyle', region: 'resort', name: '半坡自由式', note: '60 秒，跳一下、转半圈都算分。', at: [-1722, -128], time: 60, radius: 900, wide: true },
   { id: 'fs-open', kind: 'freestyle', region: 'resort', name: '空坡自由式', note: '45 秒，雪厚，摔了不疼，想怎么跳都行。', at: [-1060, -320], time: 45, radius: 600, wide: true },

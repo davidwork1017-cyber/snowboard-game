@@ -36,11 +36,14 @@ float terrainSun(vec3 p){ // 全图地形阴影：贴图存「影子顶面高度
   vec2 a = p.xz / 6144. + .5; vec2 s = (max(abs(p.x), abs(p.z)) < 3060.) ? texture2D(uTSun, a).rg : texture2D(uTSun, p.xz / 24576. + .5).ba; return smoothstep(-s.g, s.g, p.y - s.r + s.g * .35); }
 float cloudSun(vec3 p){ if (uCloudP.z < .02) return 1.; vec2 q = (p.xz + uSunDir.xz / max(uSunDir.y, .08) * (uCloudP.w - p.y) + uCloudP.xy) / 7200.; float n = textureLod(uCloudN, vec3(q, .31), 0.).r * .72 + textureLod(uCloudN, vec3(q * 3.1, .7), 0.).g * .28; return mix(1., .16, smoothstep(1. - uCloudP.z * .92, 1.16 - uCloudP.z * .92, n)); }
 #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+/* 固定五点，每点用硬件双线性比较，半影连续；四角离中心不超过 .77 个阴影像素，再远小亮斑会裂成几个。引擎自带的那版每个像素随机转角取五点，壁面上的半影会变成规则的细网点 */
+float csmPcf(vec4 c, float bias, float rad, vec2 size){ vec3 k = c.xyz / c.w; k.z += bias; if (k.z > 1.) return 1.; vec2 o = min(.42 * rad, .77) / size; return .28 * texture(uCsmMap, k) + .18 * (texture(uCsmMap, vec3(k.xy + o * vec2(-1., -.6), k.z)) + texture(uCsmMap, vec3(k.xy + o * vec2(.6, -1.), k.z)) + texture(uCsmMap, vec3(k.xy + o * vec2(1., .6), k.z)) + texture(uCsmMap, vec3(k.xy + o * vec2(-.6, 1.), k.z))); }
 float csmShadow(vec3 p, vec3 n, float vd){
+  n *= 1. + 2.5 * (1. - abs(dot(n, uSunDir))); /* 光擦着面过时多抬一点，免得自己给自己投影 */
   float s = 1.; vec3 q; vec4 c; float fade = 1.; bool done = false;
   #pragma unroll_loop_start
   for ( int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++ ) {
-    if (!done) { c = directionalShadowMatrix[ i ] * vec4(p + n * directionalLightShadows[ i ].shadowNormalBias, 1.); q = abs(c.xyz - .5); if (max(q.x, q.y) < .492 && q.z < .5) { s = getShadow( uCsmMap, directionalLightShadows[ i ].shadowMapSize * uCsm.xy, 1., directionalLightShadows[ i ].shadowBias, directionalLightShadows[ i ].shadowRadius, vec4( ( c.xy + vec2( mod( float( UNROLLED_LOOP_INDEX ), uCsm.x ), floor( float( UNROLLED_LOOP_INDEX ) / uCsm.x ) ) ) / uCsm.xy, c.zw ) ); done = true; if (UNROLLED_LOOP_INDEX == NUM_DIR_LIGHT_SHADOWS - 1) s = mix(s, 1., smoothstep(.40, .49, max(q.x, q.y))); } }
+    if (!done) { c = directionalShadowMatrix[ i ] * vec4(p + n * directionalLightShadows[ i ].shadowNormalBias, 1.); q = abs(c.xyz - .5); if (max(q.x, q.y) < .492 && q.z < .5) { s = csmPcf( vec4( ( c.xy + vec2( mod( float( UNROLLED_LOOP_INDEX ), uCsm.x ), floor( float( UNROLLED_LOOP_INDEX ) / uCsm.x ) ) ) / uCsm.xy, c.zw ), directionalLightShadows[ i ].shadowBias, directionalLightShadows[ i ].shadowRadius, directionalLightShadows[ i ].shadowMapSize * uCsm.xy ); done = true; if (UNROLLED_LOOP_INDEX == NUM_DIR_LIGHT_SHADOWS - 1) s = mix(s, 1., smoothstep(.40, .49, max(q.x, q.y))); } }
   }
   #pragma unroll_loop_end
   return s; }
@@ -100,8 +103,14 @@ export function adoptLit(root) { root.traverse((o) => { if (o.material) for (con
 /* 全屏三角形 pass */
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
 export const FS_VERT = 'varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4( position.xy, 0., 1. ); }';
+/* 只画一个全屏面、不在主场景里的着色器。创建时登记，世界建好后一次全交给显卡在后台编，第一次用之前由闸门等齐；一个个用到时才编，每个都要停下来等。
+   登记 { scene, screen }：screen 表示直接画到屏幕上，程序和画到贴图的不是同一个；skip 表示这档画质用不到 */
+export const ONCE = [];
+let one = null; export function submitOnce(r) { one ||= rt(1, 1); const t = r.getRenderTarget(); for (const p of ONCE.splice(0)) { if (p.skip) continue; r.setRenderTarget(p.screen ? null : one); r.compile(p.scene, cam); } r.setRenderTarget(t); }
+/* 给不经过 Pass 的材质用 */
+export const once = (mat, screen = false) => { const scene = new THREE.Scene(), m = new THREE.Mesh(tri, mat); m.frustumCulled = false; scene.add(m); ONCE.push({ scene, screen }); };
 export class Pass {
-  constructor(frag, uniforms = {}, opt = {}) { this.u = uniforms; this.mat = new THREE.ShaderMaterial({ vertexShader: FS_VERT, fragmentShader: 'varying vec2 vUv;\n' + frag, uniforms, depthTest: false, depthWrite: false, toneMapped: false, ...opt }); this.mesh = new THREE.Mesh(tri, this.mat); this.mesh.frustumCulled = false; this.scene = new THREE.Scene(); this.scene.add(this.mesh); }
+  constructor(frag, uniforms = {}, opt = {}) { this.u = uniforms; this.mat = new THREE.ShaderMaterial({ vertexShader: FS_VERT, fragmentShader: 'varying vec2 vUv;\n' + frag, uniforms, depthTest: false, depthWrite: false, toneMapped: false, ...opt }); this.mesh = new THREE.Mesh(tri, this.mat); this.mesh.frustumCulled = false; this.scene = new THREE.Scene(); this.scene.add(this.mesh); ONCE.push(this); }
   render(r, target, clear = false) { const a = r.autoClear, t = r.getRenderTarget(); r.autoClear = clear; r.setRenderTarget(target); r.render(this.scene, cam); r.autoClear = a; r.setRenderTarget(t); }
   dispose() { this.mat.dispose(); }
 }

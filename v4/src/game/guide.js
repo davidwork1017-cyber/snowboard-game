@@ -16,6 +16,8 @@ export class Guide {
   constructor({ content, terrain, data, explorer }) { Object.assign(this, { C: content, T: terrain, data, X: explorer }); this.now = null; this.t = 0; this.wait = GUIDE.first; this.tick = 0; this.skipped = new Map(); this.kinds = []; this.time = 0; this.chain = null; this.on = true; }
   /* 纸条指向的地方，接下来优先去 */
   follow(id) { const p = id && this.C.pois.find((q) => q.id === id); this.chain = p && !this.data.seen[id] ? id : this.chain; }
+  /* 换了语言：正说着的话按新语言重说 */
+  relang(st) { const n = this.now; if (n) { if (n.kind === 'coach') n.name = tr('ls.coach', { style: styleName(n.id) }); n.text = this.say(n, st, n.n); } this.rs = null; }
   skip() { if (!this.now) return false; this._drop(GUIDE.skip); this.wait = 0.6; return true; }
   _drop(sec) { const n = this.now; if (n) { this.skipped.set(n.key, this.time + sec); if (this.chain === n.id) this.chain = null; } this.now = null; this.wait = GUIDE.gap; }
   /* 所有候选，附上「费劲程度」：远、要爬坡、在身后都算费劲 */
@@ -25,9 +27,9 @@ export class Guide {
       out.push({ kind, id, key, x: q.x, z: q.z, name, hint, dist, up, cost: dist + Math.max(0, up - 8) * 9 + (dist > 60 ? Math.max(0, turn - 1.2) * 130 : 0) + base }); };
     /* 还没学的流派排最前，其次是能学到新动作的地方，只推荐一个 */
     const mv = (id) => (id === this.prefer ? -420 : 0), old = (id) => (id === this.prefer ? tr('gd.board') : ''); for (const c of this.C.coaches || []) if (!d.styles || !d.styles[c.style]) add('coach', c.style, c, tr('ls.coach', { style: styleName(c.style) }), '', -900);
-    for (const q of this.C.pois) if (!d.seen[q.id] && q.hint) add('poi', q.id, q, null, L(q.say || q.hint) + old(q.id), q.id === this.chain ? -700 : (q.kind === 'secret' ? 260 : 0) + mv(q.id));
+    for (const q of this.C.pois) if (!d.seen[q.id] && q.hint) add('poi', q.id, q, null, () => L(q.say || q.hint) + old(q.id), q.id === this.chain ? -700 : (q.kind === 'secret' ? 260 : 0) + mv(q.id));
     const tired = this.kinds.slice(-2).every((k) => k === 'poi') && this.kinds.length > 1 ? -160 : 0;
-    for (const a of this.C.activities) if (!d.acts[a.id]) add('act', a.id, a.start, a.name, L(a.note || '') + (a.id === this.prefer ? tr('gd.act') : ''), 170 + tired + mv(a.id));
+    for (const a of this.C.activities) if (!d.acts[a.id]) add('act', a.id, a.start, a.name, () => L(a.note || '') + (a.id === this.prefer ? tr('gd.act') : ''), 170 + tired + mv(a.id));
     for (const l of this.C.lines) if (!d.lines[l.id]) add('line', l.id, l.start, l.name, l.note, 190 + tired + (l.diff === 'double' ? 200 : 0));
     return out.sort((a, b) => a.cost - b.cost);
   }
@@ -39,7 +41,7 @@ export class Guide {
     const q = this.C.pois.find((r) => r.cat && !this.data.regions[r.region] && !((this.skipped.get('area:' + r.id) || 0) > this.time)); if (q) return { kind: 'area', id: q.id, key: 'area:' + q.id, x: q.x, z: q.z, name: q.name, region: q.region, dist: hyp(q.x - p.x, q.z - p.z), up: 0 }; return b && b.cost < 4000 ? b : null;
   }
   say(n, st, again = 0) {
-    const dx = n.x - st.pos.x, dz = n.z - st.pos.z, m = hyp(dx, dz), w = dirWord(wrap(Math.atan2(dx, -dz) - (st.look ? st.look.yaw : st.heading || 0))), f = farWord(m), near = m < 70, at = L('{w}{f}', { w, f }), V = { at, w, f, name: n.name, hint: n.hint || '' }, S = (s) => cap(L(s, V)); // 中文「右前方三四百米」，英文「300 or 400 m ahead to your right」
+    const dx = n.x - st.pos.x, dz = n.z - st.pos.z, m = hyp(dx, dz), w = dirWord(wrap(Math.atan2(dx, -dz) - (st.look ? st.look.yaw : st.heading || 0))), f = farWord(m), near = m < 70, at = L('{w}{f}', { w, f }), V = { at, w, f, name: n.name, hint: (typeof n.hint === 'function' ? n.hint() : n.hint) || '' }, S = (s) => cap(L(s, V)); // 中文「右前方三四百米」，英文「300 or 400 m ahead to your right」
     if (n.kind === 'area') return L('这一带看得差不多了。{r}还没去过，按 {map} 开地图，雪地车能送到{name}。', { r: REGION_NAMES[n.region], name: n.name });
     if (n.kind === 'lift') return (again ? '' : L('滑到底了。')) + S(near ? '{name}就在{w}，坐上去接着滑。' : '{at}有{name}，坐上去接着滑。');
     if (again) return S(near ? '到了，在{w}找找看。' : n.name ? '{name}在{w}，还有{f}。' : '还有{f}，在{w}。');

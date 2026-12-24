@@ -1,7 +1,7 @@
 /* 半管旁边的东西：沿口的薄雪檐、两侧平台外的围绳和旗、入口的牌子、照明灯、从绕山线过来的引路杆。位置全部来自 T.meta.pipe，没有半管就什么都不建。
    牌子只画图形，不写字、不放任何商标。 */
 import * as THREE from 'three';
-import { Bag, C, V, WOOD, WOODD, ORANGE, WHITE, BLUE, BLACK, RED, SNOW, DARK, propMat } from './kit.js';
+import { Bag, C, V, WOOD, WOODD, ORANGE, WHITE, BLUE, BLACK, RED, SNOW, DARK, flagMat } from './kit.js';
 import { lampPost } from './sites.js';
 import { TRAIL } from './trail.data.js';
 const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }, noise = (x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i) * (1 - u) + hash(i + 1) * u; };
@@ -40,7 +40,7 @@ export function pipeside(T, group, mat) {
   /* 引路杆，和绕山线边上指向半管的箭头牌 */
   TRAIL.forEach(([x, z], i) => { const y = H(x, z), n = TRAIL[Math.min(i + 1, TRAIL.length - 1)], m = TRAIL[i ? i - 1 : 0], a = Math.atan2(n[0] - m[0], -(n[1] - m[1])); r.at(x, y, z, a).cyl(.024, .019, 1.9, 0, .8, 0, BLUE, 2, 8).cyl(.026, .026, .14, 0, 1.62, 0, WHITE, 2, 8); T.addCollider({ kind: 'pole', x, z, r: .03, top: y + 1.7 }); });
   { const [x, z] = TRAIL[0], X = x + 3, Z = z + 5, y = H(X, Z); r.at(X, y, Z, -.75).cyl(.05, .045, 2.7, 0, 1.1, 0, WOODD, 1, 9).box(1.35, .42, .05, -.1, 2.1, -.06, WOOD, 1).box(.7, .07, .03, -.02, 2.1, -.02, WHITE, 2).box(.3, .07, .03, -.33, 2.19, -.02, WHITE, 2, 0, 0, .7).box(.3, .07, .03, -.33, 2.01, -.02, WHITE, 2, 0, 0, -.7).snow(1.4, .08, .16, -.1, 2.32, -.04); T.addCollider({ kind: 'post', x: X, z: Z, r: .07, top: y + 2.3 }); }
-  add(r); add(f, propMat('flag', { side: THREE.DoubleSide }, 'float fw = sin(fract(aK) * 78.5) ; transformed += normal * sin(uTime * 9. + position.x * 3. + position.y * 5.) * .035 * clamp(length(uWind) * .22, .15, 1.4) * step(.001, fract(aK));'), 700);
+  add(r); add(f, flagMat(), 700);
   return out;
 }
 const tri = (f, Q, n, c, k) => { for (const q of Q) { f.p.push(...q); f.n.push(...n); f.c.push(...c); f.k.push(k); } };

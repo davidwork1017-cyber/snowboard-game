@@ -1,7 +1,7 @@
 /* 各处地点的建筑：木屋、石屋、瞭望台、老索塔、气象站、冰川小屋、渔人小屋、伐木屋、暖泉、雪地车站点、山脚村。全部程序建模。
    平地在烘焙时就整好（meta.sites / 缆车站台），高度直接读元数据，地基往下多打一截，所以远看不悬空。 */
 import * as THREE from 'three';
-import { Bag, batch, lamp, propMat, C, V, STEEL, DARK, WOOD, WOODD, OLDW, RED, ORANGE, WHITE, GLASS, CONC, YEL, BLACK, GREY, RUST, STONE, SNOW, WARM } from './kit.js';
+import { Bag, batch, lamp, propMat, flagMat, C, V, STEEL, DARK, WOOD, WOODD, OLDW, RED, ORANGE, WHITE, GLASS, CONC, YEL, BLACK, GREY, RUST, STONE, SNOW, WARM } from './kit.js';
 import { hash } from './scatter.js';
 import { landmarks, courses, gateBags } from './landmarks.js';
 const PI = Math.PI;
@@ -52,7 +52,6 @@ function lodge(b) { const w = 20, d = 11; b.box(w + .4, 4.6, d + .4, 0, .2, 0, S
 function rack(b, n) { b.box(n * .3, .08, .1, 0, .95, 0, OLDW, 1); for (const s of [-1, 1]) b.box(.1, 1.1, .5, s * n * .15, .45, 0, OLDW, 1); for (let i = 0; i < n - 1; i++) { const h = hash(i, n, 12); if (h < .3) continue; const c = [C(0x274b6d), C(0xb9502b), C(0xd8d3c4), C(0x3c5a48), C(0x26292d)][Math.floor(h * 71) % 5]; b.box(.24, 1.5, .02, -n * .15 + .2 + i * .3, .78, -.12, c, 2, .16, 0, (h - .5) * .1); } }
 export function lampPost(b, x, y, z, k = 16, u = 0) { /* k 亮度，u 比普通灯杆高多少 */ b.at(x, y, z).cyl(.07, .05, 4.6 + u, 0, 2 + u / 2, 0, DARK, 0, 9).box(.5, .06, .06, .2, 4.25 + u, 0, DARK, 0).cyl(.2, .1, .14, .42, 4.16 + u, 0, DARK, 0, 12).cyl(.13, .13, .06, .42, 4.06 + u, 0, WARM, 5, 12).snow(.42, .12, .42, .42, 4.24 + u, 0); lamp(x + .42, y + 3.95 + u, z, k); }
 
-const flagMat = () => propMat('flag', { side: THREE.DoubleSide }, 'float fw = sin(fract(aK) * 78.5) ; transformed += normal * sin(uTime * 9. + position.x * 3. + position.y * 5.) * .035 * clamp(length(uWind) * .22, .15, 1.4) * step(.001, fract(aK));');
 const SITE = {
   patrol: (b) => { cabin(b, 6.6, 5.2, { wall: 2.5 }); b.box(.9, .9, .06, 2.1, 1.7, -2.78, C(0x8c2018), 2).box(.5, .14, .07, 2.1, 1.7, -2.79, WHITE, 2).box(.14, .5, .07, 2.1, 1.7, -2.79, WHITE, 2); for (const s of [-.22, .22]) b.box(.06, .06, 2.4, -4.9 + s, .3, -1.5, ORANGE, 2); b.box(.7, .12, 1.7, -4.9, .42, -1.3, ORANGE, 2).snow(.7, .16, 1.6, -4.9, .46, -1.3); for (let i = 0; i < 4; i++) b.geo(new THREE.TorusGeometry(.26 - i * .015, .022, 6, 20), C(0xc9b07a), 2, new THREE.Matrix4().setPosition(-.95, 1.7, -2.84 - i * .02)); },
   'cliff-hut': (b) => { cabin(b, 5.6, 4.6, { stone: true, pitch: .5, snow: .75, log: OLDW }); b.snow(8, 2.2, 4.5, 0, 0, 5.0, 0, 0, 0, 0); }, station, lookout, 'old-tower': oldTower, herder: stoneHut, 'glacier-hut': glacierHut, fisher,
@@ -93,7 +92,7 @@ export class Sites {
   update(dt, t, cam) {
     const e = cam.position, T = this.T; for (const o of this.group.children) if (o.userData.far) { const c = o.geometry.boundingSphere; o.visible = Math.hypot(c.center.x - e.x, c.center.z - e.z) < o.userData.far; }
     if (!this.courses) { this.courses = courses(T); this.pending.push(...this.courses); }
-    for (let i = this.pending.length - 1; i >= 0; i--) { const p = this.pending[i]; if (Math.hypot(p.x - e.x, p.z - e.z) > (p.far || 1000) || !T.ready(p.x, p.z, 20)) continue; this.pending.splice(i, 1); const y = p.y ?? T.height(p.x, p.z), b = new Bag().at(p.x, y, p.z, p.yaw); b.o = [p.x, y, p.z]; b.y0 = p.yaw; if (p.gates) { const [a, c] = gateBags(T, p.gates); batch(this.group, a, this.mat, 620); const o = batch(this.group, c, (this.flagMat ||= flagMat()), 900); o.castShadow = false; continue; }
+    for (let i = this.pending.length - 1; i >= 0; i--) { const p = this.pending[i]; if (Math.hypot(p.x - e.x, p.z - e.z) > (p.far || 1000) || !T.ready(p.x, p.z, 20)) continue; this.pending.splice(i, 1); const y = p.y ?? T.height(p.x, p.z), b = new Bag().at(p.x, y, p.z, p.yaw); b.o = [p.x, y, p.z]; b.y0 = p.yaw; if (p.gates) { const [a, c] = gateBags(T, p.gates); batch(this.group, a, this.mat, 620); const o = batch(this.group, c, flagMat(), 900); o.castShadow = false; continue; }
       p.f(b); if (p.col) for (const [u, v, r, h] of p.col) { const c = Math.cos(p.yaw), s = Math.sin(p.yaw), X = p.x + c * u - s * v, Z = p.z + s * u + c * v; T.addCollider({ kind: 'post', x: X, z: Z, r, top: y + h }); } if (p.lamp) lamp(p.x, y + p.lamp, p.z, 6); if (p.f === stop) { T.addCollider({ kind: 'post', x: p.x, z: p.z, r: .1, top: y + 4 }); lamp(p.x, y + 3.9, p.z - .4, 7); } if (p.cat) { b.at(p.x + 8, T.height(p.x + 8, p.z + 5), p.z + 5, p.yaw + .6); snowcat(b); T.addCollider({ kind: 'post', x: p.x + 8, z: p.z + 5, r: 2.4, top: y + 3 }); } if (p.spring) { for (const [u, v] of [[0, 0], [1.6, .7], [-1.7, -.5], [.2, -1.6]]) this.steam.push([p.x + u, y + .15, p.z + v, 2]); for (let k = 0; k < 9; k++) T.addCollider({ kind: 'rock', x: p.x + Math.cos(k * .7) * 4, z: p.z + Math.sin(k * .7) * 3.2, r: .7, top: y + .5 }); } batch(this.group, b, this.mat, p.far || 1100); }
     if (this.sm) { const A = this.smA.array; let n = 0; for (const s of this.steam) { if (n >= 16 * 14 || Math.hypot(s[0] - e.x, s[2] - e.z) > 1100) continue; for (let i = 0; i < 14; i++) { A[n * 4] = s[0]; A[n * 4 + 1] = s[1]; A[n * 4 + 2] = s[2]; A[n * 4 + 3] = i + (s[3] === 2 ? .45 : .1); n++; } } this.smG.instanceCount = n; this.sm.visible = n > 0; this.smA.needsUpdate = true; }
   }

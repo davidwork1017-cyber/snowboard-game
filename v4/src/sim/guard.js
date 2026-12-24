@@ -7,7 +7,7 @@
    写实档 avoid = 0，完全不做。 */
 import { clamp, smooth } from './vec.js';
 
-const N = 6; // 每侧候选几档
+const D2 = Math.PI / 180, N = 6; // 每侧候选几档
 /* 沿某个方向把“贴地滑、飞出去、落下来”在纵剖面上推一遍，返回最重的一次落地：{load 落速 ÷ 腿能吸收的速度, s 离起飞点多远, v 落速} */
 export function dropAhead(sim, x, z, dx, dz, v, vy, far, bend = 0) { // bend：每米往右拐多少弧度，离地后按直线走
   const { T, P, A } = sim, g = P.g, ds = Math.max(1.5, v * 0.07), dt = ds / v, cap = Math.sqrt(2 * (A.leg - 0.9) * g * 0.86 * (P.body.legStand - P.body.legMin)); let y = T.height(x, z), h0 = y, up = false, from = 0, m0 = 0, wall = false, r = { load: 0, s: 1e9, v: 0 };
@@ -36,7 +36,7 @@ function run(ob, a0, a1, v, far, G) {
 /* 在不在半管的收尾段：离管尾 a 到 b 米（负的在管里）。这一段墙越来越矮，冲出沿口就落不回墙上 */
 export const pipeTail = (T, x, z, a, b) => { const p = T.patch && T.patch.pipe; if (!p) return false; const g = p.grid, X = x - g.x, Z = z - g.z, s = X * g.dx + Z * g.dz - p.len; return s > a && s < b && Math.abs(Z * g.dx - X * g.dz) < p.rim + 6; };
 
-export function guardStep(sim, S, inp, aCmd) { // aCmd 和返回值都以行进方向的右边为正
+export function guardStep(sim, S, inp, aCmd, ang = null, slope = 0) { // ang：玩家松着手时，下坡在行进方向的右边多少弧度；按着方向时不给。 aCmd 和返回值都以行进方向的右边为正
   const { A, P, T } = sim, G = P.guard; if (!A.avoid || !T.collidersNear) return 0;
   const gd = S.guard || (S.guard = { b: 0, want: 0, crowd: 0, list: null, x: 0, z: 0, ttc: 9 }), sp = S.sp, dt = P.step;
   if (sp < G.vMin || S.brk > 0.5) { gd.want = gd.jam = 0; gd.crowd *= 1 - 2 * dt; }
@@ -49,7 +49,7 @@ export function guardStep(sim, S, inp, aCmd) { // aCmd 和返回值都以行进�
     const base = clamp(aCmd, -9, 9), bMax = G.acc * P.g, key = Math.abs(S.steer) > 0.15 ? Math.sign(S.steer) : 0; let best = 1e9, bb = 0, ttc = 9;
     if (ob.length) for (let i = -N; i <= N; i++) {
       const b = i / N * bMax; if (key && b * key < -G.ease * Math.abs(base)) continue; let c = 0.05 * Math.abs(i / N) + (gd.want && b * gd.want < 0 ? 0.08 + 0.3 * smooth(1.3, 0.7, gd.ttc) : 0); // 不来回换边
-      const h = run(ob, S.aP || 0, base + b, sp, far, G); c += h.c; if (!i) ttc = h.t; if (c < best - 1e-9) { best = c; bb = b; }
+      if (ang !== null && slope > 0.08) c += 0.35 * smooth(78 * D2, 112 * D2, Math.abs(ang - b * 1.2 / Math.max(sp, 4))); /* 松着手时尽量往坡下让，不往坡上拐 */ const h = run(ob, S.aP || 0, base + b, sp, far, G); c += h.c; if (!i) ttc = h.t; if (c < best - 1e-9) { best = c; bb = b; }
     }
     gd.ttc = ttc; gd.want = ttc > 8 ? 0.3 * bb * A.avoid : bb * A.avoid * Math.max(0.25 * smooth(2.4, 1.4, ttc), smooth(G.ttc[0], G.ttc[1], ttc)); gd.jam = ttc < 8 ? smooth(0.35, 0.8, best) * smooth(1.6, 0.8, ttc) * A.avoid : 0; // 哪边都不通：先收速
   }

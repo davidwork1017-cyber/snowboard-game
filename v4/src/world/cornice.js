@@ -1,4 +1,5 @@
 /* 雪檐：沿刀脊找真实脊顶，在背风一侧挑出一道卷边。迎风面和地面齐平，所以板子走在脊上不会穿模；挑出去的部分只有外观，没有碰撞。 */
+import { blank } from './kit.js';
 import * as THREE from 'three';
 import { lit } from '../render/common.js';
 import { SNOWCAP, SNOW_LIGHT } from './rocks.js';
@@ -6,6 +7,7 @@ import { hash } from './scatter.js';
 const n1 = (x, k) => { const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f); return hash(i, k, 91) * (1 - s) + hash(i + 1, k, 91) * s; }, sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 export class Cornice {
   constructor(T, q) { this.T = T; this.q = q; this.group = new THREE.Group(); this.group.name = 'cornice'; this.pend = []; }
+  warm() { return this.mat ? [blank(this.mat, { aU: 1 })] : []; } // 网格等地形到了才造，着色器先编
   init() {
     this.mat = lit(new THREE.MeshStandardMaterial({ roughness: .8, side: THREE.DoubleSide }), { key: 'cornice', uniforms: { uFresh: { value: .3 } }, vpars: 'attribute float aU; varying float vC;', vbegin: 'vec3 transformed = position; vC = aU;', fpars: 'uniform float uFresh; varying float vC;\n' + SNOWCAP, f: { normal_fragment_maps: `vec3 Nw = transformNormalByInverseViewMatrix(normal, viewMatrix); float nr = smoothstep(90., 8., length(vWp - uCam)); float ly = rn2(vec2(vWp.y * 5.5, (vWp.x + vWp.z) * .16)); Nw = normalize(Nw + (vec3(rn2(vWp.xy * 2.3), rn2(vWp.xz * 1.9), rn2(vWp.zy * 2.3)) - .5) * .5 * nr + (vec3(rn2(mat2(.8, .6, -.6, .8) * vWp.xy * 17.), 0., rn2(mat2(.6, .8, -.8, .6) * vWp.zy * 23.)) - .5) * .22 * nr); float sm = 1.; diffuseColor.rgb = mix(vec3(.87, .895, .92), vec3(.72, .80, .88) * (.86 + .22 * ly), vC); normal = normalize( ( viewMatrix * vec4( Nw, 0. ) ).xyz );`, lights_fragment_end: THREE.ShaderChunk.lights_fragment_end + SNOW_LIGHT } });
     for (const [ri, r] of ((this.T.meta.land || {}).ridges || []).entries()) for (let i = 0; i + 1 < r.line.length; i += 4) { const L = r.line.slice(i, i + 5), m = L[L.length >> 1]; this.pend.push({ x: m[0], z: m[1], L, pre: r.line[i - 1], post: r.line[i + 5], id: ri * 100 + i, S: { east: -1, sw: 1 }[r.id] }); } return this;

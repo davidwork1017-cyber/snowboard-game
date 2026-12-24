@@ -427,7 +427,7 @@ export default {
   '绕着树走，终点在冰面上，记得早点刹。': 'Weave through the trees. The finish is on the ice, so brake early.',
   '落点在湖北岸的雪坡上。': 'You land on the slope above the north shore.',
   '湖的北边一条短坡，滑到草甸边上。': 'A short slope north of the lake, down to the edge of the meadow.',
-  '六道门，坡缓，门宽，随便绕绕。': 'Six wide gates on an easy slope. Just cruise.',
+  '八道门，坡缓，门宽，随便绕绕。': 'Eight wide gates on an easy slope. Just cruise.',
   '八道门，坡陡，早点转。': 'Eight gates on a steep slope. Turn early.',
   '60 秒，跳一下、转半圈都算分。': '60 seconds. Every hop and half spin scores.',
   /* 滑行画面 */
@@ -527,8 +527,8 @@ export default {
   '后空翻': 'Backflip',
   '两周{f}': 'Double {f}',
   '三周{f}': 'Triple {f}',
-  '前侧': 'Frontside',
-  '后侧': 'Backside',
+  '前侧 {n}': 'Frontside {n}',
+  '后侧 {n}': 'Backside {n}',
   '直跳': 'Straight air',
   /* 教练随口提醒 */
   '刃压反了，先把板放平再换刃': 'You caught an edge. Flatten the board before you switch edges',
@@ -542,6 +542,13 @@ export default {
   '这个弯很干净，继续': 'Clean turn. Keep it going',
   /* 上手提示 */
   '{steer} 转弯': '{steer} to turn',
+  '云脊大跳台': 'Cloud Ridge Jump',
+  '全山最大的跳台，两周的空翻只有这儿放得下。从牌子那儿直着往下滑就行。': 'The biggest jump on the mountain, and the only one with room for a double flip. Ride straight down from the sign.',
+  '半管起滑的地方往西，跟着橙色的杆子走。': 'West of the top of the pipe. Follow the orange poles.',
+  '离半管起滑的地方不远，跟着橙色的杆子走。': 'Not far from the top of the pipe. Follow the orange poles.',
+  '云脊大跳': 'Ridge Big Air',
+  '只跳一次。按住 W 直着滑到台口，别拐弯，能在空中待两秒。': 'One jump, two seconds in the air. Hold W and ride straight at the lip. Don\'t turn.',
+  '太快，按住 {brake} 慢一点': 'Too fast. Hold {brake} to slow down',
   '按住 {brake} 把板横过来，减速': 'Hold {brake} to turn the board sideways and slow down',
   '按住 {crouch} 压低身体，滑得更快': 'Hold {crouch} to tuck and go faster',
   '按住 {jump} 蓄力，松开起跳': 'Hold {jump} to load up, let go to jump',

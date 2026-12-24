@@ -34,13 +34,13 @@ gap: { 1: 3.4, 2: 1.6, 3: 0.4 }, home: { 1: 2.6, 2: 1.2, 3: 0.2 }, // 上一次�
 export const WHY = { lip: 1, roll: 2, steep: 3, wall: 4, bank: 5, hop: 6, bump: 7, arc: 8, link: 9, rhythm: 10, cruise: 11, brake: 12, ice: 13, powder: 14, object: 15, sapling: 16, gap: 17, gate: 18, land: 19, save: 20, gust: 21, getup: 22, pose: 23 };
 const BORROW = { Q: ['indy', 'melon', 'toe_drag', 'heel_drag', 'press_nose'], E: ['sp180', 'swap', 'sp360', 'press_tail', 'deep'] }; // 本流派没有合适动作时，从这里借小动作
 
-export const freshMo = () => ({ offers: [], q: 0, e: 0, hist: [], lastEnd: -9, lastOffer: -9, ignored: 0, chain: 0, chainT: -9, calm: -9, held: 0, arcS: 0, arcN: 0, arcT: 0, act: 0, seen: {}, sw: 0, no: '', fan: 0, ahead: null, aheadT: -9, pend: null, queue: null });
+export const freshMo = () => ({ offers: [], q: 0, e: 0, hist: [], lastEnd: -9, lastOffer: -9, shown: -9, ignored: 0, chain: 0, chainT: -9, calm: -9, held: 0, arcS: 0, arcN: 0, arcT: 0, act: 0, seen: {}, sw: 0, no: '', fan: 0, ahead: null, aheadT: -9, pend: null, queue: null });
 
 export function setMoves(sim, o) {
   if (!o) { sim.moves = null; sim.S.mo.offers = []; return; }
   const own = {}, fresh = { ...(sim.moves ? sim.moves.fresh : {}) }, known = (id) => MOVE[id]; for (const id of o.owned || []) if (known(id)) { own[id] = 1; if (sim.moves && !sim.moves.owned[id]) fresh[id] = 1; }
   for (const id of o.fresh || []) if (own[id]) fresh[id] = 1; const set = (a) => Object.fromEntries((a || []).filter(known).map((id) => [id, 1]));
-  sim.moves = { scout: !!o.scout /* 远处大机会的预告，兑现率只有一半左右，默认不开 */, owned: own, fav: set(o.fav), off: set(o.off), fresh };
+  sim.moves = { scout: !!o.scout /* 远处大机会的预告，兑现率只有一半左右，默认不开 */, owned: own, fav: set(o.fav), off: set(o.off), fresh, more: MOVES.reduce((c, m) => { if (own[m.id] && m.need) c[m.style] = (c[m.style] || 0) + 1; return c; }, {}) /* 每个流派后来解锁了几个 */ };
 }
 
 /* ---------- 从已解锁的动作里挑 ---------- */
@@ -65,15 +65,18 @@ const fall = (S) => Math.atan2(Math.hypot(S.n.x, S.n.z), S.n.y);
 export function offFall(S) { const l = Math.hypot(S.v.x, S.v.z), gl = Math.hypot(S.n.x, S.n.z); if (l < 0.5 || gl < 0.02) return 0; return -wrap(Math.atan2(S.v.x, -S.v.z) - Math.atan2(S.n.x, -S.n.z)); }
 
 /* 压弯能不能做：雪够不够硬、够不够快、弯完之后不会横到停下。turn = 往哪边 */
-function arcOk(sim, S, g, turn, X) {
-  const v = S.sp; if (v < g.v || v > 24 || X.slope > 38 * DEG || X.rough > 0.5) return false; const loose = S.loose, ice = S.surf === 'ice' || S.surf === 'lake';
+function arcOk(sim, S, g, turn, X, strict) {
+  const v = S.sp; if (v < (strict ? g.v : Math.min(g.v, NOVICEV)) || v > 24 || X.slope > 38 * DEG || X.rough > 0.5) return false; const loose = S.loose, ice = S.surf === 'ice' || S.surf === 'lake';
   if (g.snow === 'ice' && !ice) return false; if (g.snow === 'soft' && loose < 0.55) return false; if (!g.snow && ice && g.g > 1.1) return false;
-  if (g.side && sideOf(sim, S, turn) !== g.side) return false; return room(sim, S, g, turn) > 0.35 && smoothArc(sim, S, g, turn);
+  if (g.side && sideOf(sim, S, turn) !== g.side) return false; return room(sim, S, g, turn) > 0.35 && smoothArc(sim, S, g, turn, strict);
 }
-/* 沿着要压的那条弧看 1.3 秒：有包、有坎会把板颠离雪面的不压 */
-function smoothArc(sim, S, g, turn) {
-  const T = sim.T, v = Math.max(S.sp, 4), l = Math.hypot(S.v.x, S.v.z) || 1, R = v * v / (g.g * sim.P.g * 0.85), n = 13, ds = v * 1.3 / n, c = Math.cos(ds / R), q = Math.sin(ds / R) * Math.sign(turn); let dx = S.v.x / l, dz = S.v.z / l, x = S.p.x, z = S.p.z, h0 = S.p.y, m0 = S.v.y / l, m1 = m0;
-  for (let k = 0; k < n; k++) { const a = dx * c - dz * q; dz = dz * c + dx * q; dx = a; x += dx * ds; z += dz * ds; const h = T.height(x, z), m = (h - h0) / ds, w = v * v / ds; if (k && (w * ((m0 + m1) / 2 - m) > 0.62 * sim.P.g * (k > 1 ? 1.5 : 1) || w * (m - m0) > 2.2 * sim.P.g)) return false; m1 = m0; m0 = m; h0 = h; } return true;
+/* 刚学会这个流派，手上只有起始那几个：弯的条件放宽一点，好让人很快把每个都试一遍；解锁过新的就照原来的尺度，免得长弯太多、别的动作出不来 */
+const novice = (sim, m) => m.style === sim.style && !sim.moves.more[m.style];
+/* 沿着要压的那条弧看 1.3 秒：人不蹬、顺着惯性走，雪面掉下去超过 ARCLIFT 米才算颠离，腿伸一伸就跟得上的小起伏不算；迎面太陡的包也不压 */
+const ARCLIFT = 0.12; const NOVICEV = 5.5; // 刚学会时，弯从多快起就提示 m/s：新手本来就滑得慢
+function smoothArc(sim, S, g, turn, strict) {
+  const T = sim.T, v = Math.max(S.sp, 4), l = Math.hypot(S.v.x, S.v.z) || 1, R = v * v / (g.g * sim.P.g * 0.85), n = 13, ds = v * 1.3 / n, c = Math.cos(ds / R), q = Math.sin(ds / R) * Math.sign(turn); let dx = S.v.x / l, dz = S.v.z / l, x = S.p.x, z = S.p.z, h0 = S.p.y, m0 = S.v.y / l, m1 = m0, y = h0, vy = m0 * v; const dt = ds / v;
+  for (let k = 0; k < n; k++) { const a = dx * c - dz * q; dz = dz * c + dx * q; dx = a; x += dx * ds; z += dz * ds; const h = T.height(x, z), m = (h - h0) / ds, w = v * v / ds; vy -= sim.P.g * dt; y += vy * dt; if (y < h) { y = h; vy = m * v; } const bump = w * (m - m0) > 2.2 * sim.P.g; if (strict ? k && (bump || w * ((m0 + m1) / 2 - m) > 0.62 * sim.P.g * (k > 1 ? 1.5 : 1)) : bump || y - h > ARCLIFT) return false; m1 = m0; m0 = m; h0 = h; } return true;
 }
 /* 往这边还能拐多少弧度，才到“横得滑不动”的角度 */
 function room(sim, S, g, turn) { const s = Math.tan(fall(S)); if (s < 0.05) return 1.2; const lim = Math.min(82 * DEG, Math.acos(clamp(0.09 / s, 0.1, 0.95)) + 0.25), a = -offFall(S) * Math.sign(turn); return lim - a; }
@@ -84,7 +87,7 @@ function after(sim, S, x, z, dx, dz, v, sec, loose) { const d = v * (loose ? sec
 function groundOk(sim, S, m, X) {
   const g = m.ground, v = S.sp; if (!X.clear) return false; if (m.size < 3 && !m.extra && !X.dry) { /* 太久没有提示时照原来的尺度看，不然密林里一直没得按 */ const [dx, dz] = PATH(S), T = g.act === 'hop' ? 0.5 : g.act === 'arc' || g.act === 'loop' ? 0 : g.dur; if (!(T ? after(sim, S, S.p.x, S.p.z, dx, dz, v, T + PACE.after, X.loose) : pathClear(sim, S.p.x, S.p.z, dx, dz, v * (X.loose ? 1.2 : 1.6), X.turn * g.g * 0.85 * sim.P.g / Math.max(v * v, 30), 0.8))) return false; }
   switch (g.act) {
-    case 'arc': return X.turn !== 0 && arcOk(sim, S, g, X.turn, X);
+    case 'arc': return X.turn !== 0 && arcOk(sim, S, g, X.turn, X, !novice(sim, m));
     case 'hop': return Math.abs(S.phi) < (sim.A.air < 0.5 ? 44 : 50) * DEG && X.link && v > g.v && v < 22 && X.rough < 0.4 && X.slope < 43 * DEG && X.open(1.2);
     case 'loop': return X.turn !== 0 && v > g.v && v < 12.8 /* 再快圈就太大，爬得太高 */ && S.loose < 0.6 && S.surf !== 'ice' && S.surf !== 'lake' && X.slope < 14 * DEG /* 再陡，后半圈往上走就没速度了 */ && Math.abs(offFall(S)) < 50 * DEG && Math.abs(offFall(S)) > 8 * DEG /* 正对着坡下起弯，绕回来全是上坡 */ && loopOk(sim, S, g, X.turn);
     case 'press': case 'spin': case 'slide': case 'layspin': {
@@ -140,7 +143,7 @@ function beside(sim, S) { const T = sim.T, [dx, dz, l] = PATH(S), d = l * 0.9; i
 
 /* 平地小跳做某个动作行不行：按现在的地形算滞空和落点 */
 const STEEP = 0.6; // 起跳处迎面坡度（正切）陡过它就算墙，不算台口
-const POPS = [1.14, 0.8, 0.45, 0.2] /* 做动作时人蹬得比平时狠一点 */, LP = { t: 0 };
+const POPS = [1.14, 0.8, 0.45, 0.2] /* 做动作时人蹬得比平时狠一点 */, LP = { t: 0 }, LQ = { t: 0 };
 const styleOwn = (sim, m) => m.style === sim.style;
 
 /* ---------- 提示 ---------- */
@@ -150,6 +153,8 @@ function show(sim, S, list) {
   mo.offers = list; if (list.length) mo.lastOffer = S.time; if (list[0]?.tier > 1) mo.held = 0;
 }
 const young = (S, o) => S.time - o.from < PACE.hold;
+/* 多久没让玩家看清过一条提示。一闪就没的不算出过，不然后面该给的又要等 */
+const unseen = (S) => S.time - Math.min(S.mo.lastOffer, S.mo.shown);
 /* 收提示。露面不到 PACE.hold 的先留着（weak = 照原样已经做不成，按下去换做得成的），now = 玩家按了，马上收 */
 function drop(S, ignored, now) {
   const mo = S.mo; if (!mo.offers.length) return; const x = DEF[mo.offers[0].id].extra; if (!now) { const keep = mo.offers.filter((o) => young(S, o)); if (keep.length) { for (const o of keep) o.weak = true; mo.offers = keep; return; } }
@@ -229,7 +234,7 @@ function swap(sim, S, o, m, d = {}) {
 /* 每 1/15 s：看前方，更新或给出提示 */
 function think(sim, S, i) {
   if (sim.moves.scout) scout(sim, S);
-  const mo = S.mo, P = sim.P, t = S.time, g = P.g;
+  const mo = S.mo, P = sim.P, t = S.time, g = P.g; if (S.mv || mo.offers.some((o) => t - o.from > 0.45)) mo.shown = t; // 玩家真看清了的提示；一闪就没的不算
   if (mo.offers.length && isDodge(mo.offers[0].id)) return dodgeKeep(sim, S);
   if (mo.offers.length && mo.offers[0].lip) return refresh(sim, S);
   if (!mo.offers.length && extras(sim, S)) return;
@@ -240,8 +245,8 @@ function think(sim, S, i) {
   if (mo.offers.length) return spotKeep(sim, S);
   if (blocked(sim, S)) { mo.no = 'blocked'; return; } mo.no = 'none'; const B = sim._pf, chainOpen = t - mo.chainT < PACE.chain && mo.chain < 3; if (!B || !B.n) return; const X = around(sim, S, B), vp = popSpeed(P, S.sp) * 0.96, L = LP, flat = 2 * vp / (g * Math.max(0.6, S.n.y));
   /* 前面马上有台口但还不到时候：先不出小提示，免得挡住大的 */
-  if (mo.held < PACE.wait && t - mo.lastOffer < PACE.dry && ((L.i > 0 && L.tp > 1.2 && L.t > Math.max(0.8, flat * 1.35)) || farLip(sim, B, vp, Math.max(0.85, flat * 1.35)))) { mo.held += PACE.every / 240; mo.no = 'held'; return; }
-  if (cliffAhead(B, t - mo.lastOffer > 3.5 ? 1.1 : 1.8)) { /* 一道坎接一道坎时，隔得开就还是给 */ mo.no = 'cliff'; return; }
+  if (mo.held < PACE.wait && unseen(S) < PACE.dry && ((L.i > 0 && L.tp > 1.2 && L.t > Math.max(0.8, flat * 1.35)) || farLip(sim, B, vp, Math.max(0.85, flat * 1.35)))) { mo.held += PACE.every / 240; mo.no = 'held'; return; }
+  if (cliffAhead(B, unseen(S) > 3.5 ? 1.1 : 1.8)) { /* 一道坎接一道坎时，隔得开就还是给 */ mo.no = 'cliff'; return; }
   const pool = []; let tier = 1, why = 0; const near = pd && pd.kind === 'spot' && t - pd.t < 0.1 ? pd.list.filter((o) => !DEF[o.id].extra && spotStill(sim, S, o, X)) : []; // 上一眼看中的，这一眼按宽松尺度还行就算
   const open = quiet(S, sim, 1), okS = spotFits(sim, S, X), cand = (slot) => { const n = near.find((o) => o.slot === slot), m = n ? DEF[n.id] : pick(sim, S, slot, okS, 0, true); return chainOpen && !open && m && (m.style !== sim.style || m.size < 2) && m.id !== 'swap' ? null : m; }; // 连段窗口里只接有分量的，不拿压板凑数
 
@@ -255,7 +260,7 @@ function farLip(sim, B, vp, T) { for (let i = 1; i < B.n - 10 && B.t[i] < 3; i +
 const FF = { t: 0 };
 /* 不蹬也会飞下去的坎：这时别拿小动作分他的心 */
 const cliffAhead = (B, sec) => { for (let i = 1; i < B.n && B.t[i] < sec; i++) if (B.g[i] > 0.7) return true; return false; };
-function quiet(S, sim, tier) { const mo = S.mo, home = homeOf(sim, S), base = (home ? PACE.home : PACE.gap)[tier], idle = mo.ignored > 2 && tier < 3 ? PACE.idle : mo.ignored > 1 && tier < 3 ? base * 1.6 : base; return S.time - mo.lastOffer >= Math.min(idle, PACE.dry) && S.time - mo.lastEnd >= 0.3; }
+function quiet(S, sim, tier) { const mo = S.mo, home = homeOf(sim, S), base = (home ? PACE.home : PACE.gap)[tier], idle = mo.ignored > 2 && tier < 3 ? PACE.idle : mo.ignored > 1 && tier < 3 ? base * 1.6 : base; return (S.time - mo.lastOffer >= Math.min(idle, PACE.dry) || unseen(S) > PACE.dry) && S.time - mo.lastEnd >= 0.3; }
 /* 是不是这个流派的主场 */
 export function homeOf(sim, S) { const s = fall(S) / DEG, id = sim.style; return id === 'carve' ? S.sp > 8 && S.loose < 0.3 && s < 32 : id === 'flat' ? S.sp < 10 && s < 16 && S.loose < 0.5 : id === 'park' ? S.sp > 5 && s < 34 : true; }
 
@@ -263,7 +268,7 @@ export function homeOf(sim, S) { const s = fall(S) / DEG, id = sim.style; return
 export function around(sim, S, B) {
   const mo = S.mo, key = Math.abs(S.key) > 0.25 ? Math.sign(S.key) : Math.abs(S.aP) > 2.2 ? Math.sign(S.aP) : 0; // 正在往哪边拐
   if (!B) B = profile(sim, S, 0.9); let c = {}; const open = (sec) => (c[sec] ??= clearAhead(sim, S, sec, 1.1));
-  return { dry: S.time - mo.lastOffer > PACE.dry || !!(mo.offers[0] && mo.offers[0].dry), slope: fall(S), turn: key, rough: rough(B, 1.1), clear: Math.abs(S.phi) < 60 * DEG && open(0.8) && !(S.guard && S.guard.ttc < 1.1), open, link: Math.abs(S.phi) > 16 * DEG || S.time - mo.arcT < 0.7 };
+  return { dry: unseen(S) > PACE.dry || !!(mo.offers[0] && mo.offers[0].dry), slope: fall(S), turn: key, rough: rough(B, 1.1), clear: Math.abs(S.phi) < 60 * DEG && open(0.8) && !(S.guard && S.guard.ttc < 1.1), open, link: Math.abs(S.phi) > 16 * DEG || S.time - mo.arcT < 0.7 };
 }
 /* 半管、沟壁：正往墙上冲，按能量守恒算到沿口还剩多少速度、出去能飞多久。落地靠墙面自己接，所以只给转得完的 */
 const WL = { t: 0, T: 0, x: 0, z: 0, y: 0 };
@@ -341,6 +346,7 @@ const t0 = (S) => (S.time - S.mo.chainT < PACE.chain ? S.mo.chain + 1 : 1);
 
 const CUT = { arc: [0.18, 0.82], loop: [0.08, 0.92], hop: [0.25, 0.78], press: [0.24, 0.78], spin: [0.2, 0.84], slide: [0.2, 0.8], layspin: [0.22, 0.82], kip: [0.2, 0.9], pose: [0.15, 0.85], dodge: [0.1, 0.9], check: [0.1, 0.9] };
 function begin(sim, S, m, o) {
+  S.mo.shown = S.time;
   const a = m.air, g = m.ground, still = S.sp < 1.5, turns = a ? a.count || (a.flip ? Math.abs(a.flip) : a.half / 2) : g.half ? g.half / 2 : 0;
   const wd = o.dir || (o.turn && !a ? o.turn : S.mo.hist.length % 2 ? -1 : 1), dir = g && (g.act === 'arc' || g.act === 'loop') ? (Math.sign(o.turn) || 1) : wd;
   S.mv = { id: m.id, clip: m.clip, style: sim.style, kind: m.kind, stage: 'wind', phase: 0, t: 0, dir, turns, dur: 0, perfect: !!o.perfect, chain: o.chain, T0: o.T || 0, k: o.k ?? 1, cut: a ? [0.24, 0.84] : CUT[g.act], err: o.err || 0, lip: o.lip, T: o.T || 0, need: a ? needTime(sim, m) : 0, size: m.size, tier: o.tier, why: o.why, small: !!o.small, idle: !!o.idle || still || !!m.extra, side: g && !a ? (g.act === 'layspin' ? g.side : sideOf(sim, S, dir)) : 0, ang: 0, th0: 0, pushAt: -1, score0: 0, sp0: S.sp, turn: 0, hand: null, late: 0 };
@@ -350,7 +356,7 @@ function begin(sim, S, m, o) {
 /* 收尾：成功或失败 */
 const BASE = { 1: 120, 2: 260, 3: 520 };
 export function endMove(sim, S, ok, why) {
-  const mv = S.mv; if (!mv) return; const mo = S.mo; S.mv = null; S.mg = null; if (!ok) { sim.emit('moveMiss', { id: mv.id, why, stage: mv.stage, small: mv.small }); mo.chain = 0; mo.calm = S.time; return; }
+  const mv = S.mv; if (!mv) return; const mo = S.mo; S.mv = null; S.mg = null; if (!ok) { sim.emit('moveMiss', { id: mv.id, why, stage: mv.stage, small: mv.small }); if (why === 'nolift') { mo.chainT = S.time; return; } /* 没飞起来不怪玩家：不给分，连段也不断 */ mo.chain = 0; mo.calm = S.time; return; }
   if (mv.done) return; report(sim, S, mv);
 }
 function report(sim, S, mv) {
@@ -376,10 +382,12 @@ function out(sim, S, m, i, dt) { m.ot = (m.ot || 0) + dt; m.phase = Math.max(m.p
 function windAir(sim, S, m, i, dt) {
   const M = DEF[m.id].air, P = sim.P, sp = Math.max(S.sp, 1), min = m.lip ? 0 : PACE.crouch * (M.press ? 1.15 : 1);
   if (m.wall) { i.jump = false; m.phase = Math.max(m.phase, m.cut[0] * smooth(0, 0.3, m.t)); if (m.t > 1.1 || (S.v.y < 0.3 && m.t > 0.2)) endMove(sim, S, false, 'nolift'); return; } // 上墙：不蹬，墙自己送出去
+  if (m.skim !== undefined && S.time - m.skim > 1 || S.sp < 2 && m.t > 0.4) return endMove(sim, S, false, 'nolift'); // 没飞起来：收掉
   i.steer = 0; i.analog = true; i.brake = 0; i.crouch = 0; i.jump = false; S.fired = false;
   if (m.pushAt >= 0) { m.phase = Math.min(m.cut[0], m.phase + dt * 0.5); if (S.time - m.pushAt > 0.7 && S.mode === 'ride' && S.pushT <= 0) endMove(sim, S, false, 'nolift'); press1(S, M, 0, dt); return; } // 正在蹬，等离地
   S.charge = Math.min(1, S.charge + dt / 0.34); i.crouch = S.held ? 1 : 1; S.held = true; let tau = m.t < min ? min - m.t : 0; if (M.press) press1(S, M, 1, dt);
-  if (m.lip && !m.fix) { if (S.tick % 8 === 0 || m.tau === undefined) { const B = profile(sim, S), w = m.tau === undefined ? Math.max(0, m.lip.tp - S.time) : m.tau, last = (m.due ??= m.lip.tp + 0.12) - S.time /* 最好的点会随着重算往后挪，不设期限就一直蹲着不跳 */, L = bestPush(sim, S, B, m.k, clamp(w - 0.1, 0, Math.max(0, last)), Math.max(0, Math.min(Math.max(0.03, w + 0.1), last)), LP, null, 0.033); if (L.i > 0) { m.lip = { x: L.x, z: L.z, tp: S.time + L.tp }; m.tau = L.tp; m.T = L.t; m.vy = L.vy; m.vh = L.vh; } else m.tau = Math.max(0, w - 0.033); m.tau = Math.min(m.tau, Math.max(0, last)); } else m.tau -= dt; tau = m.tau; } else if (m.fix) { S.mg = { aim: 1 }; tau = m.lip.tp - S.time; }
+  if (m.lip && !m.fix) { if (S.tick % 8 === 0 || m.tau === undefined) { const B = profile(sim, S), w = m.tau === undefined ? Math.max(0, m.lip.tp - S.time) : m.tau, last = (m.due ??= m.lip.tp + 0.12) - S.time /* 最好的点会随着重算往后挪，不设期限就一直蹲着不跳 */, L = bestPush(sim, S, B, m.k, clamp(w - 0.1, 0, Math.max(0, last)), Math.max(0, Math.min(Math.max(0.03, w + 0.1), last)), LP, null, 0.033); if (L.i > 0) { if (m.skim !== undefined) { /* 颠过一下，原先算好的落点作废：挑落得稳的力气再跳；一个都没有就照原来的跳，别让按了提示的人干等 */ const ok = (k) => { const Q = bestPush(sim, S, B, k, L.tp, L.tp, LQ, null, 0.033); return Q.i > 0 && landing(sim, S, B, Q, 0.72) > 0; }, k = L.t >= m.need && ok(m.k) ? m.k : POPS.find(ok); if (k !== undefined) m.k = k; } m.lip = { x: L.x, z: L.z, tp: S.time + L.tp }; m.tau = L.tp; m.T = L.t; m.vy = L.vy; m.vh = L.vh; } else m.tau = Math.max(0, w - 0.033); m.tau = Math.min(m.tau, Math.max(0, last)); } else m.tau -= dt; tau = m.tau; } else if (m.fix) { S.mg = { aim: 1 }; tau = m.lip.tp - S.time; }
+  if (m.skim !== undefined) tau = Math.max(tau, 0.14 - (S.time - S.landT)); // 刚颠了一下：先站稳、蹲住，再蹬
   m.phase = Math.max(m.phase, lerp(m.phase, m.cut[0], clamp(dt / Math.max(dt, tau + PACE.press), 0, 1)), m.cut[0] * 0.45 * smooth(0, 0.11, m.t)); /* 一按就先沉下去、上身预转，台口再远也马上看得见 */
   if (tau <= 0 && S.free < 0.12) { S.pushT = 0.5; S.pushK = Math.min(m.k, (0.3 + 0.7 * S.charge) * Math.max(1, m.k)) * (m.perfect ? 1.05 : 1); S.leg0 = S.h; S.popV = P.push.speed * (1 + P.push.fast * smooth(4, 13, S.sp)); S.charge = 0; S.chargeT = 0; S.held = false; i.crouch = 0; m.pushAt = S.time; sim.emit('pop', { charge: S.pushK }); }
   else if (S.time - S.lastLoad > 0.4 && m.t > 2.5) endMove(sim, S, false, 'nolift');
@@ -425,19 +433,24 @@ function fitDown(sim, S, m, T, Tup = T) { // Tup：不翻的动作能用的滞�
   if (!b) b = MOVE.indy; const from = m.id; Object.assign(m, { id: b.id, clip: b.clip, size: b.size, turns: b.air.half / 2, need: needTime(sim, b), tier: 1 }); if (from !== b.id) sim.emit('move', { id: b.id, clip: b.clip, style: sim.style, kind: 'air', perfect: false, chain: m.chain, small: m.small, tier: 1, why: m.why, from });
 }
 /* 离地时：该开始转了吗。被小包颠起来、还没到起跳点的不算 */
+const SHORT = 0.3; // 滞空不到这么久的，不算腾空 s
+const real = (m) => m.kind === 'air' && !m.wall && m.need > 0.3;
+/* 回到起手：台口在前面就重新找最好的蹬点，不在就马上再蹬一次；一秒内还飞不起来就收掉（windAir） */
+function rewind(S, m) { m.skim ??= S.time; m.stage = 'wind'; m.fly = null; m.pushAt = -1; S.charge = Math.max(S.charge, 0.8); if (m.lip && !m.fix) { m.lip.tp = S.time + 0.05; m.due = Math.max(m.due ?? 0, S.time + 0.3); m.tau = undefined; } else m.tau = 0; }
 export function moveTakeoff(sim, S, pushing) {
   const m = S.mv; if (!m || m.stage === 'out') { if (m) S.mv = null; return false; } const M = DEF[m.id]; if (M.ground && M.ground.act !== 'hop') { const P = landSpot(sim, S), a = M.ground.act; if (P.t < (a === 'press' ? 0.5 : 0.22)) return false; /* 贴着雪做到一半被颠起来：飞得久就顺势抓一下板，不白做 */ if (m.stage !== 'out' && P.t > needTime(sim, MOVE.indy) + 0.05 && landSafe(sim, S, P, P.t) > 0) { S.pred = P; S.mg = null; Object.assign(m, { kind: 'air', cut: [0.24, 0.84], phase: 0.24, ang: 0, side: 0, fix: false, lip: null, idle: false }); const q = MOVE.indy, from = m.id; Object.assign(m, { id: q.id, clip: q.clip, size: 1, turns: 0, need: needTime(sim, q), tier: 1 }); sim.emit('move', { id: q.id, clip: q.clip, style: sim.style, kind: 'air', perfect: false, chain: m.chain, small: m.small, tier: 1, why: m.why, from }); m.stage = 'go'; m.dur = P.t; startFly(sim, S, m, DEF[m.id]); return true; } endMove(sim, S, false, 'bump'); return false; }
-  const ls = landSpot(sim, S); if (m.kind === 'air' && !m.wall && ls.t < 0.16 && m.need > 0.3 && (m.hops = (m.hops || 0) + 1) < 3) { m.pushAt = -1; m.tau = 0; S.charge = Math.max(S.charge, 0.8); return false; } /* 刚开始蹬就被颠离一瞬间：落回来接着蹬 */
+  const ls = landSpot(sim, S); if (real(m) && (S.air.t > 0.1 ? S.air.t : 0) + ls.t < (m.fix ? 0.16 : SHORT)) { rewind(S, m); return false; } /* 只是在台面上颠了一下：不算起跳，落回来接着等台口 */
   if (!pushing && m.pushAt < 0 && (M.ground || ls.t < m.need)) return false; S.pred = ls; { const A = DEF[m.id].air, T = A && (A.flip || A.tilt) && !m.wall ? ls.tf : ls.t; if (m.kind === 'air' && !m.fix && T < m.need * (T < ls.t ? 0.97 : 0.9)) fitDown(sim, S, m, T, ls.t); } S.pk = S.pk || 0; m.stage = 'go'; m.phase = Math.max(m.phase, m.cut[0]); m.dur = S.pred.t; startFly(sim, S, m, DEF[m.id]); return true;
 }
 /* 落地：干净、勉强、扶地都算做成，摔了不算 */
 export function moveLand(sim, S, kind) {
-  const m = S.mv; if (!m || m.stage !== 'go' || !m.fly) return; const F = m.fly; m.fly = null; if (kind === 'crash') return endMove(sim, S, false, 'crash'); m.landKind = kind; if (F.hop) { m.hold = (-m.keep || 0) * (sim.A.air < 0.5 ? 0.6 : 1); /* 写实档没有辅助兜着，接新刃时舵打小一点 */ S.key = m.hold * 0.8; S.steer = m.hold; }
+  const m = S.mv; if (!m || m.stage !== 'go' || !m.fly) return; const F = m.fly; m.fly = null; if (kind === 'crash') return endMove(sim, S, false, 'crash'); if (real(m) && !F.hop && !m.fix && S.lastAir && S.lastAir.time < SHORT) { rewind(S, m); return; } /* 台面还在往上抬，板离开一下又碰回来：不算做完，接着等台口 */ m.landKind = kind; if (F.hop) { m.hold = (-m.keep || 0) * (sim.A.air < 0.5 ? 0.6 : 1); /* 写实档没有辅助兜着，接新刃时舵打小一点 */ S.key = m.hold * 0.8; S.steer = m.hold; }
   finish(sim, S, m, m.turns);
 }
 
 /* 空中：接抓板或再转半圈 */
 export function moveAir(sim, S, i, left) {
+  if (sim.moves && S.mv && S.mv.stage === 'wind' && real(S.mv) && S.air.t > 0.1 && left > 0.15 && S.air.t + left > SHORT + 0.02) moveTakeoff(sim, S, true); // 离地时看着飞不久，其实飞起来了：顺势开始做
   if (!sim.moves) return; const mo = S.mo, down = i.act && i.act !== mo.act, m = S.mv, a = S.air; mo.act = i.act; if (mo.offers.length && !mo.offers[0].mid) drop(S, false); if (S.dead || (m && !m.fly)) return; /* 蹬的时候被颠离一瞬间：动作还没真正起飞，空中的按键先不接 */
   const spinning = Math.abs(a.spin) + Math.abs(a.flip) > 0.5 && !m; if (S.tick % PACE.every === 0) {
     if (mo.offers.length && left < (mo.offers[0].mid ? 0.3 : 0)) drop(S, false); else if (!mo.offers.length && left > PACE.hold + 0.3 && a.t > 0.06 && !spinning && !(m && (m.second || DEF[m.id].ground || m.small)) && !(a.t + left < 0.62) && landSafe(sim, S, S.pred, left) > 0) {
