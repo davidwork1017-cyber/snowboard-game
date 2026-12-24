@@ -14,11 +14,13 @@ const SNOW = { groomed: [0.01, 0.65], windpack: [0.04, 0.55], crust: [0.02, 0.6]
 const REACH = { station: 220, tower: 110, village: 420, icefall: 130, flag: 45, fire: 35, rider: 60, groomer: 320 };
 const KIND = { lift: 'station', 'lift-station': 'station', 'lift-tower': 'tower', bell: 'village', church: 'village', waterfall: 'icefall', 'frozen-fall': 'icefall', campfire: 'fire', chimney: 'fire', skier: 'rider', banner: 'flag' };
 
+/* 地点类型 → 声音。地点自己带 sound（icefall / fire / flag / village）时以它为准，sx、sz 是声音的准确位置 */
+const SOUND_OF = { village: 'village', icefall: 'icefall', 'cabin-fire': 'fire', sign: 'flag' };
 /* 从 world.pois / world.lifts 生成声源表：缆车两端机房、沿线支架、山脚小村。height(x,z) 可选 */
 export function sourcesFromWorld(world = {}, height) {
   const out = [], y = (x, z, h) => (height ? height(x, z) : 0) + h;
   (world.lifts || []).forEach((l, i) => { const a = l.base || (l.points && l.points[0]), b = l.top || (l.points && l.points[l.points.length - 1]); if (!a || !b) return; const id = l.id || 'lift' + i; out.push({ id: id + ':a', kind: 'station', x: a.x, y: a.y ?? y(a.x, a.z, 4), z: a.z }, { id: id + ':b', kind: 'station', x: b.x, y: b.y ?? y(b.x, b.z, 4), z: b.z, gain: 0.8 }); const T = l.towers || Array.from({ length: Math.max(0, Math.floor(hyp(b.x - a.x, b.z - a.z) / 110) - 1) }, (_, k, n = Math.max(1, Math.floor(hyp(b.x - a.x, b.z - a.z) / 110))) => ({ x: lerp(a.x, b.x, (k + 1) / n), z: lerp(a.z, b.z, (k + 1) / n) })); T.forEach((t, k) => out.push({ id: id + ':t' + k, kind: 'tower', x: t.x, y: t.y ?? y(t.x, t.z, 11), z: t.z })); });
-  (world.pois || []).forEach((p) => { if (p.kind === 'village') out.push({ id: p.id, kind: 'village', x: p.x, y: y(p.x, p.z, 8), z: p.z }); else if (p.kind === 'icefall' || p.kind === 'cabin-fire') out.push({ id: p.id, kind: p.kind === 'icefall' ? 'icefall' : 'fire', x: p.x, y: y(p.x, p.z, 2), z: p.z }); });
+  const had = new Set(); (world.pois || []).forEach((p) => { const k = p.sound || SOUND_OF[p.kind]; if (had.has(p.id) || !k) return; had.add(p.id); if (k === 'village') out.push({ id: p.id, kind: 'village', x: p.x, y: y(p.x, p.z, 8), z: p.z }); else out.push({ id: p.id, kind: k, x: p.sx ?? p.x, y: y(p.sx ?? p.x, p.sz ?? p.z, k === 'icefall' ? 6 : 1.5), z: p.sz ?? p.z }); });
   return out;
 }
 
@@ -45,6 +47,12 @@ export class Control {
       case 'lift': return S({ type: 'chair', on: e.on });
       case 'near': return S({ type: 'brush', v: num(s.speed, 8), az: num(e.az) });
       case 'discover': case 'poi': return this.send({ type: 'discover' });
+      /* 动作：小动作只有衣服和板的声音；大动作踩准才有一声清亮的提示音，连着踩准音往上走 */
+      case 'move': { const p = !!e.perfect && !e.small; this.run = p ? Math.min(5, (this.tm - num(this.runT, -99) < 6 ? num(this.run, -1) : -1) + 1) : num(this.run, -1); if (p) this.runT = this.tm; return S({ type: 'move', kind: e.kind, style: e.style, small: !!e.small, tier: num(e.tier, 1), perfect: p, run: Math.max(0, this.run), swap: !!e.from }); }
+      case 'moveAdd': return S({ type: 'move', kind: 'air', style: e.style, small: true, tier: 1, perfect: false, run: 0, swap: false }); // 空中再抓一下板
+      case 'schoolDone': return e.learned ? this.send({ type: 'learn' }) : undefined;
+      case 'unlock': return e.of === 'move' ? this.send({ type: 'learn' }) : undefined;
+      case 'learn': return this.send({ type: 'learn' });
       case 'rewind': case 'safepoint': this.ps = null; return undefined;
     }
   }
@@ -56,12 +64,14 @@ export class Control {
     // —— 板和雪
     const slip = num(st.slip), sv = Math.abs(Math.sin(slip)) * v, N = num(st.contact && st.contact.normalForce) / 785, edge = num(st.edge), c = st.contact || {}, spray = st.spray || {};
     put('v', on ? v : 0); put('slipV', on ? sv : 0); put('edge', edge); put('side', num(c.toe) - num(c.heel)); put('carve', num(st.carve)); put('load', on ? Math.max(N, 0.14) : N); put('ground', on ? 1 : 0); // 换刃时有几十毫秒支撑力为 0，板仍蹭着雪：变轻但不断声；真正离地时 mode 是 air
+    /* 按住 W：风贴着耳朵更响，板底跟着每一下发力更沉。速度越慢越少，慢的时候不装快 */
+    const pw = st.pump && on ? clamp(num(st.pump.power, 1), 0, 1.2) : 0; this.pw = (this.pw || 0) + (pw - (this.pw || 0)) * (1 - Math.exp(-dt * (pw > (this.pw || 0) ? 18 : 6))); if (this.pw > 0.01) { const beat = st.pump && st.pump.kind === 'pump' ? 0.5 - 0.5 * Math.cos(2 * Math.PI * num(st.pump.phase)) : 0.5; put('load', on ? Math.max(N, 0.14) * (1 + 0.45 * this.pw * beat) : N); }
     put('sink', num(st.penetration)); put('hard', num(sf.hardness, 0.6)); put('depth', depth); put('spray', num(spray.rate)); put('temp', num(w.tempC, -5));
     SURF.forEach((s) => put('s_' + s, s === type ? 1 : 0));
     const n = st.normal || { x: 0, y: 1, z: 0 }, nl = hyp(n.x, n.z), cross = nl > 0.03 ? Math.abs(vel.x * n.z - vel.z * n.x) / nl : 0; put('cross', on ? cross : 0); // 压雪纹顺着坡走，横切多快就扫过多少条纹
     const rel = wrapPi(num(st.heading) + Math.PI / 2 - yaw), sideOut = Math.sign(num(spray.side, 0)) || Math.sign(edge); put('pan', Math.sin(rel) * sideOut * lerp(0.3, 0.5, fp) * smooth(0.05, 0.3, Math.abs(edge) + Math.abs(slip) * 0.5)); // 吃雪的那条刃在左耳还是右耳
     // —— 风
-    const wx = num(w.windX), wz = num(w.windZ), rx = vel.x - wx, ry = num(vel.y), rz = vel.z - wz, moving = mode === 'lift' ? 0.6 : 1, reg = this._regions(env), sp = env.terrain ? this.probe.update(dt, env.terrain, pos, vel, yaw, mode === 'ride' ? v : 0, (o) => this.send(o)) : null, trees = clamp(num(env.trees, sp ? sp.trees : 0.9 * reg.forest)), wall = clamp(num(env.wall, sp ? sp.wall : 0.95 * reg.canyon)), shelter = 1 - 0.55 * trees - 0.3 * wall, U = hyp(vel.x - wx * shelter, ry, vel.z - wz * shelter); put('airU', U * moving); put('airAz', wrapPi(Math.atan2(rx, -rz) - yaw));
+    const wx = num(w.windX), wz = num(w.windZ), rx = vel.x - wx, ry = num(vel.y), rz = vel.z - wz, moving = mode === 'lift' ? 0.6 : 1, reg = this._regions(env), sp = env.terrain ? this.probe.update(dt, env.terrain, pos, vel, yaw, mode === 'ride' ? v : 0, (o) => this.send(o)) : null, trees = clamp(num(env.trees, sp ? sp.trees : 0.9 * reg.forest)), wall = clamp(num(env.wall, sp ? sp.wall : 0.95 * reg.canyon)), shelter = 1 - 0.55 * trees - 0.3 * wall, U = hyp(vel.x - wx * shelter, ry, vel.z - wz * shelter); put('airU', U * moving * (1 + 0.16 * (this.pw || 0) * smooth(3, 10, v))); put('airAz', wrapPi(Math.atan2(rx, -rz) - yaw));
     const high = clamp(num(env.high, sp ? sp.high : 0)), amb = num(w.windSpeed, hyp(wx, wz)) * (1 + 0.5 * high + 0.25 * reg.summit); put('amb', amb); put('gust', num(w.gust, 0.2)); put('snowfall', num(w.snowfall)); put('high', high); put('trees', trees); put('wall', wall); put('wallL', num(env.wallL, sp ? sp.wallL : 26)); put('wallR', num(env.wallR, sp ? sp.wallR : 38)); put('cloud', num(w.cloud));
     const hour = env.hour, day = Number.isFinite(env.day) ? env.day : Number.isFinite(w.sunElev) ? smooth(-0.1, 0.12, w.sunElev) : Number.isFinite(hour) ? smooth(5.5, 7.5, hour) * smooth(20, 18, hour) : 1; put('day', day); REGIONS.forEach((r) => put('r_' + r, reg[r]));
     // —— 身体

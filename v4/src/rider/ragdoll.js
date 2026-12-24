@@ -94,6 +94,7 @@ export class Ragdoll {
     this.dl = lerp(this.dl ?? 0, dl, 0.08); { const off = perp(sub(com, pos), N), kn = rest * smooth(0.0, 0.25, dot(off, toe)), h = m.ground(com[0] - S.pos[0], com[2] - S.pos[2]) + S.pos[1]; this.up_ = lerp(this.up_ ?? 0, Math.max(0, (0.46 - (com[1] - h) * N[1])) * kn, 0.10); } // 面朝坡：跪着撑住，不是脸埋进雪里
     const cm = () => { let c = [0, 0, 0]; for (const k of PT) c = mad(c, p[k], M[k] / MT); return c; }, goal2 = mad(mad(com, ax, this.dl), N, this.up_);
     for (let it = 0; it < 8; it++) {
+      if (it === 7) for (const k of FREE) { const c = mul(S.vel, H), r = sub(sub(p[k], q[k]), c), l = len(r), mx = VMAX * H; if (l > mx) p[k] = add(q[k], mad(c, r, mx / l)); } // 约束一小步里最多挪这么远，剩下的下一步再补：否则两胯会瞬间对调
       if (it < 6) { const e = mul(sub(goal2, cm()), it ? 0.25 : 0.45); for (const k of FREE) p[k] = add(p[k], e); }
       this._limits(toe, lead, Q, pos);
       for (const [a, b, lo, hi, k] of this.C) { const d = sub(p[b], p[a]), l = len(d) || 1e-6, g = l < lo ? lo : l > hi ? hi : l; if (g === l) continue; const wa = IM[a], wb = IM[b], ws = wa + wb, e = (l - g) / l * k / ws; p[a] = mad(p[a], d, e * wa); p[b] = mad(p[b], d, -e * wb); }

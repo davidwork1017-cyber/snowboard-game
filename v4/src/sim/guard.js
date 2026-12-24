@@ -56,6 +56,7 @@ export function guardStep(sim, S, inp, aCmd) {
     const c0 = Math.max(bad(C) * (C2 === C ? 1 : G.straight), bad(C2)); let side = 0; if (c0 > 0.05) { const kd = Math.abs(S.steer) > 0.15 ? Math.sign(S.steer) * S.dir : 0, L = kd > 0 ? 9 : Math.min(bad(risk(-0.35)), bad(risk(-0.75)) + 0.1), R = kd < 0 ? 9 : Math.min(bad(risk(0.35)), bad(risk(0.75)) + 0.1); if (Math.min(L, R) < c0 - 0.15) side = R < L ? 1 : -1; }
     gd.drop = c0 * A.cliff * (S.held ? 0.6 : 1); gd.side = side * G.side * P.g * gd.drop;
   } else if (!(sp > 5) || (S.n.y < 0.8 && S.v.y > 0)) gd.drop = gd.side = 0;
+  if (S.mv && S.mv.lip && !S.mv.idle && S.mv.stage === 'wind') gd.drop = gd.side = 0; // 已经决定从这儿起跳，落点也算过了：不再躲这个落差，树石照躲
   gd.slow = (gd.slow || 0) + (Math.max(gd.drop || 0, gd.jam || 0) - (gd.slow || 0)) * (1 - Math.exp(-dt * 5));
   { const k = key0(S), m = G.ease * Math.abs(aCmd); if (k && gd.b * k < -m) gd.b += (-m * k - gd.b) * 14 * dt; } // 玩家往回按，马上让开
   gd.b += (clamp(gd.want + (gd.side || 0), -G.acc * P.g, G.acc * P.g) - gd.b) * (1 - Math.exp(-dt * G.rate)); return gd.b;

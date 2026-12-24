@@ -13,3 +13,16 @@ export function settle(T, p, { r = 150 } = {}) {
 }
 /* 第一次玩的起点：公园道最上面那段，宽、压过雪、坡缓 */
 export function easyStart(T) { const P = T.meta && T.meta.pistes, L = P && (P.find((p) => p.id === 'park') || P[P.length - 1]).line; if (!L) return null; let b = null; for (let i = 1; i < Math.min(14, L.length - 3); i++) { const [x, z] = L[i], g = Math.tan(T.fall(x, z).slope); if (g < 0.16) continue; const v = Math.abs(g - 0.24); if (!b || v < b.v) b = { v, x, z, yaw: Math.atan2(L[i + 2][0] - x, z - L[i + 2][1]) }; } return b && { x: b.x, z: b.z, yaw: b.yaw }; }
+
+/* 传送落点：p 本身合适就用它；前方十几米有牌子、立柱、石头挡着，镜头会落进东西里，或站在刀脊边上（雪檐会罩住镜头），就在附近挪一挪。朝向不变 */
+export function clearSpot(T, p, yaw, { r = 42 } = {}) {
+  const fx = Math.sin(yaw), fz = -Math.cos(yaw), near = T.collidersNear ? T.collidersNear(p.x + fx * 6, p.z + fz * 6, r + 24) : [], H = (x, z) => T.height(x, z); let best = null;
+  for (let i = 0; i < 260; i++) {
+    const a = i * 2.39996, d = r * Math.sqrt(i / 260), x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d, h = H(x, z); let v = d * 0.05;
+    for (const o of near) { const dx = o.x - x, dz = o.z - z, u = dx * fx + dz * fz, w = Math.abs(dx * fz - dz * fx) - (o.r || 0.2), l = Math.hypot(dx, dz) - (o.r || 0.2); if (o.top < h + 0.3) continue; if (l < 1.8) v += 40; if (u > -7.5 && u < 0 && w < 1.3) v += 14; if (u >= 0 && u < 20 && w < 1.6 + u * 0.12) v += o.kind === 'tree' && u > 12 ? 2 : 12 * (1 - u / 26); }
+    for (let k = 0; k < 12; k++) { const b = k / 12 * Math.PI * 2, g = (h - H(x + Math.cos(b) * 5, z + Math.sin(b) * 5)) / 5; if (g > 0.95) v += 6 * Math.min(2, g); } /* 五米内有陡边 */
+    const back = H(x - fx * 4.5, z - fz * 4.5) - h, front = H(x + fx * 9, z + fz * 9) - h; if (back > 3) v += 4 * (back - 3); if (front > 1.2) v += 5 * (front - 1.2); if (T.surface) { const s = T.surface(x, z); if (s.type === 'rock') v += 20; }
+    if (!best || v < best.v - 1e-6) best = { x, z, v }; if (i === 0 && v < 0.5) break;
+  }
+  return { x: best.x, z: best.z, v: best.v };
+}

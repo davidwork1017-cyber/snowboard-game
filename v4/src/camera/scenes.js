@@ -19,7 +19,7 @@ export class Director {
   pose() { const c = this.cam, e = new THREE.Euler().setFromQuaternion(c.quaternion, 'YXZ'); return { x: c.position.x, y: c.position.y, z: c.position.z, yaw: -e.y, pitch: e.x, fov: c.fov }; }
   update(dt, st, t) {
     this.t += dt; const c = this.cam; if (this.mode === 'title') this._title(dt, st); else if (this.mode === 'gear') this._gear(dt, st); else if (this.mode === 'photo') this._photo(); if (this.scripted) c.near = 0.1;
-    if (this.k < 1 && this.from) { this.k = Math.min(1, this.k + dt / this.D); const f = sm(this.k), F = this.from; if (this.scripted || this.k < 1) { c.position.lerpVectors(F.p, c.position, f); const g = this.T.height(c.position.x, c.position.z) + 0.4; if (c.position.y < g) c.position.y = g; c.quaternion.slerpQuaternions(F.q, c.quaternion.clone(), f); c.fov = F.f + (c.fov - F.f) * f; } }
+    if (this.k < 1 && this.from) { this.k = Math.min(1, this.k + dt / this.D); const f = sm(this.k), F = this.from, q = st.pos, l = (F.r ||= { x: q.x, y: q.y, z: q.z }); /* 起点跟着人一起走：滑着回来时镜头不会落在后面 */ F.p.x += q.x - l.x; F.p.y += q.y - l.y; F.p.z += q.z - l.z; l.x = q.x; l.y = q.y; l.z = q.z; if (this.scripted || this.k < 1) { c.position.lerpVectors(F.p, c.position, f); const g = this.T.height(c.position.x, c.position.z) + 0.4; if (c.position.y < g) c.position.y = g; c.quaternion.slerpQuaternions(F.q, c.quaternion.clone(), f); c.fov = F.f + (c.fov - F.f) * f; } }
     c.updateProjectionMatrix(); c.updateMatrixWorld(); return this.scripted;
   }
 }

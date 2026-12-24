@@ -10,6 +10,7 @@ import { bends } from './guard.js';
 import { startCrash, crashStep, getupStep } from './crash.js';
 import { poseStep } from './pose.js';
 import { lookStep } from './look.js';
+import { STYLES, setMoves, freshMo, moveStep, moveGetup, moveAbort, publishMove, pk } from './moves.js';
 import { walkStart, walkStep, walkPublish, walkBrake, low } from './foot.js';
 import { escapeStep } from './walk.js';
 
@@ -26,11 +27,20 @@ const hitOf = (P, v, nx, nz, vn) => { const m = P.body.mass, tx = -nz, tz = nx, 
 
 export class Sim {
   constructor({ terrain, weather, params } = {}) {
-    this.T = terrain; this.weather = weather || null; this.P = makeParams(params); this.setAssist(this.P.assist);
+    this.T = terrain; this.weather = weather || null; this.P = this.P0 = makeParams(params); this.style = 'free'; this.moves = null; this.setAssist(this.P.assist);
     this.events = []; this.lookTarget = null; this._surf = {}; this._x = new Float64Array(32); this._c = new Float64Array(32); this.state = {};
     this.reset();
   }
-  setAssist(name) { this.assist = this.P.assists[name] ? name : 'standard'; this.A = this.P.assists[this.assist]; }
+  setAssist(name) { this.assist = this.P0.assists[name] ? name : 'standard'; this._tune(); }
+  /* 换流派：空中、摔倒时不行，返回 false。物理参数 = 自由滑的参数按 styles.data.js 覆盖 */
+  setStyle(id, force = false) { if (!STYLES[id]) return false; if (id === this.style) return true; const S = this.S; if (!force && S && ['air', 'crash', 'getup'].includes(S.mode)) return false; const from = this.style; this.style = id; this._tune(); if (S) { moveAbort(this, S, 'style'); this.emit('styleChange', { from, to: id }); this._publish(); } return true; }
+  /* { owned, fav, off }：已拿到的动作、常用、关掉的。随时可以再调；传 null 整套关掉 */
+  setMoves(o) { setMoves(this, o); if (this.S) this._publish(); return this; }
+  _tune() {
+    const st = STYLES[this.style].params, at = (o, path) => { const k = path.split('.'), l = k.pop(); for (const q of k) o = o[q]; return [o, l]; }; let P = this.P0, A = P.assists[this.assist];
+    if (st.mul) { P = makeParams(clone(P)); A = { ...A }; const root = { ...P, assist: A }; for (const k in st.mul) { const [o, l] = at(root, k); if (o[l] !== undefined) o[l] *= st.mul[k]; } }
+    this.P = P; this.A = A; this._need = {}; this._Am = null;
+  }
 
   /* opt: {x, z, heading 弧度（0 = -z，向 +x 为正）, speed}。没给朝向就朝下坡 */
   reset(opt = {}) {
@@ -44,8 +54,8 @@ export class Sim {
       h: 0.93, leg0: 0.93, pen: 0, mean: 0, e: 0, aN: 9.81, aF: 0, aT: 0, aFr: 0, aTr: 0, aP: 0, N: 0, capA: 6, capNow: 6, steer: 0, brk: 0, brkSide: 0, pivot: 0, free: 0, keepC: 0, keepW: 0, keepF: 0, holdW: 0, peakC: 0, charge: 0, chargeT: 0, held: false,
       pushT: 0, pushK: 0, wind: 0, windF: 0, launch: false, sn: null, surf: 'groomed', seg: Array.from({ length: this.P.board.segments }, () => ({ N: 0, F: 0, e: 0, cap: 0, s: 0, w: 0 })),
       q: { x: 0, y: 0, z: 0, w: 1 }, L: V(), legB: V(0, 0.9, 0), adj: { yaw: 0, pitch: 0, roll: 0 }, tuck: 0.3, om: V(), air: { on: false }, pred: null, lastAir: null,
-      key: 0, keyT: 0, keyD: 0, wantT: 0, bal: 1, slam: 0, over: 0, drift: 0, fold: 0, tw: 0, twV: 0, twS: 0, twM: 0, drv: { on: 0, kind: null, ph: 0, side: 0, w: 0, crouch: 0 }, snowA: 0, loose: 0, dive: 0, hand: 0, bottom: 0, landT: -9, catchT: -9, hitT: -9, lastLoad: 0, catchRisk: 0, g1: 1, g2: 1, kap: 0, dig: 0, sp: 0, beta: 0, skateF: 0, skateT: 0, idle: 0, flow: 0, flowS: 0, flowW: 0, flowT: 0, fallS: 0, popT: 0, popC: 0, popV: 0, fired: false, safeT: 0, stuckT: 0, co: V(), cm: null, warned: false, graceT: 0,
-      look: { yaw: 0, pitch: 0, vy: 0, vp: 0 }, crash: null, up: null, lift: null, finished: false, lastInteract: false, lastWalk: false, walkReq: 0, wk: null, gn: V(0, 1, 0), strapT: 0, lipT: 0, wallN: 0, hikeV: 0, outT: 0, odo: 0, rideT: 0,
+      key: 0, keyT: 0, keyD: 0, wantT: 0, bal: 1, slam: 0, over: 0, drift: 0, fold: 0, tw: 0, twV: 0, twS: 0, twM: 0, drv: { on: 0, kind: null, ph: 0, side: 0, w: 0, crouch: 0 }, snowA: 0, dragA: 0.4, loose: 0, dive: 0, hand: 0, bottom: 0, landT: -9, catchT: -9, hitT: -9, lastLoad: 0, catchRisk: 0, g1: 1, g2: 1, kap: 0, dig: 0, sp: 0, beta: 0, skateF: 0, skateT: 0, idle: 0, flow: 0, flowS: 0, flowW: 0, flowT: 0, fallS: 0, popT: 0, popC: 0, popV: 0, fired: false, safeT: 0, stuckT: 0, co: V(), cm: null, warned: false, graceT: 0,
+      look: { yaw: 0, pitch: 0, vy: 0, vp: 0 }, crash: null, up: null, lift: null, mo: freshMo(), mv: null, mg: null, pk: 0, pkV: 0, finished: false, lastInteract: false, lastWalk: false, walkReq: 0, wk: null, gn: V(0, 1, 0), strapT: 0, lipT: 0, wallN: 0, hikeV: 0, outT: 0, odo: 0, rideT: 0,
     };
   }
   _put(S, x, z, heading, speed) { // 放到雪面上站好
@@ -76,8 +86,8 @@ export class Sim {
       const rad = 30 + S.sp * 0.6; if (S.tick % 24 === 0 || !S.wasReady) S.wasReady = T.ready(S.p.x, S.p.z, rad) !== false;
       if (!S.wasReady) { if (!this._loading && T.load) { this._loading = true; Promise.resolve(T.load(S.p.x, S.p.z, rad + 60)).then(() => { this._loading = false; }, () => { this._loading = false; }); } return; }
     }
-    const i = { steer: clamp(num(raw.steer), -1, 1), crouch: clamp(num(raw.crouch), 0, 1), brake: clamp(num(raw.brake), 0, 1), jump: !!raw.jump, spin: clamp(num(raw.spin), -1, 1), flip: clamp(num(raw.flip), -1, 1), grab: [1, 2, 3, 4, 5].includes(raw.grab) ? raw.grab : 0, push: clamp(num(raw.push), 0, 1), interact: !!raw.interact, walk: !!raw.walk, move: raw.move && Number.isFinite(raw.move.x + raw.move.z) ? raw.move : null, face: Number.isFinite(raw.face) ? raw.face : undefined, analog: !!raw.analog };
-    if (S.finished) { i.steer = i.crouch = i.spin = i.flip = i.grab = i.push = 0; i.jump = i.interact = false; i.brake = S.sp > 0.6 ? 0.8 : 0.5; }
+    const i = { steer: clamp(num(raw.steer), -1, 1), crouch: clamp(num(raw.crouch), 0, 1), brake: clamp(num(raw.brake), 0, 1), jump: !!raw.jump, spin: clamp(num(raw.spin), -1, 1), flip: clamp(num(raw.flip), -1, 1), grab: [1, 2, 3, 4, 5].includes(raw.grab) ? raw.grab : 0, push: clamp(num(raw.push), 0, 1), interact: !!raw.interact, walk: !!raw.walk, move: raw.move && Number.isFinite(raw.move.x + raw.move.z) ? raw.move : null, face: Number.isFinite(raw.face) ? raw.face : undefined, analog: !!raw.analog, act: raw.act === 1 || raw.act === 2 ? raw.act : 0, lean: clamp(num(raw.lean, num(raw.crouch) - num(raw.brake)), -1, 1) };
+    if (S.finished) { i.steer = i.crouch = i.spin = i.flip = i.grab = i.push = 0; i.jump = i.interact = false; i.act = 0; i.brake = S.sp > 0.6 ? 0.8 : 0.5; }
     if (S.tick % 12 === 0) this._weather();
     if (this.rec !== false && S.tick % Math.round(P.rewind.every / dt) === 0) { this.ring.push(clone(S)); if (this.ring.length > P.rewind.span / P.rewind.every) this.ring.shift(); }
     S.tick++; S.time += dt; S.modeT += dt; S.graceT = Math.max(0, S.graceT - dt);
@@ -86,7 +96,7 @@ export class Sim {
     if (S.mode === 'ride' || S.mode === 'skate') this._ride(S, i, dt);
     else if (S.mode === 'air') airStep(this, S, i, dt);
     else if (S.mode === 'crash') crashStep(this, S, i, dt);
-    else if (S.mode === 'getup') getupStep(this, S, dt);
+    else if (S.mode === 'getup') { moveGetup(this, S, i, dt); getupStep(this, S, dt); }
     else if (S.mode === 'hike') walkStep(this, S, i, dt);
     else if (S.mode === 'lift') this._lift(S, dt);
     if (S.mode !== 'lift') { this._collide(S, ox, oz, dt); this._bounds(S, dt); this._stuck(S, i, dt); if (this.S !== S) return; } // 被送回安全点，状态已经换新
@@ -111,15 +121,20 @@ export class Sim {
     const T = this.T, h = Math.hypot(S.n.x, S.n.z), ox = -S.n.x / h, oz = -S.n.z / h, L = this.P.lip, x = S.p.x + S.v.x * L.lead, z = S.p.z + S.v.z * L.lead, y = S.p.y + S.v.y * L.lead;
     const y1 = T.height(x + ox * 0.4, z + oz * 0.4); if (y < y1 - 0.15) return; // 前面还是墙
     if (T.height(x + ox * 2.2, z + oz * 2.2) - y1 > 1.8 * 0.55) return; // 上面还很陡，不是沿口
-    const vl = S.v.z * ox - S.v.x * oz, gl = (T.height(x + ox * 2.2 - oz, z + oz * 2.2 + ox) - T.height(x + ox * 2.2 + oz, z + oz * 2.2 - ox)) / 2, vc = S.v.y - vl * gl, tf = 2 * vc / this.P.g, wx = x - ox * 0.5, wz = z - oz * 0.5, vo = vc * 0.35 / Math.max(0.35, y1 - T.height(wx - ox * 0.35, wz - oz * 0.35)) || 0, /* 沿口自己也在往下坡走，滞空要算相对沿口的 */ need0 = (vo + L.inside * this.A.lip / Math.max(0.5, tf)) / h;
+    const vl = S.v.z * ox - S.v.x * oz, gl = (T.height(x + ox * 2.2 - oz, z + oz * 2.2 + ox) - T.height(x + ox * 2.2 + oz, z + oz * 2.2 - ox)) / 2, vc = S.v.y - vl * gl, tf = 2 * vc / this.P.g, wx = x - ox * 0.5, wz = z - oz * 0.5, vo = vc * 0.35 / Math.max(0.35, y1 - T.height(wx - ox * 0.35, wz - oz * 0.35)) || 0, /* 沿口自己也在往下坡走，滞空要算相对沿口的 */ more = S.mv && S.mv.wall ? 0.45 : 0 /* 要在空中做动作：多往里送一点，别落在沿口的棱上 */, need0 = (vo + (L.inside * this.A.lip + more) / Math.max(0.5, tf)) / h;
     /* 上面是按竖直起落估的。再把飞行推一遍，要是还落在沿口外面，就补到刚好落回来 */
-    const at = x * ox + z * oz + 0.3 - L.safe, fly = (dv) => { const vx = S.v.x + S.n.x * dv, vy = S.v.y + S.n.y * dv, vz = S.v.z + S.n.z * dv; for (let t = 0.15; t < 3; t += 0.06) { const px = x + vx * t, pz = z + vz * t; if (y + vy * t - this.P.g * t * t / 2 < T.height(px, pz)) return px * ox + pz * oz - at; } return -9; };
+    const at = x * ox + z * oz + 0.3 - L.safe - more, fly = (dv) => { const vx = S.v.x + S.n.x * dv, vy = S.v.y + S.n.y * dv, vz = S.v.z + S.n.z * dv; for (let t = 0.15; t < 3; t += 0.06) { const px = x + vx * t, pz = z + vz * t; if (y + vy * t - this.P.g * t * t / 2 < T.height(px, pz)) return px * ox + pz * oz - at; } return -9; };
     let need = Math.max(0, need0) * lerp(0.6, 1, this.A.air); if (fly(need) > 0) { let a = need, b = need + L.max; for (let q = 0; q < 6; q++) { const m = (a + b) / 2; if (fly(m) > 0) a = m; else b = m; } need = b; }
     S.lipT = 0.6; if (need < 0.2) return; const k = clamp((need + Math.max(0, S.v.x * S.n.x + S.v.y * S.n.y + S.v.z * S.n.z)) / this.P.push.speed, 0, 1.9); S.pushT = 0.5; S.pushK = k; S.popV = 0; S.leg0 = S.h;
   }
   _landSnow(S) { return snowOf(this.P, this.T.surface(S.p.x, S.p.z, this._surf), this.wx.fresh || 0, this.wx.tempC); }
 
   _ride(S, i, dt) {
+    const P = this.P, B = P.body; moveStep(this, S, i, dt); const busy = S.mv && S.mv.stage !== 'out', lk = S.mg && S.mg.pk || 0; if (lk || S.pk || S.pkV) pk(S, lk, dt);
+    if (!busy) this._jump(S, i, dt); else { S.held = false; S.popT = S.popC = S.keepC = 0; S.wind = S.windF = 0; }
+    this._glide(S, i, dt);
+  }
+  _jump(S, i, dt) {
     const P = this.P, B = P.body;
     /* 压板蓄力与预转：松开起跳 */
     if (!i.jump) S.fired = false; else if (S.fired) i.jump = false; /* 包顶已经蹬过了，要松开再按才算下一次 */ let rel = S.held && !i.jump, keep = 0; if (S.keepC > 0) { if (S.time - S.landT < 0.5 && S.lastAir && S.lastAir.time < 0.4) { keep = S.keepC; if (S.keepW || S.keepF) { S.wind = S.keepW; S.windF = S.keepF; S.keepW = S.keepF = 0; } if (!i.jump) { S.holdW = 0.8; rel = true; S.charge = keep; S.keepC = 0; } } else S.keepC = 0; } /* 小颠簸不丢蓄力和预转；刚好颠在空中时松手，落地那一下照样蹬 */ S.held = i.jump;
@@ -139,8 +154,11 @@ export class Sim {
       if (S.free < 0.12) { S.pushT = 0.5; S.pushK = k; S.leg0 = S.h; S.popV = J.speed * (1 + J.fast * smooth(4, 13, S.sp)); this.emit('pop', { charge: S.charge }); }
       S.charge = 0; S.chargeT = 0; S.keepC = 0; S.fired = i.jump;
     } else if (!i.jump && !(S.popT > 0)) { S.charge = Math.max(0, S.charge - 5 * dt); S.chargeT = 0; }
+  }
+  _glide(S, i, dt) {
+    const P = this.P;
     escapeStep(this, S, i, dt);
-    driveStep(this, S, i, dt); // 按住 W 主动发力
+    driveStep(this, S, S.mv ? { ...i, push: 0, crouch: 0 } : i, dt); // 按住 W 主动发力；做动作时先停手
     /* 几乎停住时按交互键：脱板徒步 */
     if (i.interact && !S.lastInteract && S.sp < 1.2) { this._toHike(S); return; }
 
@@ -171,14 +189,14 @@ export class Sim {
 
   /* ---------- 摔倒 ---------- */
   crash(kind, impulse, v, why, hit) {
-    const S = this.S; if (S.mode === 'crash' || S.mode === 'lift') return; startCrash(this, S, kind, impulse, v, why, hit); const c = S.crash;
+    const S = this.S; if (S.mode === 'crash' || S.mode === 'lift') return; moveAbort(this, S, 'crash'); startCrash(this, S, kind, impulse, v, why, hit); const c = S.crash;
     this.emit('crash', { kind, why: c.why, impulse, speed: Math.max(c.speed, S.sp), x: S.p.x, z: S.p.z, dir: c.dir });
   }
 
   /* ---------- 徒步与缆车 ---------- */
-  _toHike(S) { walkStart(this, S); }
+  _toHike(S) { moveAbort(this, S, 'hike'); S.pk = S.pkV = 0; walkStart(this, S); }
   /* lift: {id, points:[{x,y,z}…]（座椅处的雪面高度或板底高度）, speed}。时间由 sim 推进，到终点自动下车；也可 exitLift() */
-  boardLift(lift, along = 0) { const S = this.S; if (lift && !lift.points && lift.base && lift.top) lift = { ...lift, points: [lift.base, lift.top].map((q) => ({ x: q.x, y: q.y ?? this.T.height(q.x, q.z) + 8, z: q.z })) }; if (!lift || !lift.points || lift.points.length < 2 || !['ride', 'skate', 'hike', 'ready'].includes(S.mode)) return false; S.mode = 'lift'; S.modeT = 0; S.lift = { id: lift.id, points: clone(lift.points), speed: lift.speed || this.P.move.liftSpeed, d: along, k: 0, p0: { ...S.p }, h: 0.9 }; S.v = V(); S.th = S.phi = S.zeta = 0; this.emit('lift', { on: true, id: lift.id }); return true; }
+  boardLift(lift, along = 0) { const S = this.S; if (lift && !lift.points && lift.base && lift.top) lift = { ...lift, points: [lift.base, lift.top].map((q) => ({ x: q.x, y: q.y ?? this.T.height(q.x, q.z) + 8, z: q.z })) }; if (!lift || !lift.points || lift.points.length < 2 || !['ride', 'skate', 'hike', 'ready'].includes(S.mode)) return false; moveAbort(this, S, 'lift'); S.pk = S.pkV = 0; S.mode = 'lift'; S.modeT = 0; S.lift = { id: lift.id, points: clone(lift.points), speed: lift.speed || this.P.move.liftSpeed, d: along, k: 0, p0: { ...S.p }, h: 0.9 }; S.v = V(); S.th = S.phi = S.zeta = 0; this.emit('lift', { on: true, id: lift.id }); return true; }
   exitLift(force) { const S = this.S; if (S.mode !== 'lift') return false; const p = S.lift.points, e = force ? S.p : p[p.length - 1], a = p[p.length - 2], b = p[p.length - 1], id = S.lift.id, l = S.look, far = Math.hypot(e.x - S.p.x, e.z - S.p.z) > 4; this._put(S, e.x, e.z, Math.atan2(b.x - a.x, -(b.z - a.z)), 1.5); S.look = l; S.mode = 'ride'; S.modeT = 0; S.graceT = 1.5; this.emit('lift', { on: false, id }); if (far) this._cut('lift'); /* 跳过乘坐是瞬移，镜头要切 */ return true; }
   _lift(S, dt) {
     const L = S.lift, P = L.points; L.d += L.speed * smooth(0, 1.5, S.modeT) * dt; let d = L.d, i = 0, l = 0;
@@ -256,8 +274,8 @@ export class Sim {
   rewind(sec) { // 倒回 sec 秒前（最多约 12 s），返回实际倒回的秒数
     const t1 = this.S.time - sec; let s = null; while (this.ring.length) { s = this.ring.pop(); if (s.time <= t1) break; } if (!s) return 0; const d = this.S.time - s.time; this.S = clone(s); this.acc = 0; this._near = null; this.S.graceT = Math.max(this.S.graceT, 0.5); this.emit('rewind', { sec: d }); this._cut('rewind'); this._publish(); return d;
   }
-  save() { return { S: clone(this.S), safe: clone(this.safe), acc: this.acc, assist: this.assist }; }
-  load(o) { this.S = clone(o.S); this.safe = clone(o.safe); this.acc = o.acc || 0; this.setAssist(o.assist); this._near = null; this.ring = []; this._weather(); this._cut('load'); this._publish(); return this; }
+  save() { return { S: clone(this.S), safe: clone(this.safe), acc: this.acc, assist: this.assist, style: this.style }; }
+  load(o) { this.S = clone(o.S); this.safe = clone(o.safe); this.acc = o.acc || 0; this.style = STYLES[o.style] ? o.style : 'free'; this.setAssist(o.assist); this._near = null; this.ring = []; this._weather(); this._cut('load'); this._publish(); return this; }
 
   /* ---------- 公开状态 ---------- */
   _publish() {
@@ -271,10 +289,10 @@ export class Sim {
     const leg = S.mode === 'air' ? S.legB.y : S.mode === 'ride' || S.mode === 'skate' ? S.h / Math.max(0.5, Math.cos(S.phi)) : S.mode === 'crash' ? len(S.legB) : 0.9; o.compress = clamp(1 - (leg - B.legMin) / (B.legStand - B.legMin), 0, 1);
     o.gForce = S.g2; const a = S.air || {}, on = S.mode === 'air'; o.air = { on, time: on ? a.t : 0, height: on ? Math.max(0, S.p.y - this.T.height(S.p.x, S.p.z)) : 0, spin: on ? a.spin : 0, flip: on ? a.flip : 0, roll: on ? a.roll : 0, grab: on ? a.grab : 0, tuck: on ? S.tuck : 0, landing: on && S.pred ? { x: S.pred.x, y: S.pred.y, z: S.pred.z, in: Math.max(0, S.pred.t - a.t) } : null };
     const sg = S.seg, K = sg.length, N = S.mode === 'ride' || S.mode === 'skate' ? S.N : S.mode === 'air' || S.mode === 'crash' ? 0 : B.mass * P.g; let nz = 0, tl = 0, al = 1e-6; for (let i = 0; i < K; i++) { al += sg[i].N; if (i >= K * 2 / 3) nz += sg[i].N; if (i < K / 3) tl += sg[i].N; }
-    const t = smooth(-6 * DEG, 6 * DEG, S.th), right = N > 0 ? t : 0, left = N > 0 ? 1 - t : 0, reg = P.stance !== 'goofy', f = clamp(N / (B.mass * P.g), 0, 1); o.contact = { nose: clamp(nz / al * 2, 0, 1) * f, tail: clamp(tl / al * 2, 0, 1) * f, toe: reg ? right : left, heel: reg ? left : right, normalForce: N };
+    const t = smooth(-6 * DEG, 6 * DEG, S.th), right = N > 0 ? t : 0, left = N > 0 ? 1 - t : 0, reg = P.stance !== 'goofy', f = clamp(N / (B.mass * P.g), 0, 1); o.contact = { nose: clamp(nz / al * 2, 0, 1) * f, tail: clamp(tl / al * 2, 0, 1) * f, toe: reg ? right : left, heel: reg ? left : right, normalForce: N }; if (S.pk) { const e = clamp(Math.abs(S.pk), 0, 1), c = o.contact; c.nose = lerp(c.nose, S.pk > 0 ? f : 0, e); c.tail = lerp(c.tail, S.pk < 0 ? f : 0, e); }
     const sn = S.sn, r = cross(S.t, S.n), vr = dot(S.v, r), len1 = P.board.effEdge * Math.abs(Math.sin(S.beta)) + P.board.waist * 0.5, rate = S.N > 0 && sn && ground ? (sn.depth > 0.03 ? sn.rhop : sn.rho) * S.e * len1 * S.sp * (0.12 + 0.88 * Math.abs(Math.sin(S.beta))) * 0.5 : 0;
     const sd = Math.abs(vr) > 0.3 ? Math.sign(vr) : -Math.sign(S.th) || 1; o.spray = { rate: Math.min(rate, 60), dir: norm(add(add(mul(S.v, 0.5 / Math.max(1, S.sp)), mul(r, sd * 0.7)), mul(S.n, 0.55))), side: sd };
     o.penetration = S.mode === 'ride' || S.mode === 'skate' ? S.e : 0; o.mode = S.finished && (S.mode === 'ride' || S.mode === 'skate') ? 'finish' : S.mode; o.crash = S.crash ? { kind: S.crash.kind, why: S.crash.why, impulse: S.crash.impulse, dir: S.crash.dir, t: S.crash.t, speed: S.crash.speed, side: S.crash.side } : null;
-    o.speed = S.sp; o.time = S.time; o.look = { yaw: S.look.yaw, pitch: S.look.pitch }; o.surface = S.surf; o.normal = S.mode === 'air' ? { ...this.T.normal(S.p.x, S.p.z, V()) } : { ...S.n }; /* 空中给板正下方雪面的朝向 */ o.heading = Math.atan2(S.t.x, -S.t.z); o.charge = S.charge; o.windup = { spin: S.wind, flip: S.windF }; o.catchRisk = S.mode === 'ride' ? S.catchRisk : 0; o.dive = S.dive; o.hand = S.hand > 0; o.balance = S.bal; o.brake = S.brk; o.crouch = S.leg0; o.radius = S.sp > 1 && Math.abs(S.aP) > 0.3 ? S.sp * S.sp / S.aP : Infinity; o.skate = S.mode === 'skate' ? { phase: S.drv.ph, push: S.drv.ph < 0.5 && S.skateF > 0 } : null; { const d = S.drv, on = d.kind && (S.mode === 'ride' || S.mode === 'skate') && d.on > 0.05; o.pump = on ? { kind: d.kind, phase: d.kind === 'tuck' ? 0 : d.ph, power: clamp(d.on, 0, 1), side: d.kind === 'pump' ? d.side : 0 } : null; } o.hint = (S.mode === 'ride' || S.mode === 'skate' || S.mode === 'ready') && S.hintT > 0 && !S.finished ? 'walk' : null; o.hike = null; if (S.mode === 'hike') walkPublish(this, S, o); o.lift = S.lift && S.mode === 'lift' ? { id: S.lift.id, d: S.lift.d } : null; o.waiting = !S.wasReady; o.odometer = S.odo; o.up = S.mode === 'getup' ? S.modeT / S.up.D : 0; o.wind = this.windAt(S);
+    o.speed = S.sp; o.time = S.time; o.look = { yaw: S.look.yaw, pitch: S.look.pitch }; o.surface = S.surf; o.normal = S.mode === 'air' ? { ...this.T.normal(S.p.x, S.p.z, V()) } : { ...S.n }; /* 空中给板正下方雪面的朝向 */ o.heading = Math.atan2(S.t.x, -S.t.z); o.charge = S.charge; o.windup = { spin: S.wind, flip: S.windF }; o.catchRisk = S.mode === 'ride' ? S.catchRisk : 0; o.dive = S.dive; o.hand = S.hand > 0; o.balance = S.bal; o.brake = S.brk; o.crouch = S.leg0; o.radius = S.sp > 1 && Math.abs(S.aP) > 0.3 ? S.sp * S.sp / S.aP : Infinity; o.skate = S.mode === 'skate' ? { phase: S.drv.ph, push: S.drv.ph < 0.5 && S.skateF > 0 } : null; { const d = S.drv, on = d.kind && (S.mode === 'ride' || S.mode === 'skate') && d.on > 0.05; o.pump = on ? { kind: d.kind, phase: d.kind === 'tuck' ? 0 : d.ph, power: clamp(d.on, 0, 1), side: d.kind === 'pump' ? d.side : 0 } : null; } o.hint = (S.mode === 'ride' || S.mode === 'skate' || S.mode === 'ready') && S.hintT > 0 && !S.finished ? 'walk' : null; o.hike = null; if (S.mode === 'hike') walkPublish(this, S, o); o.lift = S.lift && S.mode === 'lift' ? { id: S.lift.id, d: S.lift.d } : null; o.waiting = !S.wasReady; o.odometer = S.odo; o.up = S.mode === 'getup' ? S.modeT / S.up.D : 0; o.wind = this.windAt(S); publishMove(this, S, o);
   }
 }

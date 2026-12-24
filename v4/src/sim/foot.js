@@ -45,7 +45,7 @@ export function walkStart(sim, S) {
 /* 滑得快时按 F：先刹到 slow 以下再脱板；腾空、摔倒时等落地起身。再按一次取消 */
 export function walkBrake(sim, S, i, dt) {
   if (S.mode !== 'ride' && S.mode !== 'skate') { if (S.mode === 'lift' || S.finished) S.walkReq = 0; return; } S.walkReq += dt; const W = sim.P.walk, v = len(S.v);
-  if (v < W.slow || (S.walkReq > 5 && v < W.slow * 1.8)) { S.walkReq = 0; walkStart(sim, S); return; } if (S.walkReq > 9) { S.walkReq = 0; return; }
+  if (v < W.slow || (S.walkReq > 5 && v < W.slow * 1.8)) { S.walkReq = 0; sim._toHike(S); return; } if (S.walkReq > 9) { S.walkReq = 0; return; }
   i.brake = 1; i.crouch = i.push = i.steer = 0; i.jump = false; i.act = 0;
 }
 

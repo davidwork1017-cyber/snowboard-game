@@ -3,10 +3,14 @@
    线路的折线、活动的旗门由 tools/explore/bake.mjs 从地形算出来，存在 lines.data.js；改了这里或地形，重跑一遍，再跑 verify.mjs。 */
 import { LINES } from './lines.data.js';
 import { PAR } from './par.data.js';
+import { SIGNS, SOUNDS, TRAIL_ACTS } from './trail.js';
+import { STYLE_ACTS } from './styleacts.js';
+import { onPiste } from './school.js';
+import { t, L } from '../i18n/index.js';
 
 export const DIFF = { green: { name: '绿道', rank: 0 }, blue: { name: '蓝道', rank: 1 }, black: { name: '黑道', rank: 2 }, double: { name: '双黑', rank: 3 } };
-export const KIND = { peak: '山峰', view: '观景点', start: '出发点', lift: '缆车站', village: '山脚站', hut: '木屋', landmark: '地标', secret: '隐藏地点' };
-export const ACT = { gates: '旗门计时', trees: '穿林', cliff: '跳崖', bigair: '大跳', freestyle: '自由式' };
+export const KIND = { peak: '山峰', view: '观景点', start: '出发点', lift: '缆车站', village: '山脚站', hut: '木屋', landmark: '地标', sign: '路牌', secret: '隐藏地点' };
+export const ACT = { gates: '旗门计时', trees: '穿林', cliff: '跳崖', bigair: '大跳', freestyle: '自由式', get link() { return t('ac.link'); }, get butter() { return t('ac.butter'); } };
 
 /* cat：雪地车能送到，开局就能从地图上去，不用先发现（全山只有一条缆车，走到主峰要一个多小时）；r 发现半径；note 发现后显示；hint 没找到之前的线索 */
 export const POIS = [
@@ -104,11 +108,11 @@ export const ACT_DEFS = [
 /* 装备：只改外观。need 是解锁条件，见 rewards.js */
 export const GEAR = {
   jacket: { name: '外套', items: [
-    { id: 'j-ink', name: '墨色', c: ['#1c242c', '#e2552a'] }, { id: 'j-moss', name: '苔绿', c: ['#48553f', '#c9b98a'], need: { poi: 4 } }, { id: 'j-signal', name: '信号橙', c: ['#dd5427', '#22292f'], need: { lines: 3 } }, { id: 'j-ice', name: '冰川蓝', c: ['#8fb7c8', '#17313f'], need: { region: 'glacier' } }, { id: 'j-dusk', name: '暮紫', c: ['#574a63', '#e0a15c'], need: { poi: 20 } }, { id: 'j-snow', name: '雪白', c: ['#e6eaec', '#8b949b'], need: { grade: 3, n: 5 } }] },
+    { id: 'j-signal', name: '信号橙', c: ['#dd5427', '#22292f'] }, { id: 'j-moss', name: '苔绿', c: ['#48553f', '#c9b98a'], need: { poi: 4 } }, { id: 'j-ink', name: '墨色', c: ['#1c242c', '#e2552a'], need: { lines: 3 } }, { id: 'j-ice', name: '冰川蓝', c: ['#8fb7c8', '#17313f'], need: { region: 'glacier' } }, { id: 'j-dusk', name: '暮紫', c: ['#574a63', '#e0a15c'], need: { poi: 20 } }, { id: 'j-snow', name: '雪白', c: ['#e6eaec', '#8b949b'], need: { grade: 3, n: 5 } }] },
   pants: { name: '裤子', items: [
-    { id: 'p-stone', name: '岩灰', c: ['#5c6167'] }, { id: 'p-ink', name: '墨色', c: ['#1b2127'], need: { descent: 3000 } }, { id: 'p-sand', name: '沙色', c: ['#b29a74'], need: { region: 'bowl' } }, { id: 'p-pine', name: '松绿', c: ['#2f463c'], need: { region: 'forest' } }, { id: 'p-rust', name: '铁锈', c: ['#8a4427'], need: { acts: 6 } }] },
+    { id: 'p-sand', name: '沙色', c: ['#b29a74'] }, { id: 'p-ink', name: '墨色', c: ['#1b2127'], need: { descent: 3000 } }, { id: 'p-stone', name: '岩灰', c: ['#5c6167'], need: { region: 'bowl' } }, { id: 'p-pine', name: '松绿', c: ['#2f463c'], need: { region: 'forest' } }, { id: 'p-rust', name: '铁锈', c: ['#8a4427'], need: { acts: 6 } }] },
   helmet: { name: '头盔', items: [
-    { id: 'h-black', name: '哑黑', c: ['#1a1d20'] }, { id: 'h-bone', name: '骨白', c: ['#dcd9d0'], need: { region: 'resort' } }, { id: 'h-slate', name: '石板蓝', c: ['#46596a'], need: { lines: 6 } }, { id: 'h-amber', name: '琥珀', c: ['#c98a2b'], need: { kind: 'hut' } }, { id: 'h-red', name: '巡逻红', c: ['#a8271f'], need: { acts: 12 } }] },
+    { id: 'h-black', name: '哑黑', c: ['#1a1d20'] }, { id: 'h-bone', name: '骨白', c: ['#dcd9d0'], need: { tale: 4 } }, { id: 'h-slate', name: '石板蓝', c: ['#46596a'], need: { lines: 6 } }, { id: 'h-amber', name: '琥珀', c: ['#c98a2b'], need: { kind: 'hut' } }, { id: 'h-red', name: '巡逻红', c: ['#a8271f'], need: { tale: 14 } }] },
   goggles: { name: '雪镜', items: [
     { id: 'g-amber', name: '琥珀片', c: ['#c8742a'] }, { id: 'g-smoke', name: '烟灰片', c: ['#3b4147'], need: { kind: 'view' } }, { id: 'g-green', name: '浅绿片', c: ['#5e9c82'], need: { region: 'lake' } }, { id: 'g-blue', name: '蓝镀膜', c: ['#3e74a8'], need: { region: 'summit' } }, { id: 'g-rose', name: '玫瑰片', c: ['#b1596b'], need: { kind: 'secret' } }] },
   board: { name: '板面', items: [
@@ -117,7 +121,7 @@ export const GEAR = {
 /* 天气和时段：自动变化一开始就有，固定某一种要解锁 */
 export const ENV = {
   weather: [{ id: 'auto', name: '自动' }, { id: 'clear', name: '晴' }, { id: 'thin', name: '薄云', need: { poi: 3 } }, { id: 'snow', name: '降雪', need: { poi: 6 } }, { id: 'sunset', name: '日落', need: { id: 'white-sea' } }, { id: 'storm', name: '暴风雪', need: { id: 'station' } }],
-  time: [{ id: 'auto', name: '自动' }, { id: '7.5', name: '清晨' }, { id: '12', name: '正午', need: { poi: 5 } }, { id: '16.8', name: '傍晚', need: { poi: 10 } }, { id: '21', name: '夜晚', need: { kind: 'hut' } }],
+  time: [{ id: 'auto', name: '自动' }, { id: 'hold', name: '停在现在' }, { id: '7.5', name: '清晨' }, { id: '12', name: '正午', need: { poi: 3 } }, { id: '16.8', name: '傍晚', need: { poi: 6 } }, { id: '21', name: '夜晚', need: { tale: 12 } }],
 };
 
 const hyp = Math.hypot, fallYaw = (T, x, z) => { const f = T.fall ? T.fall(x, z) : { x: 0, z: -1 }; return Math.atan2(f.x, -f.z); };
@@ -132,17 +136,18 @@ export function gatesAlong(pts, { from, to, step, off, half }) { const L = polyl
 /* 把内容接到地形上。不改 T；返回 {pois, lines, activities, lifts}，活动格式和 Game / Run 要的一致 */
 export function buildContent(T) {
   const base = new Map((T.pois || []).map((p) => [p.id, p])), pois = [], lines = [], activities = [];
-  for (const p of POIS) { const b = base.get(p.id), x = b ? b.x : p.x, z = b ? b.z : p.z; if (x === undefined) continue; pois.push({ ...p, x, z, yaw: b && b.yaw !== undefined ? b.yaw : fallYaw(T, x, z), region: p.region || regionOf(T, x, z) }); base.delete(p.id); }
+  for (const p of [...POIS, ...SIGNS]) { const b = base.get(p.id), x = b ? b.x : p.x, z = b ? b.z : p.z; if (x === undefined) continue; pois.push({ ...p, ...(SOUNDS[p.id] ? { sound: SOUNDS[p.id] } : {}), ...(p.id === 'icefall' ? { sx: -1422, sz: -1419 } : {}), x, z, yaw: b && b.yaw !== undefined ? b.yaw : fallYaw(T, x, z), region: p.region || regionOf(T, x, z) }); base.delete(p.id); }
   for (const b of base.values()) pois.push({ r: 40, note: '', hint: '', ...b, region: regionOf(T, b.x, b.z) }); // places.js 新加的条目，没写说明也照样能发现
   const pistes = new Map(((T.meta && T.meta.pistes) || []).map((p) => [p.id, p]));
   for (const d of LINE_DEFS) { const baked = LINES[d.id], pts = d.piste && pistes.has(d.piste) ? pistes.get(d.piste).line.slice(0, -2) : baked && baked.pts; if (!pts) continue; lines.push(makeLine(T, { ...d, pts, par: PAR[d.id] })); }
   const acts = new Map((T.activities || []).map((a) => [a.id, a]));
-  for (const d of ACT_DEFS) {
-    const b = acts.get(d.id); acts.delete(d.id); const o = { id: d.id, kind: d.kind, name: d.name, note: d.note, region: d.region, par: PAR[d.id], ...(d.radius ? { radius: d.radius } : {}), ...(d.time ? { time: d.time } : {}) };
+  for (const d of [...ACT_DEFS, ...TRAIL_ACTS]) {
+    const b = acts.get(d.id); acts.delete(d.id); const o = { id: d.id, kind: d.kind, name: d.name, note: d.note, region: d.region, par: PAR[d.id], ...(d.radius ? { radius: d.radius } : {}), ...(d.time ? { time: d.time } : {}), ...(d.gold ? { gold: d.gold } : {}), ...(d.par ? { par: d.par } : {}), ...(d.wide ? { wide: true } : {}) };
     if (b) { activities.push({ ...b, ...o, par: b.par || o.par }); continue; }
     if (d.at) activities.push({ ...o, start: { x: d.at[0], z: d.at[1], yaw: fallYaw(T, ...d.at) }, checkpoints: [] });
-    else if (d.along || d.line) { const l = d.along ? lines.find((q) => q.id === d.along) : LINES[d.id]; if (!l) continue; const g = gatesAlong(l.pts, d), s = g.start; activities.push({ ...o, start: { x: s.x, z: s.z, yaw: Math.atan2(s.tx, -s.tz) }, checkpoints: g.gates, finish: g.finish }); }
+    else if (d.along || d.line || d.pts) { const l = d.pts ? d : d.along ? lines.find((q) => q.id === d.along) : LINES[d.id]; if (!l) continue; const g = gatesAlong(l.pts, d), s = g.start; activities.push({ ...o, start: { x: s.x, z: s.z, yaw: Math.atan2(s.tx, -s.tz) }, checkpoints: g.gates, finish: g.finish }); }
   }
+  for (const d of STYLE_ACTS) { const s = onPiste(T, d.along, d.d, d.side || 0); if (!s) continue; const { name, note, along, d: at, side, kicker, ...o } = d, k = kicker !== undefined && T.meta.kickers && T.meta.kickers[kicker], a = { ...o, start: s, checkpoints: k ? [{ x: k.x, z: k.z, tx: k.dx, tz: k.dz }] : [] }; Object.defineProperties(a, { name: { get: () => L(name), enumerable: true }, note: { get: () => L(note), enumerable: true } }); activities.push(a); }
   for (const b of acts.values()) activities.push({ note: '', region: regionOf(T, b.start.x, b.start.z), ...b });
   return { pois, lines, activities, lifts: T.lifts || [] };
 }

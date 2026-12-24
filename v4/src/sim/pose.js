@@ -3,12 +3,12 @@
    换模式时两套算法对同一姿态会差几厘米、几度，把差值记成偏移，再按临界阻尼收回；
    单步变化超过人体可能的速度时，超出的部分也进偏移。倒带、传送不衔接，cut 计数加一。 */
 import { V, add, sub, mul, mad, len, qmul, qconj, qvec, qnorm } from './vec.js';
-import { boardQuat, comOf, airBoardQuat } from './air.js';
+import { boardQuat, comOf, airBoardQuat, PRESS } from './air.js';
 
 const CAP = { board: 10.5, com: 1.6, sway: 5, turn: 14 }; // 单步允许的板相对速度 m/s、重心修正速度 m/s、滑行时倾身让重心横移的速度 m/s、板角速度 rad/s
 export const rotvec = (q) => { const s = q.w < 0 ? -1 : 1, l = Math.hypot(q.x, q.y, q.z); if (l < 1e-9) return V(2 * q.x * s, 2 * q.y * s, 2 * q.z * s); const a = 2 * Math.atan2(l, q.w * s); return V(q.x * s * a / l, q.y * s * a / l, q.z * s * a / l); };
 
-export const boardPos = (sim, S) => mad(S.p, S.n, sim.P.board.waist / 2 * Math.sin(Math.abs(S.th)) - (S.e - S.mean) * 0.5); // 立刃时板底中心抬高半个板宽
+export const boardPos = (sim, S) => { const p = mad(S.p, S.n, sim.P.board.waist / 2 * Math.sin(Math.abs(S.th)) - (S.e - S.mean) * 0.5); if (!S.pk) return p; /* 立刃时板底中心抬高半个板宽；压板时脚下的支点是板头或板尾，板的中心往另一头挪、往上抬 */ const d = -S.pk * sim.P.board.effEdge / 2, a = S.pk * PRESS; return mad(mad(p, S.t, d * Math.cos(a)), S.n, -d * Math.sin(a)); };
 export function rawPose(sim, S) {
   switch (S.mode) {
     case 'air': return { p: S.p, q: airBoardQuat(S), c: S.c };

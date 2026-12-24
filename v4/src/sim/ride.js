@@ -29,9 +29,14 @@ export function sampleSnow(sim, S, dt) { // 雪面参数随板走过平滑过渡
   for (const q of SNOW_KEYS) S.sn[q] = q === 'H' || q === 'S' ? Math.exp(lerp(Math.log(S.sn[q] + 1), Math.log(sn[q] + 1), k)) - 1 : lerp(S.sn[q], sn[q], k);
 }
 
+/* 贴雪动作期间的骑手：肯压得更深、不收着转角。力还是雪面给，给不出就倒不下去 */
+function moveAssist(sim, mg) {
+  const A = sim.A, o = sim._Am ||= {}; Object.assign(o, A); if (mg.aim) { o.avoid = 0; return o; } if (mg.flat) { o.fall = 0; return o; } if (!mg.g) return o;
+  o.gmax = o.gwall = mg.g; o.trav = 0; o.leanAcc = Math.max(A.leanAcc * 1.5, 22); o.lean = A.lean * 1.2; o.hold = A.hold * 2; o.rmin = Math.min(A.rmin, mg.loop ? 4.5 : 7); o.feel = Math.max(A.feel, 0.7); o.grip = Math.max(A.grip, 0.9); o.bal = Math.max(A.bal, 16); return o;
+}
 const br0 = (inp) => inp.brake > 0.2;
 export function rideStep(sim, S, inp, dt) {
-  const { P, A, T } = sim, B = P.body, BD = P.board, m = B.mass, g = P.g, W = BD.waist, L = BD.effEdge;
+  const { P, T } = sim, mg = S.mg, A = mg ? moveAssist(sim, mg) : sim.A, B = P.body, BD = P.board, m = B.mass, g = P.g, W = BD.waist, L = BD.effEdge;
   /* ---------- 地面 ---------- */
   const [dx, dz] = heading2(S.v, S.t), gd = groundNormal(T, S.p.x, S.p.z, dx, dz);
   const wall = S.lipT > 0 && S.pushT > 0 && S.n.y < 0.75, k = wall && gd.n.y > S.n.y ? 0 : 1 - Math.exp(-dt / (!wall && (S.free > 0 || S.launch || S.pushT > 0) ? 0.2 : 0.028)); // 出沿前那一蹬始终顺着墙面，不跟着平台转平
@@ -43,7 +48,7 @@ export function rideStep(sim, S, inp, dt) {
 
   /* ---------- 腿：悬挂 + 蹬伸 ---------- */
   const vn = dot(S.v, n), cphi = Math.cos(S.phi) * Math.cos(S.zeta);
-  const crouch = Math.max(lerp(inp.crouch, S.drv.crouch, clamp(S.drv.on, 0, 1)) * 0.95, S.held || S.popT > 0 ? 1 : 0, S.charge, inp.brake * 0.35, P.flow.rise * Math.min(1, 1.4 * Math.abs(S.phi)));
+  const crouch = Math.max(lerp(inp.crouch, S.drv.crouch, clamp(S.drv.on, 0, 1)) * 0.95, S.held || S.popT > 0 ? 1 : 0, S.charge, mg && mg.low || 0, inp.brake * 0.35, P.flow.rise * Math.min(1, 1.4 * Math.abs(S.phi)));
   const tgt = lerp(B.legStand, B.legCrouch, crouch);
   S.leg0 += clamp(tgt - S.leg0, -2.2 * dt, 1.7 * dt); // 主动屈伸速度有限
   const hs = above(S, gd.h), h = hs + S.pen; // 质心到板底
@@ -108,7 +113,7 @@ export function rideStep(sim, S, inp, dt) {
   const lim = lerp(0.92, 1.15, br) * capA; if (Math.abs(aNeed) > lim) aNeed = lerp(aNeed, Math.sign(aNeed) * lim, A.grip);
   // 过雪包顶时雪面几乎不托人，这时不会趁机把身体放得更倒，按平稳时的支持力估
   const Nl = Math.max(S.aN, lerp(0.35, 0.9, A.feel) * gn);
-  let phiRef = clamp(Math.atan2(aNeed, Nl), -B.maxLean, B.maxLean);
+  let phiRef = clamp(Math.atan2(aNeed, mg && mg.edge ? Math.min(Nl, 1.02 * gn) : Nl), -B.maxLean, B.maxLean);
   // 感觉到刃在打滑、撑不住现在的倾角，就收一点身子
   const phiF = Math.atan2(S.aF, Nf), short = Math.abs(S.phi) - Math.abs(phiF);
   if (S.phi * phiF >= 0 || Math.abs(phiF) < 0.1) phiRef = lerp(phiRef, phiF, A.feel * smooth(0.1, 0.4, short) * smooth(0.6, 0.9, Math.abs(S.aF) / S.capNow) * (Math.abs(phiRef) > Math.abs(phiF) ? 1 : 0));
@@ -121,7 +126,7 @@ export function rideStep(sim, S, inp, dt) {
   const hold = A.hold * (1 + 2 * smooth(5, 1.5, S.sp)), auth = (hold + (leanAcc - hold) * smooth(0, 0.35, S.bal)) * (0.35 + 0.65 * load) + B.copLat * Math.max(0, aN - g) / ell;
   const u = clamp(wl * wl * (phiRef - S.phi) - 2 * wl * S.phiV - grav, -auth, auth);
   S.bal = clamp(S.bal + (A.steady || 0) * (1 - S.bal) * dt + (B.leanRecover * smooth(3.5, 0.5, Math.abs(u)) - Math.max(0, Math.abs(u) - hold)) / lerp(A.balWall || A.bal, A.bal, flat) * dt, 0, 1);
-  S.phiV += (grav + u) * dt; S.phi += S.phiV * dt;
+  const lay = mg && mg.lay; if (lay) { const a = clamp(144 * (lay.phi - S.phi) - 24 * S.phiV, -45, 45); S.phiV += a * dt; S.bal = Math.min(1, S.bal + dt * 2); } else S.phiV += (grav + u) * dt; S.phi += S.phiV * dt; // 手、肘、胯撑在雪上时，倾身由撑着的地方托住，不靠刃
   // 前后方向同理：减速把人往前抛，加速往后
   const deep = smooth(P.powder.dive * 0.5, P.powder.dive * 2, S.mean) * smooth(3, 7, sp);
   const zRef = clamp(Math.atan2(S.aT, Nf) * 0.9, -0.45, 0.45) + D * (inp.flip * 10 * DEG - A.back * P.powder.backLean * deep);
@@ -136,6 +141,7 @@ export function rideStep(sim, S, inp, dt) {
   const mxe = Math.abs(S.phi) + B.angulation * lerp(1.5, 1, moving); if (Math.abs(th) > mxe) th = Math.sign(th) * mxe;
   // 板面大致垂直于腿：倾身时刃角不会低于一个比例，粉雪里靠这个压出弧
   const flo = Math.abs(S.phi) * lerp(0.35, 0.65, S.loose) * moving * smooth(35 * DEG, 15 * DEG, Math.abs(beta)); if (Math.abs(th) < flo) th = Math.sign(S.phi) * flo;
+  if (mg && mg.edge) { const f = Math.abs(S.phi) + mg.edge * DEG * smooth(8 * DEG, 40 * DEG, Math.abs(S.phi)); if (Math.abs(th) < f) th = Math.sign(S.phi) * f; } // 压弯动作：板面垂直于腿，再靠膝和踝多立一点，刃跟着身子一起进、一起出
   // 一有转弯的意图，脚踝先把刃压起来：板底平放也能扛一点侧向力，只按受力算的话，轻点时刃根本不动
   { const fa = quick * B.ankle * Math.abs(phiRef) * Math.min(1, eff * 3) * moving * (1 - br) * (1 - 0.4 * S.loose); if (Math.abs(aStar) > 0.05 && phiRef * aStar > 0 && th * Math.sign(phiRef) < fa) th = lerp(th, Math.sign(phiRef) * fa, S.phi * phiRef >= 0 ? 1 : smooth(0.35, 0.05, Math.abs(S.phi))); }
   { const fb = Math.abs(S.phi) * 0.78 * br * (1 - S.loose) * smooth(35 * DEG, 60 * DEG, Math.abs(beta)); if (Math.abs(th) < fb && S.phi * vr < 0) th = Math.sign(S.phi) * fb; } // 横板刹车：刃角由倾斜的身体撑着，颠簸时支持力忽大忽小也不放平
@@ -146,10 +152,11 @@ export function rideStep(sim, S, inp, dt) {
   const vs = Math.abs(vr), sgn = Math.sign(vr), slide = smooth(0.35, 1.1, vs) * load;
   const safe = -sgn * Math.max(6 * DEG, -sgn * th);
   if (th * sgn > -6 * DEG) th = lerp(th, safe, A.guard * slide);
-  th = clamp(th, -B.maxEdge, B.maxEdge);
+  if (lay) th = Math.sign(lay.phi || S.phi) * (Math.abs(S.phi) + lay.edge * DEG * lay.k);
+  { const e = mg && (mg.edge || lay) ? 80 * DEG : B.maxEdge; th = clamp(th, -e, e); }
   const we = (B.edgeFreq * lerp(0.52, 1, quick)), ta = we * we * (th - S.th) - 2 * we * (S.thV - A.along * flat * moving * (1 - br) * S.phiV) /* 小腿跟着身体一起倒，板跟着小腿走，不是等身体倒完再追 */;
   S.thV = clamp(S.thV + ta * dt, -B.edgeRate, B.edgeRate); S.th += S.thV * dt;
-  S.fold += (Math.max(0, Math.abs(thA) - Math.max(0, thB * Math.sign(thA))) - S.fold) * (1 - Math.exp(-dt * we * 0.5));
+  S.fold += ((lay || mg && mg.edge) ? 0 - S.fold : Math.max(0, Math.abs(thA) - Math.max(0, thB * Math.sign(thA))) - S.fold) * (1 - Math.exp(-dt * we * 0.5));
   const ath = Math.abs(S.th), aB = Math.max(ath * 0.3, ath - S.fold), aG = lerp(ath, aB, Math.max(S.loose, smooth(0.8, 0.93, n.y), S.wallT === undefined ? 0 : smooth(2.6, 1, S.time - S.wallT))); // 陡的硬雪坡上要靠刃挂住（半管墙上不算），多立的几度全算抓地（aG）。aB：真正参与刃弧的角度。为了和身体对齐多立的那几度，板头板尾被两脚拧平了，不让弯变得更急，抓地也按它算：身子只倒了那么多，雪给的侧向力就该是那么多
   S.catchRisk += (smooth(0.4, 1.5, vs) * smooth(7 * DEG, -1 * DEG, -sgn * S.th) * load - S.catchRisk) * (1 - Math.exp(-dt / 0.05));
 
@@ -163,6 +170,7 @@ export function rideStep(sim, S, inp, dt) {
   // 硬雪上松手时，骑手用两脚拧板（扭转）抵掉侧切弧，同样只剩净侧向力
   const kf = Math.max(S.loose, smooth(0.3, 0.05, eff) * (1 - br));
   if (kf > 0.02) kap = lerp(kap, Math.min(kap, 1.15 * Math.max((want + gr) * Math.sign(S.th), 0.6 * eff) / Math.max(4, sp * sp)), kf);
+  if (mg && mg.edge) kap = Math.min(kap, Math.max(0.3, gn * Math.tan(Math.min(Math.abs(S.phi), 1.2)) + gr * Math.sign(S.th)) / Math.max(4, sp * sp)); // 贴地压弯：刃立得再高，弯也只弯到身子撑得住的程度，压不住的部分由板头板尾扭平
   kap *= Math.sign(S.th) * smooth(0.5 * DEG, 5 * DEG, ath);
   const gA = Math.abs(aStar), need = clamp((gA - sp * sp * 0.92 / BD.sidecut) / Math.max(gA, 0.6), 0, 1);
   // 漂弯的侧滑角：侧切弧和实际轨迹在半个板长上错开的角度；雪面给的力不够时，板会继续往弯里转，越横越多
@@ -192,21 +200,22 @@ export function rideStep(sim, S, inp, dt) {
   if (inp.push > 0 && slope < 0.09) wRest = S.steer * 1.9;
   wDes = lerp(wRest, wDes, moving);
   const esc = S.esc; if (esc) wDes = lerp(wDes, esc.rate, esc.w); // 低速脱困：把板拧向出得去的方向，见 walk.js
+  const yaw = mg && mg.yaw, mv = S.mv; if (yaw) { wDes = yaw.rate + 9 * (yaw.want - mv.psi); kap = 0; } else if (S.pk) kap *= 1 - Math.min(1, Math.abs(S.pk)); // 板上转：上下身反拧给力矩，雪面阻力照算
   const TK = esc ? 2 + 2.8 * esc.k * smooth(0.05, 0.4, sn.depth) : 1; // 深雪里要拧得更使劲
-  const tq = clamp((wDes - S.w) * BD.yawInertia * 22 * TK, -B.twist * A.twistK * TK, B.twist * A.twistK * TK) * (0.25 + 0.75 * load);
+  const tq = clamp((wDes - S.w) * BD.yawInertia * 22 * TK, -B.twist * A.twistK * TK * (yaw ? 2 : 1), B.twist * A.twistK * TK * (yaw ? 2 : 1)) * (0.25 + 0.75 * load);
   S.pivot += (clamp(Math.abs(wDes - S.w) / 1.6 - 0.15, 0, 1) - S.pivot) * (1 - Math.exp(-dt * 12));
 
   /* ---------- 分段受力：关于 (vr, w) 的隐式解，力永远与滑动方向相反，只会耗能 ---------- */
   const K = BD.segments, sw = Math.sin(S.zeta) * h, x = sim._x, c = sim._c, seg = S.seg; let sum = 0;
   // 载荷分布：前后重心 + 反拱 + 地形凹凸；换向时把重量收到脚下
-  const hop = S.pivot * rest, conv = clamp((gd.sb - gd.sf) * 0.5, -0.5, 0.5);
+  const pkA = Math.min(1, Math.abs(S.pk || 0)), hop = Math.max(S.pivot * rest, 0.92 * pkA, yaw ? 0.75 : 0), conv = clamp((gd.sb - gd.sf) * 0.5, -0.5, 0.5);
   for (let i = 0; i < K; i++) {
     const q = 2 * ((i + 0.5) / K - 0.5); x[i] = q * L / 2 * (1 - 0.88 * hop); // 几乎停住时靠小跳换向，板头板尾离开雪面
     let w = 1 + q * clamp(3.2 * sw / L, -0.95, 0.95) + (q * q - 0.33) * (BD.camber * 25 - conv * 2);
-    w = Math.max(0, w) * Math.exp(-q * q * 5 * S.pivot); seg[i].w = w; sum += w;
+    w = Math.max(0, w) * Math.exp(-q * q * 5 * Math.max(S.pivot, pkA)); seg[i].w = w; sum += w;
   }
   const settle = 1 - A.guard * smooth(0.5, 0.15, S.time - S.landT); // 落地瞬间板会先滑一下再吃住
-  const lift = 1 - 0.85 * S.pivot * smooth(0.05, 0.25, sn.depth) * lerp(1, 0.45, smooth(5, 11, sp)) * (esc ? 1 - esc.k * esc.lift : 1); // 松雪里换向：起身减重、小跳，把板从雪里提出来再拧，雪对板侧面的阻力小很多
+  const bear = lay ? 1 - 0.88 * lay.k : 1, lift = bear * (1 - 0.85 * S.pivot * smooth(0.05, 0.25, sn.depth) * lerp(1, 0.45, smooth(5, 11, sp)) * (esc ? 1 - esc.k * esc.lift : 1)); // 松雪里换向：起身减重、小跳，把板从雪里提出来再拧，雪对板侧面的阻力小很多
   let cap = 0, eA = 0, mean = 0, mu = 0, lo = 0;
   for (let i = 0; i < K; i++) {
     const q = N * seg[i].w / (sum || 1), ct = contact(P, sn, q / (L / K), L / K, aG, W, sp), f = q / (N || 1); ct.cap *= lift;
@@ -221,7 +230,7 @@ export function rideStep(sim, S, inp, dt) {
     for (let i = 0; i < K; i++) {
       const bi = x[i] * kap * vt + off, s = vrN + x[i] * wN - bi, as = Math.abs(s);
       let f = seg[i].cap * (1 - (1 - E.kinetic) * smooth(0.5, 1.8, as)) * scrape;
-      if (s * S.th > 0) { const gk = settle * (E.catchGain - 1) * smooth(E.catchMin, E.catchMin + 1.3, as) * smooth(1.2 * DEG, 6 * DEG, ath); f *= 1 + gk; f += N * seg[i].w / (sum || 1) * gk * 0.6; dig += gk / K; }
+      if (s * S.th > 0) { const gk = settle * (E.catchGain - 1) * smooth(E.catchMin, E.catchMin + 1.3, as) * smooth(1.2 * DEG, 6 * DEG, ath) * bear * bear; f *= 1 + gk; f += N * seg[i].w / (sum || 1) * gk * 0.6; dig += gk / K; }
       const ci = c[i] = f / Math.sqrt(s * s + v0 * v0);
       a += ci; b += ci * x[i]; d += ci * x[i] * x[i]; p += ci * bi; q += ci * bi * x[i];
     }
@@ -231,7 +240,7 @@ export function rideStep(sim, S, inp, dt) {
   }
   let Fr = 0, Ft = 0;
   for (let i = 0; i < K; i++) { const s = vrN + x[i] * wN - x[i] * kap * vt - off, f = -c[i] * s; seg[i].F = f; seg[i].s = s; Fr += f; Ft -= f * x[i] * kap; }
-  S.w = clamp(wN, -12, 12); vr = vrN; vt += Ft / m * dt;
+  S.w = clamp(wN, -12, 12); if (yaw) mv.psi += S.w * dt; vr = vrN; vt += Ft / m * dt;
   /* ---------- 板底摩擦、推雪、风阻 ---------- */
   const sp2 = Math.hypot(vt, vr);
   let snowF = speedMu(P, mu, sp2, (1 - br) * smooth(0.35, 0.1, Math.abs(Math.sin(beta))) * smooth(0.25, 0.1, slope) /* 只在缓坡上顺着板滑时 */) * N;
@@ -239,7 +248,9 @@ export function rideStep(sim, S, inp, dt) {
   snowF += m * along(P.depth.drag, sn.depth) * (1 - A.glideK) / 0.65 * sp2 * sp2 * load; // 雪越厚，板和小腿要推开的雪越多。辅助档的雪阻打过折（glideK），厚薄拉不开，在这里补；写实档没打折，不补
   /* 站着滑陡坡：微微搓着控速。蹲下、起跳蓄力、正在刹车时不管 */
   S.fallS += (-S.v.y / Math.max(3, sp2) - S.fallS) * (1 - Math.exp(-dt / 1.6)); // 看的是一两秒里的平均坡度，过弧面、过包不算陡坡
-  if (A.cruise) { const C = P.cruise; snowF += m * g * Math.min(1, A.cruise * C.k) * Math.max(0, S.fallS - Math.sin(C.from)) * smooth(C.v[0], C.v[1], sp2) * (1 - inp.crouch) * (S.held ? 0 : 1) * (1 - br) * load; if (S.guard) snowF += m * A.avoid * P.guard.crowdAcc * smooth(0.25, 1, S.guard.crowd) * smooth(P.guard.crowdV[0], P.guard.crowdV[1], sp2) * (1 - 0.35 * inp.crouch) * load + m * P.guard.dropAcc * (S.guard.slow || 0) * smooth(5, 9, sp2) * load; }
+  S.dragA += (snowF / m - S.dragA) * (1 - Math.exp(-dt / 0.2)); /* 不含自动控速的雪阻，预测起跳用 */ const prep = S.held || S.mv && S.mv.kind === 'air' && S.mv.stage === 'wind'; // 动作的下蹲和按着空格蓄力一样：不控速
+  if (A.cruise) { const C = P.cruise; snowF += m * g * Math.min(1, A.cruise * C.k) * Math.max(0, S.fallS - Math.sin(C.from)) * smooth(C.v[0], C.v[1], sp2) * (1 - inp.crouch) * (prep ? 0 : 1) * (1 - br) * load; if (S.guard) snowF += m * A.avoid * P.guard.crowdAcc * smooth(0.25, 1, S.guard.crowd) * smooth(P.guard.crowdV[0], P.guard.crowdV[1], sp2) * (1 - 0.35 * inp.crouch) * load + m * P.guard.dropAcc * (S.guard.slow || 0) * smooth(5, 9, sp2) * load; }
+  if (lay) snowF += (lay.drag || 0.12) * lay.k * N; // 身子蹭着雪
   if (esc) snowF *= 1 - esc.k * esc.lift * 0.8;
   snowF *= 1 + 1.5 * S.dive; snowF += Math.abs(Fr) * Math.abs(Math.sin(S.drift)); // 漂的那点角度要推雪，耗的功算进阻力
   S.snowA += (snowF / m - S.snowA) * (1 - Math.exp(-dt / 0.2));
@@ -271,7 +282,7 @@ export function rideStep(sim, S, inp, dt) {
     S.c.y += (B.legMin * cf - h1) / Math.max(0.35, n.y);
   }
   S.h = clamp(h1, B.legMin * cf, Math.max(B.legMax * cf + 0.04 + S.pen, hOld - 2.5 * dt)); S.hv = (S.h - hOld) / dt; // 悬空或变腿短时长度连续变化
-  { const fm = Math.acos(clamp(S.h / ((B.legMax + 0.05) * Math.cos(S.zeta)), 0.15, 1)); if (Math.abs(S.phi) > fm) { const k = Math.min(1, 40 * dt); S.phi += (Math.sign(S.phi) * fm - S.phi) * k; if (S.phiV * S.phi > 0) S.phiV *= 1 - 5 * dt; if (fm > 50 * DEG && S.aN > 0.35 * gn) S.over += dt; } else S.over = Math.max(0, S.over - dt); } // 腿就这么长：重心还在这个高度时，身子倒不到那么斜
+  { const fm = Math.acos(clamp(S.h / ((B.legMax + 0.05) * Math.cos(S.zeta)), 0.15, 1)); if (Math.abs(S.phi) > fm) { const k = Math.min(1, 40 * dt); S.phi += (Math.sign(S.phi) * fm - S.phi) * k; if (S.phiV * S.phi > 0) S.phiV *= 1 - 5 * dt; if (fm > 50 * DEG && S.aN > 0.35 * gn && !lay) S.over += dt; } else S.over = Math.max(0, S.over - dt); } // 腿就这么长：重心还在这个高度时，身子倒不到那么斜
   S.slam *= Math.exp(-dt / 0.15); S.gap = (S.p.y - T.height(S.p.x, S.p.z)) * n.y + S.pen;
 
   /* ---------- 粉雪扎头 ---------- */

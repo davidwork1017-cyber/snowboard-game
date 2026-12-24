@@ -1,6 +1,7 @@
 /* 动作识别与打分：输入 sim 的 trick 事件，输出名字、基础分。只看物理结果，不看按了什么键。 */
 const DEG = Math.PI / 180;
-export const GRABS = ['', '抓板头', '抓板尾', '抓板腰'];
+/* 序号同 sim 的 input.grab 和人物动作：1 后手抓前刃、2 前手抓后刃、3 前手抓板头、4 后手绕到身后抓后刃、5 后手抓板尾 */
+export const GRABS = ['', '抓前刃', '抓后刃', '抓板头', '反手抓后刃', '抓板尾'];
 export const TRICK = {
   minAir: 0.35, // 短于它的离地不算动作 s
   half: 100, flip: 320, grab: 90, airSec: 90, height: 45, // 每半圈转体、每圈空翻、抓板、每秒滞空、每米高度

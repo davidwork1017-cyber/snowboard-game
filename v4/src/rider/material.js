@@ -10,19 +10,24 @@ attribute vec4 _delta; attribute vec4 _flexa; attribute vec4 _flexb; attribute v
 #ifdef RIDER_BOARD
 uniform vec4 uBoard; // bend, twist, nose, tail
 #ifdef RIDER_BINDING
-attribute vec4 _flexa;
+attribute vec4 _flexa; uniform vec4 uBind; // 前、后固定器：绕盘心转多少，盘心在板上的 z
+vec3 bindRot(vec3 v, float a){ float c = cos(a), s = sin(a); return vec3(v.x * c + v.z * s, v.y, v.z * c - v.x * s); }
 #endif
 vec4 boardSC(float z){ float a = uBoard.y * z / .6, n = max(0., -z - .42), t = max(0., z - .42), dy = uBoard.x * z - 2. * uBoard.z * n + 2. * uBoard.w * t, th = -atan(dy); return vec4(sin(a), cos(a), sin(th), cos(th)); }
 vec3 boardRot(vec3 v, vec4 s){ v = vec3(v.x * s.y - v.y * s.x, v.x * s.x + v.y * s.y, v.z); return vec3(v.x, v.y * s.w - v.z * s.z, v.y * s.z + v.z * s.w); }
 float boardLift(float z){ float n = max(0., -z - .42), t = max(0., z - .42); return .5 * uBoard.x * z * z + uBoard.z * n * n + uBoard.w * t * t; }
 float boardZ(vec3 p){
 #ifdef RIDER_BINDING
- return _flexa.x > .5 ? -STANCE : STANCE;
+ return _flexa.x > .5 ? uBind.y : uBind.w;
 #else
  return p.z;
 #endif
 }
-vec3 boardPos(vec3 p){ float z = boardZ(p); return boardRot(vec3(p.xy, p.z - z), boardSC(z)) + vec3(0., boardLift(z), z); }
+vec3 boardPos(vec3 p){ float z = boardZ(p);
+#ifdef RIDER_BINDING
+ { bool f = _flexa.x > .5; vec3 q = p; q.z -= f ? -STANCE : STANCE; p = bindRot(q, f ? uBind.x : uBind.z); p.z += z; }
+#endif
+ return boardRot(vec3(p.xy, p.z - z), boardSC(z)) + vec3(0., boardLift(z), z); }
 #endif
 varying vec3 vBind;
 #ifdef RIDER_CLOTH
@@ -46,6 +51,9 @@ const VERT_SKN = `#include <skinnormal_vertex>
 `;
 const VERT_NORMAL = `#include <beginnormal_vertex>
 #ifdef RIDER_BOARD
+#ifdef RIDER_BINDING
+objectNormal = bindRot(objectNormal, _flexa.x > .5 ? uBind.x : uBind.z);
+#endif
 objectNormal = boardRot(objectNormal, boardSC(boardZ(position)));
 #endif
 `;
@@ -184,7 +192,7 @@ roughnessFactor = clamp(.030 + .05 * smoothstep(.55, .8, sm.a) + sc * .25 + uSno
 `;
 export class RiderMaterials {
   constructor(tex, rig) {
-    const c = () => ({ value: new THREE.Color() }), U = this.U = { uFlexA: { value: new THREE.Vector4() }, uFlexB: { value: new THREE.Vector4() }, uArmLow: { value: new THREE.Vector2() }, uBoard: { value: new THREE.Vector4() }, uSnow: { value: 0 }, uFirst: { value: 0 }, uEyeV: { value: new THREE.Vector3() }, uJa: c(), uJb: c(), uJc: c(), uPa: c(), uPb: c(), uPc: c(), uLining: c(), uPat: c(), uPattern: { value: 0 }, uHelmet: c(), uHelmet2: c(), uHelmFin: { value: new THREE.Vector4(1, 0, 0, 0) }, uAccent: c(), uTuck: { value: 0 }, uSkirt: { value: new Float32Array(COLS * ROWS * 3) }, uWet: { value: 0 }, uWeaveT: { value: null }, uCrinkT: { value: null } }, opt = { deltaScale: rig.deltaScale, stance: rig.stance.half, detail: true }, lo = { ...opt, detail: false }; { const d = detailTextures(); U.uWeaveT.value = d.weave; U.uCrinkT.value = d.crinkle; } const w = (t) => ({ ...U, uOrm: { value: t } });
+    const c = () => ({ value: new THREE.Color() }), U = this.U = { uFlexA: { value: new THREE.Vector4() }, uFlexB: { value: new THREE.Vector4() }, uArmLow: { value: new THREE.Vector2() }, uBoard: { value: new THREE.Vector4() }, uBind: { value: new THREE.Vector4(0, -rig.stance.half, 0, rig.stance.half) }, uSnow: { value: 0 }, uFirst: { value: 0 }, uEyeV: { value: new THREE.Vector3() }, uJa: c(), uJb: c(), uJc: c(), uPa: c(), uPb: c(), uPc: c(), uLining: c(), uPat: c(), uPattern: { value: 0 }, uHelmet: c(), uHelmet2: c(), uHelmFin: { value: new THREE.Vector4(1, 0, 0, 0) }, uAccent: c(), uTuck: { value: 0 }, uSkirt: { value: new Float32Array(COLS * ROWS * 3) }, uWet: { value: 0 }, uWeaveT: { value: null }, uCrinkT: { value: null } }, opt = { deltaScale: rig.deltaScale, stance: rig.stance.half, detail: true }, lo = { ...opt, detail: false }; { const d = detailTextures(); U.uWeaveT.value = d.weave; U.uCrinkT.value = d.crinkle; } const w = (t) => ({ ...U, uOrm: { value: t } });
     this.tex = tex; this.opt = opt; this.boardU = w(tex.board_orm);
     this.cloth = patch(new THREE.MeshPhysicalMaterial({ map: tex.cloth_color, normalMap: tex.cloth_normal, normalScale: new THREE.Vector2(1, -1), sheen: 0.30, sheenRoughness: 0.6, sheenColor: 0xb0b2b4, side: THREE.DoubleSide, specularIntensity: 0.42 }), 'cloth', w(tex.cloth_orm), opt);
     this.clothLow = patch(new THREE.MeshStandardMaterial({ map: tex.cloth_color, normalMap: tex.cloth_normal, normalScale: new THREE.Vector2(1, -1), side: THREE.DoubleSide }), 'cloth', w(tex.cloth_orm), lo);

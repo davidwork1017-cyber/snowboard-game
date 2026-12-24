@@ -1,9 +1,12 @@
-/* 幽灵：最佳成绩的半透明人影。第一次用到才加载，用最低档模型，不投影。 */
+/* 幽灵：最佳成绩的半透明人影。第一次用到才加载，固定用远景网格，不投影。 */
 import * as THREE from 'three';
 import { loadRider } from '../rider/index.js';
 export class GhostView {
-  constructor(renderer, scene, T) { Object.assign(this, { r: renderer, scene, T }); this.rider = null; this.loading = false; this.k = 0; this.last = null; this.st = { pos: {}, vel: { x: 0, y: 0, z: 0 }, quat: { x: 0, y: 0, z: 0, w: 1 }, com: {}, mode: 'ride', speed: 0 }; }
-  async _load() { this.loading = true; try { const r = await loadRider({ renderer: this.r, quality: 'low', outfit: 'tide' }), m = (this.mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); r.setLod(2); r.lods.flat().forEach((o) => { o.material = m; o.castShadow = o.receiveShadow = false; o.renderOrder = 6; }); for (const k in r.tex) r.tex[k].dispose(); this.rider = r; this.scene.add(r.object3D); r.object3D.visible = false; } catch (e) { console.warn('幽灵没加载出来', e.message); } }
+  constructor(renderer, scene, T, quality = 'high') { Object.assign(this, { r: renderer, scene, T, quality }); this.mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }); this.rider = null; this.loading = false; this.k = 0; this.last = null; this.st = { pos: {}, vel: { x: 0, y: 0, z: 0 }, quat: { x: 0, y: 0, z: 0, w: 1 }, com: {}, mode: 'ride', speed: 0 }; }
+  /* 幽灵用到时才下载，材质先借玩家自己的模型编好 */
+  warm(rider) { return rider.lods[2].map((m) => { const o = m.clone(false); o.material = this.mat; o.castShadow = o.receiveShadow = false; return o; }); }
+  /* 画质跟玩家一致，贴图也不释放：人物贴图可能是全场共用的，单独调低或释放会动到玩家身上那份。幽灵自己的材质不用贴图，不会多占显存 */
+  async _load() { this.loading = true; try { const r = await loadRider({ renderer: this.r, quality: this.quality, outfit: 'tide' }), m = this.mat; r.setLod(2); r.lods.flat().forEach((o) => { o.material = m; o.castShadow = o.receiveShadow = false; o.renderOrder = 6; }); this.rider = r; this.scene.add(r.object3D); r.object3D.visible = false; } catch (e) { console.warn('幽灵没加载出来', e.message); } }
   update(dt, g, exposure, eye) {
     const on = !!(g && g.on && !g.pose.done && Number.isFinite(g.pose.x)); if (on && !this.rider) { if (!this.loading) this._load(); return; } if (!this.rider) return; this.k += ((on ? 1 : 0) - this.k) * (1 - Math.exp(-dt * 3)); const O = this.rider.object3D; O.visible = this.k > 0.02; if (!O.visible) { this.last = null; return; } if (!on) { this.mat.opacity = this.k * 0.3; return; }
     const p = g.pose, s = this.st, d = Math.max(dt, 1e-3), L = this.last, y = p.mode === 'air' ? p.y : Math.max(p.y, this.T.height(p.x, p.z) - 0.05), v = L ? { x: (p.x - L.x) / d, y: (y - L.y) / d, z: (p.z - L.z) / d } : { x: 0, y: 0, z: 0 }, dy = L ? Math.atan2(Math.sin(p.yaw - L.yaw), Math.cos(p.yaw - L.yaw)) / d : 0; this.last = { x: p.x, y, z: p.z, yaw: p.yaw };

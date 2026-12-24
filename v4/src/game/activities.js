@@ -1,11 +1,15 @@
 /* 活动：旗门计时、大跳、自由式、穿林、跳崖。每种活动一个小状态机：armed（在起点等出发）→ run → done。
    定义来自 terrain.activities：{ id, kind, name, start{x,z}, finish?, checkpoints[], par?, time?, radius? } */
+import { MOVE } from './styles.data.js';
 const hyp = Math.hypot, clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const RULES = {
   startR: 12, // 起点范围 m
   missPenalty: 3, // 漏一个旗门加几秒
-  freestyle: 90, bigairJumps: 3, away: 260, // 自由式时长 s；大跳取前几跳；离开场地多远算放弃 m
+  freestyle: 90, bigairJumps: 3, away: 260, lost: 25, lostD: 70, // 自由式时长 s；大跳取前几跳；离开场地多远算放弃 m；旗门：离下一道门 lostD 米以外、又这么多秒没过门，算不玩了
+  link: { carve: 0.35, angle: 0.42, pts: 70, slack: 1, step: 0.1, max: 2 }, // 连弯：刻过去的比例、拐够的角度、每弧度几分、中间允许搓几下、每接一个加多少倍、封顶
+  butter: { window: 3.5, step: 0.25, max: 3 }, // 平花：几秒内接上、每接一个加多少倍、封顶
   near: { d: 0.9, v: 6, pts: 25 }, // 擦着树过：净距、最低速度、得分
+  cliffWait: 5, // 跳崖：第一次落差后再等几秒，取最大的一跳，崖前小颠一下不算完
   grade: [1, 1.12, 1.3], // 用时 ÷ 参考时间：金、银、铜
 };
 
@@ -19,15 +23,20 @@ function gates(def) {
   return all.map((g, i) => { if (Number.isFinite(g.tx) && Number.isFinite(g.tz)) return g; const a = i ? all[i - 1] : def.start, b = all[i + 1] || g, l = hyp(b.x - a.x, b.z - a.z) || 1; return { ...g, tx: (b.x - a.x) / l, tz: (b.z - a.z) / l }; });
 }
 
+export const TIMED = new Set(['freestyle', 'link', 'butter']);
+/* 这个动作算不算：翻、转、抓 */
+export const counts = (only, t) => { if (!only) return true; const a = t.id && MOVE[t.id] && MOVE[t.id].air; if (a) return only === 'flip' ? !!a.flip || a.tilt > 60 : only === 'spin' ? a.half > 0 : a.grab > 0; return only === 'flip' ? (t.flips || 0) !== 0 : only === 'spin' ? (t.half || 0) !== 0 : (t.grab || 0) > 0; };
+
 export class Run {
   constructor(def, st) {
-    this.def = def; this.kind = def.kind; this.phase = 'armed'; this.t = 0; this.score = 0; this.valid = true; this.gates = def.kind === 'gates' || def.kind === 'trees' ? gates(def) : (def.checkpoints || []); this.i = 0; this.missed = 0; this.penalty = 0; this.jumps = []; this.seen = {}; this.crashes = 0; this.last = { ...st.pos }; this.best = 0; this.splits = [];
+    this.def = def; this.kind = def.kind; this.phase = 'armed'; this.t = 0; this.score = 0; this.valid = true; this.gates = def.kind === 'gates' || def.kind === 'trees' ? gates(def) : (def.checkpoints || []); this.i = 0; this.missed = 0; this.penalty = 0; this.jumps = []; this.seen = {}; this.crashes = 0; this.last = { ...st.pos }; this.best = 0; this.splits = []; this.chain = 0; this.top = 0; this.bad = 0; this.cT = 0;
   }
   get target() { const g = this.phase === 'armed' && !this.gates.length ? this.def.start : this.gates[Math.min(this.i, this.gates.length - 1)]; return g ? { x: g.x, z: g.z } : null; }
-  get public() { return { id: this.def.id, kind: this.kind, name: this.def.name, phase: this.phase, time: this.t + this.penalty, score: Math.round(this.score), gate: this.i, gates: this.gates.length, missed: this.missed, jumps: this.jumps.length, left: this.kind === 'freestyle' ? Math.max(0, (this.def.time || RULES.freestyle) - this.t) : null, valid: this.valid, target: this.target }; }
+  get public() { return { id: this.def.id, kind: this.kind, name: this.def.name, phase: this.phase, time: this.t + this.penalty, score: Math.round(this.score), gate: this.i, gates: this.gates.length, missed: this.missed, jumps: this.jumps.length, chain: this.chain, only: this.def.only || null, left: TIMED.has(this.kind) ? Math.max(0, (this.def.time || RULES.freestyle) - this.t) : null, valid: this.valid, target: this.target }; }
 
   /* emit(type, data) 发给界面；返回结果对象表示结束 */
-  step(dt, st, events, tricks, T, emit) {
+  step(dt, st, events, tricks, T, emit, turn = null) {
+    this.turn = turn;
     const p = this.last, q = st.pos, s = this.def.start; this.last = { x: q.x, y: q.y, z: q.z };
     if (this.phase === 'armed') { const d = hyp(q.x - s.x, q.z - s.z); if (st.mode !== 'hike' && st.speed > 2 && (d > 3 || this.gates.some((g, i) => i === 0 && g.tx !== undefined && cross(p, q, g)))) { this.phase = 'run'; this.t = 0; emit('go', { id: this.def.id }); } else if (d > 60) return this._quit(emit, '离开起点'); if (this.phase === 'armed') return null; }
     this.t += dt; for (const e of events) { if (e.type === 'crash') this.crashes++; if (e.type === 'rewind' || (e.type === 'lift' && e.on)) this.valid = false; }
@@ -37,6 +46,8 @@ export class Run {
   _quit(emit, why) { this.phase = 'done'; emit('abort', { id: this.def.id, why }); return { id: this.def.id, kind: this.kind, aborted: true, why }; }
   _done(emit, o) { this.phase = 'done'; const par = this.def.par, r = { id: this.def.id, kind: this.kind, name: this.def.name, valid: this.valid, crashes: this.crashes, ...o }; if (par && r.time) { const k = r.time / par; r.grade = k <= RULES.grade[0] ? 3 : k <= RULES.grade[1] ? 2 : k <= RULES.grade[2] ? 1 : 0; } emit('result', r); return r; }
   _far(q) { let m = hyp(q.x - this.def.start.x, q.z - this.def.start.z); for (const g of this.gates) m = Math.min(m, hyp(q.x - g.x, q.z - g.z)); return m > (this.def.radius || 0) + RULES.away; }
+  /* 往别处滑了：离下一道门越来越远，不用等跑出整个场地 */
+  _stray(dt, q) { const g = this.gates[this.i], d = g ? hyp(q.x - g.x, q.z - g.z) : 0; if (this.i !== this.li) { this.li = this.i; this.sd = d; this.st = 0; } if (d < this.sd - 1) { this.sd = d; this.st = 0; } else this.st = d > RULES.lostD ? this.st + dt : 0; return this.st > RULES.lost || (d > this.sd + 140 && d > 180); }
   _pass(dt, p, q, emit) { // 依次过门；越过后面的门，中间的算漏
     for (let k = this.i; k < Math.min(this.i + 4, this.gates.length); k++) {
       const g = this.gates[k], c = cross(p, q, g); if (!c) continue; const ok = Math.abs(c.off) <= g.half; if (!ok && Math.abs(c.off) > g.half + 40) continue;
@@ -46,24 +57,39 @@ export class Run {
     return false;
   }
   _miss(i, emit) { this.missed++; this.penalty += RULES.missPenalty; emit('miss', { i, penalty: RULES.missPenalty }); }
-  _gates(dt, st, p, q, ev, tr, T, emit) { if (this._pass(dt, p, q, emit)) return this._done(emit, { time: this.t + this.penalty, raw: this.t, missed: this.missed, splits: this.splits }); return this._far(q) ? this._quit(emit, '离开场地') : null; }
+  _gates(dt, st, p, q, ev, tr, T, emit) { if (this._pass(dt, p, q, emit)) return this._done(emit, { time: this.t + this.penalty, raw: this.t, missed: this.missed, splits: this.splits }); return this._far(q) || this._stray(dt, q) ? this._quit(emit, '离开场地') : null; }
   _trees(dt, st, p, q, ev, tr, T, emit) {
     if (st.mode === 'ride' && st.speed > RULES.near.v && T.collidersNear) for (const o of T.collidersNear(q.x, q.z, 1.8)) { const k = o.x.toFixed(1) + ',' + o.z.toFixed(1), d = hyp(o.x - q.x, o.z - q.z) - o.r; if (o.kind === 'tree' && d < RULES.near.d && !this.seen[k]) { this.seen[k] = 1; const pts = Math.round(RULES.near.pts * clamp(st.speed / 10, 0.6, 2)); this.score += pts; emit('near', { pts, d }); } }
     this.score = Math.max(0, this.score - 80 * ev.filter((e) => e.type === 'crash').length);
-    if (this._pass(dt, p, q, emit)) return this._done(emit, { time: this.t + this.penalty, raw: this.t, missed: this.missed, score: Math.round(this.score) }); return this._far(q) ? this._quit(emit, '离开场地') : null;
+    if (this._pass(dt, p, q, emit)) return this._done(emit, { time: this.t + this.penalty, raw: this.t, missed: this.missed, score: Math.round(this.score) }); return this._far(q) || this._stray(dt, q) ? this._quit(emit, '离开场地') : null;
   }
   _bigair(dt, st, p, q, ev, tr, T, emit) {
     for (const e of ev) if (e.type === 'takeoff') { let bi = -1, bd = 14; this.gates.forEach((g, i) => { const d = hyp(e.x - g.x, e.z - g.z); if (d < bd) { bd = d; bi = i; } }); this.from = this.gates.length ? bi : 0; } // 只算从台子上起跳的
     for (const t of tr) if (this.from >= 0 && this.from !== undefined) { const pts = t.kind === 'crash' ? 0 : t.score + Math.round(12 * t.dist); this.jumps.push({ kicker: this.from, name: t.name, pts, dist: t.dist, height: t.height }); this.best = Math.max(this.best, pts); emit('jump', this.jumps[this.jumps.length - 1]); this.i = Math.min(this.gates.length - 1, this.from + 1); this.from = -1; }
+    /* 滑过了没跳的台子不再等；下面没有台子了就按已有的跳结算 */
+    let over = false; if (st.mode !== 'air' && !(this.from >= 0) && T.height) while (this.i < this.gates.length && T.height(this.gates[this.i].x, this.gates[this.i].z) > q.y + 22) { if (this.i === this.gates.length - 1) { over = T.height(this.gates[this.i].x, this.gates[this.i].z) > q.y + 45; break; } this.i++; }
     const n = Math.min(RULES.bigairJumps, this.gates.length || RULES.bigairJumps), s = this.jumps.map((j) => j.pts).sort((a, b) => b - a).slice(0, n); this.score = s.reduce((a, b) => a + b, 0);
-    if (this.jumps.length >= n || this._far(q)) return this.jumps.length ? this._done(emit, { score: this.score, best: this.best, jumps: this.jumps }) : this._quit(emit, '离开场地'); return null;
+    if (this.jumps.length >= n || over || this._far(q) || (st.mode !== 'air' && this._stray(dt, q))) return this.jumps.length ? this._done(emit, { score: this.score, best: this.best, jumps: this.jumps }) : this._quit(emit, over ? '跳台都过去了' : '离开场地'); return null;
   }
-  _freestyle(dt, st, p, q, ev, tr, T, emit) { for (const t of tr) if (t.banked) this.score += t.banked; const lim = this.def.time || RULES.freestyle; if (this.t >= lim && st.mode !== 'air') return this._done(emit, { score: Math.round(this.score), time: lim }); return this._far(q) ? this._quit(emit, '离开场地') : null; }
+  /* 时间到就结算；半空里等落地 */
+  _time(q, st, emit) { const lim = this.def.time || RULES.freestyle; if (this.t >= lim && st.mode !== 'air') return this._done(emit, { score: Math.round(this.score), chain: this.top, time: lim }); return this._far(q) ? this._quit(emit, '离开场地') : null; }
+  _add(pts, emit, name) { const R = RULES[this.kind]; this.chain++; this.top = Math.max(this.top, this.chain); const m = Math.min(R.max, 1 + R.step * (this.chain - 1)), v = Math.round(pts * m); this.score += v; emit('chain', { n: this.chain, pts: v, name }); }
+  _link(dt, st, p, q, ev, tr, T, emit) {
+    const R = RULES.link, e = this.turn; if (e) { if (e.carve >= R.carve && e.angle >= R.angle) { this.bad = 0; this._add(R.pts * Math.min(2.4, e.angle) * (0.6 + 0.4 * e.quality / 100), emit); } else if (e.angle >= R.angle && ++this.bad > R.slack) this.chain = 0; }
+    for (const t of tr) if (t.move && t.style === 'carve') this._add(t.score, emit, t.name); if (ev.some((x) => x.type === 'crash')) this.chain = 0; return this._time(q, st, emit);
+  }
+  _butter(dt, st, p, q, ev, tr, T, emit) {
+    this.cT -= dt; if (this.cT <= 0 && !st.move) this.chain = 0; for (const t of tr) if (t.move && t.style === 'flat') { this._add(t.score, emit, t.name); this.cT = RULES.butter.window; } if (ev.some((x) => x.type === 'crash')) this.chain = 0; return this._time(q, st, emit);
+  }
+  _freestyle(dt, st, p, q, ev, tr, T, emit) { if (this.def.only) { for (const t of tr) if (t.score > 0 && counts(this.def.only, t)) this.score += t.score; } else for (const t of tr) if (t.banked) this.score += t.banked; const lim = this.def.time || RULES.freestyle; if (this.t >= lim && st.mode !== 'air') return this._done(emit, { score: Math.round(this.score), time: lim }); return this._far(q) ? this._quit(emit, '离开场地') : null; }
   _cliff(dt, st, p, q, ev, tr, T, emit) { // 落差 = 起跳点到落地点的高度差
-    for (const e of ev) { if (e.type === 'takeoff') this.y0 = q.y; if (e.type === 'land' && this.y0 !== undefined) { const drop = this.y0 - q.y; this.y0 = undefined; if (drop > 2 && e.kind !== 'crash') { const pts = Math.round(60 * drop * (0.4 + 0.6 * e.quality)); this.score += pts; this.best = Math.max(this.best, drop); emit('drop', { drop, pts, kind: e.kind }); } else if (drop > 2) emit('drop', { drop, pts: 0, kind: 'crash' }); } }
-    const f = this.def.finish; if (f ? hyp(q.x - f.x, q.z - f.z) < (f.half || 20) : this.best > 0 && st.mode === 'ride') return this.best > 0 ? this._done(emit, { score: this.score, drop: this.best, time: this.t }) : this._quit(emit, '没有跳崖'); return this._far(q) ? this._quit(emit, '离开场地') : null;
+    for (const e of ev) { if (e.type === 'takeoff') this.y0 = q.y; if (e.type === 'land' && this.y0 !== undefined) { const drop = this.y0 - q.y; this.y0 = undefined; if (drop > 2 && e.kind !== 'crash') { const pts = Math.round(60 * drop * (0.4 + 0.6 * e.quality)); this.score = this.def.finish ? this.score + pts : Math.max(this.score, pts); this.best = Math.max(this.best, drop); this.dT ??= this.t; emit('drop', { drop, pts, kind: e.kind }); } else if (drop > 2) emit('drop', { drop, pts: 0, kind: 'crash' }); } }
+    const f = this.def.finish; if (f ? hyp(q.x - f.x, q.z - f.z) < (f.half || 20) : this.best > 0 && st.mode === 'ride' && this.t - this.dT >= RULES.cliffWait) return this.best > 0 ? this._done(emit, { score: this.score, drop: this.best, time: this.t }) : this._quit(emit, '没有跳崖'); return this._far(q) ? this._quit(emit, '离开场地') : null;
   }
 }
 
 /* 是否刷新纪录：计时类比用时，其余比分数 */
+/* 计分版本。2：Q / E 做的一跳只算一次分，连段只加一。规则改到旧分数没法比时加一；只管自由式和大跳台：连弯、平花本来就只算一次，计时、穿林、跳崖不变 */
+export const SCORE_V = 2; const TRICKY = new Set(['freestyle', 'bigair']);
+export const outdated = (kind, best) => !!best && TRICKY.has(kind) && (best.sv || 1) < SCORE_V;
 export function better(kind, a, b) { if (!b) return true; return kind === 'gates' ? a.time < b.time : (a.score || 0) > (b.score || 0); }
