@@ -1,4 +1,4 @@
-/* 贴雪滑行：腿部悬挂、平衡控制器、分段板刃受力。照 src/sim/ride.js、input.js。
+/* 贴雪滑行：腿部悬挂、平衡控制器、分段板刃受力。照网页版 ride.js、input.js。
    板头坐标系：t = 板头方向（贴坡面），n = 坡面法线，r = t × n（板的右侧）。倒滑时沿 t 的速度为负。 */
 #include "core.h"
 
@@ -50,8 +50,8 @@ static double lipEdge(Core& sim, State& S) {
 /* 下压的起落。S.prs 是身体真正压到了几成，S.prsT 是撑了多久，S.reb 是松开那一刻弹回来的劲，换刃时用 */
 void pressStep(Core& sim, State& S, const Input& inp, double dt) {
   const auto& K = sim.P.press; const bool on = (is(S, Mode::Ride) || is(S, Mode::Skate)) && !S.mg.has && !S.held && !(S.popT > 0) && !(S.pushT > 0) && !(S.lipT > 0);
-  S.prsT = clampv(S.prsT + (S.prs > 0.5 && S.g1 > K.tire ? dt * (1 + K.heavy * (S.g1 - K.tire)) : -K.rest * dt), 0, K.hold[1]);
-  const double goal = on ? inp.press * lerp(1, K.keep, smooth(K.hold[0], K.hold[1], S.prsT)) * smooth(K.v[0], K.v[1], S.sp) * smooth(0.62, 0.88, S.n.y) * (!S.hasWallT ? 1 : smooth(1, 2.6, S.time - S.wallT)) * (S.esc.has ? 1 - S.esc.k : 1) * (S.rev.has || S.rear > 0 || (S.drv.on > 0.02 && (S.drv.kind == code(Drive::Shuffle) || S.drv.kind == code(Drive::Skate))) ? 0 : 1 - S.fc.w) /* 转半圈、挪板、单脚蹬、板头正转向镜头时不压 */ : 0, was = S.prs;
+  S.prsT = clampv(S.prsT + (S.prs > 0.5 && (S.g1 > K.tire || (sim.A.icy != 0 && S.sn.has && S.sn.H > 1e10 && std::fabs(S.steer) > 0.3)) ? dt * (1 + K.heavy * mx(0, S.g1 - K.tire)) : -K.rest * dt), 0, K.hold[1]);
+  const double goal = on ? inp.press * (sim.A.icy != 0 && S.sn.has && S.sn.H > 1e10 ? 1 : lerp(1, K.keep, smooth(K.hold[0], K.hold[1], S.prsT))) * smooth(K.v[0], K.v[1], S.sp) * smooth(0.62, 0.88, S.n.y) * (!S.hasWallT ? 1 : smooth(1, 2.6, S.time - S.wallT)) * (S.esc.has ? 1 - S.esc.k : 1) * (S.rev.has || S.rear > 0 || (S.drv.on > 0.02 && (S.drv.kind == code(Drive::Shuffle) || S.drv.kind == code(Drive::Skate))) ? 0 : 1 - S.fc.w) /* 转半圈、挪板、单脚蹬、板头正转向镜头时不压 */ : 0, was = S.prs;
   S.prs += clampv(goal - S.prs, -dt / K.down, dt / K.up); S.reb = mx(0, S.reb - dt / K.pop); if (on && inp.press < 0.3 && S.prs < was) S.reb = mn(1, S.reb + (was - S.prs) * S.flow * 1.6);
   if (!on) S.overP += (0 - S.overP) * (1 - jexp(-dt / 0.1));
 }
@@ -115,7 +115,8 @@ void rideStep(Core& sim, State& S, const Input& inp, double dt) {
   const double quick = lerp(A.quickWall >= 0 ? A.quickWall : A.quick, A.quick, flat) * smooth(0.6, 0.9, n.y); // 半管墙、陡壁上不抢着立刃
   const double bR = P.turn.bowlR, bowl = smooth(P.turn.bowl[0], P.turn.bowl[1], (T.height(S.p.x + bR, S.p.z) + T.height(S.p.x - bR, S.p.z) + T.height(S.p.x, S.p.z + bR) + T.height(S.p.x, S.p.z - bR)) / 4 - T.height(S.p.x, S.p.z)); // 半管、沟里是凹的
   const double fastV = flat * smooth(P.turn.v[0], P.turn.v[1], sp), openV = flat * lerp(smooth(P.turn.from, P.turn.full, sp), smooth(P.turn.bowlV[0], P.turn.bowlV[1], sp), bowl) * (inp.analog ? 1 : smooth(0.3, 0.8, S.keyT)) /* 轻点一下不算 */; // 速度起来以后才放开的那些，半管里不用
-  const double free = inp.analog ? 1 : mx(smooth(2.2, 4, S.keyT), mg ? 0 : mx(prs, P.turn.free * openV));
+  const double early = flat * lerp(clampv((sp + P.turn.slow[0] + P.turn.steep[1] * mx(0, slope - P.turn.steep[0])) / P.turn.slow[1], 0, 1), smooth(P.turn.bowlV[0], P.turn.bowlV[1], sp), bowl) * smooth(0.3, 0.8, S.keyT); // 按下去就照速度和坡度放开，不看按了几秒
+  const double free = inp.analog ? 1 : mg ? smooth(2.2, 4, S.keyT) : mx(mx(smooth(2.2, 4, S.keyT) * bowl, prs), early);
   const double rHard = lerp(3.1, inp.analog ? 3.1 : A.rmin, smooth(-0.15, 0.35, -ang * sgn(S.steer)) * smooth(0.06, 0.14, slope));
   const double gm = lerp(A.gwall != 0 ? A.gwall : A.gmax, A.gmax, smooth(0.6, 0.92, n.y)); // 墙面上给足侧向力，不然上不到沿口
   const double soft = lerp(1, jpow(along(P.depth.turn, sn.depth) * sn.turn, lerp(1, 0.5, smooth(12, 20, sp)) * lerp(0.25, 1, smooth(0.87, 0.96, n.y))), smooth(3, 8, sp)); // 雪越厚越难拐
@@ -124,8 +125,8 @@ void rideStep(Core& sim, State& S, const Input& inp, double dt) {
   if (br > 0.05 && sp > 0.4 && std::fabs(beta) > (std::fabs(S.steer) < 0.15 && beta * S.brkSide > 0 ? lerp(0.25, P.stop.from, hardS) : 0.25)) aStar -= sgn(vr) * br * (lerp(6.5, P.stop.lean, hardS * smooth(2, 8, sp)) + P.stop.press * prs * lerp(P.stop.ease, 1, smooth(P.stop.easeV[0], P.stop.easeV[1], sp))) * mn(1, lerp(1, P.stop.early, hardS) * std::fabs(jsin(beta))) * moving;
   { const double q = lerp(20, P.stop.lean * P.stop.both + P.stop.press * prs, hardS); aStar = clampv(aStar, -q, q); } // 边刹边拐：两份力加起来也只有刹车那么重
   // 一直按着转向：转到还能靠坡度滑得动的最横角度就停住，不会拐上山停死
-  const double roundK = mg || (inp.analog && prs < 0.01) ? 0 : prs * flat, run = jacos(clampv((sn.mu + 0.05 + 0.13 * S.loose) / mx(slope, 0.01), 0.12, 0.95)), hold0 = lerp(mn(lerp(A.travMax, mx(A.travMax, 74 * DEG), free), jacos(clampv((sn.mu + 0.05 + (0.2 * A.glideK - 0.07) * S.loose + A.glide * (1 + P.keys.slow * smooth(P.keys.slowV[1], P.keys.slowV[0], sp)) * (1 - free)) / mx(slope, 0.01), 0.12, 0.95))), P.turn.up, roundK);
-  if (A.trav != 0 && slope > 0.05 && ang * S.steer < 0) aStar *= 1 - A.trav * smooth(hold0, hold0 + 26 * DEG, std::fabs(ang) + 0.3 * (1 - roundK) * std::fabs(S.aP) / mx(sp, 3)) * smooth(0.05, 0.12, slope);
+  const double roundK = mg || (inp.analog && prs < 0.01) ? 0 : prs * flat, run = jacos(clampv((sn.mu + 0.05 + 0.13 * S.loose) / mx(slope, 0.01), 0.12, 0.95)), hold0 = lerp(mn(lerp(A.travMax, mx(A.travMax, 74 * DEG), free), jacos(clampv((sn.mu + 0.05 + (0.2 * A.glideK - 0.07) * S.loose + A.glide * (1 + P.keys.slow * smooth(P.keys.slowV[1], P.keys.slowV[0], sp)) * (1 - free)) / mx(slope, 0.01), 0.12, 0.95))), P.turn.up, roundK), wide = inp.analog || mg ? 0 : smooth(0.3, 0.8, S.keyT), gent = wide * (1 - smooth(P.turn.sideV[0], P.turn.sideV[1], slope)), hold1 = mx(hold0, P.turn.side * gent);
+  if (A.trav != 0 && slope > 0.01 && ang * S.steer < 0) aStar *= 1 - A.trav * smooth(hold1, hold1 + lerp(26, 22, gent) * DEG, std::fabs(ang) + 0.3 * (1 - 0.7 * gent) * (1 - roundK) * std::fabs(S.aP) / mx(sp, 3)) * lerp(smooth(0.05, 0.12, slope), smooth(0.02, 0.05, slope), wide);
   { const double k = lipEdge(sim, S); if (k > 0.01) { const double q = orOne(sgn(-(S.lipO.x * r.x + S.lipO.z * r.z))), a = q * mx(P.lip.back * g + P.lip.brake * (1 + 2.5 * smooth(0.1, 0.7, S.lipD)) * mx(0, S.lipV), aStar * q); aStar = lerp(aStar, a, k); } } // 贴着凹墙沿口横着滑：不会再往外拐，板头往管里放
   /* 松着手、已经横过头往坡上滑了：半秒后自己慢慢把板头放回坡下 */
   const bool idle = std::fabs(S.steer) < 0.05 && br < 0.05 && !S.held && !mg && inp.crouch < 0.1 && !(inp.push > 0);
@@ -138,7 +139,8 @@ void rideStep(Core& sim, State& S, const Input& inp, double dt) {
   double aNeed = aStar - gr * (1 - 0.22 * S.relax * mn(1, 0.3 + A.fall)); // 立在坡上本来就要抵掉的侧向重力
   /* 弯都转到头了还死压着：腿撑不住，刃开始颤，弯变宽、掉速。撑得太久也一样 */
   const double late = prs * flat * mx(ang * S.steer < 0 ? smooth(KP.late[0], KP.late[1], std::fabs(ang)) * smooth(0.06, 0.12, slope) * smooth(0.3, 0.7, std::fabs(S.steer)) : 0, 0.5 * smooth(KP.hold[0], KP.hold[1], S.prsT));
-  S.overP += (KP.slip * mx(KP.chat * late, smooth(KP.full[0], KP.full[1], prs) * smooth(KP.over[0], KP.over[1], std::fabs(aNeed) / mx(0.5, capA))) * (1 - 0.85 * br) - S.overP) * (1 - jexp(-dt / 0.12)); // 压过头：要的比雪面能给的多太多，刃把雪槽切断、打滑
+  const bool icy = A.icy != 0 && sn.H > 1e10; // 休闲和标准档在冰上：先刻进去一点，一直压着才慢慢滑宽
+  S.overP += (KP.slip * mx((icy ? KP.chatA : KP.chat) * late, (icy ? KP.wear * smooth(KP.hold[0], KP.hold[1], S.prsT) : smooth(KP.full[0], KP.full[1], prs)) * smooth(KP.over[0], KP.over[1], std::fabs(aNeed) / mx(0.5, capA))) * (1 - 0.85 * br) - S.overP) * (1 - jexp(-dt / 0.12)); // 压过头：要的比雪面能给的多太多，刃把雪槽切断、打滑
   const double lim = lerp(0.92, 1.15, br) * capA; if (std::fabs(aNeed) > lim) aNeed = lerp(aNeed, sgn(aNeed) * lim, A.grip);
   const double Nl = mx(S.aN, lerp(0.35, 0.9, A.feel) * gn); // 过雪包顶时雪面几乎不托人，按平稳时的支持力估
   double phiRef = clampv(jatan2(aNeed, edgy ? mn(Nl, 1.02 * gn) : Nl), -B.maxLean, B.maxLean);
@@ -242,7 +244,7 @@ void rideStep(Core& sim, State& S, const Input& inp, double dt) {
   const double sum1 = orOne(sum);
   const double settle = 1 - A.guard * smooth(0.5, 0.15, S.time - S.landT); // 落地瞬间板会先滑一下再吃住
   const double bear = lay ? 1 - 0.88 * mg->layK : RV ? 1 - 0.92 * S.rev.k : 1, lift = bear * (1 - 0.85 * S.pivot * smooth(0.05, 0.25, sn.depth) * lerp(1, 0.45, smooth(5, 11, sp)) * (esc ? 1 - esc->k * esc->lift : 1)); // 松雪里换向：把板从雪里提出来再拧
-  const double bite = sn.H > 1e10 ? 1 + KP.dig * prs : 1; // 冰上多压一点，刃能多刻进去一点
+  const double bite = sn.H > 1e10 ? 1 + (A.icy != 0 ? lerp(KP.digA, KP.dig, br) : KP.dig) * prs : 1; // 冰上多压一点，刃能多刻进去一点
   double cap = 0, eA = 0, mean = 0, mu = 0, lo = 0;
   for (int32_t i = 0; i < K; i++) {
     const double q = N * seg[i].w / sum1; Contact ct = contact(P, sn, q / (L / K), L / K, aG, W, sp); const double f = q / orOne(N); ct.cap *= lift * (1 - S.overP) * bite;

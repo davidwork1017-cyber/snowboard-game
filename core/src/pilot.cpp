@@ -1,4 +1,4 @@
-/* 自动滑行，照 src/sim/autopilot.js。三层：粗网格上的 A*（代价是预计用时），候选弧线避障，控速。 */
+/* 自动滑行，照网页版 autopilot.js。三层：粗网格上的 A*（代价是预计用时），候选弧线避障，控速。 */
 #include "peaks.h"
 #include "sbcore/pilot.h"
 #include "core.h"

@@ -1,4 +1,4 @@
-/* 课和上手提示。照 src/game 的 school.js、lessons.js。只看公开状态、输入和核心事件，不改物理，没有随机。
+/* 课和上手提示。照网页版的 school.js、lessons.js。只看公开状态、输入和核心事件，不改物理，没有随机。
    文字不在这里：每句话给编号，kSchoolKey、kLessonKey 是它在 words.csv 里的键。
    上课的顺序：
      rules.stop(); rules.clearLines(); school.start(Course::Park);   // 发 Start，先不计步

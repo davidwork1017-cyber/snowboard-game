@@ -1,4 +1,4 @@
-/* 前进方向：单脚蹬永远板头朝前，倒滑慢下来先转半圈；慢的时候按一次键记一次镜头朝向，坡上只挑滑得动的方向。照 src/sim/face.js，规则写在那边。 */
+/* 前进方向：单脚蹬永远板头朝前，倒滑慢下来先转半圈；慢的时候按一次键记一次镜头朝向，坡上只挑滑得动的方向。照网页版 face.js。 */
 #include "core.h"
 
 namespace sbcore {
@@ -15,6 +15,12 @@ double reach(const Core& sim, State& S, double a, double nose) {
   if (std::fabs(a) <= lim) { F.side = 0; return a; } if (std::fabs(a) < K.even) F.side = sgn(a); else if (F.side == 0) F.side = orOne(sgn(wrapPi(nose - F.dn))); return F.side * lim;
 }
 } // namespace
+
+/* 停着放到坡上时的朝向：朝山上的转到横着、板头略朝下，松开不管也是板头先走。flat：一定横着，不管原来朝哪 */
+double noseDown(const Core& sim, double x, double z, double yaw, bool flat) {
+  const World& T = sim.T; const double e = 0.6, gx = (T.height(x + e, z) - T.height(x - e, z)) / (2 * e), gz = (T.height(x, z + e) - T.height(x, z - e)) / (2 * e); if (!(jhypot(gx, gz) > 0.02)) return yaw;
+  const double dn = jatan2(-gx, gz), d = wrapPi(yaw - dn), lim = kPi / 2 - sim.P.face.nose[0]; return !flat && std::fabs(d) <= lim ? yaw : wrapPi(dn + (d < 0 ? -lim : lim));
+}
 
 /* 每步调一次，在 escapeStep、driveStep 前面。写出 S.fc（接管转向的程度、板头角速度、这会儿能使几成劲）和 S.rev（正在转半圈） */
 void faceStep(Core& sim, State& S, const Input& i, double dt) {
@@ -33,10 +39,11 @@ void faceStep(Core& sim, State& S, const Input& i, double dt) {
   }
 
   /* ---- 倒滑转回来 ---- */
+  if (S.mv.has || S.au.spin != 0 || S.au.sw != 0 || (came && S.lastAir.has && S.landT > S.riseT && std::fabs(or0(S.lastAir.spin)) > 90 * DEG)) S.riseT = -9; const bool up = S.time - S.riseT < K.up; // 自己转成倒滑的不算
   RevState& R = S.rev; if (R.has && (i.brake > 0.2 || S.mv.has || tail)) { R = RevState{}; F.at = S.time; }
-  if (!R.has && S.dir < 0 && sp >= 0.4 && sp < K.rev && W && free && !bad && !tail && wall > 0.5) {
-    const double go = see > 0.5 ? F.to : wrapPi(F.dn + reach(sim, S, wrapPi(jatan2(S.v.x, -S.v.z) - F.dn), nose)), e = wrapPi(go - nose); // 没给镜头就按滑的方向
-    if (std::fabs(e) > 100 * DEG) { F.push = 0; if (S.time - F.at > K.gap && S.time - S.landT > 0.25) { const double arc = handy(sim, S, i, e, nose); R = RevState{}; R.has = true; R.T = lerp(K.time[0], K.time[1], smooth(0.5, K.rev, sp)) * mx(0.75, std::fabs(arc) / kPi); R.arc = arc; F.at = S.time; F.turn = 0; } }
+  if (!R.has && S.dir < 0 && sp >= 0.4 && (up || (sp < K.rev && W)) && free && (up || (!bad && wall > 0.5)) && !tail) {
+    const double go = see > 0.5 ? F.to : sp > K.rev ? jatan2(S.v.x, -S.v.z) : wrapPi(F.dn + reach(sim, S, wrapPi(jatan2(S.v.x, -S.v.z) - F.dn), nose)), e = wrapPi(go - nose); // 没给镜头就按滑的方向
+    if (std::fabs(e) > 100 * DEG) { F.push = 0; if (S.time - F.at > K.gap && S.time - S.landT > 0.25) { const double arc = handy(sim, S, i, e, nose); R = RevState{}; R.has = true; R.T = (up ? lerp(K.late[0], K.late[1], smooth(0.5, 9, sp)) : lerp(K.time[0], K.time[1], smooth(0.5, K.rev, sp))) * mx(0.75, std::fabs(arc) / kPi); R.arc = arc; F.at = S.time; F.turn = 0; } }
   }
   if (R.has) {
     R.t += dt; const double u = mn(1, R.t / R.T); R.want = R.arc * u * u * (3 - 2 * u); R.rate = R.arc * 6 * u * (1 - u) / R.T; R.k = smooth(0, 0.12, u) * smooth(1, 0.85, u); F.push = smooth(0.8, 1, u); F.w = F.k = F.rate = F.err = 0; F.at = S.time;

@@ -1,4 +1,4 @@
-/* 自动小动作：平稳滑行、玩家没在做动作时，核心自己挑一个小动作做。照 src/sim/auto.js，取舍的理由写在那边。
+/* 自动小动作：平稳滑行、玩家没在做动作时，核心自己挑一个小动作做。照网页版 auto.js。
    状态全在 S.au。不发提示、不计分、不改玩家的操作；只有平花转半圈的半秒里舵先放平、键先记着。 */
 #include "core.h"
 #include "sbcore/sbcore.h"
@@ -31,13 +31,15 @@ void emitEnd(Core& sim, const State& S, bool ok) {
 }
 /* 收掉：先报完，幅度再用 fade 秒平下来 */
 void cut(Core& sim, State& S, bool ok) { Auto& A = S.au; if (A.row < 0 || A.stage == 2) return; emitEnd(sim, S, ok); A.stage = 2; A.phase = mx(A.phase, ok ? cutOf(A).b : A.phase); plan(sim, S, ok); }
+/* 舵多半还能稳住 sec 秒吗：离上次换舵还早，照他平时的节奏来得及；或者已经一直没动过了 */
+bool lasts(const Core& sim, const State& S, const Auto& A, double sec) { const double d = S.time - A.keyT; return d + sec <= A.beat || d > sim.P.autoV.sure; }
 /* 玩家换操作了吗：1 只是舵，2 其他。慢慢推的摇杆不算，和上一次定下来的差得多了才算 */
 int32_t watch(const State& S, Auto& A, const Input& i, double steer) {
-  int32_t op = 0; const auto d = [&](double& k, double v, double lim, int32_t b) { if (std::fabs(v - k) > lim) { k = v; op |= b; } }; d(A.rs, i.steer, steer, 1); d(A.rc, i.crouch, 0.4, 2); d(A.rb, i.brake, 0.3, 2); d(A.rp, i.press, 0.15, 4); d(A.rj, i.jump || i.spin != 0 || i.flip != 0 ? 1 : 0, 0.5, 2); if (op) A.opT = S.time; return op;
+  int32_t op = 0; const auto d = [&](double& k, double v, double lim, int32_t b) { if (std::fabs(v - k) > lim) { k = v; op |= b; } }; d(A.rs, i.steer, steer, 1); d(A.rc, i.crouch, 0.4, 2); d(A.rb, i.brake, 0.3, 2); d(A.rp, i.press, 0.15, 4); d(A.rj, i.jump || i.spin != 0 || i.flip != 0 ? 1 : 0, 0.5, 2); if (op & 1) { const double e = mn(3, S.time - A.keyT); A.beat = mx(0.2, A.beat + 0.25 * (e < A.beat ? -0.85 : 0.15)); A.keyT = S.time; } if (op) A.opT = S.time; return op;
 }
 /* 记弯：往哪边、第几个、倾到过多少、什么时候换的刃 */
 void turns(const State& S, Auto& A) {
-  if (A.spin != 0) A.spunT = S.time; if (S.time - A.spunT < 0.5) return; const double l = std::fabs(S.phi), s = sgn(S.phi) * S.dir; if (l > 0.14 && s != A.side) { A.side = s; A.turnN++; A.turnT = S.time; A.peak = 0; } if (l > A.peak) A.peak = l;
+  if (A.spin != 0) A.spunT = S.time; if (S.time - A.spunT < 0.5) return; const double l = std::fabs(S.phi), s = sgn(S.phi) * S.dir; if (l > 0.14 && s != A.side) { A.side = s; A.turnN++; A.turnT = S.time; A.was = A.peak; A.peak = 0; } if (l > A.peak) A.peak = l;
   const bool f = s * A.side < 0 || l < 0.05; if (f && A.flat == 0 && A.peak > 0.2) A.swapT = S.time; A.flat = f ? 1 : 0; A.flatT = l < 0.12 ? A.flatT + SUB : 0;
 }
 /* 小跳：蹲一下，轻轻蹬离雪面。离地后交给空中那套，落地就收 */
@@ -48,7 +50,7 @@ void hopStep(Core& sim, State& S) {
 /* 平花转半圈：和玩家按出来的板头转 180 走同一套受力 */
 void spinStep(Core& sim, State& S, Input& i, double dt, bool act, int32_t op) {
   Auto& A = S.au; const Cut c = cutOf(A); if (act) { A.q = i.act; i.act = 0; } if (i.jump) A.hold = 1; if (A.hold != 0) i.jump = true;
-  if ((op || act || A.hold != 0) && A.fast == 0) { A.fast = 1; if (A.u < 0.3) A.rev = 1; } if (S.mv.has || S.rev.has) return autoDrop(sim, S);
+  if ((op || act || A.hold != 0) && A.fast == 0) { A.fast = 1; if (A.u < 0.5) A.rev = 1; /* 还没转过一半：转回去更近，也不用倒着拐 */ } if (S.mv.has || S.rev.has) return autoDrop(sim, S);
   const double k = (A.fast != 0 ? 1.7 : 1) / GO; A.u = clampv(A.u + (A.rev != 0 ? -k : k) * dt, 0, 1); i.steer = 0; i.analog = true; const double u = A.u, goal = A.aim;
   A.want = goal * u * u * u * (u * (u * 6 - 15) + 10); A.rate = goal * 30 * u * u * (1 - u) * (1 - u) * (A.rev != 0 ? -k : k); A.phase = lerp(c.a, c.b, u); A.stage = 1;
   if (A.rev != 0 ? A.u <= 0 : A.u >= 1) { A.spin = 0; A.fast = 0; const bool ok = A.rev == 0; A.rev = 0; if (ok) { A.sw = A.back != 0 ? 0 : 1; A.swT = S.time + 3 + 5 * next(A); } cut(sim, S, ok); A.back = 0; }
@@ -65,8 +67,8 @@ bool road(Core& sim, const State& S, double sec, bool air, bool bump = false, bo
   if (bump) { bool k = false; for (int32_t i = 4; i < B.n && B.t[i] < 0.8; i += 4) if (B.t[i] > 0.3 && (B.h[i] - B.h[i - 4]) / (B.s[i] - B.s[i - 4]) - (B.h[4] - B.h[0]) / (B.s[4] - B.s[0]) < -0.03) k = true; if (!k) return false; }
   return clearAhead(sim, S, sum, 1.2);
 }
-void begin(Core& sim, State& S, int32_t k) {
-  Auto& A = S.au; const AutoRow& r = kAuto[k]; A.row = k; A.t = 0; A.dur = r.spin ? SINK : among(A, r.dur); A.amt = among(A, r.amount); A.phase = A.env = 0; A.stage = 0; A.s0 = A.side; A.push = -1; A.air = 0;
+void begin(Core& sim, State& S, int32_t k, double side) {
+  Auto& A = S.au; const AutoRow& r = kAuto[k]; A.row = k; A.t = 0; A.dur = r.spin ? SINK : among(A, r.dur); A.amt = among(A, r.amount); A.phase = A.env = 0; A.stage = 0; A.s0 = side; A.push = -1; A.air = 0;
   A.dir = A.side != 0 ? A.side : 1; /* 顺着刚拐的弯：前刃弯接背朝前的转，后刃弯接胸朝前的转 */
   sim.emit(EventKind::Move, {double(r.id), double(sim.style), kMoves[r.id].air ? 1.0 : 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, -1.0, 1.0});
 }
@@ -74,20 +76,23 @@ bool hands(int32_t style) { for (const AutoRow& r : kAuto) if (r.own && r.style 
 /* busy：手上还有一个浅的在做，只看要不要换成摸雪 */
 void hunt(Core& sim, State& S, const Input& i, bool busy) {
   Auto& A = S.au; const auto& P = sim.P.autoV; const double t = S.time, step = P.every / 240; const int32_t own = sim.style; const AutoPace& K = kAutoPace[own]; const double v = S.sp, tilt = std::fabs(S.phi) / DEG, fall = jatan2(jhypot(S.n.x, S.n.z), S.n.y) / DEG, g = A.gs; const bool bent = std::fabs(S.phi) > 0.14;
-  bool any = false; for (int32_t k = 0; k < kAutoRows; k++) { const AutoRow& r = kAuto[k]; if (r.style != own) { A.on[k] = 0; continue; } const int32_t w = r.when; const MoveDef& m = kMoves[r.id];
-    const auto when = [&]() -> bool { switch (w) { case W_::Any: return true; case W_::Straight: case W_::Bump: return A.flatT > 0.8 && std::fabs(i.steer) < 0.25; case W_::Turn: return bent && t - A.turnT > 0.25; case W_::Late: return bent && t - A.turnT > 0.5 && std::fabs(S.phi) < 0.85 * A.peak; case W_::Swap: return t - A.swapT < 0.12; case W_::Between: return A.flatT > 0.1 && t - A.swapT < 2.5; default: return S.brk > 0.3; } };
-    const bool ok = (w == W_::Slow || i.brake < 0.2) && within(v, r.v) && within(g, r.g) && within(tilt, r.lean) && within(fall, r.slope) && (!r.snow || (r.snow == 1 ? S.loose < 0.4 : S.loose > 0.55)) && when() && !(!m.air && m.g.act == Act::Arc && m.g.side != 0 && sideOf(sim, S, A.side) != m.g.side);
+  bool any = false; const double into = std::fabs(i.steer) > P.steer ? sgn(i.steer) : 0; for (int32_t k = 0; k < kAutoRows; k++) { const AutoRow& r = kAuto[k]; if (r.style != own) { A.on[k] = 0; continue; } const int32_t w = r.when; const MoveDef& m = kMoves[r.id]; const bool enter = w == W_::Turn && !r.own;
+    const auto when = [&]() -> bool { switch (w) { case W_::Any: return true; case W_::Straight: case W_::Bump: return A.flatT > 0.8 && std::fabs(i.steer) < 0.25; case W_::Turn: return r.own ? bent && t - A.turnT > 0.25 : into != 0 && sgn(S.phi) * S.dir * into * tilt > -4 && tilt < 0.7 * A.was / DEG; case W_::Late: return bent && t - A.turnT > 0.5 && std::fabs(S.phi) < 0.85 * A.peak; case W_::Swap: return t - A.swapT < 0.12; case W_::Between: return A.flatT > 0.1 && t - A.swapT < 2.5; default: return S.brk > 0.3; } };
+    const bool ok = (w == W_::Slow || i.brake < 0.2) && within(v, r.v) && (enter ? A.was / DEG >= r.lean[0] : within(g, r.g) && within(tilt, r.lean)) && within(fall, r.slope) && (!r.snow || (r.snow == 1 ? S.loose < 0.4 : S.loose > 0.55)) && when() && !(!m.air && m.g.act == Act::Arc && m.g.side != 0 && sideOf(sim, S, enter ? into : A.side) != m.g.side);
     A.on[k] = ok ? A.on[k] + step : 0; if (ok && A.on[k] >= r.hold) any = true; }
-  const bool back = A.sw != 0 && S.dir < 0 && t > A.swT; if (!any && !back) return;
+  const bool loose = std::fabs(i.steer) < 0.1 && t - A.keyT > P.after && tilt <= P.flat, /* 松开方向、板也放平了 */ back = A.sw != 0 && S.dir < 0 && t > A.swT; if (!any && !back) return;
   if (S.rev.has || S.rear > 0 || sim.lesson || sim.crowded || S.finished || (sim.inRun && P.scene == 0 && !back) || v < P.speed || S.graceT > 0 || t - S.landT < P.land || S.hand > 0 || S.bal < 0.6 || S.held || S.pushT > 0 || S.popT > 0 || S.gut.has || S.esc.has || fall > P.slope / DEG || S.mo.offerN || (S.mo.pend.has && t - S.mo.pend.t < 0.2) || S.mo.queue.has || t - S.mo.chainT < 1.5 || t - S.mo.calm < 1.5 || (S.guard.has && S.guard.ttc < 2)) return;
   const bool steady = t - A.opT > P.calm, rest = A.left > 0 || A.turnN >= A.restN || t > A.next + K.gap[1], due = t >= A.next && rest;
-  if (back && !busy) { if (steady && fall < 20 && tilt < 14 && v > 2.5) { int32_t k = 0; while (k < kAutoRows - 1 && !kAuto[k].spin) k++; if (road(sim, S, 1.6, true)) { A.back = 1; begin(sim, S, k); } } return; }
+  if (back && !busy) { const bool late = t > A.swT + 5; /* 先等松开方向、滑得慢的时候；等久了放宽 */ if (v > 2.5 && (late ? steady && fall < 20 && tilt < 14 && v < 10 : loose && fall < 14 && v < 8)) { int32_t k = 0; while (k < kAutoRows - 1 && !kAuto[k].spin) k++; if (road(sim, S, 1.6, true)) { A.back = 1; begin(sim, S, k, S.au.side); } } return; }
   /* 摸雪：每个够深的弯抽一次签 */
-  const int32_t often = P.often > 0 ? 0 : 1; for (int32_t k = 0; k < kAutoRows; k++) { const AutoRow& r = kAuto[k]; if (!r.own || r.style != own || A.on[k] < r.hold || A.on[k] <= 0 || A.rollN == A.turnN) continue; const double e = sideOf(sim, S, A.side); A.rollN = A.turnN; A.deepN++; if (A.deepN <= r.skip[often] || (often && e == A.edge && t - A.edgeT < 20) || next(A) >= r.rate[often] || !road(sim, S, r.dur[0], false, false, false, 0)) return; A.deepN = 0; A.edge = e; A.edgeT = t; if (busy && kAuto[rowOf(A)].id == r.id && A.stage < 2) { const double m = among(A, r.amount); A.env *= mn(1, A.amt / m); A.amt = m; A.row = k; } /* 手已经垂着了，直接再放低，不用收了重来 */ else if (busy) { cut(sim, S, true); A.pend = k + 1; } else begin(sim, S, k); return; }
-  if (busy || !due || i.press > 0.15) return; /* 按着下压时只摸雪，别的不做 */ int32_t list[kAutoRows], n = 0, pick = -1; double sum = 0;
-  for (int32_t k = 0; k < kAutoRows; k++) { const AutoRow& r = kAuto[k]; const int32_t w = r.when; if (r.own || r.style != own || !(A.on[k] > 0) || A.on[k] < r.hold || (A.last >= 0 && kAuto[static_cast<int32_t>(A.last)].id == r.id)) continue; if ((w == W_::Straight || w == W_::Bump || w == W_::Any || r.spin) && !steady) continue; if ((r.hop || r.spin) && sim.inRun && P.scene < 2) continue; if (r.spin && (S.dir < 0 || P.revert == 0 || tilt > 3 || i.push > 0.1 || i.brake > 0.05 || std::fabs(S.beta) > 0.06)) continue; list[n++] = k; sum += r.w; }
+  const int32_t often = P.often > 0 ? 0 : 1; for (int32_t k = 0; k < kAutoRows; k++) { const AutoRow& r = kAuto[k]; if (!r.own || r.style != own || A.on[k] < r.hold || A.on[k] <= 0 || A.rollN == A.turnN) continue; A.rollN = A.turnN; A.deepN++; if (A.deepN < r.every[often][0] || next(A) * (r.every[often][1] + 1 - A.deepN) >= 1 || A.beat < P.graze || !road(sim, S, r.dur[0], false, false, false, 0)) return; A.deepN = 0; if (busy && kAuto[rowOf(A)].id == r.id && A.stage < 2) { const double m = among(A, r.amount); A.env *= mn(1, A.amt / m); A.amt = m; A.row = k; } /* 手已经垂着了，直接再放低，不用收了重来 */ else if (busy) { cut(sim, S, true); A.pend = k + 1; } else begin(sim, S, k, S.au.side); return; }
+  const bool turn = P.revert > 0 && S.dir > 0 && !(i.press > 0.15) && loose && i.push <= 0.1 && i.brake <= 0.05 && t - A.spunT > P.apart;
+  if (busy || !(due || turn) || i.press > 0.15) return; /* 按着下压时只摸雪，别的不做 */ int32_t list[kAutoRows], n = 0, pick = -1; double sum = 0;
+  for (int32_t k = 0; k < kAutoRows; k++) { const AutoRow& r = kAuto[k]; const int32_t w = r.when; if (r.own || r.style != own || !(A.on[k] > 0) || A.on[k] < r.hold || (A.last >= 0 && kAuto[static_cast<int32_t>(A.last)].id == r.id)) continue; if (often && hands(own) && (r.id == moves::toe_drag || r.id == moves::heel_drag) && A.turnN - A.rollN < 4) continue; /* 偶尔摸的时候，刚拐过大弯就不再另外抬手 */
+    if (r.spin) { if (!turn || (sim.inRun && P.scene < 2) || std::fabs(S.beta) > 0.1) continue; list[0] = k; n = 1; sum = r.w; break; } /* 能转半圈的时候少，来了就先转 */
+    if (!due || ((w == W_::Straight || w == W_::Bump || w == W_::Any) && !steady) || !lasts(sim, S, A, P.least)) continue; if (r.hop && sim.inRun && P.scene < 2) continue; list[n++] = k; sum += r.w; }
   if (!n) return; double x = next(A) * sum; for (int32_t q = 0; q < n; q++) { pick = list[q]; if ((x -= kAuto[pick].w) < 0) break; }
-  const AutoRow& r = kAuto[pick]; if (road(sim, S, r.spin ? 6 : r.dur[1], r.hop || r.spin, r.when == W_::Bump, r.spin)) begin(sim, S, pick);
+  const AutoRow& r = kAuto[pick]; if (road(sim, S, r.spin ? 3 : r.dur[1], r.hop || r.spin, r.when == W_::Bump, r.spin)) begin(sim, S, pick, r.when == W_::Turn ? into : A.side);
 }
 } // namespace
 
@@ -100,7 +105,7 @@ void autoPre(Core& sim, State& S, Input& i, double dt) {
   Auto& A = S.au; const auto& P = sim.P.autoV; const int32_t op = watch(S, A, i, P.steer); feel(sim, S, A); turns(S, A);
   if (A.tap > 0 && is(S, Mode::Ride)) { if (S.mv.has || i.jump) A.tap = 0; else { i.jump = true; A.tap = mx(0, A.tap - dt); } } // 小跳的空中点过一下跳：落地补上
   if (A.q != 0 && A.spin == 0) { i.act = static_cast<int32_t>(A.q); A.q = 0; S.mo.act = 0; } if (A.hold != 0 && A.spin == 0) A.hold = 0;
-  if (A.pend != 0 && (S.mv.has || A.turnN != A.rollN)) A.pend = 0; if (A.row < 0 && A.pend != 0) { const int32_t k = static_cast<int32_t>(A.pend) - 1; A.pend = 0; begin(sim, S, k); }
+  if (A.pend != 0 && (S.mv.has || A.turnN != A.rollN)) A.pend = 0; if (A.row < 0 && A.pend != 0) { const int32_t k = static_cast<int32_t>(A.pend) - 1; A.pend = 0; begin(sim, S, k, S.au.side); }
   if (A.row < 0) { A.low = A.pk = 0; return; }
   const AutoRow& r = kAuto[rowOf(A)]; const bool act = i.act && i.act != S.mo.act; const Cut c = cutOf(A); A.t += dt;
   if (A.spin != 0) return spinStep(sim, S, i, dt, act, op);
@@ -108,7 +113,7 @@ void autoPre(Core& sim, State& S, Input& i, double dt) {
   const bool bent = r.when == W_::Turn || r.when == W_::Late; const bool flip = i.steer * A.s0 < -0.1; if (A.stage < 2 && ((op & 2) || ((op & 4) && !r.own) /* 摸着雪时压得更深、松一点都不用起来 */ || ((op & 1) && (!bent || flip)) || S.mo.offerN || S.finished || S.rev.has)) cut(sim, S, r.own && op == 1);
   if (A.stage < 2) {
     A.env = mn(1, A.env + dt / P.rise); A.stage = A.env < 1 ? 0 : 1;
-    if (bent && A.t > P.rise && (A.side != A.s0 || A.gs < r.g[0] * 0.6 || (r.own && std::fabs(S.phi) < A.peak * P.leave))) cut(sim, S, true); // 弯拐完了，跟着收
+    if (bent && A.t > (r.own ? P.rise : 0.6 /* 刚入弯时身子还没压过来 */) && (A.side != A.s0 || A.gs < r.g[0] * 0.6 || (r.own && std::fabs(S.phi) < A.peak * P.leave))) cut(sim, S, true); // 弯拐完了，跟着收
     else if (r.hop) hopStep(sim, S); else { A.phase = mx(A.phase, A.t < P.rise ? c.a * A.t / P.rise : lerp(c.a, c.b, clampv((A.t - P.rise) / mx(0.1, A.dur - P.rise), 0, r.own ? 0.6 : 1))); if (A.t >= A.dur && !r.own) { if (r.spin) { /* 转完板要正对前进方向：起步时差的角补进去，再扣掉停不住多转的那一点 */ const double x = S.t.x * S.dir, z = S.t.z * S.dir; A.aim = A.dir * (kPi - P.over) + clampv(jatan2(x * S.v.z - z * S.v.x, x * S.v.x + z * S.v.z), -0.4, 0.4); A.spin = 1; A.psi = A.u = A.rev = A.fast = 0; } else cut(sim, S, true); } }
   }
   if (A.stage == 2) { A.env -= dt / P.fade; A.phase = mn(1, A.phase + dt / P.fade * (1 - c.b)); if (A.env <= 0) { A.row = -1; A.stage = 0; A.env = A.low = A.pk = 0; return; } }
@@ -127,6 +132,6 @@ void autoPost(Core& sim, State& S, const Input& i) {
 /* 公开状态：和玩家的动作同一个格式 */
 void autoView(const Core& sim, const State& S, MoveView& v) {
   const Auto& A = S.au; if (A.row < 0) return; const AutoRow& r = kAuto[rowOf(A)]; const MoveDef& m = kMoves[r.id]; const Cut c = cutOf(A); v.on = true; v.id = r.id; v.style = static_cast<Style>(sim.style); v.air = m.air; v.phase = A.phase; v.stage = static_cast<Stage>(static_cast<int32_t>(A.stage)); v.dir = A.dir; v.turns = r.spin ? 0.5 : 0; v.dur = r.spin ? A.dur + GO : A.dur;
-  v.cut[0] = c.a; v.cut[1] = c.b; v.side = m.air ? 0 : sideOf(sim, S, A.side != 0 ? A.side : 1); v.small_ = true; v.auto_ = true; v.amount = clampv(sim.P.autoV.amount * A.amt * (A.spin != 0 ? 1 : A.env), 0, 1);
+  v.cut[0] = c.a; v.cut[1] = c.b; v.side = m.air ? 0 : sideOf(sim, S, A.s0 != 0 ? A.s0 : 1); v.small_ = true; v.auto_ = true; v.amount = clampv(sim.P.autoV.amount * A.amt * (A.spin != 0 ? 1 : A.env), 0, 1);
 }
 } // namespace sbcore

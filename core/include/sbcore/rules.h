@@ -1,4 +1,4 @@
-/* 规则：动作计分、连段、弯道评分、教练提示、活动、线路、奖牌、小任务。照 src/game 的 index.js、tricks.js、carve.js、activities.js、lines.js、styles.js。
+/* 规则：动作计分、连段、弯道评分、教练提示、活动、线路、奖牌、小任务。照网页版的 index.js、tricks.js、carve.js、activities.js、lines.js、styles.js。
    只读公开状态和核心事件，不改物理，也没有随机。每帧在 Sim::advance 之后调一次 update，把这一帧的事件全给它，然后两边各自清空事件。
    结果和帧长有关（弯道、计时按帧累计），对数时用 1/60 秒一帧。存档、解锁、界面文字不在这里。 */
 #pragma once

@@ -1,4 +1,4 @@
-/* 对外接口和公开状态。公开状态照 src/sim/index.js 的 _publish、foot.js 的 walkPublish、moves.js 的 publishMove。 */
+/* 对外接口和公开状态。公开状态照网页版 index.js 的 _publish、foot.js 的 walkPublish、moves.js 的 publishMove。 */
 #include "sbcore/sbcore.h"
 #include "core.h"
 #include <new>
@@ -66,7 +66,7 @@ void Sim::view(View& o) const {
   if (is(S, Mode::Lift) && S.lift.has) { o.onLift = true; o.liftId = S.lift.id; o.liftD = S.lift.d; } o.waiting = !S.wasReady; o.odometer = S.odo; o.revert = S.rev.has; o.revertT = S.rev.has ? mn(1, S.rev.t / S.rev.T) : 0; o.revertDir = S.rev.has ? sgn(S.rev.arc) : 0; o.rearOut = S.rear; o.upT = is(S, Mode::Getup) ? S.modeT / S.up.span : 0; { const Wind w = c.windAt(S); o.windX = w.x; o.windZ = w.z; }
   const double t = S.time; o.pipe = t - S.pipeT < 0.1; o.style = static_cast<Style>(c.style); { const AheadState& H = S.mo.ahead; if (H.has && t < H.until && is(S, Mode::Ride)) { const double dx = H.x - S.p.x, dz = H.z - S.p.z; o.hasAhead = true; o.ahead = V(H.x, H.y, H.z); o.aheadAir = H.T; o.aheadDist = jhypot(dx, dz); o.aheadSide = jatan2(dx * -S.v.z + dz * S.v.x, dx * S.v.x + dz * S.v.z); } }
   o.offers = S.mo.offerN; for (int32_t i = 0; i < o.offers; i++) { const OfferState& q = i ? S.mo.b : S.mo.a; o.offer[i] = {q.slot, q.id, q.at - t, mx(q.lead, 0.05), q.tier, static_cast<Why>(q.why)}; }
-  o.press = S.prs; o.overPress = S.overP / P.press.slip;
+  o.press = S.prs; o.overPress = mn(1, S.overP / P.press.slip / (c.A.icy != 0 && S.sn.has && S.sn.H > 1e10 ? P.press.chatA : 1));
   if (S.mv.has) { const MoveState& m = S.mv; MoveView& v = o.move; v.on = true; v.id = m.id; v.style = static_cast<Style>(m.style); v.air = m.air; v.phase = m.phase; v.stage = static_cast<Stage>(m.stage); v.dir = m.dir; v.turns = m.turns; v.dur = m.dur; v.perfect = m.perfect; v.chain = m.chain; v.cut[0] = m.cut[0]; v.cut[1] = m.cut[1]; v.side = m.side; v.small_ = m.little; if (m.hasGrab) { v.grabId = m.grabId; v.grabT = t - m.grabAt; } v.hasHand = m.hasHand; v.hand = m.hand; v.amount = 1; } else autoView(c, S, o.move);
 }
 } // namespace sbcore

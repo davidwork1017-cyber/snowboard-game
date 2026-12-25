@@ -1,4 +1,4 @@
-/* 低速脱困：几乎停住又按着往前时，往哪边拧板、从雪里提出来多少、腿往前蹬多少；窄沟里收住来回荡的劲，顺着沟找出口。照 src/sim/walk.js。 */
+/* 低速脱困：几乎停住又按着往前时，往哪边拧板、从雪里提出来多少、腿往前蹬多少；窄沟里收住来回荡的劲，顺着沟找出口。照网页版 walk.js。 */
 #include "core.h"
 
 namespace sbcore {
@@ -88,13 +88,14 @@ void escapeStep(Core& sim, State& S, const Input& i, double dt) {
     if (jhypot(S.p.x - a.x, S.p.z - a.z) > (a.on ? 22 : 9)) { a.on = false; a.x = S.p.x; a.z = S.p.z; a.t = 0; } else if (a.t > 4.5) a.on = true;
   } else S.trap = TrapState{};
   const bool trap = S.trap.has && S.trap.on;
+  const bool fresh = S.time - S.riseT < sim.P.face.up; // 刚起身、下车、上板：先把板头转过来，不拿板尾出去
   S.escF = 0; const double vOff = trap ? G.vmax : g && W > 0.1 ? lerp(E.off, G.vmax, g->k) : g && st != 0 ? lerp(E.off, 4.5, g->k) : E.off; const bool on = i.brake < 0.2 && (W > 0.1 || st != 0 || hop || i.jump || g) && !S.rev.has && S.sp < (E0 || g || trap ? vOff : E.on) && (E0 || g || trap || S.lowT > 0.4 * smooth(12 * DEG, 25 * DEG, jacos(clampv(S.n.y, -1, 1))));
   EscState& e = S.esc;
   if (!on) { if (E0) { e.k -= dt / 0.25; e.w = mn(e.w, e.k); if (e.k <= 0) e = EscState{}; } S.slowT = mx(0, or0(S.slowT) - 2 * dt); return; }
   if (!E0) { e = EscState{}; e.has = true; }
   /* 该不该提示改成步行：按着往前却挪不动一秒半，或者困在沟里、出口太高太陡 */
   e.k = mn(1, e.k + dt / 0.12); S.slowT = S.sp < E.on && (W > 0.1 || i.jump) ? or0(S.slowT) + dt : mx(0, or0(S.slowT) - dt); if (S.slowT > 1.5 || (trap && (e.up > 3 || e.steep > 0.5 || S.trap.t > 7)) || (g && W > 0.1 && (S.gutT = or0(S.gutT) + dt) > 8)) S.hintT = 2; e.held = st != 0 ? e.held + dt : 0;
-  const bool go = W > 0.1 || hop || i.jump; const FaceState* F = S.fc.w > 0 ? &S.fc : nullptr; /* 镜头定的方向，见 face.cpp */ e.tail = lost(S) && S.dir < 0; const double D = go ? (e.tail ? -1 : 1) : S.dir; double hd = jatan2(S.t.x * D, -S.t.z * D); const bool own = !F && st != 0 && (g || e.held < 1.2); // own：方向归玩家
+  const bool go = W > 0.1 || hop || i.jump; const FaceState* F = S.fc.w > 0 ? &S.fc : nullptr; /* 镜头定的方向，见 face.cpp */ e.tail = lost(S) && !fresh && S.dir < 0; const double D = go ? (e.tail ? -1 : 1) : S.dir; double hd = jatan2(S.t.x * D, -S.t.z * D); const bool own = !F && st != 0 && (g || e.held < 1.2); // own：方向归玩家
   if (F) { e.yaw = F->to; e.err = F->err; e.rate = F->rate; e.hasGo = false; e.go = 0; e.scan = 0; if (!go && std::fabs(F->err) > 25 * DEG && jhypot(S.n.x, S.n.z) < 0.04 && sp3 > 0.3) slowBy(3); }
   else if (go) { // 玩家按着方向就听他的；没按、或者按了很久还挪不动，才按地形来
     if ((e.scan -= dt) <= 0) {
@@ -109,7 +110,7 @@ void escapeStep(Core& sim, State& S, const Input& i, double dt) {
     }
     if (!own && S.sp < 2.5 && tickOf(S) % 12 == 0) { e.hasGo = true; e.go = sidestep(sim, S.p, e.yaw); }
     if (S.sp >= 2.5) { e.hasGo = false; e.go = 0; } const double to = e.hasGo ? e.go : e.yaw;
-    if (!own && S.sp < 1.2 && lost(S) && std::fabs(wrapPi(to - hd)) > 100 * DEG && S.time - (S.flipT != 0 ? S.flipT : -9) > 1) { e.tail = !e.tail; S.dir = e.tail ? -1 : 1; S.flipT = S.time; hd = wrapPi(hd + kPi); } // 陷住了又差不多正好反着：不掉头，直接用另一头走。平常老老实实转过去
+    if (!own && S.sp < 1.2 && lost(S) && !fresh && std::fabs(wrapPi(to - hd)) > 100 * DEG && S.time - (S.flipT != 0 ? S.flipT : -9) > 1) { e.tail = !e.tail; S.dir = e.tail ? -1 : 1; S.flipT = S.time; hd = wrapPi(hd + kPi); } // 陷住了又差不多正好反着：不掉头，直接用另一头走。平常老老实实转过去
     e.err = own ? 0 : wrapPi(to - hd); e.rate = own ? st * E.turn : clampv(5 * e.err, -E.spin, E.spin);
   } else { e.err = 0; e.rate = st * E.turn; const double s = jhypot(S.n.x, S.n.z); if (st != 0 && S.wantT > 0.5 && e.held > 1.4) { e.rate *= lerp(1, 0.35, smooth(1.4, 2, e.held)); e.cap = 9; } /* 替他蹬着走：边走边拐，不在原地转圈 */ else if (s < 0.04) { e.cap = mn(e.cap, sp3 + 0.02); if (sp3 > e.cap) slowBy((sp3 - e.cap) / dt); } else e.cap = 9; /* 平地上原地拧板不该把人拧跑 */ if (st != 0 && !g && s > 0.09) { const double a = wrapPi(jatan2(S.n.x, -S.n.z) - hd); if (a * st < 0) e.rate *= smooth(100 * DEG, 78 * DEG, std::fabs(a)); } } // 只按方向：能转到比横着再多一点，不会自己拧上山
   e.w = e.k * (g ? smooth(vOff + 1, vOff * 0.7, S.sp) * (trap ? 1 : g->k) : trap ? smooth(vOff + 1, vOff * 0.7, S.sp) : smooth(2.8, 1.5, S.sp)); e.w = mx(e.w, e.k * smooth(2.8, 1.5, S.sp));

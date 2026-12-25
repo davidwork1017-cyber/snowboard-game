@@ -1,4 +1,4 @@
-/* 雪面力学：压入深度、横向抓地上限、摩擦、粉雪浮力。照 src/sim/snow.js。 */
+/* 雪面力学：压入深度、横向抓地上限、摩擦、粉雪浮力。照网页版 snow.js。 */
 #include "core.h"
 
 namespace sbcore {

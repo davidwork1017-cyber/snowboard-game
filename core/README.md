@@ -1,6 +1,6 @@
 # sbcore：滑行核心
 
-网页版物理、动作、自动滑行、规则和课程的 C++ 版本，和 `src/sim`、`src/game` 逐位一致。C++17，不依赖引擎和第三方库，不用异常和 RTTI，没有全局可变状态。
+网页版物理、动作、自动滑行、规则和课程的 C++ 版本，和网页版逐位一致。C++17，不依赖引擎和第三方库，不用异常和 RTTI，没有全局可变状态。
 
 从旧版升级先看 `CHANGES.md`。
 
@@ -55,7 +55,7 @@ sim.clearEvents(); rules.clearEvents(); school.clearEvents(); lessons.clearEvent
 
 - 每帧用 `sim.setScene({上课, 活动或线路进行中, 现在别做})` 说明场合。这三个数不进存档。
 - 开关和强度用 `sim.setAuto(AutoOptions)`，设一次就行，也不进存档。`seed` 每局换一个数，不换的话，每次开局抽到的动作顺序都一样。关掉 `on` 以后，滑行和没有这个功能时逐位一样。
-- 刻滑摸雪有两种频率：`often` 为真时，够条件的弯基本每弯都摸；为假时，至少隔两个够条件的弯，再按六成抽，连着拐大弯时大约四到六个弯一次。摸上以后没有固定时长，一直到这个弯开始收才起来。
+- 刻滑摸雪有两种频率：`often` 为真时，够条件的弯基本每弯都摸；为假时，四到六个够条件的弯出一次。摸上以后没有固定时长，一直到这个弯开始收才起来。
 - 不想让平花自己变成倒滑，把 `revert` 设成假。
 - 动作内容、触发条件和频率在 `moves_table.cpp` 的 `kAuto` 里，提示的疏密在 `params.h` 的 `tips`，自动动作的公共参数在 `autoV`。**现在全是占位值，引擎里不要改。** 想调哪个，写明流派和场合，发回来由核心这边统一改。
 
@@ -96,8 +96,8 @@ in.viewYaw = std::atan2(camForward.x, -camForward.z); // 核心坐标：x 东、
 | 缆车上的闲聊，还剩几秒到顶 | `trail.js` 的 `LIFT_TALK`，`adventure.js` |
 | 快到地图边上的提醒 | `adventure.js` 的 `edgeDist` |
 | 幽灵：录、存、放 | `ghost.js` |
-| 卡住了提醒回安全点，由核心事件 `Stuck` 触发 | `src/ui/hud.js` |
-| 几句提示抢同一块地方时谁先谁后，哪些时候先不说 | `src/ui/guidegate.js`、`src/ui/hud.js` |
+| 卡住了提醒回安全点，由核心事件 `Stuck` 触发 | 网页版 `hud.js` |
+| 几句提示抢同一块地方时谁先谁后，哪些时候先不说 | 网页版 `guidegate.js`、`hud.js` |
 | 玩家存档 | `save.js` |
 
 ## 存档和版本
@@ -126,7 +126,7 @@ in.viewYaw = std::atan2(camForward.x, -camForward.z); // 核心坐标：x 东、
 
 ## 样本流和快照的排列
 
-现在样本流格式号是 2，`Snapshot` 版本是 2。两边的排列写在 `tools/sim/coreflat.mjs` 和 `test/replay.cpp`，改了就把两边的格式号一起加一。格式号对不上或者没有，`sbtest replay` 直接报错退出。
+现在样本流格式号是 2，`Snapshot` 版本是 3。两边的排列写在 `tools/sim/coreflat.mjs` 和 `test/replay.cpp`，改了就把两边的格式号一起加一。格式号对不上或者没有，`sbtest replay` 直接报错退出。
 
 | 哪里 | 排列 |
 |---|---|
@@ -141,7 +141,7 @@ in.viewYaw = std::atan2(camForward.x, -camForward.z); // 核心坐标：x 东、
 
 ## 内存和线程
 
-- `School`、`Lessons` 不分配内存。`Sim`、`Rules`、`Pilot` 在构造时分配，之后走步、出事件、查询都不再分配。`Snapshot` 是 43480 字节，里面的 `State` 是 33344 字节，倒带存的 12 秒共约 4 MB，`Pilot` 约 30 MB。单个函数最多用约 29 KB 栈。
+- `School`、`Lessons` 不分配内存。`Sim`、`Rules`、`Pilot` 在构造时分配，之后走步、出事件、查询都不再分配。`Snapshot` 是 44168 字节，里面的 `State` 是 34032 字节，倒带存的 12 秒共约 4 MB，`Pilot` 约 30 MB。单个函数最多用约 29 KB 栈。
 - 一个 `Sim` 同一时刻只能在一个线程里用。`World` 的查询和 `Sim::predictLanding` 是只读的，可以多线程一起调。
 - 想在别的线程往前推演：另建一个 `Sim`，装同一份 `Snapshot`，关掉 `setRecording`，再走步。
 

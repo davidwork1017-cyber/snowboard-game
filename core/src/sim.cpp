@@ -1,4 +1,4 @@
-/* 一步怎么走：输入整理、按状态分派、碰撞、地图边、卡住、安全点、倒带、存取。照 src/sim/index.js。 */
+/* 一步怎么走：输入整理、按状态分派、碰撞、地图边、卡住、安全点、倒带、存取。照网页版 index.js。 */
 #include "core.h"
 
 namespace sbcore {
@@ -150,7 +150,7 @@ Board Core::boardLift(int32_t id, const Vec3* pts, int32_t n, double speed, doub
   if (!(isRide(S) || is(S, Mode::Hike) || is(S, Mode::Ready))) return Board::NotNow; moveAbort(*this, S, Miss::Lift); S.pk = S.pkV = 0; setMode(S, Mode::Lift); S.modeT = 0; LiftState& L = S.lift; L.has = true; L.id = id; L.n = n; for (int32_t i = 0; i < n; i++) L.pts[i] = pts[i]; L.speed = speed != 0 ? speed : P.move.liftSpeed; L.d = along; L.p0 = S.p; L.h = 0.9; S.v = V(); S.th = S.phi = S.zeta = 0; emit(EventKind::Lift, {1.0, double(id)}); return Board::Ok;
 }
 bool Core::exitLift(bool force) {
-  if (!is(S, Mode::Lift)) return false; const LiftState& L = S.lift; const Vec3 e = force ? S.p : L.pts[L.n - 1], a = L.pts[L.n - 2], b = L.pts[L.n - 1]; const int32_t id = L.id; const LookState l = S.look; const bool jumped = jhypot(e.x - S.p.x, e.z - S.p.z) > 4; put(S, e.x, e.z, true, jatan2(b.x - a.x, -(b.z - a.z)), 1.5); S.look = l; setMode(S, Mode::Ride); S.modeT = 0; S.graceT = 1.5; emit(EventKind::Lift, {0.0, double(id)}); if (jumped) cut(CutWhy::Lift); return true;
+  if (!is(S, Mode::Lift)) return false; const LiftState& L = S.lift; const Vec3 e = force ? S.p : L.pts[L.n - 1], a = L.pts[L.n - 2], b = L.pts[L.n - 1]; const int32_t id = L.id; const LookState l = S.look; const bool jumped = jhypot(e.x - S.p.x, e.z - S.p.z) > 4; put(S, e.x, e.z, true, jatan2(b.x - a.x, -(b.z - a.z)), 1.5); S.look = l; setMode(S, Mode::Ride); S.modeT = 0; S.riseT = S.time; S.graceT = 1.5; emit(EventKind::Lift, {0.0, double(id)}); if (jumped) cut(CutWhy::Lift); return true;
 }
 void Core::liftStep(State& s, double dt) {
   LiftState& L = s.lift; const Vec3* Q = L.pts; L.d += L.speed * smooth(0, 1.5, s.modeT) * dt; double d = L.d, l = 0; int32_t i = 0;
@@ -225,7 +225,7 @@ void Core::toSafePoint(int32_t back) { // back = 1：跳过离当前位置太近
   int32_t i = safeN - 1; SafePoint q; if (back) while (i > 0 && jhypot(safe[i].x - S.p.x, safe[i].z - S.p.z) < 8) i--;
   while (i > 0 && edge(safe[i].x, safe[i].z, 20, q)) i--; // 贴着地图边的点不用：送回去马上又出界
   if (i < 0) { i = 0; safe[0] = {S.p.x, S.p.z, yaw()}; } if (edge(safe[i].x, safe[i].z, 20, q)) safe[i] = q; safeN = i + 1; const SafePoint s = safe[i];
-  const double time = S.time, tick = S.tick, odo = S.odo, rideT = S.rideT; const bool fin = S.finished; const double seed = S.au.r; S = State{}; S.au.r = seed; S.time = time; S.tick = tick; S.odo = odo; S.rideT = rideT; S.finished = fin; S.wasReady = false; close.has = false; close.n = 0; put(S, s.x, s.z, true, s.yaw, 0); setMode(S, Mode::Ride); S.graceT = 2; replaced = true; emit(EventKind::SafePoint, {s.x, s.z}); cut(CutWhy::SafePoint); posed();
+  const double time = S.time, tick = S.tick, odo = S.odo, rideT = S.rideT; const bool fin = S.finished; const double seed = S.au.r; S = State{}; S.au.r = seed; S.time = time; S.tick = tick; S.odo = odo; S.rideT = rideT; S.finished = fin; S.wasReady = false; close.has = false; close.n = 0; put(S, s.x, s.z, true, noseDown(*this, s.x, s.z, s.yaw), 0); setMode(S, Mode::Ride); S.riseT = S.time; S.graceT = 2; replaced = true; emit(EventKind::SafePoint, {s.x, s.z}); cut(CutWhy::SafePoint); posed();
 }
 double Core::rewind(double sec) { // 倒回 sec 秒前（最多约 12 s），返回实际倒回的秒数
   const double t1 = S.time - sec; const State* s = nullptr; while (ringN) { ringAt = (ringAt + kRing - 1) % kRing; ringN--; s = &ring[ringAt]; if (s->time <= t1) break; } if (!s) return 0; const double d = S.time - s->time; S = *s; acc = 0; close.has = false; close.n = 0; S.graceT = mx(S.graceT, 0.5); emit(EventKind::Rewind, {d}); cut(CutWhy::Rewind); posed(); return d;

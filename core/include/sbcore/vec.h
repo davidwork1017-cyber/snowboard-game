@@ -1,4 +1,4 @@
-/* 向量、四元数。运算顺序照 src/sim/vec.js，改了末位就对不上。 */
+/* 向量、四元数。运算顺序照网页版 vec.js，改了末位就对不上。 */
 #pragma once
 #include "sbcore/math.h"
 

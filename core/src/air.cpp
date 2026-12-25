@@ -1,4 +1,4 @@
-/* 起跳、空中、落地。空中只有重力和风阻；角动量守恒，玩家只能改变姿势（转动惯量）和用上下身反拧微调板面。照 src/sim/air.js。 */
+/* 起跳、空中、落地。空中只有重力和风阻；角动量守恒，玩家只能改变姿势（转动惯量）和用上下身反拧微调板面。照网页版 air.js。 */
 #include "core.h"
 
 namespace sbcore {
@@ -115,11 +115,11 @@ void land(Core& sim, State& S, const Quat& bq, const Vec3& f) {
 void touch(Core& sim, State& S) {
   const World& T = sim.T; const Quat bq = airBoardQuat(S); const Vec3 f = qrot(bq, V(0, 0, -1)); const double hl = sim.P.board.effEdge / 2;
   const double hc = T.height(S.p.x, S.p.z); bool hit = S.p.y <= hc;
-  if (S.mv.has && S.mv.fly.has && S.air.t < 0.4) { // 做动作时身子一离地就在转，板尾更容易蹭到台口：雪托板的速度慢慢加、慢慢收
-    FlyState& F = S.mv.fly; const double need = clampv((hc + 0.004 - S.p.y) * 60, 0, 2.6); F.lift = F.lift + clampv(need - F.lift, -30 / 240.0, 30 / 240.0);
+  if (S.mv.has && S.mv.fly.has && (S.air.t < 0.4 || S.mv.fly.lift > 0)) { // 做动作时身子一离地就在转，板尾更容易蹭到台口：雪托板的速度慢慢加、慢慢收
+    FlyState& F = S.mv.fly; const bool on = S.air.t < 0.4; const double need = on ? clampv((hc + 0.004 - S.p.y) * 60, 0, 2.6) : 0; /* 过了 0.4 秒不再托，剩下的速度照样慢慢收完 */ F.lift = F.lift + clampv(need - F.lift, -30 / 240.0, 30 / 240.0);
     if (F.lift > 0) { const double y = S.p.y + F.lift / 240; const Vec3 l1 = qrot(qconj(S.q), sub(S.c, V(S.p.x, y, S.p.z))); if (len(l1) > sim.P.body.legMin) { S.p.y = y; S.legB = l1; } }
-    if (F.plant.has && S.air.t - F.t0 < F.plant.t1) return; // 手正撑上沿口，板擦着墙边上去
-    const double l = orOne(jhypot(S.v.x, S.v.z)); const bool late = S.pred.has && S.pred.t - S.air.t > 0.35; /* 慢速过台口，板从沿上擦过去：腿收起来让一下 */ if ((S.air.t < 0.2 || late) && hc - S.p.y < 0.12 && dot(S.v, groundNormal(T, S.p.x, S.p.z, S.v.x / l, S.v.z / l).n) > (late ? -1.1 : -0.25)) return; hit = S.p.y <= hc;
+    if (on && F.plant.has && S.air.t - F.t0 < F.plant.t1) return; // 手正撑上沿口，板擦着墙边上去
+    const double l = orOne(jhypot(S.v.x, S.v.z)); const bool late = S.pred.has && S.pred.t - S.air.t > 0.35; /* 慢速过台口，板从沿上擦过去：腿收起来让一下 */ if (on && (S.air.t < 0.2 || late) && hc - S.p.y < 0.12 && dot(S.v, groundNormal(T, S.p.x, S.p.z, S.v.x / l, S.v.z / l).n) > (late ? -1.1 : -0.25)) return; hit = S.p.y <= hc;
   }
   if (S.air.t < 0.2 || hit) { // 刚离开台口时板尾还蹭着坡，只有真的往雪里去才算落地
     const double l = orOne(jhypot(S.v.x, S.v.z)); const Vec3 n = groundNormal(T, S.p.x, S.p.z, S.v.x / l, S.v.z / l).n;

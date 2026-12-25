@@ -1,4 +1,4 @@
-/* 按住 W 主动发力，和冲跳台太快的提示。照 src/sim/drive.js、kick.js。 */
+/* 按住 W 主动发力，和冲跳台太快的提示。照网页版 drive.js、kick.js。 */
 #include "core.h"
 
 namespace sbcore {

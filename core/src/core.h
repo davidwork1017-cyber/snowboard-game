@@ -1,4 +1,4 @@
-/* 核心内部的声明，不对外。函数按网页版 src/sim 的文件分组，名字和写法都照着来，方便两边对着看。
+/* 核心内部的声明，不对外。函数按网页版的文件分组，名字和写法都照着来，方便两边对着看。
    改动时别“顺手化简”算式：加法、乘法的先后一变，末位就和网页版不同。 */
 #pragma once
 #include "peaks.h"
@@ -105,6 +105,7 @@ void startCrash(Core& sim, State& S, Cause kind, double impulse, Vec3 v, Cause w
 void crashStep(Core& sim, State& S, const Input& i, double dt);
 void getupStep(Core& sim, State& S, double dt);
 /* face：前进方向 */
+double noseDown(const Core& sim, double x, double z, double yaw, bool flat = false);
 void faceStep(Core& sim, State& S, const Input& i, double dt);
 /* drive, kick */
 void driveStep(Core& sim, State& S, const Input& i, double dt);

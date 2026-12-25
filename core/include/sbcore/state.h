@@ -1,4 +1,4 @@
-/* 滑行的全部内部状态。平坦结构，可以按字节复制、存盘。字段名和网页版 sim.S 一致，含义见 src/sim 里对应的文件。
+/* 滑行的全部内部状态。平坦结构，可以按字节复制、存盘。字段名和网页版 sim.S 一致，网页版的源码不公开；接游戏用的量看 sbcore.h 里的 View，这里不用读。
    字段用宏列一遍：声明、逐项比较、导出都从这一份来，不会漏。D 双精度，B 布尔，I 整数或枚举，V3 向量，Q4 四元数，O 子结构，A 定长数组。
    JS 里“没有这一项”的，用 has 或单独的 hasXxx 表示。 */
 #pragma once
@@ -82,7 +82,7 @@ struct MoveMind { SB_DECL(SB_MO) };                                     // 提�
 struct FlyAdjust { SB_DECL(SB_FLYADJ) };
 struct PlantCurve { Vec3 a, b, c, d; double e = 0, f = 0; };
 struct PlantState { bool has = false; double t1 = 0, t2 = 0; PlantCurve k[2]; Landing pred; Vec3 vl; };
-#define SB_FLY(D, DV, B, I, V3, Q4, O, A) B(has) D(half) D(flip) D(tilt) D(axis) I(grab) B(tw) D(twPitch) D(twRoll) D(twYaw) B(open) B(hop) D(sig) D(L) D(tail) D(T) D(t0) V3(u) V3(nl) V3(f) D(e) Q4(d0) D(way) D(roll) O(FlyAdjust, adj) D(lift)
+#define SB_FLY(D, DV, B, I, V3, Q4, O, A) B(has) D(half) D(flip) D(tilt) D(axis) I(grab) B(tw) D(twPitch) D(twRoll) D(twYaw) B(open) B(hop) D(sig) D(ev) D(nv) D(L) D(tail) D(T) D(t0) V3(u) V3(nl) V3(f) D(e) Q4(d0) D(way) D(roll) O(FlyAdjust, adj) D(lift)
 struct FlyState { SB_DECL(SB_FLY) PlantState plant; };
 #define SB_MV(D, DV, B, I, V3, Q4, O, A) B(has) I(id) I(style) B(air) I(stage) D(phase) D(t) D(dir) D(turns) D(dur) B(perfect) D(chain) D(T0) D(k) A(double, cut, 2) D(err) B(hasLip) D(lipX) D(lipZ) D(lipTp) D(T) D(need) I(size) I(tier) I(why) B(little) B(idle) D(side) D(ang) DV(pushAt, -1) \
   D(turn) B(hasHand) V3(hand) B(fix) B(hasWall) V3(wall) D(ot) D(hold) B(hasSkim) D(skim) B(hasTau) D(tau) B(hasDue) D(due) D(vy) D(vh) B(done) B(hasGt) D(gt) B(hasNext) D(next) D(pow) B(hasSteer0) D(steer0) B(hasKeep) D(keep) B(yaw0) D(psi) I(landKind) B(second) \
@@ -92,9 +92,14 @@ struct MoveState { SB_DECL(SB_MV) };                                    // 正�
 struct MoveGround { SB_DECL(SB_MG) };                                   // 贴雪动作对受力的要求
 
 constexpr int32_t kAutoCap = 32;
-#define SB_AU(D, DV, B, I, V3, Q4, O, A) D(r) D(next) D(left) D(restN) DV(last, -1) D(turnN) D(side) D(peak) D(turnT) DV(swapT, -9) D(flat) D(flatT) A(double, on, kAutoCap) D(rollN) D(deepN) D(edge) DV(edgeT, -99) D(rs) D(rc) D(rb) D(rp) D(rj) DV(opT, -9) \
+#define SB_AU(D, DV, B, I, V3, Q4, O, A) D(r) D(next) D(left) D(restN) DV(last, -1) D(turnN) D(side) D(peak) D(turnT) DV(swapT, -9) D(flat) D(flatT) A(double, on, kAutoCap) D(rollN) D(deepN) D(rs) D(rc) D(rb) D(rp) D(rj) DV(opT, -9) DV(keyT, -9) DV(beat, 1.4) D(was) \
   DV(row, -1) D(t) D(dur) D(amt) D(phase) D(stage) D(env) DV(dir, 1) D(low) D(pk) D(s0) D(spin) D(psi) D(u) D(rev) D(fast) D(back) D(want) D(rate) D(sw) D(swT) DV(spunT, -9) D(q) D(hold) D(air) DV(push, -1) D(tap) D(gs) D(pend) D(aim)
-struct AutoState { SB_DECL(SB_AU) };                                    // 自动小动作，每一项的含义见 src/sim/auto.js
+/* 自动小动作。r 随机状态；next 下一次最早什么时候；left 这一组还剩几个；restN 转到第几个弯以后才行；last 上一个做的是哪一行
+   turnN 第几个弯；side 往哪边；peak 最大倾角；turnT 从什么时候起；swapT 上次换刃；flat 板放平了；flatT 放平多久；on 每行条件满足了多久；rollN 抽过签的弯；deepN 够深的弯隔了几个；was 上一个弯最深倾到多少
+   rs rc rb rp rj 玩家定下来的操作；opT 什么时候换的操作；keyT 什么时候换的舵；beat 换舵隔得短的时候隔多久
+   row 正在做哪一行，-1 没有；t dur amt phase stage env dir low pk s0 是它的进度；spin psi u rev fast back want rate aim 转半圈的进度；sw swT 已经带成倒滑、什么时候转回来；spunT 上次转完
+   q hold 转的时候先记着的 Q / E 和跳；air push tap 小跳；gs 抹平以后的侧向力 g；pend 等手上这个收完就接着做的那一行，加一 */
+struct AutoState { SB_DECL(SB_AU) };
 
 #define SB_STATE(D, DV, B, I, V3, Q4, O, A) I(mode) D(modeT) D(time) D(tick) V3(c) V3(v) V3(p) V3(n) V3(t) DV(dir, 1) D(w) D(th) D(thV) D(phi) D(phiV) D(zeta) D(zetaV) \
   DV(h, 0.93) DV(leg0, 0.93) D(pen) D(mean) D(e) DV(aN, 9.81) D(aF) D(aT) D(aFr) D(aTr) D(aP) D(N) DV(capA, 6) DV(capNow, 6) D(steer) D(brk) D(brkSide) D(pivot) D(free) D(keepC) D(keepW) D(keepF) D(holdW) D(peakC) D(charge) D(chargeT) B(held) \
@@ -105,8 +110,8 @@ struct AutoState { SB_DECL(SB_AU) };                                    // 自�
   B(hasHT) D(hT) D(hV) D(hv) D(gap) D(pump) D(upT) D(relax) D(over2) D(avoid) O(PointXZ, lipO) D(lipK) D(lipD) D(lipV) D(lipW) B(hasWallT) D(wallT) DV(pipeT, -9) B(fast) D(fastW) D(fastT) D(stoneT) D(loopT) D(hintT) D(gutT) D(lowT) D(slowT) DV(flipT, -9) D(escF) DV(brushT, -9) \
   D(hikeYaw) V3(hr) V3(legV) B(hasRelV) V3(relV) B(hasRelR) V3(relR) O(PoseState, pose) O(PoseOffset, off) O(PointXZ, hitN) O(PointXZ, ring6) O(PointXZ, anchor) O(GutState, gut) O(TrapState, trap) O(EscState, esc) B(wasReady) \
   D(prs) D(prsT) D(reb) D(overP) \
-  D(rear) DV(fwd, 1) O(RevState, rev) O(FaceState, fc) \
-  DV(bigT, -9) O(AutoState, au)
+  D(rear) DV(fwd, 1) DV(riseT, -9) O(RevState, rev) O(FaceState, fc) \
+  O(AutoState, au)
 struct State { SB_DECL(SB_STATE) GuardState guard; WayState way; LiftState lift; State() { n.y = 1; t.z = -1; legB.y = 0.9; gn.y = 1; } };
 
 /* 不属于某一刻、但会影响后面结果的东西：周围障碍的缓存、动作的解锁情况、几处跨步复用的预测结果 */
@@ -117,7 +122,7 @@ struct Profile { int32_t n = 0; double x = 0, z = 0, dx = 0, dz = 1, d0x = 0, d0
 struct MoveSet { bool on = false, scout = false; bool owned[kMoveCount] = {}, fav[kMoveCount] = {}, off[kMoveCount] = {}, fresh[kMoveCount] = {}; int32_t more[4] = {}; };
 struct SafePoint { double x = 0, z = 0, yaw = 0; };
 /* 格式变了就把版本加一：增减或挪动字段、改数组大小、改动作编号都算。sbtest self 会查漏改 */
-constexpr int32_t kSnapshotVersion = 2;
+constexpr int32_t kSnapshotVersion = 3;
 struct Snapshot {
   int32_t version = kSnapshotVersion; State S; NearList close; MoveSet moves; Weather wx;
   int32_t safeN = 0; SafePoint safe[25]; double acc = 0; int32_t style = 0, assist = 1;

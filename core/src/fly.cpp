@@ -1,9 +1,9 @@
-/* 带动作的飞行：重心照旧走抛物线，这里只管身体怎么转。离地时把角动量定死，之后转速 = 角动量 ÷ 当时姿势的转动惯量。照 src/sim/fly.js。 */
+/* 带动作的飞行：重心照旧走抛物线，这里只管身体怎么转。离地时把角动量定死，之后转速 = 角动量 ÷ 当时姿势的转动惯量。照网页版 fly.js。 */
 #include "core.h"
 
 namespace sbcore {
 namespace {
-constexpr double kLspin = 20, kLflip = 62, kTail = 0.05, kRamp = 0.09, kOpen = 0.35, kNormRate = 3.2; // 起跳时最多能带走多少角动量、提前多少秒转完、板跟上身体转动要多久、收身程度下限、落点坡面变化时姿态跟过去的最快角速度
+constexpr double kLspin = 20, kLflip = 62, kTail = 0.05, kRamp = 0.09, kOpen = 0.35, kNormRate = 3.2, kEase = 60; // 起跳时最多能带走多少角动量、提前多少秒转完、板跟上身体转动要多久、收身程度下限、落点坡面变化时姿态跟过去的最快角速度
 const Vec3 X{1, 0, 0}, Y{0, 1, 0}, Z{0, 0, 1};
 struct Amt { double s, f; };
 double Isp(const Params& P, double u) { return lerp(P.body.Ispin[1], P.body.Ispin[0], u); }
@@ -17,11 +17,13 @@ Vec3 rotvec2(const Vec3& a, const Vec3& b) { const Vec3 c = cross(a, b); const d
 Vec3 rotBy(const Vec3& v, const Vec3& r) { return qrot(qvec(r), v); }
 Vec3 turnTo(const Vec3& a, const Vec3& b, const Vec3& v) { return rotBy(v, rotvec2(a, b)); }
 
+/* 跟着新的落点转：转速慢慢加、快到时慢慢减，还差 l，最快 top，这一步 k 秒，每秒最多加减 kEase */
+double ease(double v, double l, double top, double k) { return mn(mn(v + kEase * k, top), mn(l / k, std::sqrt(2 * kEase * l))); }
 /* 落地时坡面朝哪、滑行方向朝哪 */
 void aim(const Core& sim, const State& S, FlyState& F, double k) {
-  const Vec3 n = S.pred.n; { const Vec3 d = rotvec2(F.nl, n); const double l = len(d), lim = kNormRate * k; F.nl = l > lim ? norm(rotBy(F.nl, mul(d, lim / l))) : n; }
+  const Vec3 n = S.pred.n; { const Vec3 d = rotvec2(F.nl, n); const double l = len(d), lim = k >= 1 ? kNormRate : (F.nv = ease(F.nv, l, kNormRate, k)) * k; F.nl = l > lim ? norm(rotBy(F.nl, mul(d, lim / l))) : n; }
   const double left = mx(0, S.pred.t - S.air.t); const Vec3 v = F.plant.has && S.air.t - F.t0 < F.plant.t2 ? F.plant.vl : V(S.v.x, S.v.y - sim.P.g * left, S.v.z), h = F.nl.y < 0.8 ? v : V(v.x, 0, v.z); const Vec3 vl = tangent(h, F.nl), fe = tangent(turnTo(F.u, F.nl, F.f), F.nl); if (jhypot(S.v.x, S.v.z) < 1 && F.nl.y > 0.8) return;
-  double e = -jatan2(dot(cross(fe, mul(vl, F.way)), F.nl), dot(fe, mul(vl, F.way))); if (std::fabs(e) > 115 * DEG && F.half == 0) e -= sgn(e) * kPi; if (F.half != 0 && std::fabs(e) > 100 * DEG) e -= sgn(e) * kPi; const double de = wrapPi(e - F.e); F.e += k >= 1 ? de : clampv(de, -2.5 * k, 2.5 * k);
+  double e = -jatan2(dot(cross(fe, mul(vl, F.way)), F.nl), dot(fe, mul(vl, F.way))); if (std::fabs(e) > 115 * DEG && F.half == 0) e -= sgn(e) * kPi; if (F.half != 0 && std::fabs(e) > 100 * DEG) e -= sgn(e) * kPi; const double de = wrapPi(e - F.e); if (k >= 1) F.e += de; else { F.ev = ease(F.ev, std::fabs(de), 2.5, k); F.e += sgn(de) * F.ev * k; }
 }
 
 /* 进度 s（0–1）时身体该在的姿态 */
@@ -76,7 +78,7 @@ void flyStep(Core& sim, State& S, MoveState& m, double dt) {
   if (left < 0.16) want = mn(want, 0.35); S.tuck += clampv(want - S.tuck, -P.air.shapeRate * dt, P.air.shapeRate * dt);
   double rate; if (F.L != 0) { rate = F.L / load(P, A, S.tuck) * smooth(0, kRamp, t); rate = mn(rate, 1.6 * rem / mx(0.02, lf)); } else rate = mx(0, mn(1.6 * rem / mx(0.02, lf), 1.5 / F.T)); F.sig = mn(1, F.sig + rate * dt);
   /* 离地那一刻的姿态和计划有差（立着刃、歪着身子），用前半程慢慢收掉 */
-  const double k = 1 - smooth(0, mn(0.55, 0.6 * F.T), t); const Vec3 d = rotvec(F.d0); Quat q = target(m, F, F.sig); if (k > 0) q = qmul(q, qvec(mul(d, k))); q = qnorm(q);
+  const double k = 1 - smooth(0, F.hop ? 0.96 * F.T : mn(0.55, 0.6 * F.T), t); const Vec3 d = rotvec(F.d0); Quat q = target(m, F, F.sig); if (k > 0) q = qmul(q, qvec(mul(d, k))); q = qnorm(q);
   const Vec3 om = mul(rotvec(qmul(q, qconj(keep))), 1 / dt); const double l = len(om), lim = 15; if (l > lim) q = qnorm(qmul(qvec(mul(om, lim * dt / l)), keep)); S.q = q; S.om = l > lim ? mul(om, lim / l) : om;
   a.spin = m.dir * kPi * F.half * F.sig + F.e * F.sig; a.flip = 2 * kPi * F.flip * F.sig; a.roll = F.tilt != 0 ? F.tilt * DEG * jsin(kPi * F.sig) : 0; if (F.half != 0) m.ang = F.sig;
   m.phase = mx(m.phase, lerp(m.cut[0], m.cut[1], clampv(t / mx(0.1, t + left), 0, 1))); m.dur = t + left; m.T = m.dur;
