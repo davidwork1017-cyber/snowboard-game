@@ -9,12 +9,12 @@ const char* const kLessonId[kLessonCount] = {"steer", "brake", "crouch", "jump",
 namespace {
 constexpr double kGoodT = 1.1, kFellT = 1.5, kIdleT = 16;
 bool in(const View& v, Mode m) { return v.mode == m && !v.finished; }
-bool heard(const Event* e, int32_t n, EventKind k) { for (int32_t i = 0; i < n; i++) if (e[i].kind == k) return true; return false; }
+bool heard(const Event* e, int32_t n, EventKind k) { for (int32_t i = 0; i < n; i++) if (e[i].kind == k && !byItself(e[i])) return true; return false; } // 核心自己做的小动作不算学会
 double num(bool b) { return b ? 1 : 0; }
 /* 这一帧做成的动作里，有没有合要求的。style 是 -1 时不管流派；slot 1 是 Q、2 是 E、0 都行 */
 struct Ask { bool air = false, whole = false; int32_t slot = 0, tier = 0, chain = 0; };
 bool did(const Event* e, int32_t n, int32_t style, const Ask& a) {
-  for (int32_t i = 0; i < n; i++) { if (e[i].kind != EventKind::MoveDone) continue; const int32_t id = static_cast<int32_t>(e[i].v[0]); if (id < 0 || id >= kMoveCount) continue; const MoveDef& m = kMoves[id]; if (style >= 0 && m.style != style) continue; if (a.air && !m.air) continue; if (a.whole && e[i].v[5] != 0) continue; if (a.slot && m.slot != a.slot) continue; if (a.tier && !(e[i].v[6] > a.tier)) continue; if (a.chain && !(e[i].v[3] > a.chain)) continue; return true; }
+  for (int32_t i = 0; i < n; i++) { if (e[i].kind != EventKind::MoveDone || byItself(e[i])) continue; const int32_t id = static_cast<int32_t>(e[i].v[0]); if (id < 0 || id >= kMoveCount) continue; const MoveDef& m = kMoves[id]; if (style >= 0 && m.style != style) continue; if (a.air && !m.air) continue; if (a.whole && e[i].v[5] != 0) continue; if (a.slot && m.slot != a.slot) continue; if (a.tier && !(e[i].v[6] > a.tier)) continue; if (a.chain && !(e[i].v[3] > a.chain)) continue; return true; }
   return false;
 }
 int32_t pace(const View& v, double lo, double hi) { return lo != 0 && v.speed < lo && in(v, Mode::Ride) ? code(SchoolText::Slow) : hi != 0 && v.speed > hi ? code(SchoolText::Fast) : -1; }
@@ -64,9 +64,9 @@ void School::update(double dt, const View& st, const Input& q, const Event* e, i
     case SchoolText::P3: a.air = a.whole = true; ok = did(e, n, style, a); break;
     case SchoolText::C1: ok = st.speed > 8.5; break;
     case SchoolText::C2: case SchoolText::F1: a.slot = 1; ok = did(e, n, style, a); break;
-    case SchoolText::C3: for (int32_t i = 0; i < n && !ok; i++) { const int32_t id = static_cast<int32_t>(e[i].v[0]); ok = e[i].kind == EventKind::MoveDone && id == moves::swap && kMoves[id].style == style; } break;
+    case SchoolText::C3: for (int32_t i = 0; i < n && !ok; i++) { const int32_t id = static_cast<int32_t>(e[i].v[0]); ok = e[i].kind == EventKind::MoveDone && !byItself(e[i]) && id == moves::swap && kMoves[id].style == style; } break;
     case SchoolText::F2: a.slot = 2; ok = did(e, n, style, a); break;
-    case SchoolText::F3: s.w += dt; if (heard(e, n, EventKind::MoveDone)) { a.chain = 1; ok = s.w < 5; for (int32_t i = 0; i < n && !ok; i++) ok = e[i].kind == EventKind::MoveDone && e[i].v[3] > 1; s.w = 0; } break;
+    case SchoolText::F3: s.w += dt; if (heard(e, n, EventKind::MoveDone)) { a.chain = 1; ok = s.w < 5; for (int32_t i = 0; i < n && !ok; i++) ok = e[i].kind == EventKind::MoveDone && !byItself(e[i]) && e[i].v[3] > 1; s.w = 0; } break;
     default: break;
   }
   if (ok) { s.fix = -1; good(false); return; }

@@ -69,7 +69,7 @@ void rideStep(Core& sim, State& S, const Input& inp, double dt) {
 
   /* ---------- 腿：悬挂 + 蹬伸 ---------- */
   const double vn = dot(S.v, n), cphi = jcos(S.phi) * jcos(S.zeta);
-  const auto& KP = P.press; const double prs = S.prs, crouch = mx(mx(mx(mx(lerp(inp.crouch, S.drv.crouch, clampv(S.drv.on, 0, 1)) * 0.95, prs * KP.low), S.held || S.popT > 0 ? 1 : 0), S.charge, mg ? mg->low : 0), inp.brake * 0.35, P.flow.rise * mn(1, 1.4 * std::fabs(S.phi)));
+  const auto& KP = P.press; const double prs = S.prs, crouch = mx(mx(mx(mx(lerp(inp.crouch, S.drv.crouch, clampv(S.drv.on, 0, 1)) * 0.95, mx(prs * KP.low, S.au.low)), S.held || S.popT > 0 ? 1 : 0), S.charge, mg ? mg->low : 0), inp.brake * 0.35, P.flow.rise * mn(1, 1.4 * std::fabs(S.phi)));
   const double tgt = lerp(B.legStand, B.legCrouch, crouch);
   S.leg0 += clampv(tgt - S.leg0, -2.2 * dt, 1.7 * dt);
   const double hs = above(S, gd.h), h = hs + S.pen; // 质心到板底
@@ -225,7 +225,7 @@ void rideStep(Core& sim, State& S, const Input& inp, double dt) {
   wDes = lerp(wRest, wDes, moving);
   if (S.fc.w > 0) wDes = lerp(wDes, S.fc.rate, S.fc.w); // 慢的时候板头转向镜头，见 face.cpp
   const EscState* esc = S.esc.has ? &S.esc : nullptr; if (esc) wDes = lerp(wDes, esc->rate, esc->w); // 低速脱困：把板拧向出得去的方向
-  const bool turnMv = mg && mg->hasYaw, yaw = turnMv || RV; if (yaw) { wDes = (turnMv ? mg->yawRate : S.rev.rate) + 9 * ((turnMv ? mg->yawWant : S.rev.want) - (RV ? S.rev.psi : S.mv.psi)); kap = 0; } else if (S.pk != 0) kap *= 1 - mn(1, std::fabs(S.pk)); // 板上转：上下身反拧给力矩，雪面阻力照算
+  const bool turnMv = mg && mg->hasYaw, yaw = turnMv || RV; if (yaw) { wDes = (turnMv ? mg->yawRate : S.rev.rate) + 9 * ((turnMv ? mg->yawWant : S.rev.want) - (RV ? S.rev.psi : S.mv.has ? S.mv.psi : S.au.psi)); kap = 0; } else if (S.pk != 0) kap *= 1 - mn(1, std::fabs(S.pk)); // 板上转：上下身反拧给力矩，雪面阻力照算
   const double TK = esc ? 2 + 2.8 * esc->k * smooth(0.05, 0.4, sn.depth) : 1; // 深雪里要拧得更使劲
   const double tqm = B.twist * A.twistK * TK * (yaw ? 2 : 1), tq = clampv((wDes - S.w) * BD.yawInertia * 22 * TK, -B.twist * A.twistK * TK * (yaw ? 2 : 1), tqm) * (0.25 + 0.75 * load);
   S.pivot += (clampv(std::fabs(wDes - S.w) / 1.6 - 0.15, 0, 1) - S.pivot) * (1 - jexp(-dt * 12));
@@ -267,7 +267,7 @@ void rideStep(Core& sim, State& S, const Input& inp, double dt) {
   }
   double Fr = 0, Ft = 0;
   for (int32_t i = 0; i < K; i++) { const double s = vrN + x[i] * wN - x[i] * kap * vt - off, f = -c[i] * s; seg[i].F = f; seg[i].s = s; Fr += f; Ft -= f * x[i] * kap; }
-  S.w = clampv(wN, -12, 12); if (yaw) { if (RV) S.rev.psi += S.w * dt; else S.mv.psi += S.w * dt; } vr = vrN; vt += Ft / m * dt;
+  S.w = clampv(wN, -12, 12); if (yaw) { if (RV) S.rev.psi += S.w * dt; else (S.mv.has ? S.mv.psi : S.au.psi) += S.w * dt; } vr = vrN; vt += Ft / m * dt;
   /* ---------- 板底摩擦、推雪、风阻 ---------- */
   const double sp2 = jhypot(vt, vr);
   double snowF = speedMu(P, mu, sp2, (1 - br) * smooth(0.35, 0.1, std::fabs(jsin(beta))) * smooth(0.25, 0.1, slope)) * N;

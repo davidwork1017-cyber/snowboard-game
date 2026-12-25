@@ -10,7 +10,7 @@
 using namespace sbcore;
 namespace {
 struct Known { const char* name; int32_t version; unsigned long long hash; };
-const Known kKnown[4] = {{"Snapshot", 2, 0xc1e0c0220c88ef3aull}, {"Rules", 1, 0x1b928cca96054b25ull}, {"School", 1, 0x63ef018b6049df21ull}, {"Lessons", 1, 0xda90b73407bb3632ull}};
+const Known kKnown[4] = {{"Snapshot", 2, 0xa01513fe54282c3full}, {"Rules", 1, 0x1b928cca96054b25ull}, {"School", 1, 0x63ef018b6049df21ull}, {"Lessons", 1, 0xda90b73407bb3632ull}};
 struct Sum { unsigned long long h = 14695981039346656037ull; void add(const std::string& s) { for (const char c : s) h = (h ^ static_cast<unsigned char>(c)) * 1099511628211ull; h = (h ^ 255) * 1099511628211ull; } void add(size_t n) { add(std::to_string(n)); } };
 /* 取出一个文件里的第 only 段（-1 是全部），去掉注释和空白。读不到返回假 */
 bool pull(Sum& sum, const std::string& file, int only = -1) {

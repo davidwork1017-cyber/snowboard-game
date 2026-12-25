@@ -67,4 +67,6 @@ enum class EventKind : int32_t {
 };
 enum class Board : int32_t { Ok, NotNow, BadLine, TooLong }; // 上缆车的结果：上去了 / 现在的状态上不了（空中、摔倒、已经在车上）/ 线不到两个点 / 点数超过 kLiftCap
 struct Event { EventKind kind = EventKind::Start; int64_t tick = 0; double t = 0; int32_t n = 0; double v[25] = {}; };
+/* 核心自己做的小动作发出来的事件。计分、任务、课程一律不看；动画和声音可以用 */
+inline bool byItself(const Event& e) { return e.kind == EventKind::MoveMiss ? e.v[4] != 0 : (e.kind == EventKind::Move || e.kind == EventKind::MoveAdd || e.kind == EventKind::MoveDone) && e.v[9] != 0; }
 } // namespace sbcore

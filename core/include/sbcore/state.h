@@ -91,6 +91,11 @@ struct MoveState { SB_DECL(SB_MV) };                                    // 正�
 #define SB_MG(D, DV, B, I, V3, Q4, O, A) B(has) B(aim) B(flat) D(g) D(low) D(edge) D(slash) B(loop) D(pk) B(hasYaw) D(yawWant) D(yawRate) B(hasLay) D(layPhi) D(layK) D(layEdge) D(layDrag)
 struct MoveGround { SB_DECL(SB_MG) };                                   // 贴雪动作对受力的要求
 
+constexpr int32_t kAutoCap = 32;
+#define SB_AU(D, DV, B, I, V3, Q4, O, A) D(r) D(next) D(left) D(restN) DV(last, -1) D(turnN) D(side) D(peak) D(turnT) DV(swapT, -9) D(flat) D(flatT) A(double, on, kAutoCap) D(rollN) D(deepN) D(edge) DV(edgeT, -99) D(rs) D(rc) D(rb) D(rp) D(rj) DV(opT, -9) \
+  DV(row, -1) D(t) D(dur) D(amt) D(phase) D(stage) D(env) DV(dir, 1) D(low) D(pk) D(s0) D(spin) D(psi) D(u) D(rev) D(fast) D(back) D(want) D(rate) D(sw) D(swT) DV(spunT, -9) D(q) D(hold) D(air) DV(push, -1) D(tap) D(gs) D(pend) D(aim)
+struct AutoState { SB_DECL(SB_AU) };                                    // 自动小动作，每一项的含义见 src/sim/auto.js
+
 #define SB_STATE(D, DV, B, I, V3, Q4, O, A) I(mode) D(modeT) D(time) D(tick) V3(c) V3(v) V3(p) V3(n) V3(t) DV(dir, 1) D(w) D(th) D(thV) D(phi) D(phiV) D(zeta) D(zetaV) \
   DV(h, 0.93) DV(leg0, 0.93) D(pen) D(mean) D(e) DV(aN, 9.81) D(aF) D(aT) D(aFr) D(aTr) D(aP) D(N) DV(capA, 6) DV(capNow, 6) D(steer) D(brk) D(brkSide) D(pivot) D(free) D(keepC) D(keepW) D(keepF) D(holdW) D(peakC) D(charge) D(chargeT) B(held) \
   D(pushT) D(pushK) D(wind) D(windF) B(launch) O(SnowState, sn) I(surf) A(Seg, seg, kSeg) Q4(q) V3(L) V3(legB) O(Adjust, adj) DV(tuck, 0.3) V3(om) O(AirState, air) O(Landing, pred) O(LastAir, lastAir) \
@@ -100,7 +105,8 @@ struct MoveGround { SB_DECL(SB_MG) };                                   // 贴�
   B(hasHT) D(hT) D(hV) D(hv) D(gap) D(pump) D(upT) D(relax) D(over2) D(avoid) O(PointXZ, lipO) D(lipK) D(lipD) D(lipV) D(lipW) B(hasWallT) D(wallT) DV(pipeT, -9) B(fast) D(fastW) D(fastT) D(stoneT) D(loopT) D(hintT) D(gutT) D(lowT) D(slowT) DV(flipT, -9) D(escF) DV(brushT, -9) \
   D(hikeYaw) V3(hr) V3(legV) B(hasRelV) V3(relV) B(hasRelR) V3(relR) O(PoseState, pose) O(PoseOffset, off) O(PointXZ, hitN) O(PointXZ, ring6) O(PointXZ, anchor) O(GutState, gut) O(TrapState, trap) O(EscState, esc) B(wasReady) \
   D(prs) D(prsT) D(reb) D(overP) \
-  D(rear) DV(fwd, 1) O(RevState, rev) O(FaceState, fc)
+  D(rear) DV(fwd, 1) O(RevState, rev) O(FaceState, fc) \
+  DV(bigT, -9) O(AutoState, au)
 struct State { SB_DECL(SB_STATE) GuardState guard; WayState way; LiftState lift; State() { n.y = 1; t.z = -1; legB.y = 0.9; gn.y = 1; } };
 
 /* 不属于某一刻、但会影响后面结果的东西：周围障碍的缓存、动作的解锁情况、几处跨步复用的预测结果 */

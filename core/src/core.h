@@ -35,7 +35,7 @@ struct Core {
   Params P; AssistParams A, Am;
   int32_t style = 0, assist = 1; double need[kMoveAll] = {};
   State S; NearList close; MoveSet moves; Weather wx, weather; Profile prof; bool profOn = false; Flight LP, LQ; double hopT = 0; bool hopOk = false;
-  bool hasLook = false; double lookX = 0, lookZ = 0;
+  bool hasLook = false; double lookX = 0, lookZ = 0; bool lesson = false, inRun = false, crowded = false; /* 场合，由玩法层告诉核心 */ double autoOpt[6] = {1, 1, 1, 1, 1, -1}; /* setAuto 给的：开、强度、常摸、转半圈、活动里、种子（负数用默认的） */
   int32_t safeN = 0; SafePoint safe[26]; double acc = 0; int32_t cuts = 0; bool replaced = false, touching = false;
   Event ev[kEventCap]; int32_t evN = 0; int64_t evLost = 0;
   // 工作区：内容只在一次调用里有用
@@ -60,7 +60,7 @@ struct Core {
   void toHike(State& S); void liftStep(State& S, double dt); bool exitLift(bool force);
   void collide(State& S, double ox, double oz, double dt); void bodyHit(State& S, double dt); void bounds(State& S, double dt); void stuck(State& S, const Input& i, double dt);
   double runout(double x, double z) const; void rescue(); bool edge(double x, double z, double m, SafePoint& q) const; void toSafePoint(int32_t back = 0); void addSafe(double x, double z, double yaw);
-  void reset(double x, double z, bool hasYaw, double heading, double speed); bool setStyle(int32_t id, bool force); void startRide(double speed); void setMoves(const MoveChoice& c); Board boardLift(int32_t id, const Vec3* pts, int32_t n, double speed, double along); double rewind(double sec);
+  void reset(double x, double z, bool hasYaw, double heading, double speed); bool setStyle(int32_t id, bool force); void startRide(double speed); void setMoves(const MoveChoice& c); void clearMoves(); void setAuto(const double (&o)[6]); Board boardLift(int32_t id, const Vec3* pts, int32_t n, double speed, double along); double rewind(double sec);
   void save(Snapshot& o) const; bool load(const Snapshot& o); void sampleWeather(); void posed() { if (!S.pose.has) poseNow(); } void poseNow();
 };
 
@@ -138,5 +138,8 @@ void flyStep(Core& sim, State& S, MoveState& m, double dt);
 void moveStep(Core& sim, State& S, Input& i, double dt); void moveGetup(Core& sim, State& S, const Input& i, double dt);
 bool moveTakeoff(Core& sim, State& S, bool pushing); void moveLand(Core& sim, State& S, LandKind kind); void moveAir(Core& sim, State& S, const Input& i, double left);
 void moveAbort(Core& sim, State& S, Miss why); void pressBoard(State& S, double want, double dt, double w = 13);
+void moveCut(Act a, double& c0, double& c1);                          // 起手、主体各到进度的哪里
+/* auto */
+struct MoveView; bool autoOn(const Core& sim); void autoPre(Core& sim, State& S, Input& i, double dt); void autoPost(Core& sim, State& S, const Input& i); void autoAir(Core& sim, State& S, const Input& i, double dt); void autoDrop(Core& sim, State& S); void autoView(const Core& sim, const State& S, MoveView& v);
 struct CourseSpot; void placeCourse(Core& c, const CourseSpot& s, int32_t style); // 见 school.cpp
 } // namespace sbcore

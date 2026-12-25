@@ -12,6 +12,10 @@ namespace sbcore {
 struct OfferView { int32_t slot = 0, id = -1; double t = 0, lead = 0; int32_t tier = 1; Why why = Why::None; }; // slot 1 = Q、2 = E；t 还有几秒到最佳时机
 /* 正在做的动作：姿势只看这一份。phase 从 0 到 1，cut[0]、cut[1] 是起手和收尾的分界。
    dir 转动方向（右为正），side 踩哪条刃（1 前刃，-1 后刃，0 不分） */
+/* 场合：lesson 正在上课（提示按上课的密度给，不自动做小动作）；run 正在计分活动或线路里（中等台口也一个不漏，自动动作不做离地和转圈的）；busy 现在别自动做小动作（前面有别人、过场） */
+struct Scene { bool lesson = false, run = false, busy = false; };
+/* 自动小动作。amount 总强度 0 到 1，乘在每个动作的幅度和身体动作上；often 刻滑摸雪：true 够深的弯基本每弯都摸，false 四到六个弯一次；revert 平花允许自己转半圈成倒滑、几秒后转回来；inRun 活动和线路里：0 不做，1 不做离地和转圈的，2 照常；seed 随机种子，0 用默认的 */
+struct AutoOptions { bool on = true; double amount = 1; bool often = true, revert = true; int32_t inRun = 1; uint32_t seed = 0; };
 struct MoveView { bool on = false; int32_t id = -1; Style style = Style::Free; bool air = false; double phase = 0; Stage stage = Stage::Wind; double dir = 0, turns = 0, dur = 0; bool perfect = false; double chain = 0, cut[2] = {0, 1}, side = 0; bool small_ = false; int32_t grabId = -1; double grabT = 0; bool hasHand = false; Vec3 hand; bool auto_ = false; double amount = 0; }; // auto_ 自动做的小动作，amount 是它的幅度 0 到 1；不是自动动作时是 1，没有动作时是 0
 struct CrashView { bool on = false; Cause kind = Cause::None, why = Cause::None; double impulse = 0, t = 0, speed = 0, side = 0; Vec3 dir; };
 struct HikeView { bool on = false; double speed = 0, strap = 0; Foot ph = Foot::Walk; double u = 0; bool run = false; Gait gait = Gait::Stand; double phase = 0, face = 0, up = 0; bool air = false; double vy = 0, airT = 0; bool slide = false; double land = 0; int32_t foot = 0; bool hasBoard = false; Vec3 boardPos; Quat boardQuat; };
@@ -39,6 +43,7 @@ struct View {
   Style style = Style::Free; int32_t offers = 0; OfferView offer[2]; MoveView move;
   double press = 0, overPress = 0;                          // 下压到几成，压过头打滑的程度，都是 0 到 1
   bool revert = false; double revertT = 0, revertDir = 0, rearOut = 0; // 正在换前后脚：进度 0 到 1，1 向右转、-1 向左；rearOut 后脚脱出固定器的程度
+  bool autoSwitch = false;                                  // 这段倒滑是自动小动作转出来的（只有平花），3 到 8 秒后自己转回来；不算倒滑任务
 };
 /* 按帧推进的结果：在 prev 和 cur 之间按 alpha 插值。prev.cut 和 cur.cut 不同时直接用 cur */
 struct Frame { View prev, cur; double alpha = 0; int32_t steps = 0; };
@@ -58,6 +63,8 @@ class Sim {
   bool setStyle(Style s, bool force = false);                // 空中、摔倒时不行，返回假
   void setAssist(Assist a); void setGoofy(bool on);
   void setWeather(const Weather& w);                         // 每 12 步取一次
+  void setScene(const Scene& s);                             // 现在是什么场合，变了就调；不进存档，读档后重新给一次
+  void setAuto(const AutoOptions& o);                        // 自动小动作的开关和强度，随时可以改
   void setMoves(const MoveChoice& c); void clearMoves();     // 没调用过 setMoves 时整套动作不开
   void setLookTarget(bool on, double x = 0, double z = 0);
   Board boardLift(int32_t id, const Vec3* points, int32_t n, double speed = 0, double along = 0); // 点会抄进状态里，最多 kLiftCap 个；结果一定要看，不是 Board::Ok 就没上去

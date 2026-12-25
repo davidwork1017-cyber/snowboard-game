@@ -7,14 +7,17 @@ namespace {
 namespace M_ = moves;
 namespace pace {
 constexpr int32_t every = 16, again = 4;
-constexpr double wall = 0.54, slip = 0.9, late = 0.25, hold = 0.5, life = 1.5, lead = 0.9, press = 0.15, crouch = 0.3, perfect = 0.12, chain = 0.6, after = 1.5, dodge = 1.4, dry = 5.5, wait = 3, idle = 7;
-constexpr double gap[4] = {0, 3.4, 1.6, 0.4}, home[4] = {0, 2.6, 1.2, 0.2}; // 上一次提示出现后，隔多久才再给小 / 中 / 大
+constexpr double wall = 0.54, slip = 0.9, late = 0.25, hold = 0.5, life = 1.5, lead = 0.9, press = 0.15, crouch = 0.3, perfect = 0.12, chain = 0.6, after = 1.5, dodge = 1.4, fly = 2;
 } // namespace pace
 enum { kQ = 1, kE = 2, kPendWall = 1, kPendLip = 2, kPendSpot = 3 };
 constexpr int32_t kBorrow[3][5] = {{}, {M_::indy, M_::melon, M_::toe_drag, M_::heel_drag, M_::press_nose}, {M_::sp180, M_::swap, M_::sp360, M_::press_tail, M_::deep}}; // 本流派没有合适动作时，从这里借小动作
 constexpr double ARCLIFT = 0.12, NOVICEV = 5.5, LOOP = 12.5 * DEG, STEEP = 0.6, POPS[4] = {1.14, 0.8, 0.45, 0.2}, TURN[3] = {0.4, 0.65, 0.9}, WALLK = 0.92, WALLN = 0.8, SHORT = 0.3;
 
 /* 一次最多两条提示 */
+/* 提示的疏密，数在 params.h 的 tips 里；上课时用 tips.lesson */
+struct Tips { double small, gap[3], home[3], flat[3], must[2], drop, big, rest, dry, tired, idle, wait; };
+template <class Q> Tips tipsFrom(const Q& q) { return {q.small, {q.gap[0], q.gap[1], q.gap[2]}, {q.home[0], q.home[1], q.home[2]}, {q.flat[0], q.flat[1], q.flat[2]}, {q.must[0], q.must[1]}, q.drop, q.big, q.rest, q.dry != 0 ? q.dry : kInf, q.tired, q.idle, q.wait}; }
+Tips tipsOf(const Core& sim) { return sim.lesson ? tipsFrom(sim.P.tips.lesson) : tipsFrom(sim.P.tips); }
 struct Offers { int32_t n = 0; OfferState v[2]; void add(const OfferState& o) { if (n < 2) v[n++] = o; } };
 OfferState& at(MoveMind& m, int32_t i) { return i ? m.b : m.a; }
 const OfferState& at(const MoveMind& m, int32_t i) { return i ? m.b : m.a; }
@@ -98,7 +101,7 @@ OfferState offer(const State& S, int32_t slot, int32_t id, const Opt& d) {
 }
 void show(Core& sim, State& S, const Offers& L) {
   MoveMind& mo = S.mo; for (int32_t i = 0; i < L.n; i++) { const OfferState& o = L.v[i]; sim.emit(EventKind::Offer, {double(o.slot), double(o.id), double(L.v[0].tier), double(o.why), o.t, S.time - mo.chainT < pace::chain || o.mid ? 1.0 : 0.0, -1.0}); }
-  setOffers(mo, L); if (L.n) mo.lastOffer = S.time; if (L.n && L.v[0].tier > 1) mo.held = 0;
+  setOffers(mo, L); if (L.n) mo.lastOffer = S.time; if (L.n && L.v[0].tier > 2) S.bigT = S.time; if (L.n && L.v[0].tier > 1) mo.held = 0;
 }
 bool young(const State& S, const OfferState& o) { return S.time - o.from < pace::hold; }
 /* 多久没让玩家看清过一条提示 */
@@ -118,12 +121,23 @@ bool blocked(const Core& sim, const State& S) { return S.graceT > 0 || S.time - 
 /* 是不是这个流派的主场 */
 bool homeOf(const Core& sim, const State& S) { const double s = fall(S) / DEG; const int32_t id = sim.style; return id == code(Style::Carve) ? S.sp > 8 && S.loose < 0.3 && s < 32 : id == code(Style::Flat) ? S.sp < 10 && s < 16 && S.loose < 0.5 : id == code(Style::Park) ? S.sp > 5 && s < 34 : true; }
 /* 离上一次提示够久了吗：一直在按的玩家密一些，一直不理的放宽 */
-bool quiet(const Core& sim, const State& S, int32_t tier) { const MoveMind& mo = S.mo; const double base = homeOf(sim, S) ? pace::home[tier] : pace::gap[tier], idle = mo.ignored > 2 && tier < 3 ? pace::idle : mo.ignored > 1 && tier < 3 ? base * 1.6 : base; return (S.time - mo.lastOffer >= mn(idle, pace::dry) || unseen(S) > pace::dry) && S.time - mo.lastEnd >= 0.3; }
+bool quiet(const Core& sim, const State& S, int32_t tier, bool must = false) {
+  const MoveMind& mo = S.mo; const Tips K = tipsOf(sim); const bool home = homeOf(sim, S); const double t = S.time; if (must) return t - mo.lastOffer >= K.must[home ? 1 : 0] && t - mo.lastEnd >= K.rest;
+  const double base = (sim.style == code(Style::Flat) && K.small == 0 ? K.flat : home ? K.home : K.gap)[tier - 1]; if (tier > 2 && K.small == 0) return t - S.bigT >= base && t - mo.lastOffer >= K.must[0] && t - mo.lastEnd >= 0.3;
+  const double idle = mo.ignored > 2 && tier < 3 ? K.idle : mo.ignored > 1 && tier < 3 ? base * K.tired : base; return (t - mo.lastOffer >= mn(idle, K.dry) || unseen(S) > K.dry) && t - mo.lastEnd >= 0.3;
+}
+/* 是不是真台口：2 = 搭的台子、活动和线路里的，中等的也照给；1 = 崖和大落差、滞空特别久的。这些不受间隔限制 */
+int32_t realLip(const Core& sim, const Flight& L, double x, double z) {
+  const Tips K = tipsOf(sim); if (K.drop == 0) return 0; if (sim.inRun) return 2; int32_t n = 0; const Kicker* q = sim.T.kickers(n); for (int32_t i = 0; q && i < n; i++) if (jhypot(x - q[i].x, z - q[i].z) < 10) return 2;
+  return L.t >= K.big || sim.P.g * L.t * L.t / 2 - (L.vy - L.m * L.vh) * L.t >= K.drop * (L.t > 0.94 ? 1 : 2) ? 1 : 0;
+}
+/* 蹭一下、撑一把：平时和中等动作隔得一样开；上课时照旧 */
+double rare(const Core& sim) { const Tips K = tipsOf(sim); return K.small != 0 ? 1.2 : K.gap[1]; }
 
 /* 身边的情况。B 给了就用现成的剖面 */
 Around lookAround(Core& sim, const State& S, const Profile* B) {
   const MoveMind& mo = S.mo; const double key = std::fabs(S.key) > 0.25 ? sgn(S.key) : std::fabs(S.aP) > 2.2 ? sgn(S.aP) : 0; if (!B) B = &profile(sim, S, 0.9); Around X;
-  X.dry = unseen(S) > pace::dry || (mo.offerN && mo.a.dry); X.slope = fall(S); X.turn = key; X.rough = rough(*B, 1.1); X.clear = phiAbs(S) < 60 * DEG && open(sim, S, X, 0.8) && !(S.guard.has && S.guard.ttc < 1.1); X.link = phiAbs(S) > 16 * DEG || S.time - mo.arcT < 0.7; return X;
+  X.dry = unseen(S) > tipsOf(sim).dry || (mo.offerN && mo.a.dry); X.slope = fall(S); X.turn = key; X.rough = rough(*B, 1.1); X.clear = phiAbs(S) < 60 * DEG && open(sim, S, X, 0.8) && !(S.guard.has && S.guard.ttc < 1.1); X.link = phiAbs(S) > 16 * DEG || S.time - mo.arcT < 0.7; return X;
 }
 /* 就地起跳：0.35 s 后蹬，能飞多久、落得住吗。slack：已经露面的，滞空和落地都放宽这么多 */
 bool hopAt(Core& sim, const State& S, int32_t id, Profile* B, double slack = 0, bool dry = false) {
@@ -149,8 +163,8 @@ bool extras(Core& sim, State& S) {
   MoveMind& mo = S.mo; const double t = S.time;
   if (S.sp < 0.5 && !truthy(S.key) && !S.finished) { mo.still = or0(mo.still) + pace::every / 240.0; if (mo.still > 2 && !(mo.pose.has && jhypot(S.p.x - mo.pose.x, S.p.z - mo.pose.z) < 15)) { mo.pose = {true, S.p.x, S.p.z}; return put(sim, S, {M_::pose_a, M_::pose_b}, Why::Pose, 0.4, 4); } return false; } mo.still = 0;
   if (blocked(sim, S)) return false;
-  if (S.hand > 0.2 && S.bal < 0.75 && S.sp < 11 && t - mo.saveT > 4 && fall(S) < 26 * DEG && snowDepth(S) < 0.35 && phiAbs(S) < 0.5 && clearAhead(sim, S, 1.2, 1.1)) { const Profile& B = profile(sim, S, 1.1); if (B.n && rough(B, 1) < 0.16) { mo.saveT = t; return put(sim, S, {M_::save_spin}, Why::Save, 0.15, 0.55); } }
-  return t - mo.lastOffer > 1.2 && bonk(sim, S);
+  if (S.hand > 0.2 && S.bal < 0.75 && S.sp < 11 && t - mo.saveT > 4 && (tipsOf(sim).small != 0 || t - mo.lastOffer > rare(sim)) && fall(S) < 26 * DEG && snowDepth(S) < 0.35 && phiAbs(S) < 0.5 && clearAhead(sim, S, 1.2, 1.1)) { const Profile& B = profile(sim, S, 1.1); if (B.n && rough(B, 1) < 0.16) { mo.saveT = t; return put(sim, S, {M_::save_spin}, Why::Save, 0.15, 0.55); } }
+  return t - mo.lastOffer > rare(sim) && bonk(sim, S);
 }
 
 /* 这个机会是什么地方给的，只影响提示上写的缘由 */
@@ -175,9 +189,9 @@ bool lipOffers(Core& sim, State& S, Offers& list) {
     k = kk; const double tmin = mx(0.62, 1.16 * 2 * popSpeed(P, S.sp) / (P.g * mx(0.6, S.n.y))); bestPush(sim, S, B, k, 0.36, 1.5, L, 0.3, 0.114); if (!(L.i > 0) || L.t < tmin * 0.92 || L.m > STEEP) return false; if (L.tp < 1.15 && !(landing(sim, B, L, 0.98) > 0)) continue;
     bestPush(sim, S, B, k, mx(0.36, L.tp - 0.12), mn(1.5, L.tp + 0.12), L); if (!(L.i > 0) || L.tp > 1.2 || L.t < tmin) return false; if (landing(sim, B, L, sim.A.air < 0.5 ? 0.8 : 0.92) > 0) { got = true; break; }
   }
-  if (!got || !quiet(sim, S, L.t > 0.94 ? 3 : 2)) return false;
+  if (!got) return false; const int32_t must = realLip(sim, L, L.x, L.z); if (!quiet(sim, S, L.t > 0.94 || tipsOf(sim).small == 0 ? 3 : 2, must > 0)) return false;
   const double T = L.t; const auto okA = [&](int32_t id) { return lipFit(sim, S, B, L, id); }; const int32_t q = choose(sim, S, kPendLip, kQ, okA), e = choose(sim, S, kPendLip, kE, okA); Why why = whereFrom(sim, S, L); if (why == Why::None) why = T > 1.25 ? Why::Lip : L.m < -0.12 && L.ml < L.m - 0.12 ? Why::Steep : Why::Roll;
-  const int32_t tier = T > 0.94 || (q >= 0 && def(q).size > 2) || (e >= 0 && def(e).size > 2) ? 3 : 2; if (tier < 3) { const double l = orOne(jhypot(B.dx, B.dz)), dx = B.dx / l, dz = B.dz / l, d = L.vh * T; if (!after(sim, S, L.x + dx * d, L.z + dz * d, dx, dz, L.vh, pace::after)) return false; } // 小跳落地后的路也要空着
+  const int32_t tier = T > 0.94 || (q >= 0 && def(q).size > 2) || (e >= 0 && def(e).size > 2) ? 3 : 2; if (tier < 3 && must < (T > 0.88 ? 1 : 2) && !quiet(sim, S, 2)) return false; if (tier < 3) { const double l = orOne(jhypot(B.dx, B.dz)), dx = B.dx / l, dz = B.dz / l, d = L.vh * T; if (!after(sim, S, L.x + dx * d, L.z + dz * d, dx, dz, L.vh, pace::after)) return false; } // 小跳落地后的路也要空着
   Opt d; d.tier = tier; d.why = code(why); d.t = d.lead = L.tp - pace::crouch; d.keep = pace::perfect; d.x = L.x; d.z = L.z; d.lip = d.air = true; d.T = T; d.k = k; d.vh = L.vh; d.vy = L.vy; if (q >= 0) { d.need = sim.need[q]; list.add(offer(S, kQ, q, d)); } if (e >= 0) { d.need = sim.need[e]; list.add(offer(S, kE, e, d)); } return list.n > 0;
 }
 
@@ -236,7 +250,7 @@ WallAhead wallAhead(const Core& sim, const State& S) {
 }
 bool wallFit(const Core& sim, const State& S, double T, int32_t id) { const MoveDef& m = def(id); return m.air && m.a.flip == 0 && (m.a.tilt == 0 || m.a.wall) && m.a.press == 0 && !m.a.open && !m.a.tree && (!m.a.sw || S.dir < 0) && (m.a.wall ? T > 0.55 && T < 1.05 : m.a.half < 4 && T * WALLN > sim.need[id]); }
 bool wallOffers(Core& sim, State& S, Offers& list) {
-  if (blocked(sim, S)) return false; for (int32_t i = 0; i < S.mo.offerN; i++) if (at(S.mo, i).lip) return false; const WallAhead W = wallAhead(sim, S); const double T = W.T * WALLK; if (T < 0.55 || pipeTail(sim.T, W.x, W.z, -30, 62) || W.t < 0.12 || W.t > 0.75 || !quiet(sim, S, 3)) return false;
+  if (blocked(sim, S)) return false; for (int32_t i = 0; i < S.mo.offerN; i++) if (at(S.mo, i).lip) return false; const WallAhead W = wallAhead(sim, S); const double T = W.T * WALLK; if (T < 0.55 || pipeTail(sim.T, W.x, W.z, -30, 62) || W.t < 0.12 || W.t > 0.75 || !quiet(sim, S, 3, tipsOf(sim).drop > 0)) return false;
   const auto ok = [&](int32_t id) { return wallFit(sim, S, T, id); }; const int32_t c[2] = {choose(sim, S, kPendWall, kQ, ok), choose(sim, S, kPendWall, kE, ok)}; Opt d; d.tier = T > 0.9 ? 3 : 2; d.why = code(Why::Wall); d.t = d.lead = mx(0.05, W.t - 0.2); d.keep = 0.14; d.wall = d.air = true; d.T = T; d.x = W.x; d.z = W.z; for (const int32_t m : c) if (m >= 0) { d.need = sim.need[m]; list.add(offer(S, def(m).slot, m, d)); } return list.n > 0;
 }
 void wallKeep(Core& sim, State& S) { MoveMind& mo = S.mo; const WallAhead W = wallAhead(sim, S); if (S.time > mo.a.end) return drop(S, true); if (W.T == 0 && !W.weak && S.v.y > 2) return; double need = mo.a.need; if (mo.offerN > 1) need = mn(need, mo.b.need); if (!(W.T * WALLK * WALLN * 1.15 > need)) return drop(S, false); }
@@ -277,13 +291,13 @@ void think(Core& sim, State& S) {
   const PendState pd = mo.pend; if (!pipeTail(sim.T, S.p.x, S.p.z, -30, 62)) { Offers lip; bool ok = lipOffers(sim, S, lip); if (!ok && pd.has && pd.kind == kPendLip && S.time - pd.t < 0.1) { lip = Offers{}; ok = lipAgain(sim, S, pendList(pd), lip); } if (ok) { twice(sim, S, kPendLip, lip); return; } } // 有台口就换成大的，不管小提示还在不在
   if (mo.offerN) return spotKeep(sim, S);
   if (blocked(sim, S)) return; const Profile& B = sim.profOn ? sim.prof : profile(sim, S); const bool chainOpen = t - mo.chainT < pace::chain && mo.chain < 3; if (!B.n) return; Around X = lookAround(sim, S, &B); const double vp = popSpeed(P, S.sp) * 0.96; const Flight& L = sim.LP; const double flat = 2 * vp / (g * mx(0.6, S.n.y));
-  /* 前面马上有台口但还不到时候：先不出小提示，免得挡住大的 */
-  if (mo.held < pace::wait && unseen(S) < pace::dry && ((L.i > 0 && L.tp > 1.2 && L.t > mx(0.8, flat * 1.35)) || farLip(sim, B, vp, mx(0.85, flat * 1.35)))) { mo.held += pace::every / 240.0; return; }
+  /* 前面马上有台口但还不到时候：先不出小提示，免得挡住大的 */ const Tips K = tipsOf(sim); const bool small = K.small != 0;
+  if (mo.held < K.wait && unseen(S) < K.dry && ((L.i > 0 && L.tp > 1.2 && L.t > mx(0.8, flat * 1.35)) || farLip(sim, B, vp, mx(0.85, flat * 1.35)))) { mo.held += pace::every / 240.0; return; }
   if (cliffAhead(B, unseen(S) > 3.5 ? 1.1 : 1.8)) return;
   Offers near_; if (pd.has && pd.kind == kPendSpot && t - pd.t < 0.1) { const Offers old = pendList(pd); for (int32_t i = 0; i < old.n; i++) if (!def(old.v[i].id).extra && spotStill(sim, S, old.v[i], X)) near_.add(old.v[i]); } // 上一眼看中的，这一眼按宽松尺度还行就算
-  const bool still = quiet(sim, S, 1); const auto cand = [&](int32_t slot) { int32_t m = -1; for (int32_t i = 0; i < near_.n && m < 0; i++) if (near_.v[i].slot == slot) m = near_.v[i].id; if (m < 0) m = pick(sim, S, slot, [&](int32_t id) { return spotFit(sim, S, X, id); }, true); return chainOpen && !still && m >= 0 && (def(m).style != sim.style || def(m).size < 2) && m != M_::swap ? -1 : m; }; // 连段窗口里只接有分量的，不拿压板凑数
+  const bool still = small ? quiet(sim, S, 1) : (chainOpen && quiet(sim, S, 1)) || quiet(sim, S, 2) /* 平时只有中、大动作才提示 */; const auto cand = [&](int32_t slot) { int32_t m = -1; for (int32_t i = 0; i < near_.n && m < 0; i++) if (near_.v[i].slot == slot) m = near_.v[i].id; if (m < 0) m = pick(sim, S, slot, [&](int32_t id) { return spotFit(sim, S, X, id); }, true); return chainOpen && !still && m >= 0 && (def(m).style != sim.style || def(m).size < 2) && m != M_::swap ? -1 : m; }; // 连段窗口里只接有分量的，不拿压板凑数
   if (!still && !chainOpen) return; const int32_t c[2] = {cand(kQ), cand(kE)}; int32_t first = -1; double tier = 1; for (const int32_t m : c) if (m >= 0) { if (first < 0) first = m; tier = mx(tier, !def(m).air && def(m).g.g >= 1.6 && S.sp > 10.5 ? 3 : def(m).size); }
-  if (first < 0) return; const MoveDef& m = def(first); Why why;
+  if (first < 0 || (tier < 2 && !small && !chainOpen)) return; const MoveDef& m = def(first); Why why;
   if (t - S.landT < 1 && S.lastAir.has) why = Why::Land; else if ((why = beside(sim, S)) == Why::None) why = m.air ? Why::Hop : m.g.act == Act::Hop ? Why::Link : icy(S) ? Why::Ice : m.g.act == Act::Arc || m.g.act == Act::Loop ? (S.loose > 0.55 ? Why::Powder : mo.arcN > 2 ? Why::Rhythm : Why::Arc) : S.brk > 0.3 || S.dir < 0 ? Why::Brake : Why::Cruise;
   Offers list; for (const int32_t id : c) if (id >= 0) { Opt d; d.tier = tier; d.why = code(why); d.t = d.lead = chainOpen ? 0.45 : pace::lead; d.keep = pace::life - pace::lead; d.turn = X.turn; d.air = def(id).air; d.dry = X.dry; list.add(offer(S, def(id).slot, id, d)); } twice(sim, S, kPendSpot, list);
 }
@@ -417,6 +431,7 @@ bool grabOnly(const MoveDef& d) { return d.air && d.a.half == 0 && d.a.flip == 0
 /* 压板：S.pk 从 0（踩平）到 ±1（只剩板头或板尾着雪） */
 void pressBoard(State& S, double want, double dt, double w) { const double a = w * w * (want - S.pk) - 2 * w * S.pkV; S.pkV += a * dt; S.pk += S.pkV * dt; if (want == 0 && std::fabs(S.pk) < 1e-4 && std::fabs(S.pkV) < 1e-3) S.pk = S.pkV = 0; }
 
+void moveCut(Act a, double& c0, double& c1) { const Cut c = cutOf(a); c0 = c.a; c1 = c.b; }
 /* 滑行时：改写输入、给出 S.mg（贴雪动作对受力的要求）。返回后 ride 照常走 */
 void moveStep(Core& sim, State& S, Input& i, double dt) {
   MoveMind& mo = S.mo; S.mg = MoveGround{};
@@ -468,7 +483,7 @@ void moveAir(Core& sim, State& S, const Input& i, double left) {
     else if (!mo.offerN && left > pace::hold + 0.3 && a.t > 0.06 && !spinning && !(m.has && (m.second || !def(m.id).air || m.little)) && !(a.t + left < 0.62) && landSafe(sim, S, S.pred, left) > 0) {
       Offers list; Opt d; d.tier = left > 0.9 ? 2 : 1; d.why = code(a.jumped ? Why::Hop : Why::Bump); d.t = d.lead = mn(0.6, left - 0.4); d.keep = 0.12; d.air = true; const auto add = [&](int32_t slot, int32_t id) { OfferState o = offer(S, slot, id, d); o.mid = true; list.add(o); };
       if (!m.has || (def(m.id).a.grab == 0 && !def(m.id).a.open)) { const int32_t q = pick(sim, S, kQ, [&](int32_t j) { return grabOnly(def(j)) && !(m.has && j == m.id) && left > 0.45 && def(j).a.tmin < left + 0.1; }); if (q >= 0) add(kQ, q); }
-      if (m.has && m.fly.has) { const int32_t up = upgrade(sim, S, m, left); if (up >= 0) add(kE, up); } if (list.n && !(m.has && m.t < 0)) show(sim, S, list);
+      if (m.has && m.fly.has) { const int32_t up = upgrade(sim, S, m, left); if (up >= 0) add(kE, up); } if (list.n && !(m.has && m.t < 0) && (m.has || tipsOf(sim).small != 0 || (left > 0.9 && S.time - mo.lastOffer > pace::fly))) show(sim, S, list);
     }
   }
   if (!down) return; const int32_t sl = i.act; int32_t j = -1; for (int32_t n = 0; n < mo.offerN && j < 0; n++) if (at(mo, n).slot == sl) j = n;
@@ -482,5 +497,5 @@ void moveAir(Core& sim, State& S, const Input& i, double left) {
 }
 
 /* 打断：摔倒、传送、脱板 */
-void moveAbort(Core& sim, State& S, Miss why) { if (S.mv.has && S.mv.stage != code(Stage::Leave)) endMove(sim, S, false, why); S.mv = MoveState{}; S.mg = MoveGround{}; setOffers(S.mo, {}); S.mo.pend = PendState{}; S.mo.queue = QueueState{}; S.mo.ahead = AheadState{}; S.mo.calm = S.time; }
+void moveAbort(Core& sim, State& S, Miss why) { autoDrop(sim, S); if (S.mv.has && S.mv.stage != code(Stage::Leave)) endMove(sim, S, false, why); S.mv = MoveState{}; S.mg = MoveGround{}; setOffers(S.mo, {}); S.mo.pend = PendState{}; S.mo.queue = QueueState{}; S.mo.ahead = AheadState{}; S.mo.calm = S.time; }
 } // namespace sbcore

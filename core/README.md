@@ -49,6 +49,16 @@ sim.clearEvents(); rules.clearEvents(); school.clearEvents(); lessons.clearEvent
 - 上缆车看 `boardLift` 的返回值，不是 `Board::Ok` 就没上去：`NotNow` 是现在的状态上不了，`BadLine` 是线不到两个点，`TooLong` 是超过 256 个点。
 - `world.bin` 里的碰撞体和网页版的真页面一样：树、石头，加上杆、灯柱、缆车塔、牌子、房子和围网，用 `ColliderKind` 分类型。引擎里摆这些东西时不要再加一遍碰撞。房子是拆成几个圆的。
 
+## 自动小动作
+
+平稳滑行时，核心按流派自己挑小动作做：自由式抬手、轻跳，刻滑在深弯里摸雪，平花压板头板尾、搓一下、转半圈再转回来。不提示、不计分、不影响任务和课程。
+
+- 每帧用 `sim.setScene({上课, 活动或线路进行中, 现在别做})` 说明场合。这三个数不进存档。
+- 开关和强度用 `sim.setAuto(AutoOptions)`，设一次就行，也不进存档。`seed` 每局换一个数，不换的话，每次开局抽到的动作顺序都一样。关掉 `on` 以后，滑行和没有这个功能时逐位一样。
+- 刻滑摸雪有两种频率：`often` 为真时，够条件的弯基本每弯都摸；为假时，至少隔两个够条件的弯，再按六成抽，连着拐大弯时大约四到六个弯一次。摸上以后没有固定时长，一直到这个弯开始收才起来。
+- 不想让平花自己变成倒滑，把 `revert` 设成假。
+- 动作内容、触发条件和频率在 `moves_table.cpp` 的 `kAuto` 里，提示的疏密在 `params.h` 的 `tips`，自动动作的公共参数在 `autoV`。**现在全是占位值，引擎里不要改。** 想调哪个，写明流派和场合，发回来由核心这边统一改。
+
 ## 课程和上手提示
 
 一共四门课：基础课六步，公园、刻滑、平花三位教练各三步。自由式没有教练。怎么开课、什么时候挪位置，`school.h` 开头写了顺序。
@@ -185,6 +195,7 @@ out/build/sbtest self out/world.bin          # 不靠网页版：内存、存取
 node tools/sim/corecheck.mjs 24 40           # 和网页版逐步对数，MODE=moves、pilot、rules、school 各对一部分
 RUNS=400000,400001,400002 node tools/sim/corecheck.mjs 1   # 真缆车：坐到顶、半路跳下、倒带。十位换缆车
 MODE=rules RUNS=500000,500001 node tools/sim/corecheck.mjs 1 110   # 把线路滑废。十位起换线路，个位换办法
+node tools/sim/corecheck.mjs 12 60 600000   # 平稳地滑，自动小动作多。MODE=moves 从 600000 起是平时的提示密度
 MODE=school node tools/sim/corecheck.mjs 32 110         # 四门课，八种上法。编号从 100000 起只比上手提示
 node tools/sim/coresamples.mjs out/samples   # 录一整套样本，录哪些段写在 coresamples.json
 out/build/sbtest replay out/world.bin < out/samples/ride.bin   # 核对样本，不用装 node

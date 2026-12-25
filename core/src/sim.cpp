@@ -10,13 +10,13 @@ Hit hitOf(const Params& P, const Vec3& v, double nx, double nz, double vn) { con
 bool finite4(double a, double b, double c, double d) { return std::isfinite(a) && std::isfinite(b) && std::isfinite(c) && std::isfinite(d); }
 } // namespace
 
-void Core::tune() { const bool goofy = P.goofy; P = Params(); P.goofy = goofy; A = assistParams(assist); applyStyle(style, P, A); for (int32_t i = 0; i < kMoveAll; i++) need[i] = needTime(P, kMoves[i]); }
+void Core::tune() { const bool goofy = P.goofy; P = Params(); P.goofy = goofy; A = assistParams(assist); P.autoV.on = autoOpt[0]; P.autoV.amount = autoOpt[1]; P.autoV.often = autoOpt[2]; P.autoV.revert = autoOpt[3]; P.autoV.scene = autoOpt[4]; if (autoOpt[5] >= 0) P.autoV.seed = autoOpt[5]; applyStyle(style, P, A); for (int32_t i = 0; i < kMoveAll; i++) need[i] = needTime(P, kMoves[i]); }
 void Core::sampleWeather() { wx.windX = num(weather.windX); wx.windZ = num(weather.windZ); wx.gust = num(weather.gust); wx.tempC = num(weather.tempC, -5); wx.freshSnow = clampv(num(weather.freshSnow), 0, 1); }
 void Core::poseNow() { poseStep(*this, S, 0, false); }
 void Core::addSafe(double x, double z, double yw) { if (safeN >= kSafeCap) { for (int32_t i = 1; i < safeN; i++) safe[i - 1] = safe[i]; safeN--; } safe[safeN++] = {x, z, yw}; }
 
 void Core::reset(double x, double z, bool hasYaw, double heading, double speed) {
-  ringAt = ringN = 0; safeN = 0; acc = 0; wx = Weather{}; evN = 0; evLost = 0; close.has = false; close.n = 0; S = State{}; S.wasReady = true; put(S, x, z, hasYaw, heading, speed); setMode(S, Mode::Ready); addSafe(x, z, yaw()); posed();
+  ringAt = ringN = 0; safeN = 0; acc = 0; wx = Weather{}; evN = 0; evLost = 0; close.has = false; close.n = 0; S = State{}; S.au.r = P.autoV.seed; S.wasReady = true; put(S, x, z, hasYaw, heading, speed); setMode(S, Mode::Ready); addSafe(x, z, yaw()); posed();
 }
 bool Core::setStyle(int32_t id, bool force) { if (id < 0 || id > 3) return false; if (id == style) return true; if (!force && (is(S, Mode::Air) || is(S, Mode::Crash) || is(S, Mode::Getup))) return false; const int32_t from = style; style = id; tune(); moveAbort(*this, S, Miss::Style); emit(EventKind::StyleChange, {double(from), double(id)}); posed(); return true; }
 
@@ -45,7 +45,7 @@ void Core::sub(double dt, const Input& raw) {
   if (i.walk && !S.lastWalk && !is(S, Mode::Hike)) S.walkReq = S.walkReq != 0 ? 0 : 1e-9; if (S.walkReq != 0) walkBrake(*this, S, i, dt);
   pressStep(*this, S, i, dt);
   if (isRide(S)) ride(S, i, dt);
-  else if (is(S, Mode::Air)) airStep(*this, S, i, dt);
+  else if (is(S, Mode::Air)) { if (autoOn(*this)) autoAir(*this, S, i, dt); airStep(*this, S, i, dt); }
   else if (is(S, Mode::Crash)) crashStep(*this, S, i, dt);
   else if (is(S, Mode::Getup)) { moveGetup(*this, S, i, dt); getupStep(*this, S, dt); }
   else if (is(S, Mode::Hike)) walkStep(*this, S, i, dt);
@@ -81,7 +81,7 @@ void Core::lipPush(State& s) {
 }
 
 void Core::ride(State& s, Input& i, double dt) {
-  moveStep(*this, s, i, dt); const bool busy = s.mv.has && s.mv.stage != code(Stage::Leave); const double lk = s.mg.has ? s.mg.pk : 0; if (lk != 0 || s.pk != 0 || s.pkV != 0) pressBoard(s, lk, dt);
+  const bool au = autoOn(*this); if (au) autoPre(*this, s, i, dt); moveStep(*this, s, i, dt); if (au) autoPost(*this, s, i); const bool busy = s.mv.has && s.mv.stage != code(Stage::Leave); const double lk = s.mg.has && s.mg.pk != 0 ? s.mg.pk : s.au.pk; if (lk != 0 || s.pk != 0 || s.pkV != 0) pressBoard(s, lk, dt, s.au.row >= 0 && s.au.stage == 2 ? 26 : 13);
   if (!busy) jump(s, i, dt); else { s.held = false; s.popT = s.popC = s.keepC = 0; s.wind = s.windF = 0; }
   glide(s, i, dt);
 }
@@ -225,7 +225,7 @@ void Core::toSafePoint(int32_t back) { // back = 1：跳过离当前位置太近
   int32_t i = safeN - 1; SafePoint q; if (back) while (i > 0 && jhypot(safe[i].x - S.p.x, safe[i].z - S.p.z) < 8) i--;
   while (i > 0 && edge(safe[i].x, safe[i].z, 20, q)) i--; // 贴着地图边的点不用：送回去马上又出界
   if (i < 0) { i = 0; safe[0] = {S.p.x, S.p.z, yaw()}; } if (edge(safe[i].x, safe[i].z, 20, q)) safe[i] = q; safeN = i + 1; const SafePoint s = safe[i];
-  const double time = S.time, tick = S.tick, odo = S.odo, rideT = S.rideT; const bool fin = S.finished; S = State{}; S.time = time; S.tick = tick; S.odo = odo; S.rideT = rideT; S.finished = fin; S.wasReady = false; close.has = false; close.n = 0; put(S, s.x, s.z, true, s.yaw, 0); setMode(S, Mode::Ride); S.graceT = 2; replaced = true; emit(EventKind::SafePoint, {s.x, s.z}); cut(CutWhy::SafePoint); posed();
+  const double time = S.time, tick = S.tick, odo = S.odo, rideT = S.rideT; const bool fin = S.finished; const double seed = S.au.r; S = State{}; S.au.r = seed; S.time = time; S.tick = tick; S.odo = odo; S.rideT = rideT; S.finished = fin; S.wasReady = false; close.has = false; close.n = 0; put(S, s.x, s.z, true, s.yaw, 0); setMode(S, Mode::Ride); S.graceT = 2; replaced = true; emit(EventKind::SafePoint, {s.x, s.z}); cut(CutWhy::SafePoint); posed();
 }
 double Core::rewind(double sec) { // 倒回 sec 秒前（最多约 12 s），返回实际倒回的秒数
   const double t1 = S.time - sec; const State* s = nullptr; while (ringN) { ringAt = (ringAt + kRing - 1) % kRing; ringN--; s = &ring[ringAt]; if (s->time <= t1) break; } if (!s) return 0; const double d = S.time - s->time; S = *s; acc = 0; close.has = false; close.n = 0; S.graceT = mx(S.graceT, 0.5); emit(EventKind::Rewind, {d}); cut(CutWhy::Rewind); posed(); return d;

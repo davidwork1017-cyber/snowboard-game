@@ -19,7 +19,11 @@ void Sim::setMoves(const MoveChoice& c) { p_->setMoves(c); }
 void Core::setMoves(const MoveChoice& c) {
   MoveSet& M = moves; const MoveSet old = M; M = MoveSet{}; M.on = true; M.scout = c.scout; for (int32_t i = 0; i < kMoveCount; i++) { M.owned[i] = c.owned && c.owned[i]; M.fav[i] = c.favourite && c.favourite[i]; M.off[i] = c.off && c.off[i]; M.fresh[i] = old.fresh[i] || (M.owned[i] && ((old.on && !old.owned[i]) || (c.fresh && c.fresh[i]))); if (M.owned[i] && !kMoves[i].starter) M.more[kMoves[i].style]++; }
 }
-void Sim::clearMoves() { p_->moves = MoveSet{}; MoveMind& m = p_->S.mo; m.offerN = 0; m.a = m.b = OfferState{}; }
+void Sim::clearMoves() { p_->clearMoves(); }
+void Core::clearMoves() { autoDrop(*this, S); moves = MoveSet{}; MoveMind& m = S.mo; m.offerN = 0; m.a = m.b = OfferState{}; }
+void Sim::setScene(const Scene& s) { p_->lesson = s.lesson; p_->inRun = s.run; p_->crowded = s.busy; }
+void Sim::setAuto(const AutoOptions& o) { const double v[6] = {o.on ? 1.0 : 0.0, clampv(std::isfinite(o.amount) ? o.amount : 1, 0, 1), o.often ? 1.0 : 0.0, o.revert ? 1.0 : 0.0, double(o.inRun), o.seed ? double(o.seed) : -1.0}; p_->setAuto(v); }
+void Core::setAuto(const double (&o)[6]) { for (int32_t k = 0; k < 6; k++) autoOpt[k] = o[k]; tune(); if (o[5] >= 0) S.au.r = o[5]; if (!autoOn(*this)) autoDrop(*this, S); }
 void Sim::setLookTarget(bool on, double x, double z) { p_->hasLook = on; p_->lookX = x; p_->lookZ = z; }
 Board Sim::boardLift(int32_t id, const Vec3* pts, int32_t n, double speed, double along) { return p_->boardLift(id, pts, n, speed, along); }
 bool Sim::exitLift(bool force) { const bool r = p_->exitLift(force); p_->posed(); return r; }
@@ -48,7 +52,7 @@ void Sim::view(View& o) const {
   o.mode = static_cast<Mode>(S.mode); o.finished = S.finished; o.tick = tickOf(S); o.time = S.time; o.cut = c.cuts; o.pos = S.pose.p; o.vel = S.v; o.quat = S.pose.q; o.com = S.pose.c;
   o.angVel = air || is(S, Mode::Crash) || is(S, Mode::Getup) ? S.om : mul(S.n, -S.w); o.edge = air ? 0 : S.th; o.slip = ground && S.sp > 0.5 ? S.beta : 0;
   o.carve = S.sp > 1.5 && is(S, Mode::Ride) ? smooth(10 * DEG, 1.5 * DEG, std::fabs(S.beta)) * smooth(5 * DEG, 14 * DEG, std::fabs(S.th)) * (S.N > 0 ? 1 : 0) * smooth(0.03, 0.09, std::fabs(S.aP) / (S.sp * S.sp) * P.board.sidecut * jcos(S.th)) : 0; // 弧线远比刃的几何弧线直，说明没咬住
-  o.switchStance = S.dir < 0; o.footFront = kStance[c.style][0]; o.footRear = kStance[c.style][1]; o.footWidth = kStance[c.style][2]; o.leanFore = air ? 0 : S.zeta; o.leanSide = air ? 0 : S.phi;
+  o.switchStance = S.dir < 0; o.autoSwitch = S.dir < 0 && S.au.sw > 0; o.footFront = kStance[c.style][0]; o.footRear = kStance[c.style][1]; o.footWidth = kStance[c.style][2]; o.leanFore = air ? 0 : S.zeta; o.leanSide = air ? 0 : S.phi;
   { const double leg = air ? S.legB.y : ride ? S.h / mx(0.5, jcos(S.phi)) : is(S, Mode::Crash) ? len(S.legB) : 0.9; o.compress = clampv(1 - (leg - B.legMin) / (B.legStand - B.legMin), 0, 1); } o.gForce = S.g2;
   if (air) { const AirState& a = S.air; o.inAir = true; o.airTime = a.t; o.airHeight = mx(0, S.p.y - c.T.height(S.p.x, S.p.z)); o.spin = a.spin; o.flip = a.flip; o.roll = a.roll; o.grab = a.grab; o.tuck = S.tuck; if (S.pred.has) { o.hasLanding = true; o.landing = V(S.pred.x, S.pred.y, S.pred.z); o.landingIn = mx(0, S.pred.t - a.t); } }
   const double N = ride ? S.N : air || is(S, Mode::Crash) ? 0 : B.mass * P.g; double nz = 0, tl = 0, al = 1e-6; for (int32_t i = 0; i < kSeg; i++) { al += S.seg[i].N; if (i >= kSeg * 2 / 3.0) nz += S.seg[i].N; if (i < kSeg / 3.0) tl += S.seg[i].N; }
@@ -63,6 +67,6 @@ void Sim::view(View& o) const {
   const double t = S.time; o.pipe = t - S.pipeT < 0.1; o.style = static_cast<Style>(c.style); { const AheadState& H = S.mo.ahead; if (H.has && t < H.until && is(S, Mode::Ride)) { const double dx = H.x - S.p.x, dz = H.z - S.p.z; o.hasAhead = true; o.ahead = V(H.x, H.y, H.z); o.aheadAir = H.T; o.aheadDist = jhypot(dx, dz); o.aheadSide = jatan2(dx * -S.v.z + dz * S.v.x, dx * S.v.x + dz * S.v.z); } }
   o.offers = S.mo.offerN; for (int32_t i = 0; i < o.offers; i++) { const OfferState& q = i ? S.mo.b : S.mo.a; o.offer[i] = {q.slot, q.id, q.at - t, mx(q.lead, 0.05), q.tier, static_cast<Why>(q.why)}; }
   o.press = S.prs; o.overPress = S.overP / P.press.slip;
-  if (S.mv.has) { const MoveState& m = S.mv; MoveView& v = o.move; v.on = true; v.id = m.id; v.style = static_cast<Style>(m.style); v.air = m.air; v.phase = m.phase; v.stage = static_cast<Stage>(m.stage); v.dir = m.dir; v.turns = m.turns; v.dur = m.dur; v.perfect = m.perfect; v.chain = m.chain; v.cut[0] = m.cut[0]; v.cut[1] = m.cut[1]; v.side = m.side; v.small_ = m.little; if (m.hasGrab) { v.grabId = m.grabId; v.grabT = t - m.grabAt; } v.hasHand = m.hasHand; v.hand = m.hand; v.amount = 1; }
+  if (S.mv.has) { const MoveState& m = S.mv; MoveView& v = o.move; v.on = true; v.id = m.id; v.style = static_cast<Style>(m.style); v.air = m.air; v.phase = m.phase; v.stage = static_cast<Stage>(m.stage); v.dir = m.dir; v.turns = m.turns; v.dur = m.dur; v.perfect = m.perfect; v.chain = m.chain; v.cut[0] = m.cut[0]; v.cut[1] = m.cut[1]; v.side = m.side; v.small_ = m.little; if (m.hasGrab) { v.grabId = m.grabId; v.grabT = t - m.grabAt; } v.hasHand = m.hasHand; v.hand = m.hand; v.amount = 1; } else autoView(c, S, o.move);
 }
 } // namespace sbcore

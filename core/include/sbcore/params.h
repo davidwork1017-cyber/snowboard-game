@@ -389,6 +389,60 @@ struct Params {
     double maxRate = 4.2;
     double maxYaw = 1.0821041362364843;
   } look;
+  struct {
+    double small = 0.0;
+    double gap[3] = {3.4, 48.0, 8.0};
+    double home[3] = {2.6, 40.0, 8.0};
+    double flat[3] = {3.4, 48.0, 40.0};
+    double must[2] = {0.4, 0.4};
+    double drop = 0.45;
+    double big = 1.35;
+    double rest = 0.0;
+    double dry = 0.0;
+    double tired = 1.0;
+    double idle = 30.0;
+    double wait = 99.0;
+    struct {
+      double small = 1.0;
+      double gap[3] = {3.4, 1.6, 0.4};
+      double home[3] = {2.6, 1.2, 0.2};
+      double flat[3] = {3.4, 1.6, 0.4};
+      double must[2] = {0.4, 0.2};
+      double drop = 0.0;
+      double big = 0.0;
+      double rest = 0.3;
+      double dry = 5.5;
+      double tired = 1.6;
+      double idle = 7.0;
+      double wait = 3.0;
+    } lesson;
+  } tips;
+  struct {
+    double on = 1.0;
+    double amount = 1.0;
+    double often = 1.0;
+    double revert = 1.0;
+    double scene = 1.0;
+    double every = 16.0;
+    double land = 1.0;
+    double calm = 0.6;
+    double ahead = 1.0;
+    double fade = 0.18;
+    double rise = 0.3;
+    double steer = 0.3;
+    double slope = 0.5934119456780721;
+    double speed = 3.0;
+    double crouch = 0.35;
+    double press = 0.05;
+    double hop = 0.6;
+    double retry = 0.5;
+    double smooth = 0.25;
+    double leave = 0.8;
+    double near = 10.0;
+    double wide = 5.0;
+    double over = 0.22689280275926285;
+    double seed = 20251.0;
+  } autoV;
   SnowKind snow[8] = { // 顺序同 SurfKind
     {160000000.0, 125000.0, 0.034, 0.13962634015954636, 480.0, 0.65, 0.0},
     {9500.0, 2600.0, 0.033, 0.20943951023931956, 110.0, 0.15, 0.0},

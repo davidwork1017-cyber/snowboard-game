@@ -11,4 +11,11 @@ struct AirDef { double half, flip, tilt; int32_t grab; double tmin; bool tweak; 
 struct GroundDef { Act act; double side, g, low, edge; bool hasLow, hasEdge, hasDur; double dur[2], v; int32_t snow; double half, h, slash, end; bool roll, hand; double lay; }; // snow 1 只在冰上 2 只在软雪
 struct MoveDef { const char *id, *zh, *en, *whatZh, *whatEn; int32_t style, slot, size; bool air, starter, extra, clip; AirDef a; GroundDef g; }; // slot 1 = Q、2 = E；clip 表示有自己的姿势片段
 extern const MoveDef kMoves[kMoveAll];
+/* 自动小动作表，每一列的含义见 src/game/automoves.data.js。id 是动作编号；own 是刻滑摸雪那种不占间隔的 */
+namespace autowhen { enum : int32_t { Any, Straight, Turn, Late, Swap, Between, Slow, Bump }; }
+struct AutoRow { int32_t style, id, when; double v[2], g[2], lean[2], hold; int32_t snow; double slope[2], w; bool own; double rate[2], skip[2], amount[2], dur[2], low, press; bool hop, spin; };
+struct AutoPace { double gap[2], set[2], inner[2], rest[2]; };
+constexpr int32_t kAutoRows = 24;
+extern const AutoRow kAuto[kAutoRows];
+extern const AutoPace kAutoPace[4];
 } // namespace sbcore
