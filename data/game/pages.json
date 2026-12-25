@@ -1,0 +1,560 @@
+{
+ "format": 1,
+ "web": "c4acb61b9804c096be1c556292121dca16d3c646",
+ "what": "页面和页面之间的跳转",
+ "fields": {
+  "rules[]": {
+   "desc": "通用规则",
+   "type": "string"
+  },
+  "nodes[].id": {
+   "desc": "页面编号，网页版 data-page 用的也是它（play、lesson、travel、loading 除外，它们不是菜单页）",
+   "type": "string"
+  },
+  "nodes[].name": {
+   "desc": "名字",
+   "type": "string"
+  },
+  "nodes[].shots[]": {
+   "desc": "截图，在 screens/zh 和 screens/en 里同名",
+   "type": "string"
+  },
+  "nodes[].note": {
+   "desc": "说明",
+   "type": "string"
+  },
+  "nodes[].back": {
+   "desc": "怎么退回",
+   "type": "string"
+  },
+  "edges[].from": {
+   "desc": "从哪一页",
+   "type": "string",
+   "seen": [
+    "loading",
+    "title",
+    "news",
+    "play",
+    "pause",
+    "photo",
+    "styles",
+    "moves",
+    "lessons",
+    "lines",
+    "map",
+    "settings",
+    "travel",
+    "lesson"
+   ]
+  },
+  "edges[].to": {
+   "desc": "到哪一页",
+   "type": "string"
+  },
+  "edges[].by": {
+   "desc": "按什么键，或点哪个按钮",
+   "type": "string"
+  },
+  "edges[].when": {
+   "desc": "什么情况下才有；null = 一直有",
+   "type": "string",
+   "nullable": true
+  }
+ },
+ "rules": [
+  "页面是一摞：从哪一页打开的，返回就回到哪一页。例如暂停菜单 → 动作册 → 地图，按 Esc 依次回动作册、暂停菜单、滑行。下面写「回上一页」的都是这个意思。",
+  "返回键：Esc，手柄 B 或 Menu。带纸面的页面，左上角还有返回箭头。主菜单是最底下一页，退不出去。",
+  "从主菜单直接进的地图、线路和活动、装备、设置，按 Esc 回主菜单。在这几页里点了「去这里」「去玩」，就直接开始滑。",
+  "一选「换地方」，整摞页面全关掉，到了就开始滑，不回菜单。",
+  "方向键或手柄十字键在按钮之间移动，回车、空格或手柄 A 按下。每页打开时先选中当前项：继续、正在用的流派、正开着的选项。",
+  "改过键位的，页面上写的键跟着变；Esc 不管改没改都能返回。",
+  "滑到一半打开页面，物理、活动计时、天气和天色都停。只有天气和时间、拍照这两页例外，天气和天色照样走，换了马上看得见。"
+ ],
+ "nodes": [
+  {
+   "id": "loading",
+   "name": "载入",
+   "shots": [
+    "loading.jpg"
+   ],
+   "note": "脚本和地形下载完自动进主菜单。下载失败时换成重试页（fatal）。",
+   "back": "没有返回"
+  },
+  {
+   "id": "title",
+   "name": "主菜单",
+   "shots": [
+    "title-new.jpg",
+    "title-old.jpg"
+   ],
+   "note": "左侧一列菜单，背后镜头慢慢转。新玩家只有开始、装备、设置；有存档时第一项叫继续，多出地图、线路和活动。",
+   "back": "没有返回，按 Esc 没反应"
+  },
+  {
+   "id": "play",
+   "name": "滑行画面",
+   "shots": [
+    "hud-jump.jpg",
+    "hud-guide.jpg",
+    "hud-offer.jpg",
+    "hud-run.jpg",
+    "hud-onlift.jpg",
+    "hud-hike.jpg",
+    "hud-rewind.jpg",
+    "hud-crash.jpg"
+   ],
+   "note": "不是菜单页。打开任何页面时停住滑行，松开所有键；关掉最后一页就接着滑。",
+   "back": "按 Esc 是打开暂停菜单"
+  },
+  {
+   "id": "lesson",
+   "name": "上课中",
+   "shots": [
+    "lesson-basic.jpg",
+    "lesson-carve.jpg"
+   ],
+   "note": "也在滑行画面里，顶上是这一步的说明，指南针让开，流派不能换。上完自动回到自由滑。",
+   "back": "按 Esc 打开暂停菜单，选不上了"
+  },
+  {
+   "id": "news",
+   "name": "这次更新了什么",
+   "shots": [
+    "news.jpg"
+   ],
+   "note": "旧存档第一次进来时出现一次，新玩家不会看到。",
+   "back": "「开始滑」或 Esc，回滑行"
+  },
+  {
+   "id": "pause",
+   "name": "暂停菜单",
+   "shots": [
+    "pause.jpg",
+    "pause-lesson.jpg",
+    "pause-run.jpg"
+   ],
+   "note": "居中一列。上课时多「不上了」，流派变灰；活动中多「重来」「退出活动」；坐缆车时回安全点变灰；开着指路且有目标时多「换个去处」；没手动选过语言、界面语言又和系统不一样时，多一行「语言 / Language」，点进设置。",
+   "back": "「继续」或 Esc，接着滑"
+  },
+  {
+   "id": "styles",
+   "name": "流派",
+   "shots": [
+    "styles.jpg"
+   ],
+   "note": "四张卡片。打开着再按 Tab 换到下一个学过的流派；空中、摔倒时换不了。",
+   "back": "Esc，或点选流派后自动关"
+  },
+  {
+   "id": "map",
+   "name": "地图",
+   "shots": [
+    "map.jpg",
+    "map-poi.jpg",
+    "map-clue.jpg",
+    "map-line.jpg",
+    "map-act.jpg",
+    "map-coach.jpg",
+    "map-spot.jpg"
+   ],
+   "note": "拖动平移，滚轮或加减号缩放，点图标或空地在右侧出详情。键盘用 WASD 移动准星，回车选中。",
+   "back": "有详情时 Esc 先收详情，再按一次才退回；M 直接退回"
+  },
+  {
+   "id": "lines",
+   "name": "线路和活动",
+   "shots": [
+    "lines.jpg",
+    "lines-acts.jpg",
+    "lines-stats.jpg"
+   ],
+   "note": "三个标签：线路、活动、统计。左边列表，右边详情。",
+   "back": "Esc 或左上角箭头"
+  },
+  {
+   "id": "gear",
+   "name": "装备",
+   "shots": [
+    "gear-1.jpg",
+    "gear-2.jpg",
+    "gear-3.jpg",
+    "gear-4.jpg",
+    "gear-5.jpg"
+   ],
+   "note": "五个标签，切标签时镜头转到对应部位，点了马上换上。",
+   "back": "Esc 或左上角箭头"
+  },
+  {
+   "id": "env",
+   "name": "天气和时间",
+   "shots": [
+    "env.jpg"
+   ],
+   "note": "点了马上生效，背后的画面跟着变。",
+   "back": "Esc 或左上角箭头"
+  },
+  {
+   "id": "settings",
+   "name": "设置",
+   "shots": [
+    "settings-1.jpg",
+    "settings-2.jpg",
+    "settings-3.jpg",
+    "settings-4.jpg"
+   ],
+   "note": "一页往下滚，改了马上生效，没有确认按钮。清空进度要按两次。",
+   "back": "Esc 或左上角箭头；正在等新按键时，Esc 只取消这次改键（改「暂停」这一项时除外，Esc 会被当成新键）"
+  },
+  {
+   "id": "moves",
+   "name": "动作册",
+   "shots": [
+    "moves.jpg",
+    "moves-locked.jpg"
+   ],
+   "note": "按流派分四个标签，写每个动作的键、做过几次、怎么学。",
+   "back": "Esc 或左上角箭头"
+  },
+  {
+   "id": "lessons",
+   "name": "课程",
+   "shots": [
+    "lessons.jpg"
+   ],
+   "note": "基础课和三门流派课，随时能重上。",
+   "back": "Esc 或左上角箭头"
+  },
+  {
+   "id": "photo",
+   "name": "拍照",
+   "shots": [
+    "photo.jpg"
+   ],
+   "note": "只能从暂停菜单进，没有快捷键。镜头离开人物自由飞，最远 70 米。",
+   "back": "「退出」或 Esc，直接回滑行，不回暂停菜单；界面藏起来时，Esc 先把界面放回来"
+  },
+  {
+   "id": "travel",
+   "name": "换地方",
+   "shots": [
+    "travel.jpg"
+   ],
+   "note": "过渡画面：淡成雪白，写目的地的名字，地形到齐再淡回来。这段时间按键无效。",
+   "back": "没有返回，到了自动开始滑"
+  }
+ ],
+ "edges": [
+  {
+   "from": "loading",
+   "to": "title",
+   "by": "载入完",
+   "when": null
+  },
+  {
+   "from": "title",
+   "to": "travel",
+   "by": "开始",
+   "when": "新玩家，还没上过基础课；到了直接上基础课"
+  },
+  {
+   "from": "title",
+   "to": "play",
+   "by": "继续",
+   "when": "有存档"
+  },
+  {
+   "from": "title",
+   "to": "news",
+   "by": "继续",
+   "when": "旧存档，还没看过这一页"
+  },
+  {
+   "from": "title",
+   "to": "map",
+   "by": "地图",
+   "when": "有存档"
+  },
+  {
+   "from": "title",
+   "to": "lines",
+   "by": "线路和活动",
+   "when": "有存档"
+  },
+  {
+   "from": "title",
+   "to": "gear",
+   "by": "装备",
+   "when": null
+  },
+  {
+   "from": "title",
+   "to": "settings",
+   "by": "设置",
+   "when": null
+  },
+  {
+   "from": "news",
+   "to": "play",
+   "by": "开始滑",
+   "when": null
+  },
+  {
+   "from": "news",
+   "to": "travel",
+   "by": "先上基础课",
+   "when": null
+  },
+  {
+   "from": "play",
+   "to": "pause",
+   "by": "Esc（手柄 Menu）",
+   "when": null
+  },
+  {
+   "from": "play",
+   "to": "pause",
+   "by": "切到别的窗口",
+   "when": "自动打开"
+  },
+  {
+   "from": "play",
+   "to": "pause",
+   "by": "鼠标锁定被系统收走",
+   "when": "网页版专有"
+  },
+  {
+   "from": "play",
+   "to": "styles",
+   "by": "Tab（手柄 RB）",
+   "when": "上课时按了没反应"
+  },
+  {
+   "from": "play",
+   "to": "map",
+   "by": "M（手柄 View）",
+   "when": null
+  },
+  {
+   "from": "play",
+   "to": "travel",
+   "by": "E",
+   "when": "在教练旁边，到了直接上课"
+  },
+  {
+   "from": "play",
+   "to": "travel",
+   "by": "G（手柄十字键右）",
+   "when": "玩过活动才有；回到上次那个活动的起点。空中、摔倒、坐缆车时不行"
+  },
+  {
+   "from": "play",
+   "to": "travel",
+   "by": "线路成绩卡上的再来一次（E）",
+   "when": "成绩卡还在，速度低于 2 米/秒，身边也没有别的可互动；回到线路起点"
+  },
+  {
+   "from": "pause",
+   "to": "play",
+   "by": "继续",
+   "when": null
+  },
+  {
+   "from": "pause",
+   "to": "play",
+   "by": "不上了",
+   "when": "上课时"
+  },
+  {
+   "from": "pause",
+   "to": "travel",
+   "by": "重来",
+   "when": "活动中"
+  },
+  {
+   "from": "pause",
+   "to": "play",
+   "by": "退出活动",
+   "when": "活动中"
+  },
+  {
+   "from": "pause",
+   "to": "play",
+   "by": "回安全点",
+   "when": "坐缆车时不能用"
+  },
+  {
+   "from": "pause",
+   "to": "play",
+   "by": "换个去处",
+   "when": "开着指路且有目标"
+  },
+  {
+   "from": "pause",
+   "to": "map",
+   "by": "地图",
+   "when": null
+  },
+  {
+   "from": "pause",
+   "to": "styles",
+   "by": "流派",
+   "when": "上课时变灰"
+  },
+  {
+   "from": "pause",
+   "to": "moves",
+   "by": "动作册",
+   "when": null
+  },
+  {
+   "from": "pause",
+   "to": "lessons",
+   "by": "课程",
+   "when": null
+  },
+  {
+   "from": "pause",
+   "to": "lines",
+   "by": "线路和活动",
+   "when": null
+  },
+  {
+   "from": "pause",
+   "to": "gear",
+   "by": "装备",
+   "when": null
+  },
+  {
+   "from": "pause",
+   "to": "env",
+   "by": "天气和时间",
+   "when": null
+  },
+  {
+   "from": "pause",
+   "to": "photo",
+   "by": "拍照",
+   "when": null
+  },
+  {
+   "from": "pause",
+   "to": "settings",
+   "by": "设置",
+   "when": null
+  },
+  {
+   "from": "pause",
+   "to": "settings",
+   "by": "语言 / Language",
+   "when": "没选过语言，又和系统语言不一样时才有这一项"
+  },
+  {
+   "from": "pause",
+   "to": "title",
+   "by": "回主菜单",
+   "when": "先存档"
+  },
+  {
+   "from": "photo",
+   "to": "play",
+   "by": "退出",
+   "when": null
+  },
+  {
+   "from": "styles",
+   "to": "travel",
+   "by": "点没学的流派",
+   "when": "去上那门课"
+  },
+  {
+   "from": "moves",
+   "to": "map",
+   "by": "动作后面的图钉",
+   "when": "地图停在适合做这个动作的地方，并标到指南针上"
+  },
+  {
+   "from": "moves",
+   "to": "map",
+   "by": "在地图上看",
+   "when": "还没学会的动作，看去哪学"
+  },
+  {
+   "from": "lessons",
+   "to": "travel",
+   "by": "点一门课",
+   "when": null
+  },
+  {
+   "from": "lines",
+   "to": "travel",
+   "by": "去起点 / 去玩",
+   "when": "落地站稳才能用，坐缆车时不能用；流派不够的活动变灰"
+  },
+  {
+   "from": "lines",
+   "to": "map",
+   "by": "在地图上看",
+   "when": null
+  },
+  {
+   "from": "map",
+   "to": "travel",
+   "by": "去这里 / 坐雪地车去",
+   "when": "去过的地点，或还没去过的雪地车站点；落地站稳才能用"
+  },
+  {
+   "from": "map",
+   "to": "travel",
+   "by": "去起点",
+   "when": "选中线路"
+  },
+  {
+   "from": "map",
+   "to": "travel",
+   "by": "去玩",
+   "when": "选中活动"
+  },
+  {
+   "from": "map",
+   "to": "travel",
+   "by": "开始上课",
+   "when": "选中教练"
+  },
+  {
+   "from": "map",
+   "to": "lines",
+   "by": "看记录",
+   "when": "选中线路"
+  },
+  {
+   "from": "settings",
+   "to": "travel",
+   "by": "清空进度（按两次）",
+   "when": "清完就是新玩家，直接上基础课"
+  },
+  {
+   "from": "travel",
+   "to": "play",
+   "by": "到了",
+   "when": null
+  },
+  {
+   "from": "travel",
+   "to": "lesson",
+   "by": "到了",
+   "when": "去上课时"
+  },
+  {
+   "from": "lesson",
+   "to": "pause",
+   "by": "Esc（手柄 Menu）",
+   "when": null
+  },
+  {
+   "from": "lesson",
+   "to": "play",
+   "by": "做完最后一步",
+   "when": null
+  }
+ ]
+}

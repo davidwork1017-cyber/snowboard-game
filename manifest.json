@@ -23,8 +23,8 @@
    "sha256": "e8d699439a40f38abc3398dfae0f9cde1cb61a48d0b8b593df58cf9787c3a0ce"
   },
   "README.md": {
-   "bytes": 3303,
-   "sha256": "4d168047e1531b7d3569e2aa46acb6f3d7ed1ee4ac19202c53e2f1a9c278cb16"
+   "bytes": 3570,
+   "sha256": "bef11d370953f99d5f674854eec3a43eef5c19785252fa2ec8889557571e12af"
   },
   "check.py": {
    "bytes": 1743,
@@ -766,6 +766,10 @@
    "bytes": 95464,
    "sha256": "1e13540ecf952a59e2a2a1de50393554d7e7120446cce9eabcdc9e69785853c7"
   },
+  "data/game/pages.json": {
+   "bytes": 12619,
+   "sha256": "4d6e085a79f48fc5aab92bf9a8a357752daf4620c76d0d842777e9f38f19de6c"
+  },
   "data/game/places.json": {
    "bytes": 109677,
    "sha256": "586fab8ecbb6afa774c03dc5d75b6ed4c7580df89f19108f2854865c9af9fe45"
@@ -814,9 +818,17 @@
    "bytes": 72356,
    "sha256": "75448d9a79c54ffd0acb260d726e5950eca631357d64aab4dc50d0dcc7e730c9"
   },
+  "docs/pages.md": {
+   "bytes": 12953,
+   "sha256": "2feb231f1cc95f13908a91aa4ac8ec43fb1718ed7f1bbe5bea55c89f26687710"
+  },
   "docs/physics.md": {
    "bytes": 34155,
    "sha256": "408a761137c6c0b1666b3650719d72331499fb64edfa92e867d938060019a962"
+  },
+  "docs/pitfalls.md": {
+   "bytes": 16875,
+   "sha256": "68cea4e6a899d6f3d42067871e7a9a23940423f02a448e104463a315103c4406"
   },
   "docs/rider.md": {
    "bytes": 30097,
