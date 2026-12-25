@@ -2,7 +2,7 @@
  "format": 1,
  "web": "7aaecc55966791c1a2aa4de6910162e52146e48f",
  "source": "c4acb61b9804c096be1c556292121dca16d3c646",
- "date": "2026-12-24",
+ "date": "2026-12-25",
  "note": "web 是公开仓 main 的提交，source 是数据文件里写的开发提交，两边的游戏文件相同",
  "build": {
   "os": "Linux",
@@ -23,16 +23,16 @@
    "sha256": "e8d699439a40f38abc3398dfae0f9cde1cb61a48d0b8b593df58cf9787c3a0ce"
   },
   "README.md": {
-   "bytes": 3570,
-   "sha256": "bef11d370953f99d5f674854eec3a43eef5c19785252fa2ec8889557571e12af"
+   "bytes": 3603,
+   "sha256": "cb39e3ae46a4df3f758dbe45ff5d06f77d14fd9c0627d79bbdcd37b4b5c41d19"
   },
   "check.py": {
    "bytes": 1743,
    "sha256": "be1dd18ba0f0f1a619ab00afad5b688aac952c6ce504c2442d4c811f96274674"
   },
   "core/CHANGES.md": {
-   "bytes": 3677,
-   "sha256": "317a7e0ddbc90699cae82fea5b7965a7159045aac3ecbc8d70ebd186d9a4af43"
+   "bytes": 4023,
+   "sha256": "5465245ef11c03a60dccddf84764e0d923c4159269fd5b2892811095a9b9d447"
   },
   "core/CMakeLists.txt": {
    "bytes": 1064,
@@ -43,8 +43,8 @@
    "sha256": "f74a9dcaaace8860fd7fee8d7a9d6c4e18572778d073e9f54fbc497413140855"
   },
   "core/README.md": {
-   "bytes": 12963,
-   "sha256": "815b67f2281ad0ecc2b4601d7193d1b923a707b33352f28c3c6717c3b12c290e"
+   "bytes": 12984,
+   "sha256": "e0c881c26bed06bc1287ed4197503798446147b461761bee519931525e64e570"
   },
   "core/include/sbcore/math.h": {
    "bytes": 2355,
@@ -127,8 +127,8 @@
    "sha256": "3c2659bd10f9f724c61462cb7a48e520416d53404bc4c5703f60b5ef6ccb7c24"
   },
   "core/src/math.cpp": {
-   "bytes": 68530,
-   "sha256": "6412d0e7c5615813cd621dac590105c5227fde041cf5ac73300d3973aa851d0d"
+   "bytes": 68713,
+   "sha256": "66a827f5e0f610c1c64ecd4969fd724c36f81d6377e0a20203af8aefa08e0064"
   },
   "core/src/moves.cpp": {
    "bytes": 70526,
@@ -839,8 +839,8 @@
    "sha256": "0f86595a74e326f7e1b87834fbd4aa2a15da65adff9c57ce6eb2de74d75fa8b0"
   },
   "samples/math.bin.xz": {
-   "bytes": 2227856,
-   "sha256": "c74dfe20a11307bfa89a090524bd5bdfef6588d51b935ec17cc5a29fbd752fc3"
+   "bytes": 2576156,
+   "sha256": "e2b2d83f2aa0836de67484df0c96975c2a6705bc6fe0458a0c754908253d142b"
   },
   "samples/moves.bin.xz": {
    "bytes": 2496544,
@@ -887,8 +887,8 @@
    "sha256": "633f6a1184abca1f8cfcca7eef95f68ebaf4773e5957efbcb0124aa85c65a9b6"
   },
   "tools/sim/coresample.mjs": {
-   "bytes": 3077,
-   "sha256": "da9c189bc1fb6d39cf4ab5e9fc7dd2e1134d85f737f1bd5342769bf259fc21b4"
+   "bytes": 4374,
+   "sha256": "67eedde751ad8a6bce47b37faaaa808fa1b071ea5ee8976291938ace9cd3e224"
   },
   "tools/sim/coresamples.mjs": {
    "bytes": 2169,

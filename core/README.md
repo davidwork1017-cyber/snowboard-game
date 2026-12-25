@@ -165,4 +165,4 @@ out/build/sbtest replay out/world.bin < out/samples/ride.bin   # 核对样本，
 
 样本每 120 步留两步完整状态，用来查单步误差；其余每步只存输入、事件和状态指纹。指纹对不上时，会报出是第几段第几步，再用下一份完整状态重新对齐，最后给出走散以后最远差多少米。这时查不出具体是哪一项先错，要用 `corecheck.mjs` 从头比。
 
-目前只在 Linux 上用 g++ 验过，MSVC 还没有编过。
+Linux 上的 g++ 和 Windows 上的 MSVC 都编过、对过，结果逐位一致。

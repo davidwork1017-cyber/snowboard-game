@@ -28,7 +28,7 @@ python check.py build\Release\sbtest.exe
 
 `check.py` 会把样本解开放进 `out/`，已经有的不会重新解。从第一次交付升级时，先把旧的 `out/` 删掉。
 
-目前只在 Linux 上用 g++ 12.2 编过、对过，编译参数是 `-O3 -ffp-contract=off`。MSVC 要用 `/fp:precise`，`core/CMakeLists.txt` 里已经写好。
+Linux 上用 g++ 12.2（编译参数 `-O3 -ffp-contract=off`）、Windows 上用 MSVC 都编过、对过，结果逐位一致。MSVC 要用 `/fp:precise`，`core/CMakeLists.txt` 里已经写好。
 
 ## 从第一次交付升级
 

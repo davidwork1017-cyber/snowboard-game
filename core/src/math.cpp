@@ -1228,7 +1228,7 @@ double jatan2(double y, double x)
 
     /* compute y/x */
 	k = (iy-ix)>>20;
-	if(k > 60) z=pi_o_2+0.5*pi_lo; 	/* |y/x| >  2**60 */
+	if(k > 60) { z=pi_o_2+0.5*pi_lo; m&=1; }	/* |y/x| >  2**60；m&=1 跟 V8 一致：x 为负时也直接给 pi/2，原来差一个末位 */
 	else if(hx<0&&k<-60) z=0.0; 	/* |y|/x < -2**60 */
 	else z=jatan(fabs(y/x));		/* safe to do y/x */
 	switch (m) {
@@ -1360,6 +1360,7 @@ double jexp(double x)	/* default IEEE double exp */
     /* argument reduction */
 	if(hx > 0x3fd62e42) {		/* if  |x| > 0.5 ln2 */ 
 	    if(hx < 0x3FF0A2B2) {	/* and |x| < 1.5 ln2 */
+		if(x==1.0) return 2.718281828459045;	/* 跟 V8 一致：原算法在这一点差一个末位 */
 		hi = x-ln2HI[xsb]; lo=ln2LO[xsb]; k = 1-xsb-xsb;
 	    } else {
 		k  = (int)(invln2*x+halF[xsb]);
