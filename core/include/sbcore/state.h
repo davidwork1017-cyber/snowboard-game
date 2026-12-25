@@ -53,9 +53,9 @@ struct GuardState { SB_DECL(SB_GUARD) GuardList list; };
 struct GutState { SB_DECL(SB_GUT) };
 #define SB_TRAP(D, DV, B, I, V3, Q4, O, A) B(has) D(x) D(z) D(t) B(on)
 struct TrapState { SB_DECL(SB_TRAP) };
-#define SB_ESC(D, DV, B, I, V3, Q4, O, A) B(has) D(k) D(w) D(yaw) D(rate) D(lift) D(err) D(scan) D(held) D(up) D(steep) B(hasGo) D(go) DV(cap, 9) B(tail)
+#define SB_ESC(D, DV, B, I, V3, Q4, O, A) B(has) D(k) D(w) D(yaw) D(rate) D(lift) D(err) D(scan) D(held) D(up) D(steep) B(hasGo) D(go) DV(cap, 9) B(tail) D(jam)
 struct EscState { SB_DECL(SB_ESC) };
-#define SB_FACE(D, DV, B, I, V3, Q4, O, A) DV(tick, -9) D(k) D(w) B(on) B(keep) B(rest) DV(off, 9) D(goal) D(yaw) D(to) D(rate) D(err) D(side) D(turn) DV(push, 1) DV(at, -9) DV(sl, -1) D(dn)
+#define SB_FACE(D, DV, B, I, V3, Q4, O, A) DV(tick, -9) D(k) D(w) B(on) B(keep) B(rest) DV(off, 9) D(goal) D(yaw) D(to) D(rate) D(err) D(side) D(turn) DV(push, 1) DV(at, -9) DV(sl, -1) D(dn) D(still) DV(was, 1) B(dw)
 struct FaceState { SB_DECL(SB_FACE) };                                  // 前进方向：记下的镜头朝向、要去的朝向、板头角速度，见 face.cpp
 #define SB_REV(D, DV, B, I, V3, Q4, O, A) B(has) D(t) D(T) D(arc) D(psi) D(k) D(want) D(rate)
 struct RevState { SB_DECL(SB_REV) };                                    // 倒滑转半圈：arc 总共转多少，psi 已经转了多少
@@ -91,10 +91,10 @@ struct MoveState { SB_DECL(SB_MV) };                                    // 正�
 #define SB_MG(D, DV, B, I, V3, Q4, O, A) B(has) B(aim) B(flat) D(g) D(low) D(edge) D(slash) B(loop) D(pk) B(hasYaw) D(yawWant) D(yawRate) B(hasLay) D(layPhi) D(layK) D(layEdge) D(layDrag)
 struct MoveGround { SB_DECL(SB_MG) };                                   // 贴雪动作对受力的要求
 
-constexpr int32_t kAutoCap = 32;
-#define SB_AU(D, DV, B, I, V3, Q4, O, A) D(r) D(next) D(left) D(restN) DV(last, -1) D(turnN) D(side) D(peak) D(turnT) DV(swapT, -9) D(flat) D(flatT) A(double, on, kAutoCap) D(rollN) D(deepN) D(rs) D(rc) D(rb) D(rp) D(rj) DV(opT, -9) DV(keyT, -9) DV(beat, 1.4) D(was) \
+constexpr int32_t kAutoCap = 40;
+#define SB_AU(D, DV, B, I, V3, Q4, O, A) D(r) DV(next, -1) D(left) D(restN) DV(last, -1) D(turnN) D(side) D(peak) D(turnT) DV(swapT, -9) D(flat) D(flatT) A(double, on, kAutoCap) D(rollN) D(deepN) D(rs) D(rc) D(rb) D(rp) D(rj) DV(opT, -9) DV(keyT, -9) DV(beat, 1.4) D(was) \
   DV(row, -1) D(t) D(dur) D(amt) D(phase) D(stage) D(env) DV(dir, 1) D(low) D(pk) D(s0) D(spin) D(psi) D(u) D(rev) D(fast) D(back) D(want) D(rate) D(sw) D(swT) DV(spunT, -9) D(q) D(hold) D(air) DV(push, -1) D(tap) D(gs) D(pend) D(aim)
-/* 自动小动作。r 随机状态；next 下一次最早什么时候；left 这一组还剩几个；restN 转到第几个弯以后才行；last 上一个做的是哪一行
+/* 自动小动作。r 随机状态；next 下一次最早什么时候，-1 是刚开始滑、还没抽；left 这一组还剩几个；restN 转到第几个弯以后才行；last 上一个做的是哪一行，-1 是这次开始滑以后还没做过
    turnN 第几个弯；side 往哪边；peak 最大倾角；turnT 从什么时候起；swapT 上次换刃；flat 板放平了；flatT 放平多久；on 每行条件满足了多久；rollN 抽过签的弯；deepN 够深的弯隔了几个；was 上一个弯最深倾到多少
    rs rc rb rp rj 玩家定下来的操作；opT 什么时候换的操作；keyT 什么时候换的舵；beat 换舵隔得短的时候隔多久
    row 正在做哪一行，-1 没有；t dur amt phase stage env dir low pk s0 是它的进度；spin psi u rev fast back want rate aim 转半圈的进度；sw swT 已经带成倒滑、什么时候转回来；spunT 上次转完
@@ -122,7 +122,7 @@ struct Profile { int32_t n = 0; double x = 0, z = 0, dx = 0, dz = 1, d0x = 0, d0
 struct MoveSet { bool on = false, scout = false; bool owned[kMoveCount] = {}, fav[kMoveCount] = {}, off[kMoveCount] = {}, fresh[kMoveCount] = {}; int32_t more[4] = {}; };
 struct SafePoint { double x = 0, z = 0, yaw = 0; };
 /* 格式变了就把版本加一：增减或挪动字段、改数组大小、改动作编号都算。sbtest self 会查漏改 */
-constexpr int32_t kSnapshotVersion = 3;
+constexpr int32_t kSnapshotVersion = 4;
 struct Snapshot {
   int32_t version = kSnapshotVersion; State S; NearList close; MoveSet moves; Weather wx;
   int32_t safeN = 0; SafePoint safe[25]; double acc = 0; int32_t style = 0, assist = 1;

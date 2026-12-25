@@ -141,6 +141,6 @@ bool moveTakeoff(Core& sim, State& S, bool pushing); void moveLand(Core& sim, St
 void moveAbort(Core& sim, State& S, Miss why); void pressBoard(State& S, double want, double dt, double w = 13);
 void moveCut(Act a, double& c0, double& c1);                          // 起手、主体各到进度的哪里
 /* auto */
-struct MoveView; bool autoOn(const Core& sim); void autoPre(Core& sim, State& S, Input& i, double dt); void autoPost(Core& sim, State& S, const Input& i); void autoAir(Core& sim, State& S, const Input& i, double dt); void autoDrop(Core& sim, State& S); void autoView(const Core& sim, const State& S, MoveView& v);
+struct MoveView; bool autoOn(const Core& sim); void autoPre(Core& sim, State& S, Input& i, double dt); void autoPost(Core& sim, State& S, const Input& i); void autoAir(Core& sim, State& S, const Input& i, double dt); void autoDrop(Core& sim, State& S); void autoRest(State& S); void autoView(const Core& sim, const State& S, MoveView& v);
 struct CourseSpot; void placeCourse(Core& c, const CourseSpot& s, int32_t style); // 见 school.cpp
 } // namespace sbcore

@@ -65,6 +65,13 @@ struct Params {
     double midV[2] = {9.0, 15.0};
     double midA[2] = {0.2617993877991494, 0.7853981633974483};
     double up = 1.7453292519943295;
+    struct {
+      double v[2] = {3.5, 6.0};
+      double t[2] = {1.0, 1.8};
+      double s[2] = {0.09, 0.16};
+      double at = 0.9599310885968813;
+      double g = 0.3;
+    } low;
   } turn;
   struct {
     double up = 0.3;
@@ -306,6 +313,8 @@ struct Params {
     double steep[2] = {0.11, 0.16};
     double period[4] = {0.9, 0.7, 1.05, 0.55};
     double autoV[2] = {1.6, 3.0};
+    double flat = 0.12;
+    double stuck[2] = {0.7, 2.4};
   } drive;
   struct {
     double skateMax = 3.4;
@@ -344,6 +353,9 @@ struct Params {
     double climb = 0.42;
     double hop = 620.0;
     double heed = 1.6;
+    double glide = 0.075;
+    double hold[2] = {0.7, 1.2};
+    double jam = 0.8;
     struct {
       double span = 7.0;
       double rise = 2.5;
@@ -371,6 +383,11 @@ struct Params {
     double up = 2.0;
     double late[2] = {0.6, 0.74};
     double nose[2] = {0.2617993877991494, 0.8};
+    double still = 0.25;
+    double back = 1.5;
+    double slide = 0.06;
+    double fall[2] = {0.6108652381980153, 1.0471975511965976};
+    double least = 2.0;
   } face;
   struct {
     double every = 0.1;
@@ -434,6 +451,7 @@ struct Params {
     double scene = 1.0;
     double every = 16.0;
     double land = 1.0;
+    double first[2] = {3.0, 9.0};
     double calm = 0.6;
     double ahead = 1.0;
     double fade = 0.18;
@@ -445,17 +463,34 @@ struct Params {
     double press = 0.05;
     double hop = 0.6;
     double retry = 0.5;
+    double easeV[2] = {8.0, 26.0};
+    double easeG = 0.0;
+    double easeLean = 18.0;
+    double easeHold = 0.02;
+    double easeT = 0.05;
+    double bend = 0.3;
+    double easeBeat[2] = {1.45, 0.9};
+    double easeLast[2] = {0.9, 0.5};
+    double easeLow = 0.75;
+    double easeAmt = 0.8;
     double smooth = 0.25;
-    double leave = 0.8;
+    double leave = 0.4;
+    double handBal = 0.15;
+    double handAhead = 1.1;
+    double handRough = 0.8;
+    double handUp = 0.75;
+    double bent = 8.0;
+    double eyes = 0.5;
     double near = 10.0;
     double wide = 5.0;
     double over = 0.22689280275926285;
     double least = 0.45;
-    double graze = 0.9;
+    double graze[2] = {1.0, 0.6};
     double sure = 2.5;
     double apart = 20.0;
     double after = 0.2;
     double flat = 5.0;
+    double idle = 4.0;
     double seed = 20251.0;
   } autoV;
   SnowKind snow[8] = { // 顺序同 SurfKind

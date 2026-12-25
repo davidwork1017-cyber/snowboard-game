@@ -150,7 +150,7 @@ Board Core::boardLift(int32_t id, const Vec3* pts, int32_t n, double speed, doub
   if (!(isRide(S) || is(S, Mode::Hike) || is(S, Mode::Ready))) return Board::NotNow; moveAbort(*this, S, Miss::Lift); S.pk = S.pkV = 0; setMode(S, Mode::Lift); S.modeT = 0; LiftState& L = S.lift; L.has = true; L.id = id; L.n = n; for (int32_t i = 0; i < n; i++) L.pts[i] = pts[i]; L.speed = speed != 0 ? speed : P.move.liftSpeed; L.d = along; L.p0 = S.p; L.h = 0.9; S.v = V(); S.th = S.phi = S.zeta = 0; emit(EventKind::Lift, {1.0, double(id)}); return Board::Ok;
 }
 bool Core::exitLift(bool force) {
-  if (!is(S, Mode::Lift)) return false; const LiftState& L = S.lift; const Vec3 e = force ? S.p : L.pts[L.n - 1], a = L.pts[L.n - 2], b = L.pts[L.n - 1]; const int32_t id = L.id; const LookState l = S.look; const bool jumped = jhypot(e.x - S.p.x, e.z - S.p.z) > 4; put(S, e.x, e.z, true, jatan2(b.x - a.x, -(b.z - a.z)), 1.5); S.look = l; setMode(S, Mode::Ride); S.modeT = 0; S.riseT = S.time; S.graceT = 1.5; emit(EventKind::Lift, {0.0, double(id)}); if (jumped) cut(CutWhy::Lift); return true;
+  if (!is(S, Mode::Lift)) return false; const LiftState& L = S.lift; const Vec3 e = force ? S.p : L.pts[L.n - 1], a = L.pts[L.n - 2], b = L.pts[L.n - 1]; const int32_t id = L.id; const LookState l = S.look; const bool jumped = jhypot(e.x - S.p.x, e.z - S.p.z) > 4; put(S, e.x, e.z, true, jatan2(b.x - a.x, -(b.z - a.z)), 1.5); S.look = l; setMode(S, Mode::Ride); S.modeT = 0; S.riseT = S.time; S.graceT = 1.5; autoRest(S); emit(EventKind::Lift, {0.0, double(id)}); if (jumped) cut(CutWhy::Lift); return true;
 }
 void Core::liftStep(State& s, double dt) {
   LiftState& L = s.lift; const Vec3* Q = L.pts; L.d += L.speed * smooth(0, 1.5, s.modeT) * dt; double d = L.d, l = 0; int32_t i = 0;

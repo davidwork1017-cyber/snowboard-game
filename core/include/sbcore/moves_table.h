@@ -13,7 +13,7 @@ struct MoveDef { const char *id, *zh, *en, *whatZh, *whatEn; int32_t style, slot
 extern const MoveDef kMoves[kMoveAll];
 /* 自动小动作表，每行一个动作。同一个流派里条件都合适的，按 w 抽一个，刚做过的不接着做。[2] 都是 [最少, 最多]
      style, id      流派；动作编号，和 kMoves 的下标一样
-     when           什么时候：Any 都行，Straight 直着滑，Turn 弯里，Late 弯的后半段，Swap 换刃时板放平的那一下，Between 两个弯之间，Slow 正在刹车，Bump 前面有个小包
+     when           什么时候：Any 都行，Straight 直着滑，Turn 弯里，Late 弯的后半段，Swap 换刃时板放平的那一下，Between 两个弯之间，Slow 正在刹车，Bump 前面有个小包，Glide 松着手滑，直着或者自己慢慢斜过去都算，Press 按着下压拐的弯
      v              速度 m/s
      g, lean, hold  侧向加速度，重力的几倍；身体倾角，度；这两项要连着满足多少秒。Turn 又不是 own 的，一入弯就开始，只看上一个弯倾到过 lean 的最少值没有
      snow, slope    雪：0 都行，1 只在压实的雪，2 只在松雪；坡度，度
@@ -22,11 +22,12 @@ extern const MoveDef kMoves[kMoveAll];
      amount, dur    幅度，0 到 1，0.5 以上手才碰到雪；做多久 s
      low, press     幅度为 1 时腿蹲多深；压哪头，1 板头，-1 板尾，0 不压
      hop, spin      真的离地小跳；在雪上转半圈成倒滑，过几秒自己转回来
-   AutoPace 是每个流派多久做一次：gap 一组做完到下一组隔多少秒，set 一组连着做几个，inner 组里两个之间隔多少秒，rest 两组之间再空几个弯 */
-namespace autowhen { enum : int32_t { Any, Straight, Turn, Late, Swap, Between, Slow, Bump }; }
-struct AutoRow { int32_t style, id, when; double v[2], g[2], lean[2], hold; int32_t snow; double slope[2], w; bool own; double every[2][2], amount[2], dur[2], low, press; bool hop, spin; };
-struct AutoPace { double gap[2], set[2], inner[2], rest[2]; };
-constexpr int32_t kAutoRows = 24;
+     eyes           做的时候一直看着前面，快过 v 的最大值、前面有树石或落差就收
+   AutoPace 是每个流派多久做一次：gap 一组做完到下一组隔多少秒，set 一组连着做几个，inner 组里两个之间隔多少秒，rest 两组之间再空几个弯，glide 松着手滑时隔够 gap 以后再多等多少秒 */
+namespace autowhen { enum : int32_t { Any, Straight, Turn, Late, Swap, Between, Slow, Bump, Glide, Press }; }
+struct AutoRow { int32_t style, id, when; double v[2], g[2], lean[2], hold; int32_t snow; double slope[2], w; bool own; double every[2][2], amount[2], dur[2], low, press; bool hop, spin, eyes; };
+struct AutoPace { double gap[2], set[2], inner[2], rest[2], glide; };
+constexpr int32_t kAutoRows = 35;
 extern const AutoRow kAuto[kAutoRows];
 extern const AutoPace kAutoPace[4];
 } // namespace sbcore

@@ -23,7 +23,7 @@ void Sim::clearMoves() { p_->clearMoves(); }
 void Core::clearMoves() { autoDrop(*this, S); moves = MoveSet{}; MoveMind& m = S.mo; m.offerN = 0; m.a = m.b = OfferState{}; }
 void Sim::setScene(const Scene& s) { p_->lesson = s.lesson; p_->inRun = s.run; p_->crowded = s.busy; }
 void Sim::setAuto(const AutoOptions& o) { const double v[6] = {o.on ? 1.0 : 0.0, clampv(std::isfinite(o.amount) ? o.amount : 1, 0, 1), o.often ? 1.0 : 0.0, o.revert ? 1.0 : 0.0, double(o.inRun), o.seed ? double(o.seed) : -1.0}; p_->setAuto(v); }
-void Core::setAuto(const double (&o)[6]) { for (int32_t k = 0; k < 6; k++) autoOpt[k] = o[k]; tune(); if (o[5] >= 0) S.au.r = o[5]; if (!autoOn(*this)) autoDrop(*this, S); }
+void Core::setAuto(const double (&o)[6]) { for (int32_t k = 0; k < 6; k++) if (k < 5 || o[k] >= 0) autoOpt[k] = o[k]; /* 没给种子就留着上次的，下次 reset 还用它 */ tune(); if (o[5] >= 0) S.au.r = o[5]; if (!autoOn(*this)) autoDrop(*this, S); }
 void Sim::setLookTarget(bool on, double x, double z) { p_->hasLook = on; p_->lookX = x; p_->lookZ = z; }
 Board Sim::boardLift(int32_t id, const Vec3* pts, int32_t n, double speed, double along) { return p_->boardLift(id, pts, n, speed, along); }
 bool Sim::exitLift(bool force) { const bool r = p_->exitLift(force); p_->posed(); return r; }

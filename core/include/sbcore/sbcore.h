@@ -12,7 +12,7 @@ namespace sbcore {
 struct OfferView { int32_t slot = 0, id = -1; double t = 0, lead = 0; int32_t tier = 1; Why why = Why::None; }; // slot 1 = Q、2 = E；t 还有几秒到最佳时机
 /* 正在做的动作：姿势只看这一份。phase 从 0 到 1，cut[0]、cut[1] 是起手和收尾的分界。
    dir 转动方向（右为正），side 踩哪条刃（1 前刃，-1 后刃，0 不分） */
-/* 场合：lesson 正在上课（提示按上课的密度给，不自动做小动作）；run 正在计分活动或线路里（中等台口也一个不漏，自动动作不做离地和转圈的）；busy 现在别自动做小动作（前面有别人、过场） */
+/* 场合：lesson 正在上课，或者计分类活动进行中（ActKind 里除了 Gates 和 Trees 的六类；提示按上课的密度给，不自动做小动作）；run 正在计分活动或线路里（中等台口也一个不漏，自动动作不做离地和转圈的）；busy 现在别自动做小动作（前面有别人、过场） */
 struct Scene { bool lesson = false, run = false, busy = false; };
 /* 自动小动作。amount 总强度 0 到 1，乘在每个动作的幅度和身体动作上；often 刻滑摸雪：true 够深的弯基本每弯都摸，false 四到六个弯一次；revert 平花允许自己转半圈成倒滑、几秒后转回来；inRun 活动和线路里：0 不做，1 不做离地和转圈的，2 照常；seed 随机种子，0 用默认的 */
 struct AutoOptions { bool on = true; double amount = 1; bool often = true, revert = true; int32_t inRun = 1; uint32_t seed = 0; };
@@ -64,7 +64,7 @@ class Sim {
   void setAssist(Assist a); void setGoofy(bool on);
   void setWeather(const Weather& w);                         // 每 12 步取一次
   void setScene(const Scene& s);                             // 现在是什么场合，变了就调；不进存档，读档后重新给一次
-  void setAuto(const AutoOptions& o);                        // 自动小动作的开关和强度，随时可以改
+  void setAuto(const AutoOptions& o);                        // 自动小动作的开关和强度，滑行中随时可以改。seed 传 0：不重抽，接着用上次给的，reset 也用它；从没给过才用默认的
   void setMoves(const MoveChoice& c); void clearMoves();     // 没调用过 setMoves 时整套动作不开
   void setLookTarget(bool on, double x = 0, double z = 0);
   Board boardLift(int32_t id, const Vec3* points, int32_t n, double speed = 0, double along = 0); // 点会抄进状态里，最多 kLiftCap 个；结果一定要看，不是 Board::Ok 就没上去

@@ -79,7 +79,7 @@ bool onStep(Core& sim, State& S, WalkState& k, bool F, double dt) {
   const double tw = yawOf(toe.x, toe.z); const bool back = !k.run && (k.p0.x - k.to.x) * toe.x + (k.p0.z - k.to.z) * toe.z > 0.05; k.face = wrapPi(k.face0 + wrapPi(tw + (back ? kPi * (1 - smooth(0.4, 0.95, u)) : 0) - k.face0) * smooth(k.run ? 0.3 : 0, k.run ? 0.95 : 0.62, u));
   const double b = smooth(0.1, 1, u); S.n = norm(V(lerp(k.n0.x, s.n.x, b), lerp(k.n0.y, s.n.y, b), lerp(k.n0.z, s.n.z, b))); S.t = tangent(V(lerp(jsin(S.hikeYaw), s.t.x, b), lerp(0, s.t.y, b), lerp(-jcos(S.hikeYaw), s.t.z, b)), S.n);
   if (u < 1) return false;
-  const LookState l = S.look; const bool run = k.run; const double yaw = k.yaw, v = jhypot(k.bv.x, k.bv.z), sp = run ? v * 1.06 + 0.2 : 0; sim.put(S, bx, bz, true, yaw, sp); S.look = l; setMode(S, Mode::Ride); S.modeT = 0; S.graceT = 1; S.landT = S.riseT = S.time; S.wk = WalkState{}; sim.emit(EventKind::Hike, {0.0, run ? 1.0 : 0.0}); return true;
+  const LookState l = S.look; const bool run = k.run; const double yaw = k.yaw, v = jhypot(k.bv.x, k.bv.z), sp = run ? v * 1.06 + 0.2 : 0; sim.put(S, bx, bz, true, yaw, sp); S.look = l; setMode(S, Mode::Ride); S.modeT = 0; S.graceT = 1; S.landT = S.riseT = S.time; S.wk = WalkState{}; autoRest(S); sim.emit(EventKind::Hike, {0.0, run ? 1.0 : 0.0}); return true;
 }
 
 void move(Core& sim, State& S, WalkState& k, const Input& i, double dt) {

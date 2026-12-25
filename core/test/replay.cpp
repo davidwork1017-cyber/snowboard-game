@@ -97,7 +97,7 @@ int replay(const World& W0) {
     if (op == 'F') { const double v = in1(); if (v != kStream) { std::printf("stream format %g, this build reads %g\n", v, kStream); return 2; } known = true; continue; }
     if (!known) { std::printf("stream has no format number, this build reads %g\n", kStream); return 2; }
     if (op == 'R') { // 新的一段：流派、辅助档、左右脚、动作设置、完整状态
-      endRun(); run = static_cast<long>(in1()); runs++; runStep = 0; alive = loaded = true; for (Core* c : {one.get(), fr}) { c->ringN = c->ringAt = 0; c->evN = 0; c->hasLook = false; }
+      endRun(); run = static_cast<long>(in1()); runs++; runStep = 0; alive = loaded = true; for (Core* c : {one.get(), fr}) { c->ringN = c->ringAt = 0; c->evN = 0; c->hasLook = false; c->autoOpt[5] = -1; /* 网页版每段新建一个，还没给过种子 */ }
       const double st = in1(), as = in1(), goofy = in1(); double w[5]; for (double& v : w) v = in1(); MoveSet M; M.on = in1() != 0; M.scout = in1() != 0; for (int i = 0; i < kMoveCount; i++) { M.owned[i] = in1() != 0; M.fav[i] = in1() != 0; M.off[i] = in1() != 0; M.fresh[i] = in1() != 0; } for (int32_t& v : M.more) v = static_cast<int32_t>(in1());
       readFull(f, names.size()); for (Core* c : {one.get(), fr}) { c->style = static_cast<int32_t>(st); c->assist = static_cast<int32_t>(as); c->P.goofy = goofy != 0; c->tune(); c->weather.windX = w[0]; c->weather.windZ = w[1]; c->weather.gust = w[2]; c->weather.tempC = w[3]; c->weather.freshSnow = w[4]; c->moves = M; c->acc = 0; c->LP = Flight{}; c->hopT = 0; c->profOn = false; c->prof = Profile{}; apply(*c, f); }
       one->ringN = 0; rule.reset(new Rules(W)); school = School{}; lessons = Lessons{}; openCourse = -1; openLine = openAct = -1; rule->setGoofy(goofy != 0); heard.clear(); continue;
