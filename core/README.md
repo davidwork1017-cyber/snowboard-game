@@ -82,8 +82,25 @@ sim.clearEvents(); rules.clearEvents(); school.clearEvents(); lessons.clearEvent
 
 - `Snapshot`、`Rules::save`、`SchoolState`、`LessonsState` 的开头都是格式版本。读的时候版本不对，`load` 返回假，原来的状态不动。`Rules::load` 还要传大小，大小不对也返回假。调用的地方要看返回值。
 - 快照只用于倒带、换线程推演，以及同一次运行里的保存和恢复。它是内存的原样拷贝，换了编译器或核心版本都不能指望还能读。`Rules::save` 存的那块也一样，里面的活动和线路是按编号排的。
-- 跨版本的玩家存档，存规则数据和位置：成绩用 `Rules::best` 取出来，按活动的 `id` 字符串存，读档时用 `setBest` 交回去；位置存 x、z 和朝向，读档时用 `Sim::reset`。上手提示存哪几条做过了，也按 `kLessonKey` 存，读档时用 `Lessons::mark`。线路成绩不在核心里，由 `LineDone` 事件带出来，要自己存。
+- 跨版本的玩家存档，存规则数据和位置：成绩用 `Rules::best` 取出来，按活动的 `id` 字符串存，读档时用 `setBest` 交回去；位置存 x、z 和朝向，读档时用 `Sim::reset`。上手提示存哪几条做过了，按 `kLessonId` 存，读档时用 `Lessons::mark`，对照见下表。线路成绩不在核心里，由 `LineDone` 事件带出来，要自己存。
 - 改了要存的结构，就把对应的版本号加一。`sbtest self` 会把这些结构的源码和编号顺序算成校验值，和 `test/self_format.cpp` 里记的比，漏改就失败。
+
+上手提示的编号、存档 id 和文字的键。存档只用 id，`kLessonKey` 只用来查文字：
+
+| 编号 | `Lesson` | `kLessonId` | `kLessonKey` |
+|---|---|---|---|
+| 0 | `Steer` | `steer` | `tip.steer` |
+| 1 | `Brake` | `brake` | `tip.brake` |
+| 2 | `Crouch` | `crouch` | `tip.crouch` |
+| 3 | `Jump` | `jump` | `tip.jump` |
+| 4 | `Push` | `push` | `tip.push` |
+| 5 | `Hike` | `hike` | `ui.ls.wk1` |
+| 6 | `Unhike` | `unhike` | `ui.ls.wk2` |
+| 7 | `Lift` | `lift` | `tip.lift` |
+| 8 | `LiftLook` | `liftlook` | `tip.liftlook` |
+| 9 | `Map` | `map` | `tip.map` |
+| 10 | `Rewind` | `rewind` | `tip.rewind` |
+| 11 | `View` | `view` | `tip.view` |
 
 ## 内存和线程
 

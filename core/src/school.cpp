@@ -5,6 +5,7 @@
 namespace sbcore {
 const char* const kSchoolKey[kSchoolTextCount] = {"ui.ls.b1", "ui.ls.b2", "ui.ls.b3", "ui.ls.b4", "ui.ls.b5", "ui.ls.b6", "ui.ls.p1", "ui.ls.p2", "ui.ls.p3", "ui.ls.c1", "ui.ls.c2", "ui.ls.c3", "ui.ls.f1", "ui.ls.f2", "ui.ls.f3", "ui.ls.b2b", "ui.ls.b6b", "ui.ls.b6c", "ui.ls.f.slow", "ui.ls.f.fast", "ui.ls.good", "ui.ls.later"};
 const char* const kLessonKey[kLessonCount] = {"tip.steer", "tip.brake", "tip.crouch", "tip.jump", "tip.push", "ui.ls.wk1", "ui.ls.wk2", "tip.lift", "tip.liftlook", "tip.map", "tip.rewind", "tip.view"};
+const char* const kLessonId[kLessonCount] = {"steer", "brake", "crouch", "jump", "push", "hike", "unhike", "lift", "liftlook", "map", "rewind", "view"};
 namespace {
 constexpr double kGoodT = 1.1, kFellT = 1.5, kIdleT = 16;
 bool in(const View& v, Mode m) { return v.mode == m && !v.finished; }

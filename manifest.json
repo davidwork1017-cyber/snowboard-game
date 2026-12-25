@@ -43,8 +43,8 @@
    "sha256": "f74a9dcaaace8860fd7fee8d7a9d6c4e18572778d073e9f54fbc497413140855"
   },
   "core/README.md": {
-   "bytes": 12294,
-   "sha256": "b7afa8841d6cd409ecf48a39389e61c2410e49f172d961ee972ae8b42edb09e5"
+   "bytes": 12963,
+   "sha256": "815b67f2281ad0ecc2b4601d7193d1b923a707b33352f28c3c6717c3b12c290e"
   },
   "core/include/sbcore/math.h": {
    "bytes": 2355,
@@ -71,8 +71,8 @@
    "sha256": "bc6d352f7a1f354975bba4152c1f86e81bf5b46e443f4296c1ad584cdb06d441"
   },
   "core/include/sbcore/school.h": {
-   "bytes": 8044,
-   "sha256": "976c5c5ef4bda0aa9c60f1fbcfe551f2c2cdaeff6a76f35e047a1721245d51df"
+   "bytes": 8202,
+   "sha256": "2977dbc56857a05d71918946060db20cac3502800997d2e130acab846983fb5f"
   },
   "core/include/sbcore/state.h": {
    "bytes": 10850,
@@ -167,8 +167,8 @@
    "sha256": "bc93856c0842b4637ad3348cfce3e5a175e7ac45c126d9e4be8e3024e88e7a16"
   },
   "core/src/school.cpp": {
-   "bytes": 13154,
-   "sha256": "b1159b86f0e19af142f8d32771bf2ccd690948e4924cdb1e2f56b5e19e68da56"
+   "bytes": 13307,
+   "sha256": "f6d0c617dcf295f69509e5ea62179f560b6b131d7784bdc885408bd24546d0b4"
   },
   "core/src/school_table.cpp": {
    "bytes": 2704,
@@ -211,8 +211,8 @@
    "sha256": "4f26fc3a8de5e7f05783e34d7fad808a07de920ff2478185e0805fa59b0f8399"
   },
   "core/test/self_school.cpp": {
-   "bytes": 4915,
-   "sha256": "d1464aa7dac13cce99c9b5a8de1ce19a890c6ff602b5f1cfaaf157e2f60b871d"
+   "bytes": 5478,
+   "sha256": "6f3ae9a4c4116de01f73f79e8df9b0ae9ac3ffc84921e5095cd14527097bc5dc"
   },
   "core/test/visit.h": {
    "bytes": 3151,

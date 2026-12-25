@@ -67,7 +67,8 @@ class School {
 
 /* 上手提示：碰到用得上的时候说一句，做过的不再提。上课时不要调 update */
 enum class Lesson : int32_t { Steer, Brake, Crouch, Jump, Push, Hike, Unhike, Lift, LiftLook, Map, Rewind, View };
-extern const char* const kLessonKey[kLessonCount];
+extern const char* const kLessonKey[kLessonCount];                // 文字的键，不是存档的键
+extern const char* const kLessonId[kLessonCount];                 // 存档用的 id，和网页版一样
 enum class LessonEnd : int32_t { Timeout, Past };               // 说了 11 秒；已经用不上了
 enum class LessonEventKind : int32_t {
   Show,        // Lesson
