@@ -53,8 +53,12 @@ struct GuardState { SB_DECL(SB_GUARD) GuardList list; };
 struct GutState { SB_DECL(SB_GUT) };
 #define SB_TRAP(D, DV, B, I, V3, Q4, O, A) B(has) D(x) D(z) D(t) B(on)
 struct TrapState { SB_DECL(SB_TRAP) };
-#define SB_ESC(D, DV, B, I, V3, Q4, O, A) B(has) D(k) D(w) D(yaw) D(rate) D(lift) D(err) D(scan) D(held) D(up) D(steep) B(hasGo) D(go) DV(cap, 9)
+#define SB_ESC(D, DV, B, I, V3, Q4, O, A) B(has) D(k) D(w) D(yaw) D(rate) D(lift) D(err) D(scan) D(held) D(up) D(steep) B(hasGo) D(go) DV(cap, 9) B(tail)
 struct EscState { SB_DECL(SB_ESC) };
+#define SB_FACE(D, DV, B, I, V3, Q4, O, A) DV(tick, -9) D(k) D(w) B(on) B(keep) B(rest) DV(off, 9) D(goal) D(yaw) D(to) D(rate) D(err) D(side) D(turn) DV(push, 1) DV(at, -9) DV(sl, -1) D(dn)
+struct FaceState { SB_DECL(SB_FACE) };                                  // 前进方向：记下的镜头朝向、要去的朝向、板头角速度，见 face.cpp
+#define SB_REV(D, DV, B, I, V3, Q4, O, A) B(has) D(t) D(T) D(arc) D(psi) D(k) D(want) D(rate)
+struct RevState { SB_DECL(SB_REV) };                                    // 倒滑转半圈：arc 总共转多少，psi 已经转了多少
 #define SB_WAY(D, DV, B, I, V3, Q4, O, A) B(has) D(up) D(steep) D(x) D(z) D(t)
 struct WayState { SB_DECL(SB_WAY) int32_t n = 0; double pts[kWayCap * 2]; };
 #define SB_BD(D, DV, B, I, V3, Q4, O, A) B(has) V3(p) Q4(q)
@@ -94,7 +98,9 @@ struct MoveGround { SB_DECL(SB_MG) };                                   // 贴�
   D(kap) D(dig) D(sp) D(beta) D(skateF) D(skateT) D(flow) D(flowS) D(flowW) D(flowT) D(fallS) D(popT) D(popC) D(popV) B(fired) D(safeT) D(stuckT) B(warned) D(graceT) O(LookState, look) O(CrashState, crash) O(UpState, up) O(MoveMind, mo) O(MoveState, mv) O(MoveGround, mg) D(pk) D(pkV) \
   B(finished) B(lastInteract) B(lastWalk) D(walkReq) O(WalkState, wk) V3(gn) D(lipT) D(wallN) D(hikeV) D(outT) D(odo) D(rideT) \
   B(hasHT) D(hT) D(hV) D(hv) D(gap) D(pump) D(upT) D(relax) D(over2) D(avoid) O(PointXZ, lipO) D(lipK) D(lipD) D(lipV) D(lipW) B(hasWallT) D(wallT) DV(pipeT, -9) B(fast) D(fastW) D(fastT) D(stoneT) D(loopT) D(hintT) D(gutT) D(lowT) D(slowT) DV(flipT, -9) D(escF) DV(brushT, -9) \
-  D(hikeYaw) V3(hr) V3(legV) B(hasRelV) V3(relV) B(hasRelR) V3(relR) O(PoseState, pose) O(PoseOffset, off) O(PointXZ, hitN) O(PointXZ, ring6) O(PointXZ, anchor) O(GutState, gut) O(TrapState, trap) O(EscState, esc) B(wasReady)
+  D(hikeYaw) V3(hr) V3(legV) B(hasRelV) V3(relV) B(hasRelR) V3(relR) O(PoseState, pose) O(PoseOffset, off) O(PointXZ, hitN) O(PointXZ, ring6) O(PointXZ, anchor) O(GutState, gut) O(TrapState, trap) O(EscState, esc) B(wasReady) \
+  D(prs) D(prsT) D(reb) D(overP) \
+  D(rear) DV(fwd, 1) O(RevState, rev) O(FaceState, fc)
 struct State { SB_DECL(SB_STATE) GuardState guard; WayState way; LiftState lift; State() { n.y = 1; t.z = -1; legB.y = 0.9; gn.y = 1; } };
 
 /* 不属于某一刻、但会影响后面结果的东西：周围障碍的缓存、动作的解锁情况、几处跨步复用的预测结果 */
@@ -105,7 +111,7 @@ struct Profile { int32_t n = 0; double x = 0, z = 0, dx = 0, dz = 1, d0x = 0, d0
 struct MoveSet { bool on = false, scout = false; bool owned[kMoveCount] = {}, fav[kMoveCount] = {}, off[kMoveCount] = {}, fresh[kMoveCount] = {}; int32_t more[4] = {}; };
 struct SafePoint { double x = 0, z = 0, yaw = 0; };
 /* 格式变了就把版本加一：增减或挪动字段、改数组大小、改动作编号都算。sbtest self 会查漏改 */
-constexpr int32_t kSnapshotVersion = 1;
+constexpr int32_t kSnapshotVersion = 2;
 struct Snapshot {
   int32_t version = kSnapshotVersion; State S; NearList close; MoveSet moves; Weather wx;
   int32_t safeN = 0; SafePoint safe[25]; double acc = 0; int32_t style = 0, assist = 1;

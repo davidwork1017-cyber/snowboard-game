@@ -1000,7 +1000,7 @@ tip.jump,按住 {key_jump} 蓄力，松开起跳,"Hold {key_jump} to load up, le
 tip.lift,这里能坐缆车，按 {key_interact} 上去,You can take the lift here. Press {key_interact} to get on,key_interact=按键名：互动，和动作二同键,上手提示,
 tip.liftlook,{key_look} 四处看看。按住 {key_jump} 直接到顶,{key_look} to look around. Hold {key_jump} to skip to the top,key_look=按键名：转视角; key_jump=按键名：起跳,上手提示,
 tip.map,新地方会记在地图上。按 {key_map} 打开,New places go on your map. Press {key_map} to open it,key_map=按键名：地图,上手提示,
-tip.push,停下来了。按住 {key_push} 蹬着走,You've stopped. Hold {key_push} to push along,key_push=按键名：蹬行，和加速同键,上手提示,
+tip.push,停下来了。按住 {key_push} 往前挪,You've stopped. Hold {key_push} to inch along,key_push=按键名：蹬行，和加速同键,上手提示,
 tip.rewind,摔了也没事。按住 {key_rewind} 往回倒几秒,Falling is fine. Hold {key_rewind} to go back a few seconds,key_rewind=按键名：倒带,上手提示,
 tip.steer,{key_steer} 转弯,{key_steer} to turn,key_steer=按键名：左转和右转两个键,上手提示,
 tip.view,按 {key_view} 换成第一人称看看,Press {key_view} to try first person,key_view=按键名：切换视角,上手提示,

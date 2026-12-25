@@ -41,6 +41,7 @@ sim.clearEvents(); rules.clearEvents(); school.clearEvents(); lessons.clearEvent
 
 - `prev.cut` 和 `cur.cut` 不一样，说明位置不连续（换地方、倒带），直接用 `cur`，镜头也要切。
 - 姿势只看 `View::move`：动作编号、阶段、进度、转动方向、踩哪条刃。固定器角度在 `footFront`、`footRear`，倒滑看 `switchStance`。
+- 下压键填进 `Input::press`，0 到 1，和转向、刹车、加速可以同时按。画面读 `View::press`（身体真正压到几成）和 `View::overPress`（压过头打滑的程度），用法见 `CHANGES.md` 的「下压、转弯和刹车」一节。
 - 规则按帧累计，帧长不同，弯道评分会有细小差别。对数时每 4 步调一次，`dt` 传 1/60。
 - `Pilot::input()` 固定每 1/60 秒调一次，里面有几个计时是按这个节奏写的。
 - 奖牌在 `Result` 和 `LineDone` 事件里，倒带过的一律是 0。旗门漏多了会压档，最多几等用 `medalCap` 查。读档时用 `setBest` 把旧成绩交给 `Rules`，旗门要带上漏了几道门。
@@ -56,6 +57,17 @@ sim.clearEvents(); rules.clearEvents(); school.clearEvents(); lessons.clearEvent
 - 一步没做成会重来：滑过头、摔倒超过 1.5 秒、停着超过 16 秒。多数步骤重来满 5 次就放行，基础课第五步是 3 次；第六步最长 22 秒，重来一次就放行。放行时 `Good` 事件的第三个数是 1。
 - 每个 `Start` 之后必有一条 `Done` 或 `Quit`，带原因。
 - 提示的 `End` 分两种：说满 11 秒，或者已经用不上了。没显示就自己学会的，也会发一条 `Done`，第二个数是 0，方便存档；网页版不发这种。
+
+## 镜头朝向和起步
+
+每帧把镜头的水平朝向填进 `Input::viewYaw`，`hasView` 设真。算法和 `heading` 一样。只要镜头在，就一直填，要不要用由核心决定。
+
+```cpp
+in.hasView = true;
+in.viewYaw = std::atan2(camForward.x, -camForward.z); // 核心坐标：x 东、z 南
+```
+
+镜头自己可以跟着板头转，不会互相追着打转，因为按一次键只记一次。规则和参数在 `src/face.cpp`、`Params::face`，三段发力在 `src/drive.cpp`、`Params::drive`。转身、后脚和挪板怎么接动作，见 `CHANGES.md` 里的「新字段」。
 
 ## 还留在网页版界面层
 
@@ -102,9 +114,24 @@ sim.clearEvents(); rules.clearEvents(); school.clearEvents(); lessons.clearEvent
 | 10 | `Rewind` | `rewind` | `tip.rewind` |
 | 11 | `View` | `view` | `tip.view` |
 
+## 样本流和快照的排列
+
+现在样本流格式号是 2，`Snapshot` 版本是 2。两边的排列写在 `tools/sim/coreflat.mjs` 和 `test/replay.cpp`，改了就把两边的格式号一起加一。格式号对不上或者没有，`sbtest replay` 直接报错退出。
+
+| 哪里 | 排列 |
+|---|---|
+| 流的开头 | `F`，然后是格式号 |
+| 输入，24 个数 | 0 到 18 和格式 1 一样；19 `press`；20 有没有 `viewYaw`；21 `viewYaw`；22、23 占位 0 |
+| 公开状态的末尾，加 12 个数 | `press`、`overPress`、`revert`、`revertT`、`revertDir`、`rearOut`、`move.auto_`、`move.amount`、4 个占位 0 |
+| `Move`、`MoveAdd` | `v[9]` 是 auto |
+| `MoveMiss` | `v[4]` 是 auto |
+| `MoveDone` | `v[9]` 是 auto |
+| `Drive` | 末尾加 `Shuffle` = 4 |
+| `State` | 新字段一律接在 `SB_STATE` 最后 |
+
 ## 内存和线程
 
-- `School`、`Lessons` 不分配内存。`Sim`、`Rules`、`Pilot` 在构造时分配，之后走步、出事件、查询都不再分配。`Snapshot` 是 43232 字节，里面的 `State` 是 33096 字节，倒带存的 12 秒共约 4 MB，`Pilot` 约 30 MB。单个函数最多用约 29 KB 栈。
+- `School`、`Lessons` 不分配内存。`Sim`、`Rules`、`Pilot` 在构造时分配，之后走步、出事件、查询都不再分配。`Snapshot` 是 43480 字节，里面的 `State` 是 33344 字节，倒带存的 12 秒共约 4 MB，`Pilot` 约 30 MB。单个函数最多用约 29 KB 栈。
 - 一个 `Sim` 同一时刻只能在一个线程里用。`World` 的查询和 `Sim::predictLanding` 是只读的，可以多线程一起调。
 - 想在别的线程往前推演：另建一个 `Sim`，装同一份 `Snapshot`，关掉 `setRecording`，再走步。
 

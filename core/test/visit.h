@@ -18,7 +18,7 @@ template <class F> void item(F& f, const char* n, int32_t& v, int32_t k) { f.lea
 template <class F> void item(F& f, const char* n, Seg& v, int32_t k) { group(f, n, v, k); }
 #define VS_T(T, LIST) template <class F> void fields(F& f, T& s) { VS_ALL(LIST) }
 VS_T(SnowState, SB_SNOW) VS_T(Seg, SB_SEGF) VS_T(Adjust, SB_ADJ) VS_T(PointXZ, SB_XZ) VS_T(Landing, SB_LAND) VS_T(AirState, SB_AIRF) VS_T(LastAir, SB_LASTAIR) VS_T(DriveState, SB_DRV) VS_T(LookState, SB_LOOK) VS_T(PoseState, SB_POSE) VS_T(PoseOffset, SB_OFF)
-VS_T(CrashState, SB_CRASH) VS_T(UpState, SB_UP) VS_T(GuardState, SB_GUARD) VS_T(GutState, SB_GUT) VS_T(TrapState, SB_TRAP) VS_T(EscState, SB_ESC) VS_T(WayState, SB_WAY) VS_T(BoardPose, SB_BD) VS_T(WalkState, SB_WALK) VS_T(OfferState, SB_OFFER) VS_T(AheadState, SB_AHEAD) VS_T(PendState, SB_PEND)
+VS_T(CrashState, SB_CRASH) VS_T(UpState, SB_UP) VS_T(GuardState, SB_GUARD) VS_T(GutState, SB_GUT) VS_T(TrapState, SB_TRAP) VS_T(EscState, SB_ESC) VS_T(FaceState, SB_FACE) VS_T(RevState, SB_REV) VS_T(WayState, SB_WAY) VS_T(BoardPose, SB_BD) VS_T(WalkState, SB_WALK) VS_T(OfferState, SB_OFFER) VS_T(AheadState, SB_AHEAD) VS_T(PendState, SB_PEND)
 VS_T(QueueState, SB_QUEUE) VS_T(MoveMind, SB_MO) VS_T(FlyAdjust, SB_FLYADJ) VS_T(MoveState, SB_MV) VS_T(MoveGround, SB_MG)
 template <class F> void vec(F& f, const char* n, Vec3& v) { f.enter(n, -1); f.leaf("x", v.x, -1); f.leaf("y", v.y, -1); f.leaf("z", v.z, -1); f.leave(); }
 template <class F> void fields(F& f, PlantCurve& s) { vec(f, "a", s.a); vec(f, "b", s.b); vec(f, "c", s.c); vec(f, "d", s.d); f.leaf("e", s.e, -1); f.leaf("f", s.f, -1); }

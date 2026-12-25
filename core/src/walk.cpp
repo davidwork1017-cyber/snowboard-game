@@ -56,6 +56,7 @@ bool follow(const WayState& w, double x, double z, double& yaw) {
   const double* P = w.pts; int32_t b = 0; double bd = 1e9; for (int32_t i = 0; i < w.n; i++) { const double d = jhypot(P[i * 2] - x, P[i * 2 + 1] - z); if (d < bd - 1e-9) { bd = d; b = i; } }
   if (bd > 4 || (b == 0 && bd < 2)) return false; int32_t i = b; while (i > 0 && jhypot(P[i * 2] - x, P[i * 2 + 1] - z) < 3.4) i--; yaw = jatan2(P[i * 2] - x, -(P[i * 2 + 1] - z)); return true;
 }
+} // namespace
 
 /* 想往 yaw 走，身边有树有石头：换成离它最近、走得通一米多的方向；四面都通就原样返回 */
 double sidestep(const Core& sim, const Vec3& p, double yaw) {
@@ -63,7 +64,9 @@ double sidestep(const Core& sim, const Vec3& p, double yaw) {
   double best = yaw, bs = -1e9; for (int32_t k = 0; k <= 24; k++) { const double a = yaw + (k & 1 ? 1 : -1) * ((k + 1) >> 1) * 15 * DEG, ux = jsin(a), uz = -jcos(a); double open = 1.3; for (int32_t i = 0; i < n; i++) { const Collider& o = *L[i]; const double fx = p.x - o.x, fz = p.z - o.z, b = fx * ux + fz * uz, rr = o.r + R + 0.03, c = fx * fx + fz * fz - rr * rr; if (b >= 0) continue; if (c <= 0) { open = mn(open, b > -0.12 ? 0.6 : 0); continue; } const double d = b * b - c; if (d > 0) open = mn(open, -b - std::sqrt(d)); } const double s = mn(open, 1.2) * 2 - std::fabs(wrapPi(a - yaw)) * 0.5; if (s > bs + 1e-9) { bs = s; best = a; } }
   return best;
 }
-} // namespace
+
+/* 真陷住了：困在一小片地方、在窄沟里，或者按着往前却好一会儿挪不动。这时不看镜头，也可以用板尾出去 */
+bool lost(const State& S) { return (S.trap.has && S.trap.on) || (S.gut.has && S.gut.k > 0.01) || or0(S.slowT) > 1.5; }
 
 /* 每步调一次。写出 S.esc（作用程度、接管转向的程度、想要的朝向、拧板角速度、雪阻减多少）、S.escF（沿行进方向的附加推力，牛）、S.gut（在不在窄沟里） */
 void escapeStep(Core& sim, State& S, const Input& i, double dt) {
@@ -85,14 +88,15 @@ void escapeStep(Core& sim, State& S, const Input& i, double dt) {
     if (jhypot(S.p.x - a.x, S.p.z - a.z) > (a.on ? 22 : 9)) { a.on = false; a.x = S.p.x; a.z = S.p.z; a.t = 0; } else if (a.t > 4.5) a.on = true;
   } else S.trap = TrapState{};
   const bool trap = S.trap.has && S.trap.on;
-  S.escF = 0; const double vOff = trap ? G.vmax : g && W > 0.1 ? lerp(E.off, G.vmax, g->k) : g && st != 0 ? lerp(E.off, 4.5, g->k) : E.off; const bool on = i.brake < 0.2 && (W > 0.1 || st != 0 || hop || i.jump || g) && S.sp < (E0 || g || trap ? vOff : E.on) && (E0 || g || trap || S.lowT > 0.4 * smooth(12 * DEG, 25 * DEG, jacos(clampv(S.n.y, -1, 1))));
+  S.escF = 0; const double vOff = trap ? G.vmax : g && W > 0.1 ? lerp(E.off, G.vmax, g->k) : g && st != 0 ? lerp(E.off, 4.5, g->k) : E.off; const bool on = i.brake < 0.2 && (W > 0.1 || st != 0 || hop || i.jump || g) && !S.rev.has && S.sp < (E0 || g || trap ? vOff : E.on) && (E0 || g || trap || S.lowT > 0.4 * smooth(12 * DEG, 25 * DEG, jacos(clampv(S.n.y, -1, 1))));
   EscState& e = S.esc;
   if (!on) { if (E0) { e.k -= dt / 0.25; e.w = mn(e.w, e.k); if (e.k <= 0) e = EscState{}; } S.slowT = mx(0, or0(S.slowT) - 2 * dt); return; }
   if (!E0) { e = EscState{}; e.has = true; }
   /* 该不该提示改成步行：按着往前却挪不动一秒半，或者困在沟里、出口太高太陡 */
   e.k = mn(1, e.k + dt / 0.12); S.slowT = S.sp < E.on && (W > 0.1 || i.jump) ? or0(S.slowT) + dt : mx(0, or0(S.slowT) - dt); if (S.slowT > 1.5 || (trap && (e.up > 3 || e.steep > 0.5 || S.trap.t > 7)) || (g && W > 0.1 && (S.gutT = or0(S.gutT) + dt) > 8)) S.hintT = 2; e.held = st != 0 ? e.held + dt : 0;
-  double hd = jatan2(S.t.x * S.dir, -S.t.z * S.dir); const bool go = W > 0.1 || hop || i.jump, own = st != 0 && (g || e.held < 1.2); // own：方向归玩家
-  if (go) { // 玩家按着方向就听他的；没按、或者按了很久还挪不动，才按地形来
+  const bool go = W > 0.1 || hop || i.jump; const FaceState* F = S.fc.w > 0 ? &S.fc : nullptr; /* 镜头定的方向，见 face.cpp */ e.tail = lost(S) && S.dir < 0; const double D = go ? (e.tail ? -1 : 1) : S.dir; double hd = jatan2(S.t.x * D, -S.t.z * D); const bool own = !F && st != 0 && (g || e.held < 1.2); // own：方向归玩家
+  if (F) { e.yaw = F->to; e.err = F->err; e.rate = F->rate; e.hasGo = false; e.go = 0; e.scan = 0; if (!go && std::fabs(F->err) > 25 * DEG && jhypot(S.n.x, S.n.z) < 0.04 && sp3 > 0.3) slowBy(3); }
+  else if (go) { // 玩家按着方向就听他的；没按、或者按了很久还挪不动，才按地形来
     if ((e.scan -= dt) <= 0) {
       e.scan = 0.25; bool found = false;
       Cols cols{sim.cols, 0}; if (sim.close.has) for (int32_t j = 0; j < sim.close.n; j++) if (!bends(sim.P, sim.close.v[j])) sim.cols[cols.n++] = &sim.close.v[j]; // 沟里，或者挪不动有一会儿了：铺格子找路；平常只看几个方向，省事
@@ -101,18 +105,18 @@ void escapeStep(Core& sim, State& S, const Input& i, double dt) {
         if (!hasY) { const bool keep = w.has && S.slowT < 3.5; const double kx = w.x, kz = w.z; if (route(sim, S.p.x, S.p.z, cols, keep, kx, kz, w)) { w.t = S.time; hasY = follow(w, S.p.x, S.p.z, y); } else w = WayState{}; }
         if (hasY) { found = true; e.yaw = y; e.up = w.up; e.steep = w.steep; } else e.up = 99;
       }
-      if (!found) e.yaw = exitYaw(T, S.p.x, S.p.z, st != 0 ? hd + st * 70 * DEG : hd, lerp(st != 0 ? E.heed : 0.4, st != 0 ? 0.08 : 0.4, smooth(0.8, 2.6, S.slowT)), cols);
+      if (!found) e.yaw = S.fc.keep && !lost(S) && st == 0 ? hd /* 方向玩家定过了，照着走 */ : exitYaw(T, S.p.x, S.p.z, st != 0 ? hd + st * 70 * DEG : hd, lerp(st != 0 ? E.heed : 0.4, st != 0 ? 0.08 : 0.4, smooth(0.8, 2.6, S.slowT)), cols);
     }
     if (!own && S.sp < 2.5 && tickOf(S) % 12 == 0) { e.hasGo = true; e.go = sidestep(sim, S.p, e.yaw); }
     if (S.sp >= 2.5) { e.hasGo = false; e.go = 0; } const double to = e.hasGo ? e.go : e.yaw;
-    if (!own && S.sp < 1.2 && std::fabs(wrapPi(to - hd)) > 100 * DEG && S.time - (S.flipT != 0 ? S.flipT : -9) > 1) { S.dir = -S.dir; S.flipT = S.time; hd = wrapPi(hd + kPi); } // 差不多正好反着：不掉头，直接用板尾那头走
-    e.err = own ? 0 : wrapPi(to - hd); e.rate = own ? st * E.turn : clampv(5 * e.err, -E.turn, E.turn);
-  } else { e.err = 0; e.rate = st * E.turn; const double s = jhypot(S.n.x, S.n.z); if (s < 0.04) { e.cap = mn(e.cap, sp3 + 0.02); if (sp3 > e.cap) slowBy((sp3 - e.cap) / dt); } else e.cap = 9; /* 平地上原地拧板不该把人拧跑 */ if (st != 0 && !g && s > 0.09) { const double a = wrapPi(jatan2(S.n.x, -S.n.z) - hd); if (a * st < 0) e.rate *= smooth(100 * DEG, 78 * DEG, std::fabs(a)); } } // 只按方向：能转到比横着再多一点，不会自己拧上山
+    if (!own && S.sp < 1.2 && lost(S) && std::fabs(wrapPi(to - hd)) > 100 * DEG && S.time - (S.flipT != 0 ? S.flipT : -9) > 1) { e.tail = !e.tail; S.dir = e.tail ? -1 : 1; S.flipT = S.time; hd = wrapPi(hd + kPi); } // 陷住了又差不多正好反着：不掉头，直接用另一头走。平常老老实实转过去
+    e.err = own ? 0 : wrapPi(to - hd); e.rate = own ? st * E.turn : clampv(5 * e.err, -E.spin, E.spin);
+  } else { e.err = 0; e.rate = st * E.turn; const double s = jhypot(S.n.x, S.n.z); if (st != 0 && S.wantT > 0.5 && e.held > 1.4) { e.rate *= lerp(1, 0.35, smooth(1.4, 2, e.held)); e.cap = 9; } /* 替他蹬着走：边走边拐，不在原地转圈 */ else if (s < 0.04) { e.cap = mn(e.cap, sp3 + 0.02); if (sp3 > e.cap) slowBy((sp3 - e.cap) / dt); } else e.cap = 9; /* 平地上原地拧板不该把人拧跑 */ if (st != 0 && !g && s > 0.09) { const double a = wrapPi(jatan2(S.n.x, -S.n.z) - hd); if (a * st < 0) e.rate *= smooth(100 * DEG, 78 * DEG, std::fabs(a)); } } // 只按方向：能转到比横着再多一点，不会自己拧上山
   e.w = e.k * (g ? smooth(vOff + 1, vOff * 0.7, S.sp) * (trap ? 1 : g->k) : trap ? smooth(vOff + 1, vOff * 0.7, S.sp) : smooth(2.8, 1.5, S.sp)); e.w = mx(e.w, e.k * smooth(2.8, 1.5, S.sp));
   const double deep = smooth(0.03, 0.22, S.sn.has ? S.sn.depth : 0), f = go ? smooth(75 * DEG, 25 * DEG, std::fabs(e.err)) : 0;
   e.lift = mx(std::fabs(e.err) > 20 * DEG || st != 0 ? 0.85 : 0, 0.75 * deep * f) * (S.sp > E.on ? smooth(vOff + 0.6, E.on, S.sp) : 1);
   if (go && W > 0.1) { // 一窜一窜地往前拱：陷得深、面前是上坡时才给，走起来就收
-    const double up = mx(0, S.t.y * S.dir), need = E.push * (0.35 + 0.65 * deep) + sim.P.body.mass * sim.P.g * mn(up, E.climb) * 1.1, ph = std::fmod(S.slowT / 0.62, 1);
+    const double up = mx(0, S.t.y * D), need = E.push * (0.35 + 0.65 * deep) + sim.P.body.mass * sim.P.g * mn(up, E.climb) * 1.1, ph = std::fmod(S.slowT / 0.62, 1);
     S.escF = need * W * f * e.k * (0.55 + 0.9 * jsin(kPi * ph)) * (g || trap ? smooth(3.4, 2, S.sp) : smooth(E.off + 0.4, E.on * 0.6, S.sp));
   }
   if (trap && !own && hv > 0.3) { // 困住时：不往出口去的那部分速度收掉，别在碗里来回荡

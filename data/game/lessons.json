@@ -964,8 +964,8 @@
    "id": "push",
    "text": {
     "key": "tip.push",
-    "zh": "停下来了。按住 {key_push} 蹬着走",
-    "en": "You've stopped. Hold {key_push} to push along"
+    "zh": "停下来了。按住 {key_push} 往前挪",
+    "en": "You've stopped. Hold {key_push} to inch along"
    },
    "when": "慢到 0.8 以下超过 2.5 秒，地面接近水平（法线 y 大于 0.985）",
    "done": "蹬行累计 1.2 秒",

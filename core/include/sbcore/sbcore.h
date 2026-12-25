@@ -12,7 +12,7 @@ namespace sbcore {
 struct OfferView { int32_t slot = 0, id = -1; double t = 0, lead = 0; int32_t tier = 1; Why why = Why::None; }; // slot 1 = Q、2 = E；t 还有几秒到最佳时机
 /* 正在做的动作：姿势只看这一份。phase 从 0 到 1，cut[0]、cut[1] 是起手和收尾的分界。
    dir 转动方向（右为正），side 踩哪条刃（1 前刃，-1 后刃，0 不分） */
-struct MoveView { bool on = false; int32_t id = -1; Style style = Style::Free; bool air = false; double phase = 0; Stage stage = Stage::Wind; double dir = 0, turns = 0, dur = 0; bool perfect = false; double chain = 0, cut[2] = {0, 1}, side = 0; bool small_ = false; int32_t grabId = -1; double grabT = 0; bool hasHand = false; Vec3 hand; };
+struct MoveView { bool on = false; int32_t id = -1; Style style = Style::Free; bool air = false; double phase = 0; Stage stage = Stage::Wind; double dir = 0, turns = 0, dur = 0; bool perfect = false; double chain = 0, cut[2] = {0, 1}, side = 0; bool small_ = false; int32_t grabId = -1; double grabT = 0; bool hasHand = false; Vec3 hand; bool auto_ = false; double amount = 0; }; // auto_ 自动做的小动作，amount 是它的幅度 0 到 1；不是自动动作时是 1，没有动作时是 0
 struct CrashView { bool on = false; Cause kind = Cause::None, why = Cause::None; double impulse = 0, t = 0, speed = 0, side = 0; Vec3 dir; };
 struct HikeView { bool on = false; double speed = 0, strap = 0; Foot ph = Foot::Walk; double u = 0; bool run = false; Gait gait = Gait::Stand; double phase = 0, face = 0, up = 0; bool air = false; double vy = 0, airT = 0; bool slide = false; double land = 0; int32_t foot = 0; bool hasBoard = false; Vec3 boardPos; Quat boardQuat; };
 struct PumpView { bool on = false; Drive kind = Drive::None; double phase = 0, power = 0, side = 0; };
@@ -37,6 +37,8 @@ struct View {
   bool waiting = false; double odometer = 0, windX = 0, windZ = 0;
   bool hasAhead = false; Vec3 ahead; double aheadAir = 0, aheadDist = 0, aheadSide = 0; // 远处大跳台的预告，默认不开
   Style style = Style::Free; int32_t offers = 0; OfferView offer[2]; MoveView move;
+  double press = 0, overPress = 0;                          // 下压到几成，压过头打滑的程度，都是 0 到 1
+  bool revert = false; double revertT = 0, revertDir = 0, rearOut = 0; // 正在换前后脚：进度 0 到 1，1 向右转、-1 向左；rearOut 后脚脱出固定器的程度
 };
 /* 按帧推进的结果：在 prev 和 cur 之间按 alpha 插值。prev.cut 和 cur.cut 不同时直接用 cur */
 struct Frame { View prev, cur; double alpha = 0; int32_t steps = 0; };

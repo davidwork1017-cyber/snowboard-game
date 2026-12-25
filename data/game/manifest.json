@@ -13,7 +13,7 @@
   },
   "lessons.json": {
    "bytes": 26433,
-   "sha256": "fec382827ff0cbb07e1658cfe4c1cc4825ef3cc85d46936e2fdc456ad5385332"
+   "sha256": "673188af7995b1ea387f43a4e7c288a677169afe9e5036295ca5122cf8a5d9a4"
   },
   "lines.json": {
    "bytes": 58582,
@@ -36,8 +36,8 @@
    "sha256": "a46b08e54fedb6ee1bccd4ed648de94e597fd1e92bb561b48348184916b7564d"
   },
   "styles.json": {
-   "bytes": 8144,
-   "sha256": "3381217808c0a5d8f46eaa6d4aee9683d15bf6450b5903edad40a75b731e792c"
+   "bytes": 8251,
+   "sha256": "67315d63236c964c50be2b019817b1413b842ba7ba3bb742406fc092ed7622d4"
   },
   "unlocks.json": {
    "bytes": 20291,
@@ -45,7 +45,7 @@
   },
   "words.csv": {
    "bytes": 110260,
-   "sha256": "15a130a9225f47c8583d347b27bb17163fa6fece3e1a3b8df18ca378a4767390"
+   "sha256": "7807624266b408e61ad5304cb34740ffc41cc4b16f906398ccd3f1eeeaf25da5"
   }
  }
 }

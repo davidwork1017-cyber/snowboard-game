@@ -73,6 +73,7 @@ inline double speedMu(const Params& P, double mu, double v, double run = 1) { re
 template <int N> double along(const double (&T)[N][2], double x) { for (int32_t i = 1; i < N; i++) if (x <= T[i][0]) return lerp(T[i - 1][1], T[i][1], clampv((x - T[i - 1][0]) / (T[i][0] - T[i - 1][0]), 0, 1)); return T[N - 1][1]; }
 GroundN groundNormal(const World& T, double x, double z, double dx, double dz, double d = 0.55, double w = 0.32);
 void rideStep(Core& sim, State& S, const Input& inp, double dt);
+void pressStep(Core& sim, State& S, const Input& inp, double dt);
 inline double above(const State& S, double y) { return (S.c.x - S.p.x) * S.n.x + (S.c.y - y) * S.n.y + (S.c.z - S.p.z) * S.n.z; }
 void place(Core& sim, State& S, double dt = 0);
 double shape(const Params& P, State& S, const Input& i, double dt, double top, double flat);
@@ -103,10 +104,13 @@ inline bool bends(const Params& P, const Collider& o) { return o.kind == Collide
 void startCrash(Core& sim, State& S, Cause kind, double impulse, Vec3 v, Cause why, const Hit* hit);
 void crashStep(Core& sim, State& S, const Input& i, double dt);
 void getupStep(Core& sim, State& S, double dt);
+/* face：前进方向 */
+void faceStep(Core& sim, State& S, const Input& i, double dt);
 /* drive, kick */
 void driveStep(Core& sim, State& S, const Input& i, double dt);
 void fastStep(Core& sim, State& S, double W, double brake);
 /* walk：低速脱困 */
+bool lost(const State& S); double sidestep(const Core& sim, const Vec3& p, double yaw);
 void escapeStep(Core& sim, State& S, const Input& i, double dt);
 /* foot：步行 */
 void walkStart(Core& sim, State& S); void walkBrake(Core& sim, State& S, Input& i, double dt); void walkStep(Core& sim, State& S, const Input& i, double dt);

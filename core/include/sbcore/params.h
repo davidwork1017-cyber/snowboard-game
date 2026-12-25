@@ -7,7 +7,7 @@ namespace sbcore {
 struct SnowKind { double H, S, mu, lat, rho, hRef, turn; };            // turn 为 0 表示没写，当 1
 /* 辅助档。lean0、balWall、gwall、wallMem 为 0，quickWall 为 -1，都表示没写，用平地那套 */
 struct AssistParams {
-  double drive = 0, snap = 0, key = 0, push = 0, leanAcc = 0, along = 0, leanWall = 0, bal = 0, steady = 0, hold = 0, feel = 0, guard = 0, grip = 0, back = 0, leg = 0, tol = 0, gmax = 0, fall = 0, trav = 0, travMax = 0, rmin = 0, glide = 0, cruise = 0, lean = 0, air = 0, twistK = 0, hit = 0, graze = 0, slam = 0, lip = 0, quick = 0, soak = 0, buffer = 0, timing = 0, avoid = 0, cliff = 0, stone = 0, glideK = 0, slowSafe = 0, gwall = 0, wallMem = 0, lean0 = 0, balWall = 0, quickWall = -1;
+  double drive = 0, snap = 0, key = 0, push = 0, leanAcc = 0, along = 0, leanWall = 0, bal = 0, steady = 0, hold = 0, feel = 0, guard = 0, grip = 0, back = 0, leg = 0, tol = 0, gmax = 0, gfast = 0, fall = 0, trav = 0, travMax = 0, rmin = 0, glide = 0, cruise = 0, lean = 0, air = 0, twistK = 0, hit = 0, graze = 0, slam = 0, lip = 0, quick = 0, soak = 0, buffer = 0, timing = 0, avoid = 0, cliff = 0, stone = 0, glideK = 0, slowSafe = 0, gwall = 0, wallMem = 0, lean0 = 0, balWall = 0, quickWall = -1;
   struct { double tmin = 0, v = 0, grow = 0, up = 0, dig = 0; } rise;
 };
 
@@ -49,6 +49,68 @@ struct Params {
     double out = 0.85;
     double flat[2] = {0.06981317007977318, 0.24434609527920614};
   } snap;
+  struct {
+    double v[2] = {14.0, 20.0};
+    double open = 0.85;
+    double free = 1.0;
+    double from = 6.0;
+    double full = 9.0;
+    double bowl[2] = {0.1, 0.3};
+    double bowlR = 6.0;
+    double bowlV[2] = {12.5, 14.5};
+    double mid = 0.75;
+    double midV[2] = {9.0, 15.0};
+    double midA[2] = {0.2617993877991494, 0.7853981633974483};
+    double up = 1.7453292519943295;
+  } turn;
+  struct {
+    double up = 0.3;
+    double down = 0.2;
+    double v[2] = {3.0, 9.0};
+    double low = 0.9;
+    double sink = 0.3;
+    double reach = 1.02;
+    double g = 1.05;
+    double soft = 0.8;
+    double capAt = 58.0;
+    double fold = 0.08726646259971647;
+    double bite = 0.5;
+    double fit = 2.0;
+    double late[2] = {0.6632251157578453, 1.5707963267948966};
+    double chat = 1.0;
+    double wide = 1.4;
+    double rough = 6.0;
+    double tire = 1.3;
+    double heavy = 1.0;
+    double hold[2] = {2.5, 4.5};
+    double keep = 0.7;
+    double rest = 1.5;
+    double over[2] = {1.3, 2.6};
+    double full[2] = {0.45, 0.95};
+    double slip = 0.3;
+    double dig = 0.35;
+    double drag = 0.15;
+    double plough = 0.8;
+    double air = 0.25;
+    double swap = 0.5;
+    double stay = 0.15;
+    double pop = 0.45;
+    double dull = 0.4;
+  } press;
+  struct {
+    double lean = 8.2;
+    double both = 1.1;
+    double press = 4.4;
+    double quick = 0.4;
+    double ease = 0.4;
+    double easeV[2] = {4.0, 14.0};
+    double turn = 0.45;
+    double cross = 0.9;
+    double early = 3.0;
+    double from = 0.08;
+    double deep = 0.7;
+    double hold[2] = {0.3, 0.6};
+  } stop;
   struct {
     double length = 1.56;
     double effEdge = 1.17;
@@ -230,10 +292,13 @@ struct Params {
     double resV[2] = {6.0, 12.0};
     double up = 5.0;
     double off = 5.0;
-    double skate[2] = {4.2, 5.2};
+    double skate[2] = {1.1, 1.6};
+    double shuffle[2] = {2.8, 3.2};
+    double out[2] = {0.4, 0.4};
+    double shove = 1.2;
     double tuck[2] = {10.0, 12.0};
     double steep[2] = {0.11, 0.16};
-    double period[3] = {0.9, 0.7, 1.05};
+    double period[4] = {0.9, 0.7, 1.05, 0.55};
     double autoV[2] = {1.6, 3.0};
   } drive;
   struct {
@@ -268,6 +333,7 @@ struct Params {
     double on = 1.5;
     double off = 2.2;
     double turn = 2.3;
+    double spin = 3.4;
     double push = 190.0;
     double climb = 0.42;
     double hop = 620.0;
@@ -281,6 +347,22 @@ struct Params {
       double vmax = 9.0;
     } gut;
   } escape;
+  struct {
+    double v[2] = {2.5, 4.0};
+    double rev = 3.0;
+    double time[2] = {0.5, 0.8};
+    double gap = 1.0;
+    double again = 0.25;
+    double done = 0.17453292519943295;
+    double turn[2] = {4.2, 1.8};
+    double gain = 6.0;
+    double dead = 0.06981317007977318;
+    double lean = 0.9599310885968813;
+    double even = 2.6179938779914944;
+    double climb[2] = {0.145, 0.21};
+    double across = 1.361356816555577;
+    double span = 2.0;
+  } face;
   struct {
     double every = 0.1;
     double span = 12.0;
@@ -321,15 +403,15 @@ struct Params {
 
 inline AssistParams assistParams(int32_t k) { // 0 休闲 1 标准 2 写实
   AssistParams a;
-  if (k == 0) { a.drive = 1.0; a.snap = 1.0; a.key = 1.0; a.push = 1.0; a.leanAcc = 28.0; a.along = 0.9; a.leanWall = 22.0; a.bal = 45.0; a.steady = 0.8; a.hold = 7.0; a.feel = 0.95; a.guard = 1.0; a.grip = 1.0; a.back = 1.0; a.leg = 8.0; a.tol = 1.4; a.gmax = 1.0; a.fall = 1.4; a.trav = 1.0; a.travMax = 0.7330382858376184; a.rmin = 9.5; a.glide = 0.14; a.cruise = 1.25; a.lean = 1.9; a.air = 1.0; a.twistK = 1.25; a.hit = 8.5; a.graze = 1.9; a.slam = 9.0; a.lip = 0.43; a.quick = 1.0; a.soak = 1.0; a.buffer = 1.0; a.timing = 1.0; a.avoid = 1.15; a.cliff = 1.0; a.stone = 4.5; a.glideK = 0.5; a.slowSafe = 9.0; a.rise.tmin = 0.4; a.rise.v = 5.5; a.rise.grow = 3.5; a.rise.up = 1.0; a.rise.dig = 3.5; }
-  else if (k == 1) { a.drive = 1.0; a.snap = 1.0; a.key = 1.0; a.push = 1.0; a.leanAcc = 24.0; a.along = 0.9; a.leanWall = 16.0; a.bal = 30.0; a.steady = 0.5; a.hold = 4.0; a.feel = 0.85; a.guard = 1.0; a.grip = 0.92; a.back = 0.9; a.leg = 6.2; a.tol = 1.0; a.gmax = 1.0; a.fall = 1.1; a.trav = 0.95; a.travMax = 0.767944870877505; a.rmin = 9.0; a.glide = 0.12; a.cruise = 1.0; a.lean = 1.9; a.air = 0.8; a.twistK = 1.0; a.hit = 7.0; a.graze = 1.7; a.slam = 7.0; a.lip = 0.46; a.quick = 1.0; a.soak = 1.0; a.buffer = 1.0; a.timing = 1.0; a.avoid = 1.0; a.cliff = 1.0; a.stone = 3.2; a.glideK = 0.35; a.slowSafe = 8.0; a.gwall = 1.15; a.rise.tmin = 0.45; a.rise.v = 6.4; a.rise.grow = 3.9; a.rise.up = 1.05; a.rise.dig = 3.0; }
-  else { a.drive = 0.6; a.snap = 0.8; a.key = 0.7; a.push = 0.0; a.leanAcc = 13.0; a.along = 0.2; a.leanWall = 10.0; a.bal = 4.0; a.hold = 1.8; a.feel = 0.4; a.guard = 0.12; a.grip = 0.2; a.back = 0.3; a.leg = 5.0; a.tol = 0.78; a.gmax = 1.45; a.fall = 0.6; a.trav = 0.0; a.travMax = 1.2915436464758039; a.rmin = 3.1; a.glide = 0.0; a.cruise = 0.0; a.lean = 1.0; a.air = 0.15; a.twistK = 0.85; a.hit = 3.0; a.graze = 1.15; a.slam = 3.9; a.lip = 0.8; a.quick = 0.3; a.soak = 1.0; a.buffer = 0.0; a.timing = 0.0; a.avoid = 0.0; a.cliff = 0.0; a.stone = 1.5; a.glideK = 1.0; a.slowSafe = 1.5; a.wallMem = 3.0; a.lean0 = 1.0; a.balWall = 7.0; a.quickWall = 0.0; a.rise.tmin = 1.1; a.rise.v = 0.7; a.rise.grow = 0.0; a.rise.up = 1.6; a.rise.dig = 1.0; }
+  if (k == 0) { a.drive = 1.0; a.snap = 1.0; a.key = 1.0; a.push = 1.0; a.leanAcc = 28.0; a.along = 0.9; a.leanWall = 22.0; a.bal = 45.0; a.steady = 0.8; a.hold = 7.0; a.feel = 0.95; a.guard = 1.0; a.grip = 1.0; a.back = 1.0; a.leg = 8.0; a.tol = 1.4; a.gmax = 1.0; a.gfast = 1.35; a.fall = 1.4; a.trav = 1.0; a.travMax = 0.7330382858376184; a.rmin = 9.5; a.glide = 0.14; a.cruise = 1.25; a.lean = 1.9; a.air = 1.0; a.twistK = 1.25; a.hit = 8.5; a.graze = 1.9; a.slam = 9.0; a.lip = 0.43; a.quick = 1.0; a.soak = 1.0; a.buffer = 1.0; a.timing = 1.0; a.avoid = 1.15; a.cliff = 1.0; a.stone = 4.5; a.glideK = 0.5; a.slowSafe = 9.0; a.rise.tmin = 0.4; a.rise.v = 5.5; a.rise.grow = 3.5; a.rise.up = 1.0; a.rise.dig = 3.5; }
+  else if (k == 1) { a.drive = 1.0; a.snap = 1.0; a.key = 1.0; a.push = 1.0; a.leanAcc = 24.0; a.along = 0.9; a.leanWall = 16.0; a.bal = 30.0; a.steady = 0.5; a.hold = 4.0; a.feel = 0.85; a.guard = 1.0; a.grip = 0.92; a.back = 0.9; a.leg = 6.2; a.tol = 1.0; a.gmax = 1.0; a.gfast = 1.35; a.fall = 1.1; a.trav = 0.95; a.travMax = 0.767944870877505; a.rmin = 9.0; a.glide = 0.12; a.cruise = 1.0; a.lean = 1.9; a.air = 0.8; a.twistK = 1.0; a.hit = 7.0; a.graze = 1.7; a.slam = 7.0; a.lip = 0.46; a.quick = 1.0; a.soak = 1.0; a.buffer = 1.0; a.timing = 1.0; a.avoid = 1.0; a.cliff = 1.0; a.stone = 3.2; a.glideK = 0.35; a.slowSafe = 8.0; a.gwall = 1.15; a.rise.tmin = 0.45; a.rise.v = 6.4; a.rise.grow = 3.9; a.rise.up = 1.05; a.rise.dig = 3.0; }
+  else { a.drive = 0.6; a.snap = 0.8; a.key = 0.7; a.push = 0.0; a.leanAcc = 13.0; a.along = 0.2; a.leanWall = 10.0; a.bal = 4.0; a.hold = 1.8; a.feel = 0.4; a.guard = 0.12; a.grip = 0.2; a.back = 0.3; a.leg = 5.0; a.tol = 0.78; a.gmax = 1.45; a.gfast = 1.15; a.fall = 0.6; a.trav = 0.0; a.travMax = 1.2915436464758039; a.rmin = 3.1; a.glide = 0.0; a.cruise = 0.0; a.lean = 1.0; a.air = 0.15; a.twistK = 0.85; a.hit = 3.0; a.graze = 1.15; a.slam = 3.9; a.lip = 0.8; a.quick = 0.3; a.soak = 1.0; a.buffer = 0.0; a.timing = 0.0; a.avoid = 0.0; a.cliff = 0.0; a.stone = 1.5; a.glideK = 1.0; a.slowSafe = 1.5; a.wallMem = 3.0; a.lean0 = 1.0; a.balWall = 7.0; a.quickWall = 0.0; a.rise.tmin = 1.1; a.rise.v = 0.7; a.rise.grow = 0.0; a.rise.up = 1.6; a.rise.dig = 1.0; }
   return a;
 }
 /* 流派：在自由滑的参数上乘倍率。0 自由滑 1 刻滑 2 平花 3 自由式 */
 inline void applyStyle(int32_t style, Params& P, AssistParams& A) {
   switch (style) {
-    case 1: P.board.sidecut *= 1.28; P.board.EI *= 1.375; P.board.length *= 1.051; P.board.effEdge *= 1.111; P.board.waist *= 0.937; P.board.drift *= 0.364; P.board.detwist *= 0.72; A.gmax *= 1.3; A.leanAcc *= 1.3; A.lean *= 1.04; P.snap.angle *= 1.14; P.snap.freq *= 1.22; P.body.cdaTuck *= 0.88; P.edge.kShear *= 1.25; P.body.cdaStand *= 0.88; A.rmin *= 1.15; A.travMax *= 1.12; P.push.speed *= 0.8; P.push.Lspin *= 0.72; P.push.Lflip *= 0.7; P.body.twist *= 0.85; break;
+    case 1: P.board.sidecut *= 1.28; P.board.EI *= 1.375; P.board.length *= 1.051; P.board.effEdge *= 1.111; P.board.waist *= 0.937; P.board.drift *= 0.364; P.board.detwist *= 0.72; A.gmax *= 1.3; A.leanAcc *= 1.3; A.lean *= 1.04; P.snap.angle *= 1.14; P.snap.freq *= 1.22; P.body.cdaTuck *= 0.88; P.edge.kShear *= 1.25; P.body.cdaStand *= 0.88; A.rmin *= 1.15; A.travMax *= 1.12; P.push.speed *= 0.8; P.push.Lspin *= 0.72; P.push.Lflip *= 0.7; P.body.twist *= 0.85; P.turn.mid *= 1.25; P.press.fit *= 0.82; break;
     case 2: P.board.sidecut *= 0.841; P.board.EI *= 0.542; P.board.length *= 0.936; P.board.effEdge *= 0.897; P.board.waist *= 0.992; P.board.yawInertia *= 0.731; A.gmax *= 1.06; A.rmin *= 0.6; P.push.Lspin *= 1.15; P.snap.angle *= 1.5; P.snap.slow *= 1.5; P.snap.freq *= 1.4; P.body.cdaTuck *= 1.2; A.twistK *= 1.45; P.edge.kShear *= 0.72; P.keys.start *= 1.25; P.push.charge *= 0.62; P.push.speed *= 1.04; P.push.pop *= 1.7; P.body.cdaStand *= 1.25; A.glide *= 0.7; break;
     case 3: P.board.sidecut *= 0.951; P.board.length *= 0.981; P.board.effEdge *= 0.966; A.gmax *= 1.08; A.rmin *= 0.85; P.snap.angle *= 1.25; P.snap.freq *= 1.25; P.push.speed *= 1.22; P.push.pop *= 1.25; P.push.charge *= 0.82; P.push.Lspin *= 1.45; P.push.Lflip *= 1.3; P.air.shapeRate *= 1.2; A.tol *= 1.15; A.leg *= 1.12; A.twistK *= 1.15; break;
     default: break;

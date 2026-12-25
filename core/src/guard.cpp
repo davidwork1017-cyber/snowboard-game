@@ -47,7 +47,7 @@ double guardStep(Core& sim, State& S, const Input&, double aCmd, bool hasAng, do
     double ob[kGuardCap][3]; int32_t on = 0; double nr = 0; // 换到“沿路 s、偏右 y”坐标
     for (int32_t i = 0; i < gd.list.n; i++) { const GuardItem& q = gd.list.v[i]; const double s = (q.x - S.p.x) * dx + (q.z - S.p.z) * dz, y = -(q.x - S.p.x) * dz + (q.z - S.p.z) * dx; if (s < -1 || s > reach || std::fabs(y) > 0.8 * reach || q.top < S.p.y - 40) continue; ob[on][0] = s; ob[on][1] = y; ob[on][2] = q.r + P.hit.rider; on++; if (s > 0.2 && std::fabs(y) < 5) nr += 1 / (1 + s / 8); }
     gd.crowd += (clampv(nr / 1.8, 0, 1) - gd.crowd) * 0.06;
-    const double base = clampv(aCmd, -9, 9), bMax = G.acc * P.g, key = std::fabs(S.steer) > 0.15 ? sgn(S.steer) : 0; double best = 1e9, bb = 0, ttc = 9;
+    const double base = clampv(aCmd, -20, 20), bMax = G.acc * P.g, key = std::fabs(S.steer) > 0.15 ? sgn(S.steer) : 0; double best = 1e9, bb = 0, ttc = 9;
     if (on) for (int32_t i = -N; i <= N; i++) {
       const double b = static_cast<double>(i) / N * bMax; if (key != 0 && b * key < -G.ease * std::fabs(base)) continue; double c = 0.05 * std::fabs(static_cast<double>(i) / N) + (gd.want != 0 && b * gd.want < 0 ? 0.08 + 0.3 * smooth(1.3, 0.7, gd.ttc) : 0); // 不来回换边
       if (hasAng && slope > 0.08) c += 0.35 * smooth(78 * DEG, 112 * DEG, std::fabs(ang - b * 1.2 / mx(sp, 4))); /* 松着手时尽量往坡下让，不往坡上拐 */ const Seen h = run(ob, on, or0(S.aP), base + b, sp, reach, P); c += h.c; if (i == 0) ttc = h.t; if (c < best - 1e-9) { best = c; bb = b; }

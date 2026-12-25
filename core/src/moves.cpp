@@ -114,7 +114,7 @@ bool twice(Core& sim, State& S, int32_t kind, const Offers& L) {
   PendState q; q.has = true; q.kind = kind; q.t = S.time; q.n = L.n; if (L.n > 0) q.a = L.v[0]; if (L.n > 1) q.b = L.v[1]; for (int32_t i = 0; i < L.n; i++) (L.v[i].slot == kQ ? q.Q : q.E) = L.v[i].id; mo.pend = q; if (!ok.n) return false; mo.pend = PendState{};
   if (kind == kPendWall) { const Offers old = pendList(p); Offers r; for (int32_t i = 0; i < old.n; i++) for (int32_t j = 0; j < ok.n; j++) if (old.v[i].slot == ok.v[j].slot) { OfferState o = old.v[i]; o.from = S.time; r.add(o); break; } ok = r; } /* 上墙的时机按第一眼估的走，越靠近沿口估得越偏 */ show(sim, S, ok); return true;
 }
-bool blocked(const Core& sim, const State& S) { return S.graceT > 0 || S.time - S.mo.calm < 1.2 || S.sp < 2.5 || S.finished || (S.brk > 0.3 && sim.style != code(Style::Flat)); }
+bool blocked(const Core& sim, const State& S) { return S.graceT > 0 || S.time - S.mo.calm < 1.2 || S.sp < 2.5 || S.finished || S.rev.has || S.rear > 0 /* 正转半圈、后脚还没扣回去 */ || (S.brk > 0.3 && sim.style != code(Style::Flat)); }
 /* 是不是这个流派的主场 */
 bool homeOf(const Core& sim, const State& S) { const double s = fall(S) / DEG; const int32_t id = sim.style; return id == code(Style::Carve) ? S.sp > 8 && S.loose < 0.3 && s < 32 : id == code(Style::Flat) ? S.sp < 10 && s < 16 && S.loose < 0.5 : id == code(Style::Park) ? S.sp > 5 && s < 34 : true; }
 /* 离上一次提示够久了吗：一直在按的玩家密一些，一直不理的放宽 */
@@ -294,7 +294,7 @@ double dirOf(const Input& i, double d) { return std::fabs(i.steer) > 0.3 ? sgn(i
 double t0(const State& S) { return S.time - S.mo.chainT < pace::chain ? S.mo.chain + 1 : 1; }
 struct Cut { double a, b; };
 Cut cutOf(Act a) { switch (a) { case Act::Arc: return {0.18, 0.82}; case Act::Loop: return {0.08, 0.92}; case Act::Hop: return {0.25, 0.78}; case Act::Press: return {0.24, 0.78}; case Act::Spin: return {0.2, 0.84}; case Act::Slide: return {0.2, 0.8}; case Act::Layspin: return {0.22, 0.82}; case Act::Kip: return {0.2, 0.9}; case Act::Pose: return {0.15, 0.85}; default: return {0.1, 0.9}; } }
-void emitMove(Core& sim, EventKind kind, int32_t id, bool air, bool perfect, double chain, bool little, int32_t tier, int32_t why, int32_t from = -1) { sim.emit(kind, {double(id), double(sim.style), air ? 1.0 : 0.0, perfect ? 1.0 : 0.0, chain, little ? 1.0 : 0.0, double(tier), double(why), double(from)}); }
+void emitMove(Core& sim, EventKind kind, int32_t id, bool air, bool perfect, double chain, bool little, int32_t tier, int32_t why, int32_t from = -1) { sim.emit(kind, {double(id), double(sim.style), air ? 1.0 : 0.0, perfect ? 1.0 : 0.0, chain, little ? 1.0 : 0.0, double(tier), double(why), double(from), 0.0}); }
 void begin(Core& sim, State& S, int32_t id, const Begin& o) {
   S.mo.shown = S.time; const MoveDef& M = def(id); const AirDef& a = M.a; const GroundDef& g = M.g; const bool still = S.sp < 1.5; const double turns = M.air ? (a.count != 0 ? a.count : a.flip != 0 ? std::fabs(a.flip) : a.half / 2) : g.half != 0 ? g.half / 2 : 0;
   const double wd = o.dir != 0 ? o.dir : o.turn != 0 && !M.air ? o.turn : S.mo.histN % 2 ? -1 : 1, dir = !M.air && (g.act == Act::Arc || g.act == Act::Loop) ? orOne(sgn(o.turn)) : wd;
@@ -334,10 +334,10 @@ bool press(Core& sim, State& S, const Input& i, int32_t slot) {
 void report(Core& sim, State& S, MoveState& mv) {
   MoveMind& mo = S.mo; constexpr double BASE[4] = {0, 120, 260, 520}; const double score = mv.idle ? 0 : jround((BASE[mv.size] * (1 + 0.35 * mx(0, mv.turns - 0.5)) + (S.lastAir.has && mv.air ? 90 * S.lastAir.time : 0)) * (mv.perfect ? 1.5 : 1) * (mv.little ? 0.5 : 1)); mv.done = true;
   if (!mv.idle) { mo.hist[mo.histN++] = mv.id; if (mo.histN > 8) { for (int32_t i = 1; i < mo.histN; i++) mo.hist[i - 1] = mo.hist[i]; mo.hist[--mo.histN] = 0; } mo.chain = mv.chain; mo.chainT = S.time; mo.lastEnd = S.time - 1; if (sim.moves.on && mv.id < kMoveCount) sim.moves.fresh[mv.id] = false; }
-  sim.emit(EventKind::MoveDone, {double(mv.id), double(mv.style), mv.perfect ? 1.0 : 0.0, mv.chain, score, mv.little ? 1.0 : 0.0, double(mv.tier), double(mv.why), mv.turns});
+  sim.emit(EventKind::MoveDone, {double(mv.id), double(mv.style), mv.perfect ? 1.0 : 0.0, mv.chain, score, mv.little ? 1.0 : 0.0, double(mv.tier), double(mv.why), mv.turns, 0.0});
 }
 void endMove(Core& sim, State& S, bool ok, Miss why) {
-  if (!S.mv.has) return; MoveState mv = S.mv; MoveMind& mo = S.mo; S.mv = MoveState{}; S.mg = MoveGround{}; if (!ok) { sim.emit(EventKind::MoveMiss, {double(mv.id), double(code(why)), double(mv.stage), mv.little ? 1.0 : 0.0}); if (why == Miss::NoLift) { mo.chainT = S.time; return; } mo.chain = 0; mo.calm = S.time; return; }
+  if (!S.mv.has) return; MoveState mv = S.mv; MoveMind& mo = S.mo; S.mv = MoveState{}; S.mg = MoveGround{}; if (!ok) { sim.emit(EventKind::MoveMiss, {double(mv.id), double(code(why)), double(mv.stage), mv.little ? 1.0 : 0.0, 0.0}); if (why == Miss::NoLift) { mo.chainT = S.time; return; } mo.chain = 0; mo.calm = S.time; return; }
   if (mv.done) return; report(sim, S, mv);
 }
 void finish(Core& sim, State& S, MoveState& m, double turns) { m.turns = truthy(m.turns) ? m.turns : jround(turns * 100) / 100; m.stage = code(Stage::Leave); m.ot = 0; m.phase = mx(m.phase, m.cut[1]); report(sim, S, m); if (m.hasThen) { MoveState q = m; q.id = m.thenId; q.size = 1; q.turns = 0; q.hasThen = false; q.done = false; q.chain = m.chain + 1; report(sim, S, q); } /* 空中追加的抓板：落稳了才算 */ S.mg = MoveGround{}; }

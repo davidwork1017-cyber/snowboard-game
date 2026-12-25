@@ -25,7 +25,7 @@ void Core::put(State& s, double x, double z, bool hasYaw, double heading, double
   const double e = 0.6, dhx = (T.height(x + e, z) - T.height(x - e, z)) / (2 * e), dhz = (T.height(x, z + e) - T.height(x, z - e)) / (2 * e);
   s.n = norm(V(-dhx, 1, -dhz)); const double down = jhypot(dhx, dhz) > 0.02 ? jatan2(-dhx, dhz) : 0, yw = hasYaw ? heading : down;
   { const double hx = jsin(yw), hz = -jcos(yw); s.t = norm(V(hx, -(hx * s.n.x + hz * s.n.z) / s.n.y, hz)); } s.leg0 = P.body.legStand; s.pen = s.mean = 0; s.p = V(x, T.height(x, z), z);
-  s.v = mul(s.t, speed); s.dir = 1; s.w = s.phi = s.phiV = s.zeta = s.zetaV = s.th = s.thV = 0; s.sn = SnowState{}; s.aN = 9.81 * s.n.y; { const double pitch = s.look.pitch; s.look = LookState{}; s.look.yaw = yw; s.look.pitch = pitch; } s.pred = Landing{}; s.air = AirState{}; s.free = 0; s.launch = false; s.pushT = 0; s.charge = 0; s.dive = 0; s.hand = 0; s.aF = s.aT = s.aFr = s.aTr = 0; s.lift.has = false; s.hasHT = false; s.hT = 0; s.hv = s.gap = 0; s.hasRelV = false; s.relV = V(); s.skateF = 0; s.flow = s.flowT = s.flowS = 0; s.drv = DriveState{}; s.stuckT = 0; s.warned = false; s.brkSide = 0; s.bal = 1; s.e = 0; s.beta = s.drift = 0;
+  s.v = mul(s.t, speed); s.dir = 1; s.rev = RevState{}; s.rear = 0; s.fc.tick = -9; s.w = s.phi = s.phiV = s.zeta = s.zetaV = s.th = s.thV = 0; s.sn = SnowState{}; s.aN = 9.81 * s.n.y; { const double pitch = s.look.pitch; s.look = LookState{}; s.look.yaw = yw; s.look.pitch = pitch; } s.pred = Landing{}; s.air = AirState{}; s.free = 0; s.launch = false; s.pushT = 0; s.charge = 0; s.dive = 0; s.hand = 0; s.aF = s.aT = s.aFr = s.aTr = 0; s.lift.has = false; s.hasHT = false; s.hT = 0; s.hv = s.gap = 0; s.hasRelV = false; s.relV = V(); s.skateF = 0; s.flow = s.flowT = s.flowS = 0; s.prs = s.prsT = s.reb = s.overP = 0; s.drv = DriveState{}; s.stuckT = 0; s.warned = false; s.brkSide = 0; s.bal = 1; s.e = 0; s.beta = s.drift = 0;
   const double g = P.g; s.phi = jatan2(g * cross(s.t, s.n).y, g * s.n.y); s.zeta = clampv(jatan2(g * s.t.y, g * s.n.y), -0.45, 0.45) * smooth(1.5, 0, speed); // 站在坡上，身体是竖直的
   s.h = s.leg0 * jcos(s.phi) * jcos(s.zeta); s.c = mad(s.p, s.n, s.h);
 }
@@ -34,21 +34,24 @@ void Core::sub(double dt, const Input& raw) {
   replaced = false; if (is(S, Mode::Ready)) { lookStep(*this, S, dt); return; }
   /* 地形没加载好就原地等，时间也不走 */
   { const double rad = 30 + S.sp * 0.6; if (tickOf(S) % 24 == 0 || !S.wasReady) S.wasReady = T.ready(S.p.x, S.p.z, rad); if (!S.wasReady) return; }
-  Input i; i.steer = clampv(num(raw.steer), -1, 1); i.crouch = clampv(num(raw.crouch), 0, 1); i.brake = clampv(num(raw.brake), 0, 1); i.jump = raw.jump; i.spin = clampv(num(raw.spin), -1, 1); i.flip = clampv(num(raw.flip), -1, 1); i.grab = raw.grab >= 1 && raw.grab <= 5 ? raw.grab : 0; i.push = clampv(num(raw.push), 0, 1); i.interact = raw.interact; i.walk = raw.walk; i.analog = raw.analog; i.act = raw.act == 1 || raw.act == 2 ? raw.act : 0;
+  Input i; i.steer = clampv(num(raw.steer), -1, 1); i.crouch = clampv(num(raw.crouch), 0, 1); i.brake = clampv(num(raw.brake), 0, 1); i.jump = raw.jump; i.spin = clampv(num(raw.spin), -1, 1); i.flip = clampv(num(raw.flip), -1, 1); i.grab = raw.grab >= 1 && raw.grab <= 5 ? raw.grab : 0; i.push = clampv(num(raw.push), 0, 1); i.press = clampv(num(raw.press), 0, 1); if (raw.hasView && std::isfinite(raw.viewYaw)) { i.hasView = true; i.viewYaw = raw.viewYaw; } i.interact = raw.interact; i.walk = raw.walk; i.analog = raw.analog; i.act = raw.act == 1 || raw.act == 2 ? raw.act : 0;
   if (raw.hasMove && std::isfinite(raw.moveX + raw.moveZ)) { i.hasMove = true; i.moveX = raw.moveX; i.moveZ = raw.moveZ; } if (raw.hasFace && std::isfinite(raw.face)) { i.hasFace = true; i.face = raw.face; } i.hasLean = true; i.lean = clampv(raw.hasLean && std::isfinite(raw.lean) ? raw.lean : num(raw.crouch) - num(raw.brake), -1, 1);
-  if (S.finished) { i.steer = i.crouch = i.spin = i.flip = i.push = 0; i.grab = 0; i.jump = i.interact = false; i.act = 0; i.brake = S.sp > 0.6 ? 0.8 : 0.5; }
+  if (S.finished) { i.steer = i.crouch = i.spin = i.flip = i.push = i.press = 0; i.grab = 0; i.jump = i.interact = false; i.act = 0; i.brake = S.sp > 0.6 ? 0.8 : 0.5; }
   if (tickOf(S) % 12 == 0) sampleWeather();
   if (tickOf(S) % 16 == 0) fastStep(*this, S, mx(i.push, i.crouch), i.brake);
   if (rec && tickOf(S) % 24 == 0) { ring[ringAt] = S; ringAt = (ringAt + 1) % kRing; if (ringN < kRing) ringN++; }
   S.tick++; S.time += dt; S.modeT += dt; S.graceT = mx(0, S.graceT - dt);
-  const double ox = S.p.x, oy = S.p.y, oz = S.p.z; const int32_t mode0 = S.mode;
+  const double ox = S.p.x, oy = S.p.y, oz = S.p.z; const int32_t mode0 = S.mode; const double rear0 = S.rear;
   if (i.walk && !S.lastWalk && !is(S, Mode::Hike)) S.walkReq = S.walkReq != 0 ? 0 : 1e-9; if (S.walkReq != 0) walkBrake(*this, S, i, dt);
+  pressStep(*this, S, i, dt);
   if (isRide(S)) ride(S, i, dt);
   else if (is(S, Mode::Air)) airStep(*this, S, i, dt);
   else if (is(S, Mode::Crash)) crashStep(*this, S, i, dt);
   else if (is(S, Mode::Getup)) { moveGetup(*this, S, i, dt); getupStep(*this, S, dt); }
   else if (is(S, Mode::Hike)) walkStep(*this, S, i, dt);
   else if (is(S, Mode::Lift)) liftStep(S, dt);
+  if (!isRide(S)) { S.rev = RevState{}; S.rear = is(S, Mode::Air) ? mx(0, S.rear - dt / P.drive.out[1]) : 0; }
+  if ((S.rear > 0) != (rear0 > 0)) emit(EventKind::Strap, {0.0, S.rear > 0 ? 0.0 : 1.0}); // 单脚蹬：后脚开始往外拿、扣回去
   if (!is(S, Mode::Lift)) { collide(S, ox, oz, dt); bounds(S, dt); if (!replaced) stuck(S, i, dt); if (replaced) return; } // 被送回安全点，状态已经换新
   S.odo += jhypot(S.p.x - ox, S.p.z - oz); S.lastInteract = i.interact; S.lastWalk = i.walk;
   if (is(S, Mode::Air) || is(S, Mode::Crash)) S.sp = len(S.v);
@@ -105,6 +108,7 @@ void Core::jump(State& s, Input& i, double dt) {
   } else if (!i.jump && !(s.popT > 0)) { s.charge = mx(0, s.charge - 5 * dt); s.chargeT = 0; }
 }
 void Core::glide(State& s, Input& i, double dt) {
+  faceStep(*this, s, i, dt);
   escapeStep(*this, s, i, dt);
   { Input k = i; if (s.mv.has) k.push = k.crouch = 0; driveStep(*this, s, k, dt); } // 按住 W 主动发力；做动作时先停手
   if (i.interact && !s.lastInteract && s.sp < 1.2) { toHike(s); return; } // 几乎停住时按交互键：脱板步行
@@ -180,14 +184,14 @@ void Core::collide(State& s, double ox, double oz, double dt) {
     if (!best) break; const Collider& o = *best; const double R = o.r + H.rider + 0.004; double nx = ox + dx * bt - o.x, nz = oz + dz * bt - o.z, l = jhypot(nx, nz); if (l < 1e-5) { nx = orOne(-s.v.x); nz = -s.v.z; l = orOne(jhypot(nx, nz)); } nx /= l; nz /= l;
     double ax = o.x + nx * R - s.p.x, az = o.z + nz * R - s.p.z; { const double m = jhypot(ax, az), lim = mx(0, -(dx * nx + dz * nz)) + mn(1.5, 8 * m) * dt; if (jhypot(sx - o.x, sz - o.z) < o.r + H.rider - 0.002 && m > lim) { const double k = lim / m; ax *= k; az *= k; stop = true; } } // 已经在里面的慢慢挤出去，不一步弹开
     touching = true; s.hitT = s.time; s.hitN = {true, nx, nz}; s.p.x += ax; s.p.z += az; s.c.x += ax; s.c.z += az;
-    const Vec3 v0 = s.v; const double vn = s.v.x * nx + s.v.z * nz; if (vn < 0) { const double e = is(s, Mode::Hike) ? 1 : 1.22; s.v.x -= e * vn * nx; s.v.z -= e * vn * nz; }
+    const Vec3 v0 = s.v; const double vn = s.v.x * nx + s.v.z * nz, cy = s.c.y; if (vn < 0) { const double e = is(s, Mode::Hike) ? 1 : 1.22; s.v.x -= e * vn * nx; s.v.z -= e * vn * nz; }
     if (isRide(s) || is(s, Mode::Air)) {
       if (!is(s, Mode::Air)) s.c.y = mx(s.c.y, T.height(s.p.x, s.p.z) + 0.3);
       const double graze = lerp(1, A.graze, smooth(0.9, 0.5, -vn / orOne(jhypot(v0.x, v0.z)))); // 只蹭到边：肩膀一让就过去了
       if (-vn > A.hit * graze * (s.graceT > 0 ? 1.8 : 1)) { const Hit h = hitOf(P, v0, nx, nz, vn); crash(o.kind == ColliderKind::Rock ? Cause::Rock : Cause::Tree, P.body.mass * -vn, V(s.v.x * 0.75, v0.y * 0.5, s.v.z * 0.75), causeOf(o.kind), &h); }
       else if (-vn > 0.8) { const double k = 1 - 0.3 * smooth(0.5, 5, -vn); s.v.x *= k; s.v.z *= k; s.hand = mx(s.hand, 0.3); s.bal = mn(s.bal, 0.6); emit(EventKind::Bump, {double(code(causeOf(o.kind))), 0.0, -vn, 0.0}); }
     } else if (is(s, Mode::Crash) && -vn > 1) { s.om = mad(s.om, V(0, 1, 0), clampv(vn, -4, 4) * 0.7); emit(EventKind::Thud, {-vn, double(code(causeOf(o.kind)))}); }
-    ox = s.p.x; oz = s.p.z; if (isRide(s)) place(*this, s);
+    ox = s.p.x; oz = s.p.z; if (isRide(s)) { place(*this, s); if (s.c.y > cy) s.h = (s.c.x - s.p.x) * s.n.x + (s.c.y - s.p.y) * s.n.y + (s.c.z - s.p.z) * s.n.z; } // 被雪面托高了，腿长跟着变，下一步板才不会跳
   }
   if (is(s, Mode::Crash)) bodyHit(s, dt);
 }

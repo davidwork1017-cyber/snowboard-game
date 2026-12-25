@@ -281,6 +281,14 @@
     {
      "path": "body.twist",
      "k": 0.85
+    },
+    {
+     "path": "turn.mid",
+     "k": 1.25
+    },
+    {
+     "path": "press.fit",
+     "k": 0.82
     }
    ]
   },
