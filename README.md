@@ -26,7 +26,7 @@ python check.py build\Release\sbtest.exe
 
 最后一行是 `ALL OK` 才算过。它会比数学函数、地形，再逐步比五段录像：平时乱按、专练动作、自动滑行、活动规则、上课和提示。每一步的状态和事件都要和网页版逐位相同，差一位就算不过。不过的话，把整段输出发回来。
 
-`check.py` 会把样本解开放进 `out/`，已经有的不会重新解。从第一次交付升级时，先把旧的 `out/` 删掉。
+`check.py` 会把样本解开放进 `out/`，压缩包没变的不会重新解，换过的会自动重解。
 
 Linux 上用 g++ 12.2（编译参数 `-O3 -ffp-contract=off`）、Windows 上用 MSVC 都编过、对过，结果逐位一致。MSVC 要用 `/fp:precise`，`core/CMakeLists.txt` 里已经写好。
 

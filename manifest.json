@@ -23,12 +23,12 @@
    "sha256": "e8d699439a40f38abc3398dfae0f9cde1cb61a48d0b8b593df58cf9787c3a0ce"
   },
   "README.md": {
-   "bytes": 3603,
-   "sha256": "cb39e3ae46a4df3f758dbe45ff5d06f77d14fd9c0627d79bbdcd37b4b5c41d19"
+   "bytes": 3577,
+   "sha256": "cde2ceaa297d829563cf03e5122abd61f0fdd6d905d2831b70e05887570bf96a"
   },
   "check.py": {
-   "bytes": 1743,
-   "sha256": "be1dd18ba0f0f1a619ab00afad5b688aac952c6ce504c2442d4c811f96274674"
+   "bytes": 2233,
+   "sha256": "bdef5a21cff37e3f8429d64b05b02014dcd1fac792a3a5504adac138aa5c6b19"
   },
   "core/CHANGES.md": {
    "bytes": 4023,
