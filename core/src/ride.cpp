@@ -33,7 +33,7 @@ static void sampleSnow(Core& sim, State& S, double dt) { // 雪面参数随板�
 /* 贴雪动作期间的骑手：肯压得更深、不收着转角。力还是雪面给，给不出就倒不下去 */
 static const AssistParams& moveAssist(Core& sim, const MoveGround& mg) {
   const AssistParams& A = sim.A; AssistParams& o = sim.Am; o = A; if (mg.aim) { o.avoid = 0; return o; } if (mg.flat) { o.fall = 0; return o; } if (!truthy(mg.g)) return o;
-  o.gmax = o.gwall = mg.g; o.trav = 0; o.leanAcc = mx(A.leanAcc * 1.5, 22); o.lean = A.lean * 1.2; o.hold = A.hold * 2; o.rmin = mn(A.rmin, mg.loop ? 4.5 : 7); o.feel = mx(A.feel, 0.7); o.grip = mx(A.grip, 0.9); o.bal = mx(A.bal, 16); return o;
+  o.gmax = o.gwall = mg.g; o.trav = 0; o.leanAcc = mg.ease ? A.leanAcc : mx(A.leanAcc * 1.5, 22); o.lean = A.lean * 1.2; o.hold = A.hold * 2; o.rmin = mn(A.rmin, mg.loop ? 4.5 : 7); o.feel = mx(A.feel, 0.7); o.grip = mx(A.grip, 0.9); o.bal = mx(A.bal, 16); return o;
 }
 /* 是不是正贴着凹墙的沿口横滑：脚下往里很陡、往外 1 米多就平了，并且没有往外冲的速度。返回 0–1，沿口朝外的水平方向记在 S.lipO */
 static double lipEdge(Core& sim, State& S) {
@@ -75,13 +75,23 @@ void rideStep(Core& sim, State& S, const Input& inp, double dt) {
   const double hs = above(S, gd.h), h = hs + S.pen; // 质心到板底
   S.pump = inp.crouch > 0.5 ? mn(1, S.pump + 3 * dt) : mx(0, S.pump - 1.5 * dt); // 蹲过之后主动蹬起，在弧面上就是“泵”
   const double ks = sq(2 * kPi * B.legFreq) * (1 + (inp.crouch > 0.5 || br0 ? 0 : B.pump * S.pump)), cs = 2 * B.legDamp * std::sqrt(ks), hWant = S.leg0 * cphi;
+  if (!S.hasHT) { S.sT = h + S.sO * cphi; S.sV = S.sOv * cphi; S.sl = S.leg0; }
   if (!S.hasHT) { S.hasHT = true; S.hT = h; S.hV = 0; }
-  const double hV0 = S.hV; S.hV = clampv(hV0 + clampv(90 * (hWant - S.hT) - 17 * hV0, -lerp(lerp(0.42, KP.sink, prs), P.snap.press, smooth(0, 0.07, B.legMax * cphi - h) * clampv(A.snap * mn(1, std::fabs(inp.steer) * 2) * (inp.steer - S.twS) * sgn(inp.steer) * (inp.steer * S.phi >= 0 ? 1.5 : 0), 0, 1) * (1 - (br0 ? 1 : 0))) * gn, 5.5) * dt, -2.2, 0.9); S.hT += S.hV * dt; const double h0 = S.hT, hA = (S.hV - hV0) / dt;
+  const double hV0 = S.hV, dn = lerp(lerp(0.42, KP.sink, prs), P.snap.press, smooth(0, 0.07, B.legMax * cphi - h) * clampv(A.snap * mn(1, std::fabs(inp.steer) * 2) * (inp.steer - S.twS) * sgn(inp.steer) * (inp.steer * S.phi >= 0 ? 1.5 : 0), 0, 1) * (1 - (br0 ? 1 : 0))); S.hV = clampv(hV0 + clampv(90 * (hWant - S.hT) - 17 * hV0, -dn * gn, 5.5) * dt, -2.2, 0.9); S.hT += S.hV * dt;
+  { /* 摆给人看的那条腿（sl 目标长，sT、sV 相当于 hT、hV）：只算不用，后面的受力一概不读它 */
+    const auto& Q = P.sit; const double D = B.legStand - B.legCrouch, on = clampv(S.drv.on, 0, 1), low = S.held || S.popT > 0 ? 1 : S.charge, turn = smooth(Q.bendA[0], Q.bendA[1], std::fabs(S.phi));
+    const double tuck = lerp(0.95 * D, B.legStand - Q.tuck, !S.hasWallT ? 1 : smooth(1, 2.6, S.time - S.wallT)); // 半管里 W 是蹲起压弧面，照旧蹲到底
+    const double w = lerp(inp.crouch * tuck, S.drv.crouch * (static_cast<Drive>(S.drv.kind) == Drive::Tuck ? tuck : lerp(0.95 * D, Q.bob, turn)), on), rest = mx(mx(mx(mg ? mg->low : 0, S.au.low), inp.brake * 0.35), P.flow.rise * mn(1, 1.4 * std::fabs(S.phi)));
+    double q = mn(B.legStand - w, lerp(B.legStand, B.legCrouch, rest)); q = mn(q, lerp(q, Q.press - Q.bend * turn, mn(1, prs * Q.quick))); q = mn(q, lerp(q, Q.charge, low)); // 从已经蹲着的高度接着往下，一按就动
+    S.sl = S.pushT > 0 ? S.leg0 : S.sl + clampv(q - S.sl, -2.2 * dt, 1.7 * dt); const double sit = mx(S.held || S.popT > 0 ? 1 : 0, mn(1, prs * 4) * (1 - turn));
+    S.sV = clampv(S.sV + clampv(lerp(90, Q.k, sit) * (S.sl * cphi - S.sT) - lerp(17, Q.c, sit) * S.sV, -mx(dn, Q.sink * sit) * gn, 5.5) * dt, -2.2, 0.9); S.sT += S.sV * dt;
+  }
+  const double h0 = S.hT, hA = (S.hV - hV0) / dt;
   double aN; // 雪面法向支持力 / 质量
   if (S.pushT > 0) { // 蹬伸
     S.pushT -= dt; const double vd = (S.popV != 0 ? S.popV : P.push.speed) * S.pushK, room = B.legMax * cphi - h; const bool done = vn >= vd || room < 0.015 * B.legMax || S.pushT <= 0; // 先刹住下蹲的势头，再蹬到目标速度
     aN = room > 0 ? (wall ? mx(gn, S.wallN) : gn) + mx((wall ? P.lip.accel : P.push.accel) * (0.5 + 0.5 * S.pushK), vd * vd / (2 * mx(0.05, room))) + mx(0, -vn) * P.push.arrest : 0;
-    if (done) { if (vn > 0.3) S.v = mad(S.v, n, P.push.pop * S.pushK); S.pushT = 0; S.hT = h; S.leg0 = B.legMax; S.hV = 0; S.launch = true; aN = 0; }
+    if (done) { if (vn > 0.3) S.v = mad(S.v, n, P.push.pop * S.pushK); S.pushT = 0; S.sT += h - S.hT; S.sV -= S.hV; S.hT = h; S.leg0 = S.sl = B.legMax; S.hV = 0; S.launch = true; aN = 0; }
   } else { // 半隐式弹簧阻尼：用步末的速度和位置算力，刚度再大也不发散
     const double Dm = cs + ks * dt; aN = S.launch ? 0 : (gn + hA + ks * (h0 - h) + cs * S.hV - Dm * vn + Dm * dt * gn) / (1 + Dm * dt);
   }
@@ -314,6 +324,8 @@ void rideStep(Core& sim, State& S, const Input& inp, double dt) {
   }
   S.h = clampv(h1, B.legMin * cf, mx(B.legMax * cf + 0.04 + S.pen, hOld - 2.5 * dt)); S.hv = (S.h - hOld) / dt;
   { const double fm = jacos(clampv(S.h / ((B.legMax + 0.05) * jcos(S.zeta)), 0.15, 1)); if (std::fabs(S.phi) > fm) { const double k = mn(1, 40 * dt); S.phi += (sgn(S.phi) * fm - S.phi) * k; if (S.phiV * S.phi > 0) S.phiV *= 1 - 5 * dt; if (fm > 50 * DEG && S.aN > 0.35 * gn && !lay) S.over += dt; } else S.over = mx(0, S.over - dt); } // 腿就这么长：重心还在这个高度时，身子倒不到那么斜
+  { const auto& Q = P.sit; const double ta = jtan(S.phi), tb = jtan(S.zeta), L = S.h * std::sqrt(1 + ta * ta + tb * tb), d = (S.sT - S.hT) / mx(0.3, jcos(S.phi) * jcos(S.zeta)), lo = B.legMin + Q.soft, hi = B.legMax - Q.soft, o0 = S.sO; double q = L + d; // 看得见的腿长：受力的那条腿加上差值，快到头时慢慢收住
+    if (d < 0 && q < lo) q = mn(L, B.legMin + Q.soft * jexp((q - lo) / Q.soft)); else if (d > 0 && q > hi) q = mx(L, B.legMax - Q.soft * jexp((hi - q) / Q.soft)); S.sO += clampv(q - L - S.sO, -Q.rate * dt, Q.rate * dt); S.sOv = (S.sO - o0) / dt; }
   S.slam *= jexp(-dt / 0.15); S.gap = (S.p.y - T.height(S.p.x, S.p.z)) * n.y + S.pen;
 
   /* ---------- 粉雪扎头 ---------- */

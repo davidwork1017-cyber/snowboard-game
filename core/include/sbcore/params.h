@@ -172,12 +172,30 @@ struct Params {
     double Iflip[2] = {6.5, 13.5};
   } body;
   struct {
+    double tuck = 0.8;
+    double press = 0.62;
+    double bend = 0.03;
+    double bob = 0.2;
+    double bendA[2] = {0.13962634015954636, 0.4363323129985824};
+    double charge = 0.54;
+    double quick = 1.6;
+    double k = 235.0;
+    double c = 29.0;
+    double sink = 0.5;
+    double fade = 8.0;
+    double soft = 0.08;
+    double rate = 2.0;
+  } sit;
+  struct {
     double charge = 0.45;
     double hold = 1.1;
     double speed = 2.05;
     double fast = 0.38;
     double wait = 0.25;
     double lip = 0.72;
+    double over = 0.05;
+    double wild = 0.6;
+    double sure = 0.3;
     double accel = 11.0;
     double arrest = 14.0;
     double pop = 0.4;
@@ -416,6 +434,7 @@ struct Params {
     double maxYaw = 1.0821041362364843;
   } look;
   struct {
+    double free = 0.0;
     double small = 0.0;
     double gap[3] = {3.4, 48.0, 16.0};
     double home[3] = {2.6, 40.0, 16.0};
@@ -443,6 +462,35 @@ struct Params {
       double wait = 3.0;
     } lesson;
   } tips;
+  struct {
+    double on = 1.0;
+    double late = 0.25;
+    double join = 0.12;
+    double edge = 0.13962634015954636;
+    double left = 0.25;
+    double again = 0.12;
+    double tilt = 0.22689280275926285;
+    double tiltMax = 0.4188790204786391;
+    double lean = 0.20943951023931956;
+    double leanV = 1.2;
+    double hop = 0.46;
+    double swap = 0.26;
+    double soft = 0.2;
+    double softE = 0.28;
+    double full = 0.42;
+    double back = 0.8;
+    double clear = 0.1;
+    double over = 0.06;
+    double fast = 60.0;
+    double twist = 12.0;
+    double settle = 0.05;
+    double late2 = 0.3;
+    double bend = 0.47123889803846897;
+    double calm = 7.0;
+    double ease = 0.4;
+    double arcV = 3.0;
+    double layV = 7.0;
+  } combo;
   struct {
     double on = 1.0;
     double amount = 1.0;
@@ -516,8 +564,8 @@ inline AssistParams assistParams(int32_t k) { // 0 休闲 1 标准 2 写实
 inline void applyStyle(int32_t style, Params& P, AssistParams& A) {
   switch (style) {
     case 1: P.board.sidecut *= 1.28; P.board.EI *= 1.375; P.board.length *= 1.051; P.board.effEdge *= 1.111; P.board.waist *= 0.937; P.board.drift *= 0.364; P.board.detwist *= 0.72; A.gmax *= 1.3; A.leanAcc *= 1.3; A.lean *= 1.04; P.snap.angle *= 1.14; P.snap.freq *= 1.22; P.body.cdaTuck *= 0.88; P.edge.kShear *= 1.25; P.body.cdaStand *= 0.88; A.rmin *= 1.15; A.travMax *= 1.12; P.push.speed *= 0.8; P.push.Lspin *= 0.72; P.push.Lflip *= 0.7; P.body.twist *= 0.85; P.turn.mid *= 1.25; P.press.fit *= 0.82; P.press.digA *= 1.3; break;
-    case 2: P.board.sidecut *= 0.841; P.board.EI *= 0.542; P.board.length *= 0.936; P.board.effEdge *= 0.897; P.board.waist *= 0.992; P.board.yawInertia *= 0.731; A.gmax *= 1.06; A.rmin *= 0.6; P.push.Lspin *= 1.15; P.snap.angle *= 1.5; P.snap.slow *= 1.5; P.snap.freq *= 1.4; P.body.cdaTuck *= 1.2; A.twistK *= 1.45; P.edge.kShear *= 0.72; P.keys.start *= 1.25; P.push.charge *= 0.62; P.push.speed *= 1.04; P.push.pop *= 1.7; P.body.cdaStand *= 1.25; A.glide *= 0.7; P.press.digA *= 0.3; break;
-    case 3: P.board.sidecut *= 0.951; P.board.length *= 0.981; P.board.effEdge *= 0.966; A.gmax *= 1.08; A.rmin *= 0.85; P.snap.angle *= 1.25; P.snap.freq *= 1.25; P.push.speed *= 1.22; P.push.pop *= 1.25; P.push.charge *= 0.82; P.push.Lspin *= 1.45; P.push.Lflip *= 1.3; P.air.shapeRate *= 1.2; A.tol *= 1.15; A.leg *= 1.12; A.twistK *= 1.15; P.press.digA *= 2.2; break;
+    case 2: P.board.sidecut *= 0.841; P.board.EI *= 0.542; P.board.length *= 0.936; P.board.effEdge *= 0.897; P.board.waist *= 0.992; P.board.yawInertia *= 0.731; A.gmax *= 1.06; A.rmin *= 0.6; P.push.Lspin *= 1.15; P.push.over *= 3.0; P.snap.angle *= 1.5; P.snap.slow *= 1.5; P.snap.freq *= 1.4; P.body.cdaTuck *= 1.2; A.twistK *= 1.45; P.edge.kShear *= 0.72; P.keys.start *= 1.25; P.push.charge *= 0.62; P.push.speed *= 1.04; P.push.pop *= 1.7; P.body.cdaStand *= 1.25; A.glide *= 0.7; P.press.digA *= 0.3; break;
+    case 3: P.board.sidecut *= 0.951; P.board.length *= 0.981; P.board.effEdge *= 0.966; A.gmax *= 1.08; A.rmin *= 0.85; P.snap.angle *= 1.25; P.snap.freq *= 1.25; P.push.speed *= 1.22; P.push.pop *= 1.25; P.push.over *= 3.0; P.push.charge *= 0.82; P.push.Lspin *= 1.45; P.push.Lflip *= 1.3; P.air.shapeRate *= 1.2; A.tol *= 1.15; A.leg *= 1.12; A.twistK *= 1.15; P.press.digA *= 2.2; break;
     default: break;
   }
 }

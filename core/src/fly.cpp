@@ -53,11 +53,11 @@ double needTime(const Params& P, const MoveDef& m) {
 
 void startFly(Core& sim, State& S, MoveState& m, const MoveDef& M) {
   const Params& P = sim.P; const AirDef& a = M.a; const bool air = M.air, hop = !air, mid = m.mid; const double T = mx(0.25, S.pred.t - S.air.t);
-  m.fly = FlyState{}; FlyState& F = m.fly; F.has = true; F.half = air ? a.half : M.g.half; F.flip = air ? a.flip : 0; F.tilt = air ? a.tilt : 0; F.axis = air && a.axis != 0 ? a.axis * DEG : 0; F.grab = air ? a.grab : 0; if (air && a.tweak) { F.tw = true; F.twPitch = a.pitch; F.twRoll = a.roll; F.twYaw = a.yaw; } F.open = air && a.open; F.hop = hop;
+  m.fly = FlyState{}; FlyState& F = m.fly; F.has = true; F.half = air ? a.half : M.g.half; F.flip = air ? a.flip : 0; F.tilt = air ? a.tilt : 0; F.axis = air && a.axis != 0 ? a.axis * DEG : 0; F.grab = air && m.amt == 0 /* 只够一下的不算抓到 */ ? a.grab : 0; if (air && a.tweak) { F.tw = true; F.twPitch = a.pitch; F.twRoll = a.roll; F.twYaw = a.yaw; } F.open = air && a.open; F.hop = hop;
   F.tail = m.hasWall ? 0.2 : kTail + (air && (a.flip != 0 || a.tilt != 0) && !mid && S.pred.hasTf && S.pred.tf != 0 ? clampv(S.pred.t - S.pred.tf, 0, 0.5) : 0); /* 墙面是斜着迎上来的，板先碰到，早点转完；翻的动作要在身子还让得开雪面的时候转完 */ F.T = T; F.t0 = S.air.t; F.u = norm(S.n); F.nl = S.pred.n; F.way = S.dir;
   if (air && a.plant && m.hasWall) plantStart(sim, S, m, F);
   if (mid) F.u = norm(qrot(S.q, Y));
-  F.f = tangent(mid ? qrot(S.q, V(0, 0, -1)) : S.t, F.u); if (hop) F.roll = clampv(-S.phi * 0.85, -48 * DEG, 48 * DEG) * (F.half != 0 ? -1 : 1);
+  F.f = tangent(mid ? qrot(S.q, V(0, 0, -1)) : S.t, F.u); if (hop) F.roll = (m.fix ? -m.keep * S.dir * clampv(std::fabs(S.phi) * 0.85, P.combo.tilt, P.combo.tiltMax) /* 自己起跳的换刃：离地时倾得浅，也要换得过去；落地前别倾太深，不然落地那一下会把人压倒，剩下的贴着雪再倾 */ : clampv(-S.phi * 0.85, -48 * DEG, 48 * DEG)) * (F.half != 0 ? -1 : 1);
   aim(sim, S, F, 1); const Amt A = amount(yawOf(m, F) / kPi, F.flip, F.tilt); if (A.s + A.f > 0.1) { // 按计划的收身曲线，算出刚好转完要多少角动量
     double q = 0; const int32_t n = 40; const double dt = (F.T - F.tail) / n; for (int32_t k = 0; k < n; k++) { const double t = (k + 0.5) * dt; q += smooth(0, kRamp, t) * dt / load(P, A, plan(t, F.T)); } F.L = air && a.plant ? 1 / q : mn(1 / q, limit(P, A) * 1.08); if (sim.A.air < 0.5 && !m.perfect) F.L *= 1 - clampv(std::fabs(m.err) * 0.1, 0, 0.13); // 写实档：时机没踩准，劲没使满
   }
@@ -71,6 +71,12 @@ bool plantStep(State& S, const FlyState& F) {
   S.c = V(f(H, s.a.x, s.b.x, s.c.x, s.d.x), f(H, s.a.y, s.b.y, s.c.y, s.d.y), f(H, s.a.z, s.b.z, s.c.z, s.d.z)); S.v = V(f(D, s.a.x, s.b.x, s.c.x, s.d.x), f(D, s.a.y, s.b.y, s.c.y, s.d.y), f(D, s.a.z, s.b.z, s.c.z, s.d.z)); return true;
 }
 
+/* 拧板：前 back 成的时间里拧出去再拧回来，对半分，剩下的时间板是正的，提前碰雪也不歪。还剩多久照板中间和两头离雪多高算，谁先碰到听谁的 */
+static double shiftYaw(Core& sim, const State& S, const MoveState& m, double yaw, double t) {
+  const World& T = sim.T; const double g = sim.P.g; const Vec3 p = S.p; const double h = T.height(p.x, p.z); const Vec3 f = qrot(airBoardQuat(S), V(0, 0, -1)); const double l = sim.P.board.effEdge / 2, v = S.v.y - (T.height(p.x + S.v.x * 0.05, p.z + S.v.z * 0.05) - h) / 0.05, fall = (v + 0.25) / g; double left = 9, up = 9;
+  for (const double k : {0.0, l, -l}) { const double gap = p.y + f.y * k - T.height(p.x + f.x * k, p.z + f.z * k), q = v * v + 2 * g * (gap + 0.01); up = mn(up, gap); left = mn(left, mx(0, fall, q > 0 ? (v + std::sqrt(q)) / g : 0)); } // 还埋着的，要等开始往下走才算落地
+  const double q = jsin(kPi * clampv(t / mx(0.1, (t + left) * sim.P.combo.back), 0, 1)); return m.dir * yaw * DEG * m.amt * mn(q * q, smooth(0.02, sim.P.combo.clear, up)); // 离雪近的时候不拧
+}
 void flyStep(Core& sim, State& S, MoveState& m, double dt) {
   const Params& P = sim.P; FlyState& F = m.fly; AirState& a = S.air; const double t = a.t - F.t0, left = mx(0.01, S.pred.t - a.t); const Quat keep = S.q; aim(sim, S, F, dt); const double yaw = yawOf(m, F); const Amt A = amount(yaw / kPi, F.flip, F.tilt); const double rem = 1 - F.sig, go = left - F.tail, lf = mx(0.01, left - F.tail + kTail);
   /* 收多紧：剩下的角度要在剩下的时间里转完 */
@@ -84,6 +90,6 @@ void flyStep(Core& sim, State& S, MoveState& m, double dt) {
   m.phase = mx(m.phase, lerp(m.cut[0], m.cut[1], clampv(t / mx(0.1, t + left), 0, 1))); m.dur = t + left; m.T = m.dur;
   /* 抓板、板的摆幅：四肢动作，不产生转动 */
   const double on = smooth(0.08, 0.26, t) * smooth(0.14, 0.34, left); a.grab = F.grab != 0 && t > 0.1 && left > 0.14 ? F.grab : 0; if (a.grab != 0) { a.grabT += dt; a.grabs[a.grab] += dt; }
-  F.adj.yaw = F.twYaw * DEG * on; F.adj.pitch = F.twPitch * DEG * on; F.adj.roll = F.twRoll * DEG * on;
+  F.adj.yaw = F.twYaw * DEG * on; F.adj.pitch = F.twPitch * DEG * on; F.adj.roll = F.twRoll * DEG * on; if (m.id == moves::shifty) F.adj.yaw = shiftYaw(sim, S, m, F.twYaw, t);
 }
 } // namespace sbcore

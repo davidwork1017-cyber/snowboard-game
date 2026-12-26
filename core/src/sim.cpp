@@ -34,9 +34,9 @@ void Core::sub(double dt, const Input& raw) {
   replaced = false; if (is(S, Mode::Ready)) { lookStep(*this, S, dt); return; }
   /* 地形没加载好就原地等，时间也不走 */
   { const double rad = 30 + S.sp * 0.6; if (tickOf(S) % 24 == 0 || !S.wasReady) S.wasReady = T.ready(S.p.x, S.p.z, rad); if (!S.wasReady) return; }
-  Input i; i.steer = clampv(num(raw.steer), -1, 1); i.crouch = clampv(num(raw.crouch), 0, 1); i.brake = clampv(num(raw.brake), 0, 1); i.jump = raw.jump; i.spin = clampv(num(raw.spin), -1, 1); i.flip = clampv(num(raw.flip), -1, 1); i.grab = raw.grab >= 1 && raw.grab <= 5 ? raw.grab : 0; i.push = clampv(num(raw.push), 0, 1); i.press = clampv(num(raw.press), 0, 1); if (raw.hasView && std::isfinite(raw.viewYaw)) { i.hasView = true; i.viewYaw = raw.viewYaw; } i.interact = raw.interact; i.walk = raw.walk; i.analog = raw.analog; i.act = raw.act == 1 || raw.act == 2 ? raw.act : 0;
+  Input i; i.steer = clampv(num(raw.steer), -1, 1); i.crouch = clampv(num(raw.crouch), 0, 1); i.brake = clampv(num(raw.brake), 0, 1); i.jump = raw.jump; i.spin = clampv(num(raw.spin), -1, 1); i.flip = clampv(num(raw.flip), -1, 1); i.grab = raw.grab >= 1 && raw.grab <= 5 ? raw.grab : 0; i.push = clampv(num(raw.push), 0, 1); i.press = clampv(num(raw.press), 0, 1); if (raw.hasView && std::isfinite(raw.viewYaw)) { i.hasView = true; i.viewYaw = raw.viewYaw; } i.interact = raw.interact; i.shift = raw.shift; i.walk = raw.walk; i.analog = raw.analog; i.act = raw.act == 1 || raw.act == 2 ? raw.act : 0;
   if (raw.hasMove && std::isfinite(raw.moveX + raw.moveZ)) { i.hasMove = true; i.moveX = raw.moveX; i.moveZ = raw.moveZ; } if (raw.hasFace && std::isfinite(raw.face)) { i.hasFace = true; i.face = raw.face; } i.hasLean = true; i.lean = clampv(raw.hasLean && std::isfinite(raw.lean) ? raw.lean : num(raw.crouch) - num(raw.brake), -1, 1);
-  if (S.finished) { i.steer = i.crouch = i.spin = i.flip = i.push = i.press = 0; i.grab = 0; i.jump = i.interact = false; i.act = 0; i.brake = S.sp > 0.6 ? 0.8 : 0.5; }
+  if (S.finished) { i.steer = i.crouch = i.spin = i.flip = i.push = i.press = 0; i.grab = 0; i.jump = i.interact = i.shift = false; i.act = 0; i.brake = S.sp > 0.6 ? 0.8 : 0.5; }
   if (tickOf(S) % 12 == 0) sampleWeather();
   if (tickOf(S) % 16 == 0) fastStep(*this, S, mx(i.push, i.crouch), i.brake);
   if (rec && tickOf(S) % 24 == 0) { ring[ringAt] = S; ringAt = (ringAt + 1) % kRing; if (ringN < kRing) ringN++; }
@@ -44,6 +44,7 @@ void Core::sub(double dt, const Input& raw) {
   const double ox = S.p.x, oy = S.p.y, oz = S.p.z; const int32_t mode0 = S.mode; const double rear0 = S.rear;
   if (i.walk && !S.lastWalk && !is(S, Mode::Hike)) S.walkReq = S.walkReq != 0 ? 0 : 1e-9; if (S.walkReq != 0) walkBrake(*this, S, i, dt);
   pressStep(*this, S, i, dt);
+  if (!i.jump) S.fired = false; // 在空中、做着动作时松开过空格也算松开，再按住照样蓄力
   if (isRide(S)) ride(S, i, dt);
   else if (is(S, Mode::Air)) { if (autoOn(*this)) autoAir(*this, S, i, dt); airStep(*this, S, i, dt); }
   else if (is(S, Mode::Crash)) crashStep(*this, S, i, dt);
@@ -58,6 +59,7 @@ void Core::sub(double dt, const Input& raw) {
   const double gT = isRide(S) || is(S, Mode::Air) ? jhypot(S.aN, S.aF, S.aT) / P.g : 1, w = 26; // 二阶滤波，去掉高频
   S.g1 += (gT - S.g1) * (1 - jexp(-w * dt)); S.g2 += (S.g1 - S.g2) * (1 - jexp(-w * dt));
   if (jhypot(S.p.x - ox, S.p.y - oy, S.p.z - oz) > 3) cut(CutWhy::Jump); // 传送：不衔接，通知镜头切
+  if (mode0 != static_cast<int32_t>(Mode::Ride) && mode0 != static_cast<int32_t>(Mode::Skate)) sitFade(S, P.sit.fade, dt);
   poseStep(*this, S, dt, S.mode != mode0);
   lookStep(*this, S, dt);
   if (!std::isfinite(S.p.x + S.p.y + S.p.z + S.v.x + S.v.y + S.v.z + S.q.w + S.phi + S.th)) { emit(EventKind::Error); toSafePoint(); }
@@ -99,7 +101,7 @@ void Core::jump(State& s, Input& i, double dt) {
   const auto popV = [&](double c) { return J.speed * (1 + J.fast * smooth(4, 13, s.sp)) * c + J.pop * c; }; bool fire = rel && s.pushT <= 0;
   if (s.popT > 0) { s.popT -= dt; if (s.popT <= 0 || s.free > 0.03) { s.popT = 0; fire = true; } else fire = false; }
   else if (fire && A.timing != 0 && s.sp > 4) { const double v = popV(mn(1, 0.25 + 0.75 * s.charge)), a0 = airtimeAt(*this, s, 0.12, v); double best = a0 + 0.1, w = 0; for (int32_t q = 1; q <= 5; q++) { const double t = q / 5.0 * J.wait * A.timing, a = airtimeAt(*this, s, t + 0.12, v); if (a > best + 0.04) { best = a; w = t; } } if (w != 0) { s.popT = w; s.popC = s.charge; fire = false; } }
-  else if (i.jump && A.timing != 0 && s.charge > 0.45 && s.sp > 6 && s.pushT <= 0 && tickOf(s) % 8 == 0) { const double v = popV(mn(1, 0.25 + 0.75 * s.charge)), a = airtimeAt(*this, s, 0.1, v); if (a > J.lip && a > airtimeAt(*this, s, 0.22, v) - 0.02) { fire = true; s.popC = s.charge; } }
+  else if (i.jump && A.timing != 0 && s.charge > 0.45 && s.sp > 6 && s.pushT <= 0 && tickOf(s) % 8 == 0) { const double v = popV(mn(1, 0.25 + 0.75 * s.charge)), a = airtimeAt(*this, s, 0.1, v), b = airtimeAt(*this, s, 0.22, v), f = planeAir(*this, s, 0.1, v); if (a > J.lip && a > b - 0.02 && (builtLip(*this, s, 0.1) ? a > f + J.over : a > f + J.wild && b > f + J.sure)) { fire = true; s.popC = s.charge; } }
   if (s.popC > 0) { s.charge = mx(s.charge, s.popC); if (fire) s.popC = 0; }
   if (fire) {
     const double k = mn(1, 0.25 + 0.75 * s.charge); // 点按也能小跳

@@ -28,7 +28,7 @@ struct View {
   Vec3 pos, vel, angVel, normal, com; Quat quat;            // pos 是板底中心；normal 是板下雪面的朝向
   bool switchStance = false;                                // 正在倒滑
   double footFront = 0, footRear = 0, footWidth = 0;        // 固定器角度（度，正 = 朝板头）和两脚距离，随流派变
-  double heading = 0, edge = 0, slip = 0, carve = 0, leanFore = 0, leanSide = 0, compress = 0, gForce = 1, speed = 0, crouch = 0, brake = 0, radius = 0; // radius：弯的半径，几乎直走时是无穷大
+  double heading = 0, edge = 0, slip = 0, carve = 0, leanFore = 0, leanSide = 0, compress = 0, gForce = 1, speed = 0, crouch = 0, brake = 0, radius = 0; // radius：弯的半径，几乎直走时是无穷大；compress：腿压缩 0 到 1；crouch：腿要去的长度 m
   bool inAir = false; double airTime = 0, airHeight = 0, spin = 0, flip = 0, roll = 0, tuck = 0; int32_t grab = 0;
   bool hasLanding = false; Vec3 landing; double landingIn = 0; // 预测落点，几秒后落地
   double nose = 0, tail = 0, toe = 0, heel = 0, load = 0;   // 各处接触 0 到 1，load 是雪面支持力 N
@@ -44,6 +44,8 @@ struct View {
   double press = 0, overPress = 0;                          // 下压到几成，压过头打滑的程度，都是 0 到 1
   bool revert = false; double revertT = 0, revertDir = 0, rearOut = 0; // 正在换前后脚：进度 0 到 1，1 向右转、-1 向左；rearOut 后脚脱出固定器的程度
   bool autoSwitch = false;                                  // 这段倒滑是自动小动作转出来的（只有平花），3 到 8 秒后自己转回来；不算倒滑任务
+  int32_t armed = 0;                                        // 空格按着时记住的组合键：0 没有，1 Q，2 E
+  double twist = 0;                                         // 空中板相对身体拧了多少，弧度，正数是板头往右；quat 里已经算上了，给上身姿势用。不在空中是 0
 };
 /* 按帧推进的结果：在 prev 和 cur 之间按 alpha 插值。prev.cut 和 cur.cut 不同时直接用 cur */
 struct Frame { View prev, cur; double alpha = 0; int32_t steps = 0; };

@@ -37,7 +37,7 @@ def main():
     jobs = [('self', [exe, 'self', world], None),
             ('math', [exe, 'math', unpack('samples/math.bin.xz')], None),
             ('terrain', [exe, 'terrain', world, unpack('samples/terrain.bin.xz')], None)]
-    jobs += [(k, [exe, 'replay', world], unpack('samples/%s.bin.xz' % k)) for k in ('ride', 'moves', 'pilot', 'rules', 'school')]
+    jobs += [(k, [exe, 'replay', world], unpack('samples/%s.bin.xz' % k)) for k in ('ride', 'moves', 'combo', 'pilot', 'rules', 'school')]
     bad = []
     for name, cmd, feed in jobs:
         t = time.time()

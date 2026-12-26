@@ -27,7 +27,7 @@ struct Hit { Vec3 J; double up; Vec3 side; };
 struct RouteWork { double H[kRouteN * kRouteN], B[kRouteN * kRouteN], key[kRouteN * kRouteN * 8]; int32_t open[kRouteN * kRouteN * 8]; int16_t from[kRouteN * kRouteN]; uint8_t seen[kRouteN * kRouteN]; };
 struct Gaze { double s[72], h[72], v[72], t[72]; double T = 0, x = 0, y = 0, z = 0, at = 0; };
 struct WallAhead { double t = 0, T = 0, x = 0, z = 0, y = 0; bool weak = false; };
-struct Around { bool dry = false, clear = false, link = false, loose = false; double slope = 0, turn = 0, rough = 0; double sec[3] = {}; bool val[3] = {}; int32_t n = 0; };
+struct Around { bool dry = false, clear = false, link = false, loose = false, easy = false; double slope = 0, turn = 0, rough = 0; double sec[3] = {}; bool val[3] = {}; int32_t n = 0; };
 
 struct Core {
   explicit Core(const World& w) : T(w) { tune(); }
@@ -83,13 +83,17 @@ inline Quat boardQuat(const State& S) { return boardQuat(S.t, S.n, S.th, S.pk); 
 Vec3 comOf(const State& S);
 Quat airBoardQuat(const State& S);
 Landing predictLanding(const World& T, double g, const Vec3& p, const Vec3& v, double skip = 0);
+double hopTime(const Core& sim, const State& S);
 double airtimeAt(Core& sim, const State& S, double tau, double vp);
+double planeAir(Core& sim, const State& S, double tau, double vp);
+bool builtLip(const Core& sim, const State& S, double tau);
 void takeoff(Core& sim, State& S, const Input& inp, bool jumped);
 void airStep(Core& sim, State& S, const Input& inp, double dt);
 /* pose, look */
 Vec3 rotvec(const Quat& q);
 Vec3 boardPos(const Core& sim, const State& S);
 void poseStep(Core& sim, State& S, double dt, bool switched);
+void sitFade(State& S, double w, double dt);
 void lookStep(Core& sim, State& S, double dt);
 /* guard */
 struct Drop { double load, s, v; };
@@ -137,7 +141,7 @@ bool plantStep(State& S, const FlyState& F);
 void flyStep(Core& sim, State& S, MoveState& m, double dt);
 /* moves */
 void moveStep(Core& sim, State& S, Input& i, double dt); void moveGetup(Core& sim, State& S, const Input& i, double dt);
-bool moveTakeoff(Core& sim, State& S, bool pushing); void moveLand(Core& sim, State& S, LandKind kind); void moveAir(Core& sim, State& S, const Input& i, double left);
+bool moveTakeoff(Core& sim, State& S, bool pushing); void moveLand(Core& sim, State& S, LandKind kind); void moveAir(Core& sim, State& S, Input& i, double left);
 void moveAbort(Core& sim, State& S, Miss why); void pressBoard(State& S, double want, double dt, double w = 13);
 void moveCut(Act a, double& c0, double& c1);                          // 起手、主体各到进度的哪里
 /* auto */

@@ -33,7 +33,7 @@ void plan(Core& sim, State& S, bool ok) {
   if (A.left > 0) A.left--; else A.left = whole(A, K.set) - 1; if (A.left > 0) { A.next = S.time + among(A, K.inner); A.restN = 0; } else { A.next = S.time + among(A, K.gap) * (ok ? 1 : sim.P.autoV.retry); A.restN = A.turnN + whole(A, K.rest); }
 }
 void emitEnd(Core& sim, const State& S, bool ok) {
-  const Auto& A = S.au; const AutoRow& r = kAuto[rowOf(A)]; if (ok) sim.emit(EventKind::MoveDone, {double(r.id), double(sim.style), 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, r.spin ? 0.5 : 0.0, 1.0}); else sim.emit(EventKind::MoveMiss, {double(r.id), 0.0, A.stage > 0 ? 1.0 : 0.0, 1.0, 1.0});
+  const Auto& A = S.au; const AutoRow& r = kAuto[rowOf(A)]; if (ok) sim.emit(EventKind::MoveDone, {double(r.id), double(sim.style), 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, r.spin ? 0.5 : 0.0, 1.0, -1.0}); else sim.emit(EventKind::MoveMiss, {double(r.id), 0.0, A.stage > 0 ? 1.0 : 0.0, 1.0, 1.0, -1.0});
 }
 /* 收掉：先报完，幅度再用 fade 秒平下来 */
 void cut(Core& sim, State& S, bool ok) { Auto& A = S.au; if (A.row < 0 || A.stage == 2) return; emitEnd(sim, S, ok); A.stage = 2; A.phase = mx(A.phase, ok ? cutOf(A).b : A.phase); plan(sim, S, ok); }
@@ -76,7 +76,7 @@ bool road(Core& sim, const State& S, double sec, bool air, bool bump = false, bo
 void begin(Core& sim, State& S, int32_t k, double side) {
   Auto& A = S.au; const AutoRow& r = kAuto[k]; A.row = k; A.t = 0; A.dur = r.spin ? SINK : among(A, r.dur); A.amt = deep(A, sim.P.autoV, r, S.sp); A.phase = A.env = 0; A.stage = 0; A.s0 = side; A.push = -1; A.air = 0;
   A.dir = A.side != 0 ? A.side : 1; /* 顺着刚拐的弯：前刃弯接背朝前的转，后刃弯接胸朝前的转 */
-  sim.emit(EventKind::Move, {double(r.id), double(sim.style), kMoves[r.id].air ? 1.0 : 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, -1.0, 1.0});
+  sim.emit(EventKind::Move, {double(r.id), double(sim.style), kMoves[r.id].air ? 1.0 : 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, -1.0, 1.0, -1.0});
 }
 bool hands(int32_t style) { for (const AutoRow& r : kAuto) if (r.own && r.style == style) return true; return false; } // 这个流派有没有够条件就做的
 /* busy：手上还有一个浅的在做，只看要不要换成摸雪 */

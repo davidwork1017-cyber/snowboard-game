@@ -14,6 +14,7 @@ struct Input {                        // 超范围的值会夹住，非有限值
   double moveX = 0, moveZ = 0;        // 步行：世界方向，长度 0 到 1
   double face = 0, lean = 0;          // 步行时身体朝向；空翻的前后倾向，不给就用 crouch - brake
   double press = 0;                   // 下压，0 到 1
+  bool shift = false;                 // Shift 按着没有。Shift + Q / E 的组合只认它，不看 press
   bool hasView = false; double viewYaw = 0; // 镜头朝向，和 heading 同一个算法；没有就不给
 };
 /* 存档格式开始 */
@@ -56,10 +57,10 @@ enum class EventKind : int32_t {
   Crash,       // Cause 种类, Cause 原因, impulse, speed, x, z, dirX, dirY, dirZ
   Offer,       // slot, 动作编号, tier, Why, t0, link, 换掉的动作（没有是 -1）
   Ahead,       // x, y, z, t, T
-  Move,        // 动作编号, Style, 空中 1, perfect, chain, small, tier, Why, 换掉的动作（没有是 -1）, auto（自动做的小动作）
+  Move,        // 动作编号, Style, 空中 1, perfect, chain, small, tier, Why, 换掉的动作（没有是 -1）, auto（自动做的小动作）, 地点编号（不在固定地点是 -1）
   MoveAdd,     // 同 Move
-  MoveMiss,    // 动作编号, Miss, Stage, small, auto
-  MoveDone,    // 动作编号, Style, perfect, chain, score, small, tier, Why, turns, auto
+  MoveMiss,    // 动作编号, Miss, Stage, small, auto, 地点编号
+  MoveDone,    // 动作编号, Style, perfect, chain, score, small, tier, Why, turns, auto, 地点编号
   Fast,        // on
   Bottom,      // v
   Bump,        // Cause, soft, v, h

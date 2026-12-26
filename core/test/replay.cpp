@@ -21,7 +21,7 @@
 #endif
 using namespace sbcore;
 
-static const double kStream = 2;       // 样本流的格式号，和 tools/sim/coreflat.mjs 的 FORMAT 一样
+static const double kStream = 3;       // 样本流的格式号，和 tools/sim/coreflat.mjs 的 FORMAT 一样
 static const double kSkip = -7.77e222; // 网页版没有这一项：装载时留默认值，比较时跳过
 
 static uint32_t hashOf(const TrickName& n, bool en) { char b[96]; const int32_t k = trickText(n, en, b, 96); uint32_t h = 2166136261u; for (int32_t i = 0; i < k; i++) h = (h ^ static_cast<uint8_t>(b[i])) * 16777619u; return h; }
@@ -64,7 +64,7 @@ static long diff(Core& c, const Full& f, std::map<std::string, Stat>* t, std::st
   if (c.close.has != f.closeHas) { k++; put("near.has", c.close.has, f.closeHas); } else if (f.closeHas) { if (!same(c.close.x, f.cx) || !same(c.close.z, f.cz)) { k++; put("near.x", c.close.x, f.cx); } std::vector<double> v; for (int i = 0; i < c.close.n; i++) { const Collider& o = c.close.v[i]; const double a[] = {o.x, o.z, o.r, o.top, o.h, static_cast<double>(o.kind), static_cast<double>(o.log)}; v.insert(v.end(), a, a + 7); } list("near.list", f.e.close, v.data(), v.size()); }
   { std::vector<double> v; for (int i = 0; i < c.safeN; i++) { v.push_back(c.safe[i].x); v.push_back(c.safe[i].z); v.push_back(c.safe[i].yaw); } list("safe", f.e.safe, v.data(), v.size()); } { const double w[] = {c.wx.windX, c.wx.windZ, c.wx.gust, c.wx.tempC, c.wx.freshSnow}; list("wx", f.e.wx, w, 5); } return k;
 }
-static void readInput(Input& i) { double a[24]; for (double& v : a) v = in1(); i = Input{}; i.steer = a[0]; i.crouch = a[1]; i.brake = a[2]; i.spin = a[3]; i.flip = a[4]; i.push = a[5]; i.jump = a[6] != 0; i.interact = a[7] != 0; i.walk = a[8] != 0; i.analog = a[9] != 0; i.grab = static_cast<int32_t>(a[10]); i.act = static_cast<int32_t>(a[11]); i.hasMove = a[12] != 0; i.moveX = a[13]; i.moveZ = a[14]; i.hasFace = a[15] != 0; i.face = a[16]; i.hasLean = a[17] != 0; i.lean = a[18]; i.press = a[19]; i.hasView = a[20] != 0; i.viewYaw = a[21]; }
+static void readInput(Input& i) { double a[24]; for (double& v : a) v = in1(); i = Input{}; i.steer = a[0]; i.crouch = a[1]; i.brake = a[2]; i.spin = a[3]; i.flip = a[4]; i.push = a[5]; i.jump = a[6] != 0; i.interact = a[7] != 0; i.walk = a[8] != 0; i.analog = a[9] != 0; i.grab = static_cast<int32_t>(a[10]); i.act = static_cast<int32_t>(a[11]); i.hasMove = a[12] != 0; i.moveX = a[13]; i.moveZ = a[14]; i.hasFace = a[15] != 0; i.face = a[16]; i.hasLean = a[17] != 0; i.lean = a[18]; i.press = a[19]; i.hasView = a[20] != 0; i.viewYaw = a[21]; i.shift = a[22] != 0; }
 struct Ev { double kind, t; std::vector<double> v; };
 static std::string evDiff(const Core& c, int from, const std::vector<Ev>& w) {
   char s[300]; const int n = c.evN - from; if (n != static_cast<int>(w.size())) { std::snprintf(s, sizeof s, "event count %d want %zu (first got kind %d, want %d)", n, w.size(), n ? static_cast<int>(c.ev[from].kind) : -1, w.empty() ? -1 : static_cast<int>(w[0].kind)); return s; }
@@ -78,7 +78,7 @@ static void viewFlat(const View& o, std::vector<double>& p) {
   n({e(o.inAir), o.airTime, o.airHeight, o.spin, o.flip, o.roll, o.tuck, e(o.grab), e(o.hasLanding)}); v3(o.landing); n({o.landingIn, o.nose, o.tail, o.toe, o.heel, o.load, o.sprayRate, o.spraySide}); v3(o.sprayDir); n({o.penetration, e(o.surface), o.charge, o.windSpin, o.windFlip, o.catchRisk, o.dive, o.balance, e(o.hand), e(o.fast), e(o.pipe)});
   n({e(o.skate), o.skatePhase, e(o.skatePush), e(o.pump.on), e(o.pump.kind), o.pump.phase, o.pump.power, o.pump.side, o.lookYaw, o.lookPitch, e(o.hint), o.upT}); { const CrashView& k = o.crash; n({e(k.on), e(k.kind), e(k.why), k.impulse, k.t, k.speed, k.side}); v3(k.dir); }
   { const HikeView& w = o.hike; n({e(w.on)}); if (w.on) { n({w.speed, w.strap, e(w.ph), w.u, e(w.run), e(w.gait), w.phase, w.face, w.up, e(w.air), w.vy, w.airT, e(w.slide), w.land, e(w.foot), e(w.hasBoard)}); v3(w.boardPos); v4(w.boardQuat); } else zero(23); } n({e(o.onLift), e(o.liftId), o.liftD, e(o.waiting), o.odometer, o.windX, o.windZ, e(o.hasAhead)}); v3(o.ahead); n({o.aheadAir, o.aheadDist, o.aheadSide, e(o.style), e(o.offers)});
-  for (int i = 0; i < 2; i++) { const OfferView& q = o.offer[i]; n({e(q.slot), e(q.id), q.t, q.lead, e(q.tier), e(q.why)}); } { const MoveView& m = o.move; n({e(m.on)}); if (m.on) { n({e(m.id), e(m.style), e(m.air), m.phase, e(m.stage), m.dir, m.turns, m.dur, e(m.perfect), m.chain, m.cut[0], m.cut[1], m.side, e(m.small_), e(m.hasHand)}); v3(m.hand); } else zero(18); n({o.press, o.overPress, e(o.revert), o.revertT, o.revertDir, o.rearOut, e(m.on && m.auto_), m.on ? m.amount : 0, e(o.autoSwitch)}); zero(3); }
+  for (int i = 0; i < 2; i++) { const OfferView& q = o.offer[i]; n({e(q.slot), e(q.id), q.t, q.lead, e(q.tier), e(q.why)}); } { const MoveView& m = o.move; n({e(m.on)}); if (m.on) { n({e(m.id), e(m.style), e(m.air), m.phase, e(m.stage), m.dir, m.turns, m.dur, e(m.perfect), m.chain, m.cut[0], m.cut[1], m.side, e(m.small_), e(m.hasHand)}); v3(m.hand); } else zero(18); n({o.press, o.overPress, e(o.revert), o.revertT, o.revertDir, o.rearOut, e(m.on && m.auto_), m.on ? m.amount : 0, e(o.autoSwitch), e(o.armed), o.twist}); zero(1); }
 }
 int replaySchema() { State s; Schema f; visit(f, s); return 0; }
 /* 环境变量 SBTRACE="段号 步号"：把那一步里问过的地形逐条打印，用来找第一处不同 */

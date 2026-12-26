@@ -36,9 +36,9 @@ struct LastAir { SB_DECL(SB_LASTAIR) };
 struct DriveState { SB_DECL(SB_DRV) };
 #define SB_LOOK(D, DV, B, I, V3, Q4, O, A) D(yaw) D(pitch) D(vy) D(vp) B(hasT) D(ty) D(tp) D(dist)
 struct LookState { SB_DECL(SB_LOOK) };
-#define SB_POSE(D, DV, B, I, V3, Q4, O, A) B(has) V3(p) Q4(q) V3(c)
+#define SB_POSE(D, DV, B, I, V3, Q4, O, A) B(has) V3(p) Q4(q) V3(c) V3(s)
 struct PoseState { SB_DECL(SB_POSE) };
-#define SB_OFF(D, DV, B, I, V3, Q4, O, A) B(has) V3(p) V3(pv) V3(c) V3(cv) V3(r) V3(rv)
+#define SB_OFF(D, DV, B, I, V3, Q4, O, A) B(has) V3(p) V3(pv) V3(c) V3(cv) V3(r) V3(rv) V3(s) V3(sv)
 struct PoseOffset { SB_DECL(SB_OFF) };
 #define SB_CRASH(D, DV, B, I, V3, Q4, O, A) B(has) I(kind) I(why) D(impulse) V3(dir) D(speed) D(t) D(bounce) D(side) V3(J) V3(tw) V3(dv) DV(lastB, -1) D(on) D(up)
 struct CrashState { SB_DECL(SB_CRASH) };
@@ -73,10 +73,11 @@ struct OfferState { SB_DECL(SB_OFFER) };
 struct AheadState { SB_DECL(SB_AHEAD) };
 #define SB_PEND(D, DV, B, I, V3, Q4, O, A) B(has) I(kind) D(t) I(n) O(OfferState, a) O(OfferState, b) DV(Q, -1) DV(E, -1)
 struct PendState { SB_DECL(SB_PEND) };                                  // kind 1 上墙 2 台口 3 就地
-#define SB_QUEUE(D, DV, B, I, V3, Q4, O, A) B(has) I(slot) D(t)
+#define SB_QUEUE(D, DV, B, I, V3, Q4, O, A) B(has) I(slot) D(t) B(snow)
 struct QueueState { SB_DECL(SB_QUEUE) };
 #define SB_MO(D, DV, B, I, V3, Q4, O, A) I(offerN) O(OfferState, a) O(OfferState, b) I(histN) A(int32_t, hist, kHistCap) DV(lastEnd, -9) DV(lastOffer, -9) DV(shown, -9) D(ignored) D(chain) DV(chainT, -9) DV(calm, -9) D(held) D(arcS) D(arcN) D(arcT) \
-  I(act) D(fan) O(AheadState, ahead) DV(aheadT, -9) O(PendState, pend) O(QueueState, queue) D(still) O(PointXZ, pose) DV(saveT, -9)
+  I(act) D(fan) O(AheadState, ahead) DV(aheadT, -9) O(PendState, pend) O(QueueState, queue) D(still) O(PointXZ, pose) DV(saveT, -9) I(arm) B(jp) D(edge) D(sk) D(lean) D(leanA) I(hand)
+/* 末尾七项是按键组合：arm 空格按着时记住的键；jp 上一步空格按着；edge 离地时踩着刃往哪边拐，0 是没踩刃；sk 上一步 A / D 往哪边；lean 平着离地以后身体想往哪边倾；leanA 已经倾了多少；hand 自己转着的时候顺手抓哪种板 */
 struct MoveMind { SB_DECL(SB_MO) };                                     // 提示的节奏、历史和现在露面的提示
 #define SB_FLYADJ(D, DV, B, I, V3, Q4, O, A) D(yaw) D(pitch) D(roll)
 struct FlyAdjust { SB_DECL(SB_FLYADJ) };
@@ -86,9 +87,9 @@ struct PlantState { bool has = false; double t1 = 0, t2 = 0; PlantCurve k[2]; La
 struct FlyState { SB_DECL(SB_FLY) PlantState plant; };
 #define SB_MV(D, DV, B, I, V3, Q4, O, A) B(has) I(id) I(style) B(air) I(stage) D(phase) D(t) D(dir) D(turns) D(dur) B(perfect) D(chain) D(T0) D(k) A(double, cut, 2) D(err) B(hasLip) D(lipX) D(lipZ) D(lipTp) D(T) D(need) I(size) I(tier) I(why) B(little) B(idle) D(side) D(ang) DV(pushAt, -1) \
   D(turn) B(hasHand) V3(hand) B(fix) B(hasWall) V3(wall) D(ot) D(hold) B(hasSkim) D(skim) B(hasTau) D(tau) B(hasDue) D(due) D(vy) D(vh) B(done) B(hasGt) D(gt) B(hasNext) D(next) D(pow) B(hasSteer0) D(steer0) B(hasKeep) D(keep) B(yaw0) D(psi) I(landKind) B(second) \
-  B(hasGrab) I(grabId) D(grabAt) B(hasThen) I(thenId) B(mid) O(FlyState, fly)
+  B(hasGrab) I(grabId) D(grabAt) B(hasThen) I(thenId) B(mid) I(quick) B(back) D(amt) D(cap) B(soft) O(FlyState, fly)
 struct MoveState { SB_DECL(SB_MV) };                                    // 正在做的动作
-#define SB_MG(D, DV, B, I, V3, Q4, O, A) B(has) B(aim) B(flat) D(g) D(low) D(edge) D(slash) B(loop) D(pk) B(hasYaw) D(yawWant) D(yawRate) B(hasLay) D(layPhi) D(layK) D(layEdge) D(layDrag)
+#define SB_MG(D, DV, B, I, V3, Q4, O, A) B(has) B(aim) B(flat) D(g) D(low) D(edge) D(slash) B(loop) D(pk) B(hasYaw) D(yawWant) D(yawRate) B(hasLay) D(layPhi) D(layK) D(layEdge) D(layDrag) B(ease)
 struct MoveGround { SB_DECL(SB_MG) };                                   // 贴雪动作对受力的要求
 
 constexpr int32_t kAutoCap = 40;
@@ -102,7 +103,7 @@ constexpr int32_t kAutoCap = 40;
 struct AutoState { SB_DECL(SB_AU) };
 
 #define SB_STATE(D, DV, B, I, V3, Q4, O, A) I(mode) D(modeT) D(time) D(tick) V3(c) V3(v) V3(p) V3(n) V3(t) DV(dir, 1) D(w) D(th) D(thV) D(phi) D(phiV) D(zeta) D(zetaV) \
-  DV(h, 0.93) DV(leg0, 0.93) D(pen) D(mean) D(e) DV(aN, 9.81) D(aF) D(aT) D(aFr) D(aTr) D(aP) D(N) DV(capA, 6) DV(capNow, 6) D(steer) D(brk) D(brkSide) D(pivot) D(free) D(keepC) D(keepW) D(keepF) D(holdW) D(peakC) D(charge) D(chargeT) B(held) \
+  DV(h, 0.93) DV(leg0, 0.93) DV(sl, 0.93) DV(sT, 0.93) D(sV) D(sO) D(sOv) D(pen) D(mean) D(e) DV(aN, 9.81) D(aF) D(aT) D(aFr) D(aTr) D(aP) D(N) DV(capA, 6) DV(capNow, 6) D(steer) D(brk) D(brkSide) D(pivot) D(free) D(keepC) D(keepW) D(keepF) D(holdW) D(peakC) D(charge) D(chargeT) B(held) \
   D(pushT) D(pushK) D(wind) D(windF) B(launch) O(SnowState, sn) I(surf) A(Seg, seg, kSeg) Q4(q) V3(L) V3(legB) O(Adjust, adj) DV(tuck, 0.3) V3(om) O(AirState, air) O(Landing, pred) O(LastAir, lastAir) \
   D(key) D(keyT) D(keyD) D(wantT) DV(bal, 1) D(slam) D(over) D(drift) D(fold) D(tw) D(twV) D(twS) D(twM) O(DriveState, drv) D(snowA) DV(dragA, 0.4) D(loose) D(dive) D(hand) D(bottom) DV(landT, -9) DV(catchT, -9) DV(hitT, -9) D(lastLoad) D(catchRisk) DV(g1, 1) DV(g2, 1) \
   D(kap) D(dig) D(sp) D(beta) D(skateF) D(skateT) D(flow) D(flowS) D(flowW) D(flowT) D(fallS) D(popT) D(popC) D(popV) B(fired) D(safeT) D(stuckT) B(warned) D(graceT) O(LookState, look) O(CrashState, crash) O(UpState, up) O(MoveMind, mo) O(MoveState, mv) O(MoveGround, mg) D(pk) D(pkV) \
@@ -122,7 +123,7 @@ struct Profile { int32_t n = 0; double x = 0, z = 0, dx = 0, dz = 1, d0x = 0, d0
 struct MoveSet { bool on = false, scout = false; bool owned[kMoveCount] = {}, fav[kMoveCount] = {}, off[kMoveCount] = {}, fresh[kMoveCount] = {}; int32_t more[4] = {}; };
 struct SafePoint { double x = 0, z = 0, yaw = 0; };
 /* 格式变了就把版本加一：增减或挪动字段、改数组大小、改动作编号都算。sbtest self 会查漏改 */
-constexpr int32_t kSnapshotVersion = 4;
+constexpr int32_t kSnapshotVersion = 6;
 struct Snapshot {
   int32_t version = kSnapshotVersion; State S; NearList close; MoveSet moves; Weather wx;
   int32_t safeN = 0; SafePoint safe[25]; double acc = 0; int32_t style = 0, assist = 1;

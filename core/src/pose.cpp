@@ -22,9 +22,14 @@ void decay(Vec3& x, Vec3& v, double w, double dt) { const double e = jexp(-w * d
 constexpr double kCapBoard = 10.5, kCapCom = 1.6, kCapSway = 5, kCapTurn = 14; // 单步允许的板相对速度、重心修正速度、滑行时倾身让重心横移的速度 m/s、板角速度 rad/s
 } // namespace
 
+/* 不在滑行时，看得见的腿和受力的腿差的那几厘米临界阻尼收回；滑行时由 ride.cpp 算 */
+void sitFade(State& S, double w, double dt) { const double e = jexp(-w * dt), t = S.sOv + S.sO * w; S.sO = (S.sO + t * dt) * e; S.sOv = (S.sOv - w * t * dt) * e; }
+/* 看得见的重心：沿腿的方向挪 S.sO 米。c 仍是受力用的，物理只读那一份 */
+static Vec3 seen(const State& S, const Vec3& p, const Vec3& c) { const Vec3 d = sub(c, p); const double l = len(d); return S.sO != 0 && l > 0.1 ? mad(c, d, S.sO / l) : c; }
+
 void poseStep(Core& sim, State& S, double dt, bool switched) {
   const Pose3 r = rawPose(sim, S); PoseState& O = S.pose;
-  if (!O.has) { O.has = true; O.p = r.p; O.q = r.q; O.c = r.c; S.off = PoseOffset{}; S.off.has = true; return; }
+  if (!O.has) { O.has = true; O.p = r.p; O.q = r.q; O.c = r.c; O.s = seen(S, r.p, r.c); S.off = PoseOffset{}; S.off.has = true; return; }
   PoseOffset& f = S.off; const bool air = is(S, Mode::Air); decay(f.p, f.pv, air ? 7 : 13, dt); // 空中腿本来就在动，偏移收得慢些，不叠出太大的加速度
   decay(f.c, f.cv, 11, dt); decay(f.r, f.rv, 11, dt);
   /* 重心：应该正好走 vel·dt */
@@ -38,7 +43,10 @@ void poseStep(Core& sim, State& S, double dt, bool switched) {
   /* 板姿态 */
   Quat q = qnorm(qmul(qvec(f.r), r.q)); const Vec3 er = rotvec(qmul(O.q, qconj(q))); const double lr = len(er), mr = kCapTurn * dt;
   if (switched ? lr > 0.004 : lr > mr) { const double k = switched ? 1 : 1 - mr / lr; const Quat q1 = qnorm(qmul(qvec(mul(er, k)), q)); f.r = rotvec(qmul(q1, qconj(r.q))); q = q1; }
-  S.relV = mul(sub(sub(p, c), sub(O.p, O.c)), 1 / dt); S.relR = sub(S.relV, sub(f.pv, f.cv)); S.hasRelV = S.hasRelR = true; O.p = p; O.q = q; O.c = c; // relV 看得见的板相对速度，relR 去掉衔接偏移后的
+  S.relV = mul(sub(sub(p, c), sub(O.p, O.c)), 1 / dt); S.relR = sub(S.relV, sub(f.pv, f.cv)); S.hasRelV = S.hasRelR = true;
+  /* 看得见的重心也按同样的上限走，超出的记成偏移慢慢收 */
+  decay(f.s, f.sv, 11, dt); Vec3 s = add(seen(S, p, c), f.s); const Vec3 es = sub(mad(O.s, S.v, dt), s); const double ls = len(es); if (ls > mc) { const double k = 1 - mc / ls; f.s = mad(f.s, es, k); s = mad(s, es, k); }
+  O.s = s; O.p = p; O.q = q; O.c = c; // relV 看得见的板相对速度，relR 去掉衔接偏移后的
 }
 
 /* 视线方向：yaw 0 = 朝 -z，向 +x 为正；pitch 向上为正。滑行看弯内和前方目标，空中看落点；二阶临界阻尼滤波并限速 */

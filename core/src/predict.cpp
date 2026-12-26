@@ -136,4 +136,15 @@ bool pathClear(Core& sim, double x, double z, double dx, double dz, double d, do
 }
 /* 剖面在 sec 秒内有多颠：相邻坡度的最大变化 */
 double rough(const Profile& B, double sec) { double r = 0, m0 = 0; bool has = false; for (int32_t i = 4; i < B.n && B.t[i] < sec; i += 4) { const double m = (B.h[i] - B.h[i - 4]) / mx(0.05, B.s[i] - B.s[i - 4]); if (has) r = mx(r, std::fabs(m - m0)); m0 = m; has = true; } return r; }
+/* 这一跳还能飞多久，照落地的规矩算：板在雪面以下、又在往下走，才算落地。松雪里板是从雪里面往上冒的，predictLanding 从雪面以下起算会短一截。板冒出雪面不到 over 的是 0 */
+double hopTime(const Core& sim, const State& S) {
+  const World& T = sim.T; const double g = sim.P.g; const Vec3 p = S.p, v = S.v; const double l = orOne(jhypot(v.x, v.z)), d = 0.02; double h = T.height(p.x, p.z), y = p.y, top = y - h;
+  for (int32_t i = 1; i <= 60; i++) {
+    const double t = i * d, y1 = p.y + v.y * t - g * t * t / 2, h1 = T.height(p.x + v.x * t, p.z + v.z * t), m = (h1 - h) / d, a = y - h, b = y1 - h1;
+    if (b <= 0 && ((y1 - y) / d - m) / std::sqrt(1 + (m / l) * (m / l)) < -0.25) return top < sim.P.combo.over ? 0 : a > 0 ? t - d + d * a / (a - b) : t;
+    if (b > top) top = b; y = y1; h = h1;
+  }
+  return 60 * d;
+}
+
 } // namespace sbcore

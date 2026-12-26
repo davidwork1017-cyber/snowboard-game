@@ -47,6 +47,7 @@ void airPose(Core& sim, State& S, const Input& inp, double dt, double left) {
   const Vec3 w = omegaOf(P, S); const Quat qm = qnorm(qmul(qvec(mul(w, dt / 2)), S.q)), keep = S.q; S.q = qm; const Vec3 w2 = omegaOf(P, S); S.q = qnorm(qmul(qvec(mul(w2, dt)), keep));
   a.spin += -dot(w2, up) * dt; a.flip += -dot(w2, rt) * a.d0 * dt; a.roll += dot(w2, qrot(S.q, V(0, 0, -1))) * dt; S.om = w2;
   /* 眼看要头朝下着地：四肢反向划动，把身体尽量翻到肩背先着雪。总角动量不变，来不及就还是会栽 */
+  { MoveMind& M = S.mo; const auto& C = P.combo; const double want = M.lean != 0 ? M.lean * a.d0 * C.lean : 0, d = clampv(want - M.leanA, -C.leanV * dt, C.leanV * dt); if (d != 0) { M.leanA += d; S.q = qnorm(qmul(S.q, qaxis(V(0, 0, 1), -d))); } } // 平着离地、空中按了 A / D：身体先往那边倾一点
   if (left < 1 && a.t > 0.3) {
     const Vec3 nn = S.pred.n; const double wl = len(w2); const Vec3 ax = wl > 1e-3 ? mul(w2, 1 / wl) : V(0, 1, 0), upE = rot(up, ax, wl * left); const double cu = dot(upE, nn), k = smooth(0.2, -0.3, cu) * smooth(1, 0.7, left);
     if (k > 0) { Vec3 t = cross(upE, nn); if (len(t) < 0.05) t = rt; S.q = qnorm(qmul(qvec(mul(norm(t, rt), AR.bail * k * dt)), S.q)); }
@@ -115,6 +116,7 @@ void land(Core& sim, State& S, const Quat& bq, const Vec3& f) {
 void touch(Core& sim, State& S) {
   const World& T = sim.T; const Quat bq = airBoardQuat(S); const Vec3 f = qrot(bq, V(0, 0, -1)); const double hl = sim.P.board.effEdge / 2;
   const double hc = T.height(S.p.x, S.p.z); bool hit = S.p.y <= hc;
+  if (!hit && S.air.lift > 0) { if (!(S.mv.has && S.mv.fly.has)) { const Vec3 l0 = S.legB; const double y = S.p.y + mx(0, S.air.lift - 60 / 240.0) / 240; S.legB = qrot(qconj(S.q), sub(S.c, V(S.p.x, y, S.p.z))); S.p.y = y; S.legV = mad(S.legV, sub(S.legB, l0), 240); } S.air.lift = 0; } // 差一点就出雪面时，腿自己把板带出来了：雪托着往上的速度一样要留在腿上。做动作时托板的是下面那套，这里只清掉
   if (S.mv.has && S.mv.fly.has && (S.air.t < 0.4 || S.mv.fly.lift > 0)) { // 做动作时身子一离地就在转，板尾更容易蹭到台口：雪托板的速度慢慢加、慢慢收
     FlyState& F = S.mv.fly; const bool on = S.air.t < 0.4; const double need = on ? clampv((hc + 0.004 - S.p.y) * 60, 0, 2.6) : 0; /* 过了 0.4 秒不再托，剩下的速度照样慢慢收完 */ F.lift = F.lift + clampv(need - F.lift, -30 / 240.0, 30 / 240.0);
     if (F.lift > 0) { const double y = S.p.y + F.lift / 240; const Vec3 l1 = qrot(qconj(S.q), sub(S.c, V(S.p.x, y, S.p.z))); if (len(l1) > sim.P.body.legMin) { S.p.y = y; S.legB = l1; } }
@@ -151,6 +153,18 @@ double airtimeAt(Core& sim, const State& S, double tau, double vp) {
   for (double t = 0.1; t < 2.6; t += 0.08) if (y0 + vy * t - g * t * t / 2 < at(s0 + vh * t)) return t - 0.04; return 2.6;
 }
 
+/* 同样从 tau 秒后那处起跳，要是前面一直是平整的斜面，能飞多久。朝上冲陡墙时斜面按 30° 封顶，不然管沿都算不上台口 */
+double planeAir(Core& sim, const State& S, double tau, double vp) {
+  const World& T = sim.T; const double l = jhypot(S.v.x, S.v.z); if (l < 1) return 0; const double dx = S.v.x / l, dz = S.v.z / l; const auto at = [&](double s) { return T.height(S.p.x + dx * s, S.p.z + dz * s); }; const double s0 = l * tau, m = mn(0.58, (at(s0) - at(s0 - 0.7)) / 0.7);
+  return 2 * vp * std::sqrt(1 + m * m) / sim.P.g;
+}
+
+/* tau 秒后到的那处，是不是搭好的跳台（离沿口 10 米内，和 moves.cpp 的 realLip 同一个尺度），或者在搭好的半管的墙上 */
+bool builtLip(const Core& sim, const State& S, double tau) {
+  const World& T = sim.T; const double x = S.p.x + S.v.x * tau, z = S.p.z + S.v.z * tau; int32_t n = 0; const Kicker* q = T.kickers(n); for (int32_t i = 0; q && i < n; i++) if (jhypot(x - q[i].x, z - q[i].z) < 10) return true;
+  const Pipe* p = T.pipe(); return p && S.n.y < 0.86 && pipeTail(T, x, z, -p->len, 0);
+}
+
 void takeoff(Core& sim, State& S, const Input& inp, bool jumped) {
   const Params& P = sim.P; const AssistParams& A = sim.A; const Vec3 n = S.n, t = S.t;
   const bool gone = S.pose.has && S.off.has && len(S.off.c) > 0.2; const Vec3 com = gone ? mad(S.pose.c, S.v, P.step) : comOf(S); const Quat q = boardQuat(S); S.p = boardPos(sim, S);
@@ -185,12 +199,13 @@ void takeoff(Core& sim, State& S, const Input& inp, bool jumped) {
   // 腿接着离地前的伸缩速度走：板相对重心的速度，减去身体转动带来的那部分
   if (S.hasRelR && S.time - S.hitT < 0.03) { const double l = len(S.relR); if (l > 3) S.relR = mul(S.relR, 3 / l); } // 板刚被石头挤开的那一下，位置差算出来的速度会很大，腿收不了这么快
   S.om = omegaOf(P, S); S.legV = mul(qrot(qconj(q), sub(mul(S.relR, -1), cross(S.om, sub(com, S.p)))), 1);
-  S.w = 0; S.phiV = S.zetaV = 0; S.free = 0; S.pushK = 0; S.launch = false; S.pushT = 0; S.keepC = !jumped && inp.jump ? mx(S.charge, S.peakC) : 0; S.holdW = S.peakC = 0; S.keepW = S.wind; S.keepF = S.windF; S.wind = S.windF = 0; S.charge = 0; // 蓄着力被小包颠起来：落地接着用
+  S.w = 0; S.phiV = S.zetaV = 0; S.free = 0; S.pushK = 0; S.launch = false; S.pushT = 0; S.keepC = !jumped && inp.jump ? mx(S.charge, S.peakC) : 0; S.holdW = S.peakC = 0; S.keepW = S.wind; S.keepF = S.windF; S.wind = S.windF = 0; S.charge = S.chargeT = 0; // 蓄着力被小包颠起来：落地接着用
   S.pk = S.pkV = 0; moveTakeoff(sim, S, jumped); // 有预约的动作：从这里接管身体的转动
   sim.emit(EventKind::Takeoff, {S.air.v0, S.v.y, jumped ? 1.0 : 0.0, S.air.charge, S.p.x, S.p.z, pr.t});
 }
 
-void airStep(Core& sim, State& S, const Input& inp, double dt) {
+void airStep(Core& sim, State& S, const Input& raw, double dt) {
+  Input inp = raw;
   const Params& P = sim.P; const AssistParams& A = sim.A; const auto& AR = P.air; AirState& a = S.air; a.t += dt;
   // 每 0.05 s 更新一次落点预测
   if (tickOf(S) % 12 == 0 || !S.pred.has) { const bool F = S.mv.has && S.mv.fly.has; if (F && S.mv.fly.plant.has && a.t - S.mv.fly.t0 < S.mv.fly.plant.t2) S.pred = S.mv.fly.plant.pred; else { S.pred = F ? landSpot(sim, S.v, S.c) : predictLanding(sim.T, P.g, S.p, S.v); S.pred.t += a.t; } }
@@ -206,7 +221,7 @@ void airStep(Core& sim, State& S, const Input& inp, double dt) {
   if (fly) { ty = ty * (1 - (fly->half != 0 || fly->flip != 0 ? smooth(0.3, 0.1, left) : 0)) * (left < 0.3 ? 1 : 0) + fly->adj.yaw; tp = (left < 0.3 && !fly->hop ? tp : 0) + fly->adj.pitch; tr = (left < 0.3 && !fly->hop ? tr : 0) + fly->adj.roll; }
   else if (std::fabs(inp.steer) > 0.1) ty = clampv(ty + inp.steer * 16 * DEG, -AR.twistMax, AR.twistMax);
   const auto mv = [dt](double& k, double v, double rate) { k += clampv((v - k) * 8, -rate, rate) * dt; };
-  mv(S.adj.yaw, ty, AR.twistRate); mv(S.adj.pitch, tp, AR.tiltRate); mv(S.adj.roll, tr, AR.tiltRate);
+  if (fly && S.mv.id == moves::shifty) S.adj.yaw += clampv((ty - S.adj.yaw) * P.combo.fast, -P.combo.twist, P.combo.twist) * dt; else mv(S.adj.yaw, ty, AR.twistRate); mv(S.adj.pitch, tp, AR.tiltRate); mv(S.adj.roll, tr, AR.tiltRate);
   /* 质心走抛物线 */
   const Wind wind = sim.windAt(S); const Vec3 rel = V(wind.x - S.v.x, -S.v.y, wind.z - S.v.z); const double kd = 0.5 * P.rhoAir * AR.cda * len(rel) / P.body.mass;
   const Vec3 acc = V(rel.x * kd, rel.y * kd - P.g, rel.z * kd);

@@ -23,16 +23,16 @@
    "sha256": "e8d699439a40f38abc3398dfae0f9cde1cb61a48d0b8b593df58cf9787c3a0ce"
   },
   "README.md": {
-   "bytes": 5100,
-   "sha256": "bd9c976edeb148428ece1254aa24f92ff4352a2686874421a4651d7c820f9ac7"
+   "bytes": 6276,
+   "sha256": "9f967f133b22d74b3ba20db178c06f41bc8200b6403264a33cfa80f627b70743"
   },
   "check.py": {
-   "bytes": 2233,
-   "sha256": "bdef5a21cff37e3f8429d64b05b02014dcd1fac792a3a5504adac138aa5c6b19"
+   "bytes": 2242,
+   "sha256": "c95ea81f313629cdf437dafebb736305a067812f092794870713c046e453cd3b"
   },
   "core/CHANGES.md": {
-   "bytes": 21069,
-   "sha256": "47f30da194d72bda78ae4c96b1b0590f700871c7468d4477135dce540d88a73d"
+   "bytes": 30922,
+   "sha256": "665d46678504bebc9f808c96e3bc60d9d2084adf37e93811936b7fa3174da55f"
   },
   "core/CMakeLists.txt": {
    "bytes": 1064,
@@ -43,20 +43,20 @@
    "sha256": "f74a9dcaaace8860fd7fee8d7a9d6c4e18572778d073e9f54fbc497413140855"
   },
   "core/README.md": {
-   "bytes": 16650,
-   "sha256": "1d1648ec029c42659388d70ff63657f71dbaff10b6919ebbf35e0d71b1af5d17"
+   "bytes": 25389,
+   "sha256": "9f1ea5fc634c520f30bac4f881bb32eb963df86cd33927a094fdce858e74251b"
   },
   "core/include/sbcore/math.h": {
    "bytes": 2355,
    "sha256": "dc672fb2effe484af2ae0585d879c9ece6e1ef631d281a7481a6b8e20a0bdb28"
   },
   "core/include/sbcore/moves_table.h": {
-   "bytes": 3736,
-   "sha256": "0f9d99aaadff814c611eafa64415beb64388e4eda3e1fe8ea72d0b0726f776d2"
+   "bytes": 4873,
+   "sha256": "c0d31cac1fdd67d893ee577a333257923ff91032324e4de25acf96d6cbf98675"
   },
   "core/include/sbcore/params.h": {
-   "bytes": 18413,
-   "sha256": "9b0309cc2c0658ff8268cf4e45795cd6fc40e274dd6266d8e8bcc12913322030"
+   "bytes": 19653,
+   "sha256": "056388e6f1020989739e4702f32f59c55881cfc27448445cc699203dbed20c42"
   },
   "core/include/sbcore/pilot.h": {
    "bytes": 1549,
@@ -67,24 +67,24 @@
    "sha256": "36deb4645d0bb134e20b17f51247f0cb9248b89b5829df20ad2e973ec19cdd23"
   },
   "core/include/sbcore/sbcore.h": {
-   "bytes": 9088,
-   "sha256": "90ccc0015d25e66e984000ac19b2fd44a0ba95533ae58cc4001c7af5191e4ae6"
+   "bytes": 9468,
+   "sha256": "b7c583e74a53cce9cc4df9d9780f50ac1c82bcffb2e9786eb36193f5ab8ed2c5"
   },
   "core/include/sbcore/school.h": {
    "bytes": 8201,
    "sha256": "1b891c961b59b8a4baa01516902e9f4952969bcafe9fdd85f9481eb2c4e1add5"
   },
   "core/include/sbcore/state.h": {
-   "bytes": 13314,
-   "sha256": "e0b6ef0750b1c0d0eb03ea9c2a19b964aebc5d5397f4d20c7093f44b85b68e78"
+   "bytes": 13787,
+   "sha256": "3171f91e88621643ef92588664d2e0f2cb1497f431273d9fa20f37304a91d5c5"
   },
   "core/include/sbcore/terrain.h": {
    "bytes": 2011,
    "sha256": "aad90bd6d2ee310b4ba47d5022386f5cf10a8bee45ca316c6efd17814a0318f6"
   },
   "core/include/sbcore/types.h": {
-   "bytes": 4653,
-   "sha256": "376b764279930f8e56d4182345616a00916bc0c870fae86a91284b855366065c"
+   "bytes": 4835,
+   "sha256": "2b426207090344952b369247dcdd04545be261ab2c4fc8e9d99ba4eccb72d7d3"
   },
   "core/include/sbcore/vec.h": {
    "bytes": 3570,
@@ -95,20 +95,20 @@
    "sha256": "20e5556847760ddeee5cf67b19d3f85d5a123cefb2fccb9d6b551bbac89e81bc"
   },
   "core/src/air.cpp": {
-   "bytes": 26312,
-   "sha256": "6bd671984d201b4243b2c43537daff71a9afc0a9352b633515e04553813f1d27"
+   "bytes": 28353,
+   "sha256": "d97eaf1be5c75e8f855df01630dbfd978d6aba2331ff202f5e4f28b7165904a6"
   },
   "core/src/api.cpp": {
-   "bytes": 10935,
-   "sha256": "93cef91d09a9052be9062b2cec632f7758250e729de05a3c00eaa409d59300d4"
+   "bytes": 11089,
+   "sha256": "7adc1448fa424b5dedec65ff50dd1aa119922dcf9f8d9a273dcb9affdb63a048"
   },
   "core/src/auto.cpp": {
-   "bytes": 22096,
-   "sha256": "4c315c814be19aacd1b9f4f46ea2317a5176580641e886e67466f62904520098"
+   "bytes": 22114,
+   "sha256": "bb37498d0d6b83aa390e4f8c18c9a8219120ccb3d1b9fe99f0dccc650409e089"
   },
   "core/src/core.h": {
-   "bytes": 11656,
-   "sha256": "ba321c8cc1a0f187d180ccc2a67f3b3cf696f3b818c8bf6fd48fe7daeb316aba"
+   "bytes": 11885,
+   "sha256": "908fb280e97656d6519655828c7c7cd73d831afe93195fb3bae11fde72a51adf"
   },
   "core/src/crash.cpp": {
    "bytes": 13733,
@@ -123,8 +123,8 @@
    "sha256": "60ca62bc7788f11918c9c53a774b1c7c899f11990b29276e4781fb33a99f17d2"
   },
   "core/src/fly.cpp": {
-   "bytes": 11213,
-   "sha256": "ab0ddf51e3671afe6c43c2ef00cd25518c5b2073b5617975d4381a55ec167e81"
+   "bytes": 12696,
+   "sha256": "aae8c0d668f8e9ffeef8a37f5d968a83f18b86154c3f754f322cc28f490bcd5e"
   },
   "core/src/foot.cpp": {
    "bytes": 23787,
@@ -139,12 +139,12 @@
    "sha256": "66a827f5e0f610c1c64ecd4969fd724c36f81d6377e0a20203af8aefa08e0064"
   },
   "core/src/moves.cpp": {
-   "bytes": 73103,
-   "sha256": "2897142c7fde4aa70971c08888b1ffa63db9d6f5548fe5974d52eb96218b3253"
+   "bytes": 86966,
+   "sha256": "87ec8c25095e4296df892ba429d7c04f880ace856750a4140b6354958ad70bf2"
   },
   "core/src/moves_table.cpp": {
-   "bytes": 27508,
-   "sha256": "ab39090fe2d72f8c05a5af62f6d4373929b3bdef315569a5847ec21a2413e109"
+   "bytes": 33882,
+   "sha256": "92d0d1172de38f1c03ca40d4a758bbf1697f043dbcca810a86024ec8fcbf1d6c"
   },
   "core/src/peaks.h": {
    "bytes": 887,
@@ -155,16 +155,16 @@
    "sha256": "266f56df128635c62052b966973eac6986de73835548e8709003d6e33c35ded4"
   },
   "core/src/pose.cpp": {
-   "bytes": 5825,
-   "sha256": "0b31bc521ec0cc7eaaf6958aaf17fc152f9647747a227fa0a297a6283800348b"
+   "bytes": 6725,
+   "sha256": "c76a6f1805fe979900ee8edf5f47d13a4114ccf56e01af1e653caaf6c3ef345c"
   },
   "core/src/predict.cpp": {
-   "bytes": 18033,
-   "sha256": "8e9dd78854489170cdabdd09637d422cd542a1d426cdf5d3c1583edd78301e94"
+   "bytes": 18918,
+   "sha256": "7cb20de6ba275a9320f7bfc4e34a047e6e0d359d3a3f046b3faa8b65eb64fd48"
   },
   "core/src/ride.cpp": {
-   "bytes": 41400,
-   "sha256": "5a2b3e515368c228ccb80602356da8b7111cf435e85f38629ec054e8c27310d2"
+   "bytes": 43459,
+   "sha256": "7b4d12a2238983bf318790cefe52dc2d2265177048be01cac77d93b604947b58"
   },
   "core/src/rules.cpp": {
    "bytes": 40621,
@@ -183,8 +183,8 @@
    "sha256": "5411891ee08f54d421464aa6acedec594ec77a2c791be1bd19482d81fe0ca590"
   },
   "core/src/sim.cpp": {
-   "bytes": 31639,
-   "sha256": "fd0c35008858787acc286e56a3da76017222700308f911381093868244802a5a"
+   "bytes": 32027,
+   "sha256": "4a4d4ce0fceb2a4d5ace005a1228b7dbfe93e9b4685cedb44f39013665407cdb"
   },
   "core/src/snow.cpp": {
    "bytes": 3630,
@@ -203,8 +203,8 @@
    "sha256": "d578495b75c4598adfdab99e71f03c87eee72e2938d4cc2db3b4965041ed6633"
   },
   "core/test/replay.cpp": {
-   "bytes": 36109,
-   "sha256": "a81529573f8554815b07211dfd33e5872f2ee5e8550375518d41957d951bac4d"
+   "bytes": 36152,
+   "sha256": "8b9e1978c5e7d31180c171a7649ed3a5b3e1a252d21fa1f05cd76ff8f7ec3bf3"
   },
   "core/test/self.cpp": {
    "bytes": 10810,
@@ -212,7 +212,7 @@
   },
   "core/test/self_format.cpp": {
    "bytes": 5651,
-   "sha256": "3aa0ef41603926e9d6a911262bde79114c96ee798557dd3e31a6ade0d56e4eb9"
+   "sha256": "fe5ad8bfdd4bf805980a436aa8556eb329e4836b547ed6715238c74d3b8cf147"
   },
   "core/test/self_rules.cpp": {
    "bytes": 12192,
@@ -846,33 +846,37 @@
    "bytes": 18774,
    "sha256": "0f86595a74e326f7e1b87834fbd4aa2a15da65adff9c57ce6eb2de74d75fa8b0"
   },
+  "samples/combo.bin.xz": {
+   "bytes": 13922272,
+   "sha256": "4073627d2a0dd01559dfe8cc46bf0ff9c9b6e09c63dff1e623e0922c37548138"
+  },
   "samples/line_ref.txt": {
    "bytes": 2104,
-   "sha256": "83b945b7ea256a460f646acba4b345d6e94bb6a026626f6dd9c951f6f074e024"
+   "sha256": "a3180730e6de17c150e5c21e81278962406466c7c465de6a01ca0b12550030fa"
   },
   "samples/math.bin.xz": {
    "bytes": 2576156,
    "sha256": "e2b2d83f2aa0836de67484df0c96975c2a6705bc6fe0458a0c754908253d142b"
   },
   "samples/moves.bin.xz": {
-   "bytes": 1352120,
-   "sha256": "3f893f91194cf1539486e9ddfd6f15f2b53ac18c17c2ca6e9d417059deb301ed"
+   "bytes": 1389544,
+   "sha256": "d65daaca0005d534a95ad25b3fde2330a16361cde1f65de60e64c2bb8e7fe7cc"
   },
   "samples/pilot.bin.xz": {
-   "bytes": 4381452,
-   "sha256": "39cefc0ed2053054988a5cad32c6f557e57367c77a826fcce2cebd7824e02c25"
+   "bytes": 4643964,
+   "sha256": "1da00c79a45f5723840f9f54116402139702ad9066b54d859f292ef9db859562"
   },
   "samples/ride.bin.xz": {
-   "bytes": 22587708,
-   "sha256": "094507bfc8a560a86e0db62677b67019be3e0c75e76372b831c7a3b9ab207664"
+   "bytes": 23749316,
+   "sha256": "0f3c202df78cadf49ff39ee77e25ac053467884f2378e062855b8555571d1bb0"
   },
   "samples/rules.bin.xz": {
-   "bytes": 10122316,
-   "sha256": "dc6a374484fe1ee64e2fd225ff186d57e6f2ec1be81c96483f16d6048fb1e505"
+   "bytes": 10360172,
+   "sha256": "6c205ae1de84214023716c01348ca81b1e6c0a5748d477aca6367197eb518afe"
   },
   "samples/school.bin.xz": {
-   "bytes": 6613492,
-   "sha256": "983a20cebaea1f5f52650e51e8f11d18ea7f42c2bfe55a61f7cd90a6dea04082"
+   "bytes": 6774228,
+   "sha256": "cf382583dfa1f4570975ee713ac0bdd5fa8b3685b6b5e2dc4a264857cbe629b9"
   },
   "samples/terrain.bin.xz": {
    "bytes": 10613528,
@@ -883,28 +887,28 @@
    "sha256": "ca959cfc7ce6b5e7993ac40aae91f77b310218c3f3701350e2f5ec9ea633bee7"
   },
   "tools/sim/corecheck.mjs": {
-   "bytes": 34178,
-   "sha256": "d8a482748d9de49654330247665f89289ae59c09e1f92144381614d9a882b222"
+   "bytes": 40698,
+   "sha256": "8ac33d129790785177374f51628b62db017dbd33d49c414f0ba8a0c54b11fa3a"
   },
   "tools/sim/coredata.mjs": {
    "bytes": 4081,
    "sha256": "eb13f8cb9c9ae5a390eabc02e3f9e1279e26065027dc3742c672851ae73ff632"
   },
   "tools/sim/coreflat.mjs": {
-   "bytes": 19192,
-   "sha256": "51016390a32efa80295faa5530de40ca765773e03d848a66f040b978f4b78218"
+   "bytes": 19258,
+   "sha256": "0c9bae10e3fb2d09ef8b4484f6cd10fa9316ca2aa1edf666b4cfaa1e57c8a8fb"
   },
   "tools/sim/coregen.mjs": {
-   "bytes": 10095,
-   "sha256": "28392a22fc0d24db0a654feb8ef8c45e76a975528d3483a74fa41f2c7434e533"
+   "bytes": 12800,
+   "sha256": "247b300ca9803b973bdf0933c2cc3372261a10be920bc54bee3ac60bf6697345"
   },
   "tools/sim/coresample.mjs": {
    "bytes": 4374,
    "sha256": "67eedde751ad8a6bce47b37faaaa808fa1b071ea5ee8976291938ace9cd3e224"
   },
   "tools/sim/coresamples.mjs": {
-   "bytes": 2169,
-   "sha256": "49adaf05d7b78728cda6cd8c2983ccb463cd6cc458c8ce98b491acf9fb25c291"
+   "bytes": 2187,
+   "sha256": "1cafb70c4621fd7188e5fd1531d61dabe451180abc3d28fdefa4c0c5229de4a3"
   },
   "tools/sim/rulegen.mjs": {
    "bytes": 5359,
