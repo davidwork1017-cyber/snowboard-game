@@ -35,6 +35,10 @@
    "bytes": 8235,
    "sha256": "a46b08e54fedb6ee1bccd4ed648de94e597fd1e92bb561b48348184916b7564d"
   },
+  "spots.json": {
+   "bytes": 51103,
+   "sha256": "73bf57681cd4256db87704f1f31ca01045fb7c99b68b0bb3bea284c7fe966337"
+  },
   "styles.json": {
    "bytes": 8251,
    "sha256": "67315d63236c964c50be2b019817b1413b842ba7ba3bb742406fc092ed7622d4"

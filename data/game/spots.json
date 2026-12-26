@@ -1,0 +1,3569 @@
+{
+ "format": 1,
+ "what": "固定的特技地点，摆旗子用。位置、种类和编号已经定了，以后只加新的。合适的速度和每个流派能做的动作还在调，这里先不写",
+ "count": 173,
+ "fields": {
+  "id": {
+   "desc": "不变的文字编号，存档和摆旗子都用它，撤掉的不再用",
+   "type": "string"
+  },
+  "kind": {
+   "desc": "kicker 搭好的跳台，lip 天然的坎，cliff 崖，pipe 半管，carve 拉大弯的坡面，butter 平花用的缓坡，ice 冰面，wall 粉雪墙弯",
+   "type": "string",
+   "seen": [
+    "butter",
+    "carve",
+    "cliff",
+    "lip",
+    "wall",
+    "ice",
+    "kicker",
+    "pipe"
+   ]
+  },
+  "cat": {
+   "desc": "旗子的四种样子：jump 大跳，cliff 悬崖，pipe 半管侧墙，snow 贴雪",
+   "type": "string",
+   "seen": [
+    "snow",
+    "cliff",
+    "jump",
+    "pipe"
+   ]
+  },
+  "x": {
+   "desc": "起跳线或开始点的中间，往东为正",
+   "unit": "米",
+   "type": "number",
+   "seen": [
+    -2900,
+    2620
+   ]
+  },
+  "y": {
+   "desc": "那一处雪面的高度",
+   "unit": "米",
+   "type": "number",
+   "seen": [
+    -199.117,
+    1289.012
+   ]
+  },
+  "z": {
+   "desc": "往南为正",
+   "unit": "米",
+   "type": "number",
+   "seen": [
+    -2900,
+    2900.9
+   ]
+  },
+  "yaw": {
+   "desc": "该朝哪边滑，0 朝北，往右转为正，和 View::heading 同一个算法",
+   "unit": "弧度",
+   "type": "number",
+   "seen": [
+    -3.555,
+    3.398
+   ]
+  },
+  "w": {
+   "desc": "台口或开始线多宽",
+   "unit": "米",
+   "type": "number",
+   "seen": [
+    2,
+    18.7
+   ]
+  },
+  "len": {
+   "desc": "半管多长，别的种类是 0",
+   "unit": "米",
+   "type": "number",
+   "seen": [
+    0,
+    170
+   ]
+  },
+  "level": {
+   "desc": "难度，1 到 3",
+   "type": "number",
+   "seen": [
+    1,
+    3
+   ]
+  },
+  "activity": {
+   "desc": "只在第几个计分活动进行时出现，和 kActivities 的下标一致；-1 是一直都在",
+   "type": "number",
+   "seen": [
+    -1,
+    36
+   ]
+  },
+  "tight": {
+   "desc": "离活动起点不到 80 米，要单独处理",
+   "type": "boolean",
+   "seen": [
+    false
+   ]
+  },
+  "styles": {
+   "desc": "哪几个流派在这儿有动作可做，别的流派旗子变暗",
+   "type": "array"
+  }
+ },
+ "spots": [
+  {
+   "id": "bowl-butter-1",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -2740,
+   "y": 303.781,
+   "z": 1140,
+   "yaw": -2.3,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-butter-2",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -2697.1,
+   "y": 326.358,
+   "z": 1549.4,
+   "yaw": -1.047,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-butter-3",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -2691,
+   "y": 329.759,
+   "z": 878.2,
+   "yaw": -2.478,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-butter-4",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -410.3,
+   "y": 555.253,
+   "z": 1620.5,
+   "yaw": -2.037,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-butter-5",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -340,
+   "y": 574.017,
+   "z": 1620,
+   "yaw": -1.454,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": 9,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-butter-6",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -260.2,
+   "y": 595.498,
+   "z": 1618.1,
+   "yaw": -2.02,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": 9,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-butter-7",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -195.4,
+   "y": 606.555,
+   "z": 1579.7,
+   "yaw": -2.275,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": 9,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-butter-8",
+   "kind": "butter",
+   "cat": "snow",
+   "x": 60,
+   "y": 626.581,
+   "z": 1580,
+   "yaw": -1.607,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": 9,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-carve-1",
+   "kind": "carve",
+   "cat": "snow",
+   "x": -2900,
+   "y": 327.478,
+   "z": 820,
+   "yaw": -3.127,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-carve-2",
+   "kind": "carve",
+   "cat": "snow",
+   "x": -2860,
+   "y": 507.903,
+   "z": 2500,
+   "yaw": -0.971,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-carve-3",
+   "kind": "carve",
+   "cat": "snow",
+   "x": -2070.2,
+   "y": 511.711,
+   "z": 1856.8,
+   "yaw": -2.853,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-carve-4",
+   "kind": "carve",
+   "cat": "snow",
+   "x": -229.1,
+   "y": 602.669,
+   "z": 1728.1,
+   "yaw": -1.249,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-carve-5",
+   "kind": "carve",
+   "cat": "snow",
+   "x": -40.8,
+   "y": 613.495,
+   "z": 1563.2,
+   "yaw": -1.565,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": 9,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-carve-6",
+   "kind": "carve",
+   "cat": "snow",
+   "x": 60,
+   "y": 627.371,
+   "z": 1780,
+   "yaw": -2.256,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-cliff-1",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -2571.7,
+   "y": 555.716,
+   "z": 2606,
+   "yaw": 0.141,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-cliff-2",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -2236.1,
+   "y": 425.208,
+   "z": 1516.6,
+   "yaw": -1.41,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-cliff-3",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -2087,
+   "y": 523.709,
+   "z": 2035.5,
+   "yaw": -1.678,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-cliff-4",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -2046.1,
+   "y": 519.428,
+   "z": 1544.6,
+   "yaw": -0.393,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-cliff-5",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -1473.1,
+   "y": 321.234,
+   "z": 2572.8,
+   "yaw": 1.849,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-cliff-6",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -1403.8,
+   "y": 455.83,
+   "z": 1900,
+   "yaw": 3.099,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-cliff-7",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -1214.3,
+   "y": 391.165,
+   "z": 1790.5,
+   "yaw": 2.558,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-cliff-8",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -807.6,
+   "y": 361.291,
+   "z": 2853.7,
+   "yaw": -2.055,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-cliff-9",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -598.8,
+   "y": 526.482,
+   "z": 1631.8,
+   "yaw": 2.559,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-cliff-10",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -394.5,
+   "y": 768.867,
+   "z": 1296.8,
+   "yaw": 2.481,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-lip-1",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -2443,
+   "y": 377.195,
+   "z": 1810.5,
+   "yaw": -1.436,
+   "w": 11,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-lip-2",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -827.3,
+   "y": 360.727,
+   "z": 1851.1,
+   "yaw": -2.432,
+   "w": 11,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-lip-3",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -664.1,
+   "y": 370.35,
+   "z": 2096.4,
+   "yaw": -1.828,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-lip-4",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -530.8,
+   "y": 527.288,
+   "z": 1633.2,
+   "yaw": -2.743,
+   "w": 5,
+   "len": 0,
+   "level": 3,
+   "activity": 9,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-lip-5",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -491.5,
+   "y": 522.515,
+   "z": 1813.7,
+   "yaw": -2.513,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-lip-6",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -107.5,
+   "y": 635.938,
+   "z": 1461.4,
+   "yaw": -2.899,
+   "w": 9,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-lip-7",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 352.2,
+   "y": 717.836,
+   "z": 1774.4,
+   "yaw": -1.762,
+   "w": 10,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-lip-8",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 573.7,
+   "y": 869.632,
+   "z": 1937.8,
+   "yaw": -1.228,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-wall-1",
+   "kind": "wall",
+   "cat": "snow",
+   "x": -2900,
+   "y": 294.555,
+   "z": 1660,
+   "yaw": -1.001,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-wall-2",
+   "kind": "wall",
+   "cat": "snow",
+   "x": 420,
+   "y": 939.754,
+   "z": 1220,
+   "yaw": -0.752,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "canyon-butter-1",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -1550,
+   "y": -186.207,
+   "z": -2378,
+   "yaw": -0.012,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "canyon-butter-2",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -1442,
+   "y": -44.543,
+   "z": -1523,
+   "yaw": -0.473,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "canyon-butter-3",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -1145,
+   "y": 74.76,
+   "z": -902,
+   "yaw": -0.932,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "canyon-butter-4",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -992,
+   "y": 99.258,
+   "z": -839,
+   "yaw": -1.427,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "canyon-carve-1",
+   "kind": "carve",
+   "cat": "snow",
+   "x": -1523,
+   "y": -199.117,
+   "z": -2810,
+   "yaw": -0.407,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "canyon-carve-2",
+   "kind": "carve",
+   "cat": "snow",
+   "x": -1289,
+   "y": 76.756,
+   "z": -1325,
+   "yaw": -1.086,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "canyon-lip-1",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -1581.5,
+   "y": 27.678,
+   "z": -1765.6,
+   "yaw": 1.013,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "canyon-lip-2",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -1431.7,
+   "y": -115.246,
+   "z": -2482.5,
+   "yaw": -2.101,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "canyon-lip-3",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -1327.6,
+   "y": 41.659,
+   "z": -1726.1,
+   "yaw": -0.394,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "canyon-wall-1",
+   "kind": "wall",
+   "cat": "snow",
+   "x": -1600,
+   "y": -112.523,
+   "z": -2200,
+   "yaw": -0.125,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "canyon-wall-2",
+   "kind": "wall",
+   "cat": "snow",
+   "x": -1559,
+   "y": -161.783,
+   "z": -2648,
+   "yaw": -0.131,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-butter-1",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -2900,
+   "y": 407.524,
+   "z": 500,
+   "yaw": -1.346,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-butter-2",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -2453.6,
+   "y": 374.588,
+   "z": 753.5,
+   "yaw": -2.311,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-butter-3",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -1980,
+   "y": 436.326,
+   "z": 1020,
+   "yaw": -1.87,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-butter-4",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -1740,
+   "y": 464.053,
+   "z": 1180,
+   "yaw": -1.339,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-carve-1",
+   "kind": "carve",
+   "cat": "snow",
+   "x": -2024,
+   "y": 546.501,
+   "z": 536.6,
+   "yaw": -2.605,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-carve-2",
+   "kind": "carve",
+   "cat": "snow",
+   "x": -1260,
+   "y": 746.734,
+   "z": 700,
+   "yaw": -1.494,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-cliff-1",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -2400.8,
+   "y": 509.428,
+   "z": 416.6,
+   "yaw": -2.234,
+   "w": 9,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-cliff-2",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -1324.8,
+   "y": 537.261,
+   "z": 1255.4,
+   "yaw": 2.179,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-lip-1",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -2741,
+   "y": 487.349,
+   "z": 353.2,
+   "yaw": -3.474,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-lip-2",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -2710.3,
+   "y": 637.333,
+   "z": 79.6,
+   "yaw": 2.655,
+   "w": 11,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-lip-3",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -2681.6,
+   "y": 397.171,
+   "z": 695.6,
+   "yaw": -2.632,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-lip-4",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -2610,
+   "y": 462.337,
+   "z": 472.5,
+   "yaw": -2.615,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-lip-5",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -2572,
+   "y": 639.626,
+   "z": 159,
+   "yaw": -3.152,
+   "w": 11,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-lip-6",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -2191,
+   "y": 379.638,
+   "z": 819.4,
+   "yaw": -1.694,
+   "w": 9,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-lip-7",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -2166.3,
+   "y": 483.317,
+   "z": 589.9,
+   "yaw": -2.247,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-wall-1",
+   "kind": "wall",
+   "cat": "snow",
+   "x": -1340,
+   "y": 639.156,
+   "z": 900,
+   "yaw": 3.053,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "forest-butter-1",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -240,
+   "y": 415.712,
+   "z": -2240,
+   "yaw": -0.292,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "forest-butter-2",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -33.6,
+   "y": 492.925,
+   "z": -1235.3,
+   "yaw": -1.476,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "forest-carve-1",
+   "kind": "carve",
+   "cat": "snow",
+   "x": -169,
+   "y": 471.199,
+   "z": -1301.4,
+   "yaw": -1.364,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "forest-carve-2",
+   "kind": "carve",
+   "cat": "snow",
+   "x": 120,
+   "y": 516.318,
+   "z": -1113.2,
+   "yaw": -1.254,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "forest-lip-1",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 78.8,
+   "y": 562.35,
+   "z": -1562.8,
+   "yaw": -1.171,
+   "w": 9,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "forest-lip-2",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 126.6,
+   "y": 559.109,
+   "z": -1337.5,
+   "yaw": -2.094,
+   "w": 10,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "forest-lip-3",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 268.3,
+   "y": 586.241,
+   "z": -1069.5,
+   "yaw": -1.046,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "forest-lip-4",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 361.1,
+   "y": 570.63,
+   "z": -892.9,
+   "yaw": -2.917,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "forest-lip-5",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 424.7,
+   "y": 531.787,
+   "z": -725.8,
+   "yaw": -1.935,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "forest-lip-6",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 732,
+   "y": 599.507,
+   "z": -580,
+   "yaw": -2.941,
+   "w": 9,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "forest-wall-1",
+   "kind": "wall",
+   "cat": "snow",
+   "x": -80,
+   "y": 431.871,
+   "z": -2140,
+   "yaw": 0.116,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "forest-wall-2",
+   "kind": "wall",
+   "cat": "snow",
+   "x": 400,
+   "y": 572.373,
+   "z": -1260,
+   "yaw": 1.699,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat"
+   ]
+  },
+  {
+   "id": "glacier-butter-1",
+   "kind": "butter",
+   "cat": "snow",
+   "x": 1020,
+   "y": 1106.244,
+   "z": 1460,
+   "yaw": -3.239,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-butter-2",
+   "kind": "butter",
+   "cat": "snow",
+   "x": 1285.3,
+   "y": 1101.817,
+   "z": 2398.8,
+   "yaw": -3.115,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-butter-3",
+   "kind": "butter",
+   "cat": "snow",
+   "x": 1285.9,
+   "y": 1069.909,
+   "z": 2599.1,
+   "yaw": 3.305,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-butter-4",
+   "kind": "butter",
+   "cat": "snow",
+   "x": 1300,
+   "y": 1119.245,
+   "z": 2220,
+   "yaw": -2.756,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": 12,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-butter-5",
+   "kind": "butter",
+   "cat": "snow",
+   "x": 1532.8,
+   "y": 1155.018,
+   "z": 2117.5,
+   "yaw": -3.141,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-carve-1",
+   "kind": "carve",
+   "cat": "snow",
+   "x": 700,
+   "y": 1076.917,
+   "z": 2620,
+   "yaw": -2.036,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-carve-2",
+   "kind": "carve",
+   "cat": "snow",
+   "x": 1100,
+   "y": 1120.571,
+   "z": 1300,
+   "yaw": -3.194,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-carve-3",
+   "kind": "carve",
+   "cat": "snow",
+   "x": 1180,
+   "y": 1154.192,
+   "z": 1980,
+   "yaw": -3.555,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-carve-4",
+   "kind": "carve",
+   "cat": "snow",
+   "x": 1321.3,
+   "y": 1113.472,
+   "z": 2281.9,
+   "yaw": 2.816,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": 12,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-carve-5",
+   "kind": "carve",
+   "cat": "snow",
+   "x": 2085.3,
+   "y": 1144.838,
+   "z": 1630.8,
+   "yaw": 3.114,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-ice-1",
+   "kind": "ice",
+   "cat": "snow",
+   "x": 1220,
+   "y": 1182.987,
+   "z": 1780,
+   "yaw": -2.085,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-ice-2",
+   "kind": "ice",
+   "cat": "snow",
+   "x": 1380,
+   "y": 1141.647,
+   "z": 2100,
+   "yaw": -2.576,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-ice-3",
+   "kind": "ice",
+   "cat": "snow",
+   "x": 1420,
+   "y": 1153.73,
+   "z": 2020,
+   "yaw": -2.809,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": 12,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-ice-4",
+   "kind": "ice",
+   "cat": "snow",
+   "x": 1580,
+   "y": 1185.057,
+   "z": 1900,
+   "yaw": -3.309,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-ice-5",
+   "kind": "ice",
+   "cat": "snow",
+   "x": 2020,
+   "y": 1221.377,
+   "z": 1140,
+   "yaw": 2.516,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-lip-1",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 462.9,
+   "y": 1016.118,
+   "z": 2900.9,
+   "yaw": -1.271,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-lip-2",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 662.9,
+   "y": 1108.829,
+   "z": 2459.3,
+   "yaw": -1.79,
+   "w": 4,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-lip-3",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 678.8,
+   "y": 1157.4,
+   "z": 2289.2,
+   "yaw": -2.351,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-lip-4",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 854.4,
+   "y": 1089.92,
+   "z": 2018.3,
+   "yaw": -1.162,
+   "w": 6,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-lip-5",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 1784.9,
+   "y": 968.627,
+   "z": 2712.3,
+   "yaw": 2.34,
+   "w": 6,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-lip-6",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 2620,
+   "y": 892.152,
+   "z": 2667.7,
+   "yaw": 2.893,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-wall-1",
+   "kind": "wall",
+   "cat": "snow",
+   "x": 1651.6,
+   "y": 1090.68,
+   "z": 2378.9,
+   "yaw": 3.247,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-wall-2",
+   "kind": "wall",
+   "cat": "snow",
+   "x": 2255,
+   "y": 1098.675,
+   "z": 1922.7,
+   "yaw": 2.395,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-wall-3",
+   "kind": "wall",
+   "cat": "snow",
+   "x": 2401.4,
+   "y": 990.942,
+   "z": 2316.5,
+   "yaw": 3.198,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-butter-1",
+   "kind": "butter",
+   "cat": "snow",
+   "x": 1060,
+   "y": 28.187,
+   "z": -2900,
+   "yaw": -1.479,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-butter-2",
+   "kind": "butter",
+   "cat": "snow",
+   "x": 1220,
+   "y": 44.13,
+   "z": -2900,
+   "yaw": -2.19,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-butter-3",
+   "kind": "butter",
+   "cat": "snow",
+   "x": 1640,
+   "y": 79.559,
+   "z": -2880,
+   "yaw": -2.508,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-carve-1",
+   "kind": "carve",
+   "cat": "snow",
+   "x": 1080,
+   "y": 20.29,
+   "z": -2720,
+   "yaw": -2.789,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-carve-2",
+   "kind": "carve",
+   "cat": "snow",
+   "x": 1420,
+   "y": 53.012,
+   "z": -2800,
+   "yaw": -3.072,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-carve-3",
+   "kind": "carve",
+   "cat": "snow",
+   "x": 1800,
+   "y": 77.575,
+   "z": -2760,
+   "yaw": 3.398,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-carve-4",
+   "kind": "carve",
+   "cat": "snow",
+   "x": 2216.9,
+   "y": 358.187,
+   "z": -1090.5,
+   "yaw": -1.72,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-cliff-1",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": 2393.4,
+   "y": 130.75,
+   "z": -2731,
+   "yaw": 2.436,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-ice-1",
+   "kind": "ice",
+   "cat": "snow",
+   "x": 960,
+   "y": 298.267,
+   "z": -1680,
+   "yaw": 1.743,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-ice-2",
+   "kind": "ice",
+   "cat": "snow",
+   "x": 1240,
+   "y": 298.368,
+   "z": -1420,
+   "yaw": -2.601,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-ice-3",
+   "kind": "ice",
+   "cat": "snow",
+   "x": 1280,
+   "y": 298.262,
+   "z": -960,
+   "yaw": 0.012,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-ice-4",
+   "kind": "ice",
+   "cat": "snow",
+   "x": 1460,
+   "y": 298.382,
+   "z": -1220,
+   "yaw": -3.008,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-lip-1",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 905.2,
+   "y": 283.107,
+   "z": -1906.4,
+   "yaw": -0.654,
+   "w": 12,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-lip-2",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 1112.4,
+   "y": 311.167,
+   "z": -1670,
+   "yaw": -2.934,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-lip-3",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 1455.5,
+   "y": 424.849,
+   "z": -1517.8,
+   "yaw": -2.036,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-lip-4",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 1503.5,
+   "y": 353.42,
+   "z": -1911.1,
+   "yaw": 0.55,
+   "w": 11,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-lip-5",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 1604.1,
+   "y": 61.31,
+   "z": -2397,
+   "yaw": 0.109,
+   "w": 11,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-lip-6",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 1957.5,
+   "y": 314.733,
+   "z": -973.7,
+   "yaw": -1.838,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "lake-wall-1",
+   "kind": "wall",
+   "cat": "snow",
+   "x": 1460,
+   "y": 139.814,
+   "z": -2280,
+   "yaw": 1.175,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-butter-1",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -1920,
+   "y": 310.315,
+   "z": -560,
+   "yaw": 1.15,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-butter-2",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -1752.2,
+   "y": 273.385,
+   "z": -583.4,
+   "yaw": 1.44,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": 35,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-butter-3",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -1560,
+   "y": 246.573,
+   "z": -640,
+   "yaw": 1.46,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-butter-4",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -1500,
+   "y": 239.223,
+   "z": -640,
+   "yaw": 1.148,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": 31,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-butter-5",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -874.1,
+   "y": 133.112,
+   "z": -571.5,
+   "yaw": -0.901,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": 28,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-butter-6",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -798.4,
+   "y": 150.17,
+   "z": -486.3,
+   "yaw": -0.762,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-carve-1",
+   "kind": "carve",
+   "cat": "snow",
+   "x": -1903,
+   "y": 616.002,
+   "z": 207.4,
+   "yaw": 0.956,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-carve-2",
+   "kind": "carve",
+   "cat": "snow",
+   "x": -972.2,
+   "y": 114.568,
+   "z": -680,
+   "yaw": -0.783,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-cliff-1",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -2849.4,
+   "y": 525.241,
+   "z": -261.4,
+   "yaw": 1.073,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-kicker-1",
+   "kind": "kicker",
+   "cat": "jump",
+   "x": -2396.8,
+   "y": 574.421,
+   "z": 8.4,
+   "yaw": 0.27,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-kicker-2",
+   "kind": "kicker",
+   "cat": "jump",
+   "x": -1628.2,
+   "y": 496.877,
+   "z": 30.8,
+   "yaw": 0.819,
+   "w": 7,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-kicker-3",
+   "kind": "kicker",
+   "cat": "jump",
+   "x": -1477.3,
+   "y": 386.624,
+   "z": -147.9,
+   "yaw": 0.61,
+   "w": 7,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-kicker-4",
+   "kind": "kicker",
+   "cat": "jump",
+   "x": -1343.4,
+   "y": 285.294,
+   "z": -339.8,
+   "yaw": 0.656,
+   "w": 7,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-lip-1",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -2669,
+   "y": 433.253,
+   "z": -520.4,
+   "yaw": 1.65,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-lip-2",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -2431.1,
+   "y": 481.885,
+   "z": -310.9,
+   "yaw": 0.298,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-lip-3",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -2120.6,
+   "y": 484.674,
+   "z": -167.2,
+   "yaw": 0.619,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-lip-4",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -2096,
+   "y": 665.531,
+   "z": 220,
+   "yaw": 1.521,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-lip-5",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -1975.9,
+   "y": 421.793,
+   "z": -265,
+   "yaw": -0.019,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-lip-6",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -1864.9,
+   "y": 494.934,
+   "z": -91.6,
+   "yaw": 1.115,
+   "w": 5,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-lip-7",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -1588.9,
+   "y": 352.08,
+   "z": -403.6,
+   "yaw": 1.158,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-lip-8",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -1529.7,
+   "y": 435.552,
+   "z": -40.8,
+   "yaw": 1.043,
+   "w": 6,
+   "len": 0,
+   "level": 3,
+   "activity": 2,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-lip-9",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -1372.7,
+   "y": 269.577,
+   "z": -450.3,
+   "yaw": 1.228,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": 36,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-lip-10",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -1244.8,
+   "y": 176.55,
+   "z": -600.5,
+   "yaw": 2.146,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": 31,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-pipe-1",
+   "kind": "pipe",
+   "cat": "pipe",
+   "x": -2312.4,
+   "y": 607.457,
+   "z": 139.9,
+   "yaw": 0.122,
+   "w": 18.7,
+   "len": 170,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-wall-1",
+   "kind": "wall",
+   "cat": "snow",
+   "x": -2800,
+   "y": 463.234,
+   "z": -420,
+   "yaw": 2.269,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-wall-2",
+   "kind": "wall",
+   "cat": "snow",
+   "x": -1685.5,
+   "y": 537.047,
+   "z": 115,
+   "yaw": 0.927,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": 2,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-wall-3",
+   "kind": "wall",
+   "cat": "snow",
+   "x": -1640,
+   "y": 439.729,
+   "z": -120,
+   "yaw": 1.108,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": 27,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve"
+   ]
+  },
+  {
+   "id": "resort-wall-4",
+   "kind": "wall",
+   "cat": "snow",
+   "x": -1573.4,
+   "y": 414.711,
+   "z": -162.6,
+   "yaw": 0.811,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": 27,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-wall-5",
+   "kind": "wall",
+   "cat": "snow",
+   "x": -1266.6,
+   "y": 211.564,
+   "z": -496.4,
+   "yaw": 1.294,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-butter-1",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -79.1,
+   "y": 556.11,
+   "z": 435.8,
+   "yaw": -0.464,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-butter-2",
+   "kind": "butter",
+   "cat": "snow",
+   "x": 318.8,
+   "y": 438.382,
+   "z": 208.6,
+   "yaw": -0.111,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-butter-3",
+   "kind": "butter",
+   "cat": "snow",
+   "x": 913.8,
+   "y": 1098.623,
+   "z": 1181.7,
+   "yaw": -2.546,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-butter-4",
+   "kind": "butter",
+   "cat": "snow",
+   "x": 1457.4,
+   "y": 1192.17,
+   "z": 960.5,
+   "yaw": -2.269,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-carve-1",
+   "kind": "carve",
+   "cat": "snow",
+   "x": 740,
+   "y": 525.143,
+   "z": -60,
+   "yaw": -0.58,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-carve-2",
+   "kind": "carve",
+   "cat": "snow",
+   "x": 740,
+   "y": 1000.252,
+   "z": 1780,
+   "yaw": -0.604,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-cliff-1",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -696,
+   "y": 815.799,
+   "z": 1092,
+   "yaw": 1.453,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-cliff-2",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -608.1,
+   "y": 594.769,
+   "z": 637,
+   "yaw": 0.141,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-cliff-3",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": 44,
+   "y": 509.947,
+   "z": 312,
+   "yaw": 0.724,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-cliff-4",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": 449,
+   "y": 556.467,
+   "z": 417.7,
+   "yaw": -0.516,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-cliff-5",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": 1701.7,
+   "y": 844.324,
+   "z": 16.8,
+   "yaw": -0.363,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-cliff-6",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": 1710.3,
+   "y": 301.352,
+   "z": -1866.9,
+   "yaw": 0.988,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-cliff-7",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": 1775.6,
+   "y": 1289.012,
+   "z": 771.5,
+   "yaw": -0.8,
+   "w": 11,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-cliff-8",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": 2259.1,
+   "y": 182.081,
+   "z": -1965.8,
+   "yaw": -0.487,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-cliff-9",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": 2408.7,
+   "y": 733.615,
+   "z": 43.3,
+   "yaw": 0.831,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-lip-1",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -249.1,
+   "y": 332.948,
+   "z": -43.3,
+   "yaw": -1.352,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-lip-2",
+   "kind": "lip",
+   "cat": "jump",
+   "x": -132.8,
+   "y": 432.531,
+   "z": 119.8,
+   "yaw": -0.4,
+   "w": 10,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-lip-3",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 224.3,
+   "y": 808.317,
+   "z": 1029.4,
+   "yaw": 0.089,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-lip-4",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 681.5,
+   "y": 1030.036,
+   "z": 1290.4,
+   "yaw": -1.679,
+   "w": 2,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-lip-5",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 1157.9,
+   "y": 1150.547,
+   "z": 1123,
+   "yaw": -1.794,
+   "w": 9,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-lip-6",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 1617.5,
+   "y": 1235.941,
+   "z": 533.5,
+   "yaw": -0.275,
+   "w": 12,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-lip-7",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 1625,
+   "y": 986.618,
+   "z": 227.9,
+   "yaw": 1.141,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-lip-8",
+   "kind": "lip",
+   "cat": "jump",
+   "x": 1711.4,
+   "y": 611.615,
+   "z": -339.7,
+   "yaw": -0.611,
+   "w": 12,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-wall-1",
+   "kind": "wall",
+   "cat": "snow",
+   "x": -427,
+   "y": 269.303,
+   "z": -104.8,
+   "yaw": -1.296,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-wall-2",
+   "kind": "wall",
+   "cat": "snow",
+   "x": 101.4,
+   "y": 662.338,
+   "z": 726.7,
+   "yaw": 0.023,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-wall-3",
+   "kind": "wall",
+   "cat": "snow",
+   "x": 420,
+   "y": 649.488,
+   "z": 660,
+   "yaw": 0.342,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-wall-4",
+   "kind": "wall",
+   "cat": "snow",
+   "x": 1515.7,
+   "y": 1083.841,
+   "z": 342.4,
+   "yaw": -0.524,
+   "w": 8,
+   "len": 0,
+   "level": 1,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-wall-5",
+   "kind": "wall",
+   "cat": "snow",
+   "x": 1656.3,
+   "y": 729.272,
+   "z": -166.9,
+   "yaw": -0.249,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": -1,
+   "tight": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  }
+ ]
+}

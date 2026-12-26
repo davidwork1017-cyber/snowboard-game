@@ -23,8 +23,8 @@
    "sha256": "e8d699439a40f38abc3398dfae0f9cde1cb61a48d0b8b593df58cf9787c3a0ce"
   },
   "README.md": {
-   "bytes": 6276,
-   "sha256": "9f967f133b22d74b3ba20db178c06f41bc8200b6403264a33cfa80f627b70743"
+   "bytes": 6364,
+   "sha256": "6e60208f07f4f7eafe02a919fb586157f9c1d8f41361d9a1110a61c8da0d4e88"
   },
   "check.py": {
    "bytes": 2242,
@@ -767,8 +767,8 @@
    "sha256": "849788e8b6361b5436b5f4982d6e3bbfbbad2cf377abec408d219a95c76e7e1c"
   },
   "data/game/manifest.json": {
-   "bytes": 1461,
-   "sha256": "a87227d44ec3fa7a0ad69db8d1e240697bce98d8a3e9ad396198ea07741fcdc0"
+   "bytes": 1582,
+   "sha256": "ac6364d24487651adc088bea80b33ea4e86eb47b5704c561d42c744c6ca65eca"
   },
   "data/game/moves.json": {
    "bytes": 95464,
@@ -789,6 +789,10 @@
   "data/game/scoring.json": {
    "bytes": 8235,
    "sha256": "a46b08e54fedb6ee1bccd4ed648de94e597fd1e92bb561b48348184916b7564d"
+  },
+  "data/game/spots.json": {
+   "bytes": 51103,
+   "sha256": "73bf57681cd4256db87704f1f31ca01045fb7c99b68b0bb3bea284c7fe966337"
   },
   "data/game/styles.json": {
    "bytes": 8251,
