@@ -27,6 +27,6 @@ template <class F> void fields(F& f, PlantCurve& s) { vec(f, "a", s.a); vec(f, "
 template <class F> void fields(F& f, PlantState& s) { f.leaf("has", s.has, -1); f.leaf("t1", s.t1, -1); f.leaf("t2", s.t2, -1); group(f, "k", s.k[0], 0); group(f, "k", s.k[1], 1); group(f, "pred", s.pred); vec(f, "vl", s.vl); }
 template <class F> void fields(F& f, FlyState& s) { VS_ALL(SB_FLY) group(f, "plant", s.plant); }
 template <class F> void fields(F& f, LiftState& s) { f.leaf("has", s.has, -1); f.leaf("id", s.id, -1); f.leaf("speed", s.speed, -1); f.leaf("d", s.d, -1); f.leaf("h", s.h, -1); vec(f, "p0", s.p0); }
-template <class F> void fields(F& f, State& s) { VS_ALL(SB_STATE) group(f, "guard", s.guard); group(f, "way", s.way); group(f, "lift", s.lift); }
+template <class F> void fields(F& f, State& s) { VS_ALL(SB_STATE) group(f, "guard", s.guard); group(f, "way", s.way); group(f, "lift", s.lift); group(f, "net", s.net); }
 template <class F, class T> void visit(F& f, T& s) { fields(f, s); }
 } // namespace sbcore

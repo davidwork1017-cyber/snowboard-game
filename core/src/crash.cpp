@@ -16,18 +16,22 @@ Quat lieQuat(const State& S, const Vec3& n) { // 侧躺：板底朝下坡，板�
   Vec3 f = norm(cross(n, d)); if (dot(f, f0) < 0) f = mul(f, -1); const Vec3 up = norm(add(mul(d, -0.94), mul(n, 0.34))), r = norm(cross(f, up)); return qbasis(r, up, mul(f, -1));
 }
 
-void startGetup(Core& sim, State& S, const Vec3& n, bool hurry) {
+void startGetup(Core& sim, State& S, const Vec3& n, double D) {
   const Vec3 f = qrot(S.q, V(0, 0, -1)), d = tangent(V(0, -1, 0), n, V(0, 0, -1)); Vec3 t = norm(cross(n, d)); if (n.y > 0.999) t = tangent(f, n); if (dot(t, f) < 0) t = mul(t, -1);
   // 还在往下滑：板转到滑行方向上站起来，速度接着用
-  const Vec3 vt = mad(S.v, n, -dot(S.v, n)); const double v0 = len(vt); const bool go = v0 > 1.2 && sim.A.rise.v > 1; const double D = sim.A.rise.up * (hurry ? 0.8 : 1); const auto& K = sim.P.face;
+  const Vec3 vt = mad(S.v, n, -dot(S.v, n)); const double v0 = len(vt); const bool go = v0 > 1.2 && sim.A.rise.v > 1; const auto& K = sim.P.face;
   /* 板头永远朝着要滑出去的那边，趁人还躺着就转过去。正往坡上冲、站起来就快停了的，和停着的一样：横在坡上，板头略朝下 */
   double ve = 0, end = 0, mvx = 0, mvz = 0; if (go) { const World& T = sim.T; const double l = jhypot(vt.x, vt.z), ux = vt.x / l, uz = vt.z / l; ve = l; for (int32_t q = 0; q < 12 && ve > 0; q++) { const double a = S.p.x + mvx, b = S.p.z + mvz, s = end = (T.height(a + ux * 0.6, b + uz * 0.6) - T.height(a - ux * 0.6, b - uz * 0.6)) / 1.2; ve = mn(9, ve + sim.P.g * (-s / std::sqrt(1 + s * s) - 0.28) * D / 12); mvx += ux * ve * D / 12; mvz += uz * ve * D / 12; } }
   // 站起来的位置避开障碍
-  double x = S.p.x, z = S.p.z; for (int32_t r = 0; r < 24 && sim.around(x, z, 0.75); r++) { const double a = r * 2.4, d2 = 0.35 * std::sqrt(r + 1.0) * 1.6; x = S.p.x + jcos(a) * d2; z = S.p.z + jsin(a) * d2; }
+  const bool net = sim.nets(S); const double ax = net && S.net.has ? S.net.x : S.p.x, az = net && S.net.has ? S.net.z : S.p.z; const auto bad = [&](double x, double z) { const int32_t c = sim.around(x, z, 0.75); if (!net) return c > 0; for (int32_t j = 0; j < c; j++) if (sim.buf[j].kind != ColliderKind::Net) return true; return !netClear(sim, ax, az, x, z, S.p.y); }; // 在网里的，站回来的那一面
+  double x = ax, z = az; for (int32_t r = 0; r < 24 && bad(x, z); r++) { const double a = r * 2.4, d2 = 0.35 * std::sqrt(r + 1.0) * 1.6; x = ax + jcos(a) * d2; z = az + jsin(a) * d2; }
   if (ve > (end > 0.03 ? K.nose[1] : 0.3)) t = mul(vt, 1 / v0); else { const double y = noseDown(sim, x + mvx, z + mvz, go ? jatan2(vt.x, -vt.z) : jatan2(t.x, -t.z), true); t = tangent(V(jsin(y), 0, -jcos(y)), n); }
   UpState u; u.has = true; u.q0 = S.q; u.p0 = S.p; u.c0 = S.c; u.x = x; u.z = z; u.t = t; u.span = D; u.vx = go ? vt.x : 0; u.vz = go ? vt.z : 0; u.go = go; S.up = u; setMode(S, Mode::Getup); S.modeT = 0; S.v = go ? vt : V(); S.sp = go ? v0 : 0; sim.emit(EventKind::Getup, {static_cast<double>(S.crash.kind)});
 }
 } // namespace
+
+/* 卡刃、扎头、落地、外面叫的摔倒都不算，写实档也不算 */
+bool struck(const Core& sim, const State& S) { const CrashState& k = S.crash; return k.has && sim.hitFall && sim.A.rise.v > 1 && (k.J.x != 0 || k.J.z != 0) && k.dv.x == 0 && k.dv.z == 0; }
 
 void startCrash(Core& sim, State& S, Cause kind, double impulse, Vec3 v, Cause why, const Hit* hit) {
   const Params& P = sim.P; const double m = P.body.mass, sp = len(v); const bool air = is(S, Mode::Air); const Vec3 dir = sp > 0.2 ? mul(v, 1 / sp) : V(S.t.x, 0, S.t.z);
@@ -43,11 +47,11 @@ void startCrash(Core& sim, State& S, Cause kind, double impulse, Vec3 v, Cause w
 }
 
 void crashStep(Core& sim, State& S, const Input& i, double dt) {
-  const Params& P = sim.P; const World& T = sim.T; const auto& C = P.crash; const auto& R = sim.A.rise; CrashState& k = S.crash; const double m = P.body.mass, g = P.g; const IneC I = inertia(P); k.t += dt;
+  const Params& P = sim.P; const World& T = sim.T; const auto& C = P.crash; const auto& R = sim.A.rise; CrashState& k = S.crash; const double m = P.body.mass, g = P.g; const IneC I = inertia(P); const bool hf = struck(sim, S); k.t += dt;
   const GroundN gd = groundNormal(T, S.c.x, S.c.z, 0, -1, 0.5, 0.5); const Vec3 n = gd.n; const double hp = P.step; Vec3 v = V(S.v.x, S.v.y - g * dt, S.v.z), om = S.om;
   if (k.t <= C.tripT + hp) { v = mad(v, k.dv, dt / C.tripT / m); om = add(om, mul(spinBy(I, S.q, k.tw), dt / C.tripT)); }
   /* 接触：逐点施加冲量。摩擦随手脚刨雪逐渐变大，再陡的坡也会停住 */
-  const SnowState sn = sim.landSnow(S); const double slope = std::sqrt(1 - n.y * n.y) / n.y, soft = mn(0.5, sn.depth), hard = smooth(8, 10.4, jlog10(sn.H)) * (1 - smooth(0.02, 0.15, soft)) /* 0 压雪 1 冰 */, mu = lerp(C.mu, C.muIce, hard) + soft * 0.9 + C.muGrow * R.dig * k.t + (k.t > 2.5 ? slope * 0.75 : 0); const Vec3 u = qrot(S.q, norm(S.legB, V(0, 1, 0))), bx = tangent(qrot(S.q, V(1, 0, 0)), u), bz = cross(bx, u); const double rest = lerp(C.bounce, 0, smooth(0.02, 0.2, soft));
+  const SnowState sn = sim.landSnow(S); const double slope = std::sqrt(1 - n.y * n.y) / n.y, soft = mn(0.5, sn.depth), hard = smooth(8, 10.4, jlog10(sn.H)) * (1 - smooth(0.02, 0.15, soft)) /* 0 压雪 1 冰 */, mu = lerp(C.mu, C.muIce, hard) + soft * 0.9 + C.muGrow * R.dig * (hf ? C.hit.dig : 1) * k.t + (k.t > 2.5 ? slope * 0.75 : 0); const Vec3 u = qrot(S.q, norm(S.legB, V(0, 1, 0))), bx = tangent(qrot(S.q, V(1, 0, 0)), u), bz = cross(bx, u); const double rest = lerp(C.bounce, 0, smooth(0.02, 0.2, soft));
   const auto gap = [&](const Vec3& q) { return (q.y - T.height(q.x, q.z)) * n.y; }; const double vIn = -dot(v, n); bool hit = false; double low = 0, pen = 0, legMax = 0;
   const auto push = [&](const Vec3& r, double e, double fr, double cap, const Vec3* edge) -> double { // r 是接触点相对重心
     const Vec3 vp = add(v, cross(om, r)); const double vn = dot(vp, n); if (vn >= 0) return 0; const Vec3 rn = cross(r, n); const double K = 1 / m + dot(rn, spinBy(I, S.q, rn)), j = mn(-(1 + (vn < -1.5 ? e : 0)) * vn / K, cap);
@@ -75,8 +79,9 @@ void crashStep(Core& sim, State& S, const Input& i, double dt) {
   Vec3 l = S.legB; if (pen > 0.01) l = mad(l, qrot(qconj(S.q), n), -mn(pen, 9 * dt)); k.up = hit ? mx(0, k.up - dt) : legMax > 0 ? mn(0.6, k.up + dt) : k.up; const double sit = smooth(0.03, byLand ? 0.16 : 0.3, k.up); const Vec3 tgt = V(k.side * -0.3 * sit, lerp(C.legRest, 0.22, sit), 0), e = sub(tgt, l); const double el = len(e); l = mad(l, e, mn(1, (pen > 0.01 ? 0.3 : 1.6) * dt / orOne(el))); { const double L = len(l); if (L > 1.02) l = mul(l, 1.02 / L); else if (L < 0.3) l = mul(norm(l, V(0, 1, 0)), 0.3); }
   S.legB = l; S.p = sub(S.c, qrot(S.q, l));
   /* 什么时候爬起来：写实档要等停稳；休闲、标准档滑慢了就借着势头把板甩到下面站起来，按着任意键更急 */
+  if (hf) { const auto& H = C.hit; const bool up = k.t >= H.late ? hit || legMax > 0 || S.c.y - T.height(S.c.x, S.c.z) < 1.5 : k.t >= H.lie && sp < H.v && hit; if (up) startGetup(sim, S, n, clampv(H.late + H.up - k.t, H.least, H.up)); return; }
   const double want = R.v > 1 && (i.steer != 0 || i.jump || i.crouch != 0 || i.push != 0 || i.flip != 0) ? 1 : 0, vUp = R.v + R.grow * mx(0, k.t - R.tmin) + 1.2 * want;
-  if (k.t > R.tmin * (1 - 0.35 * want) && ((sp < vUp && ol < (R.v > 1 ? 4.5 : 1.6) && hit) || k.t > C.maxTime)) startGetup(sim, S, n, want != 0);
+  if (k.t > R.tmin * (1 - 0.35 * want) && ((sp < vUp && ol < (R.v > 1 ? 4.5 : 1.6) && hit) || k.t > C.maxTime)) startGetup(sim, S, n, R.up * (want != 0 ? 0.8 : 1));
 }
 
 /* 站起来。还有速度时起点和终点一起顺着坡往前走（坐在板后跟上滑着站起来），站稳那一刻速度直接接给滑行 */
@@ -92,6 +97,6 @@ void getupStep(Core& sim, State& S, double dt) {
   const Vec3 mv = V(u.sx, p1.y - u.y0, u.sz), pa = add(u.p0, mv), ca = add(u.c0, mv); const double my = v > 0 ? (p1.y - (u.hasYl ? u.yl : p1.y)) / dt : 0; u.hasYl = true; u.yl = p1.y; // 起点跟着一起平移
   S.q = qnorm(qmul(qvec(mul(rotvec(qmul(q1, qconj(u.q1))), k)), qmul(qvec(mul(u.r, k)), u.q0))); S.p = mad(pa, sub(p1, pa), k); S.p.y = mx(S.p.y, T.height(S.p.x, S.p.z)); S.c = mad(ca, sub(c1, ca), kc); S.om = mul(u.r, dk); S.n = s.n;
   S.v = add(V(u.vx, my, u.vz), mul(sub(c1, ca), dkc)); S.sp = v;
-  if (S.modeT >= D) { const LookState look = S.look; const double sg = u.vx * u.t.x + u.vz * u.t.z < 0 ? -1 : 1, th = s.th; sim.put(S, u.x + u.sx, u.z + u.sz, true, jatan2(u.t.x, -u.t.z), sg * v); S.dir = sg; if (v > 0 && (u.vx * u.t.x + u.vz * u.t.z) * sg < 0.99 * v * jhypot(u.t.x, u.t.z)) { Vec3 a = V(u.vx, 0, u.vz); a.y = -(a.x * S.n.x + a.z * S.n.z) / S.n.y; S.v = a; } /* 板横着、人还在慢慢溜：速度方向不变 */ S.look = look; S.th = th; setMode(S, Mode::Ride); S.modeT = 0; S.up = UpState{}; S.graceT = 1.2; S.crash = CrashState{}; S.leg0 = S.h; S.riseT = S.time; autoRest(S); }
+  if (S.modeT >= D) { const LookState look = S.look; const double sg = u.vx * u.t.x + u.vz * u.t.z < 0 ? -1 : 1, th = s.th; sim.put(S, u.x + u.sx, u.z + u.sz, true, jatan2(u.t.x, -u.t.z), sg * v); S.dir = sg; if (v > 0 && (u.vx * u.t.x + u.vz * u.t.z) * sg < 0.99 * v * jhypot(u.t.x, u.t.z)) { Vec3 a = V(u.vx, 0, u.vz); a.y = -(a.x * S.n.x + a.z * S.n.z) / S.n.y; S.v = a; } /* 板横着、人还在慢慢溜：速度方向不变 */ S.look = look; S.th = th; setMode(S, Mode::Ride); S.modeT = 0; S.up = UpState{}; S.graceT = 1.2; if (struck(sim, S)) { S.fired = false; S.mo.act = 0; } /* 起身时按着的键，站稳就算刚按下 */ S.crash = CrashState{}; S.leg0 = S.h; S.riseT = S.time; autoRest(S); }
 }
 } // namespace sbcore

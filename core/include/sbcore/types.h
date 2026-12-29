@@ -54,7 +54,7 @@ enum class EventKind : int32_t {
   Trick,       // time, height, dist, spin, flip, roll, grab, grabTime, jumped, takeSwitch, minor, 占位 0, LandKind, quality, switchLand
   Thud,        // v, Cause
   Getup,       // Cause
-  Crash,       // Cause 种类, Cause 原因, impulse, speed, x, z, dirX, dirY, dirZ
+  Crash,       // Cause 种类, Cause 原因, impulse, speed, x, z, dirX, dirY, dirZ, 障碍的 Cause（不是撞上障碍的是 None）, 撞击方向 nx, nz（从障碍指向人）, 正面速度
   Offer,       // slot, 动作编号, tier, Why, t0, link, 换掉的动作（没有是 -1）
   Ahead,       // x, y, z, t, T
   Move,        // 动作编号, Style, 空中 1, perfect, chain, small, tier, Why, 换掉的动作（没有是 -1）, auto（自动做的小动作）, 地点编号（不在固定地点是 -1）
@@ -63,7 +63,7 @@ enum class EventKind : int32_t {
   MoveDone,    // 动作编号, Style, perfect, chain, score, small, tier, Why, turns, auto, 地点编号
   Fast,        // on
   Bottom,      // v
-  Bump,        // Cause, soft, v, h
+  Bump,        // Cause, soft, v, h, 撞击方向 nx, nz（从障碍指向人）, 正面速度
   Bounds, Stuck /* flat */, Rescue, SafePoint /* x, z */, Rewind /* sec */, Lift /* on, 编号 */, StyleChange, /* from, to */
   SpotReady,   // 地点下标, 按 Q 会做的动作, glide（这次不蹬，照常滑出去再做）：这个地点开始能按了
   SpotHit,     // 地点下标, 动作编号, perfect：按下去触发了

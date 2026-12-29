@@ -1,8 +1,9 @@
-/* 把网页版的地形、跳台、碰撞体打成一个数据块，给 C++ 核心（cpp/）用：node tools/sim/coredata.mjs <输出文件>
+/* 把网页版的地形、跳台、碰撞体打成一个数据块，给 C++ 核心（cpp/）用：node tools/sim/coredata.mjs [输出文件，默认 out/world.bin]
    内容是解压、叠加雪包和跳台之后的最终数组，物理直接用，不再解码。小端；每段按 16 字节对齐。
    布局：8 字节 "SBWORLD1"，8 字节段数，然后每段 {名字 8 字节, 偏移 u64, 长度 u64}，最后是各段数据。 */
+import '../lib/node.mjs';
 import fs from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import path from 'node:path'; import { createHash } from 'node:crypto'; import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const KIND = { tree: 0, rock: 1, post: 2, wall: 3, pole: 5, net: 6 };
 /* 装地形，再加上页面里后造的碰撞体：杆、灯柱、缆车塔、房子、围网。清单从真页面导出，见 colliders.mjs */
@@ -25,5 +26,5 @@ export function pack(T) {
   const h = Buffer.alloc(16); h.write('SBWORLD1', 'latin1'); h.writeBigUInt64LE(BigInt(segs.length), 8); return Buffer.concat([h, ...head, ...body]);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const b = pack(await loadWorld()); fs.writeFileSync(process.argv[2] || 'out/world.bin', b); console.log(process.argv[2] || 'out/world.bin', b.length);
+  const f = process.argv[2] ? path.resolve(process.argv[2]) : fileURLToPath(new URL('../../out/world.bin', import.meta.url)), b = pack(await loadWorld()); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.part', b); fs.renameSync(f + '.part', f); console.log(f, b.length, createHash('sha256').update(b).digest('hex'));
 }

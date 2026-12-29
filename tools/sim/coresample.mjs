@@ -1,5 +1,6 @@
 /* 给 C++ 核心对数用的样本：node tools/sim/coresample.mjs <terrain|math> <输出文件> [点数]
    全是小端双精度，不四舍五入。 */
+import '../lib/node.mjs';
 import fs from 'node:fs';
 import { rng } from '../../src/sim/vec.js';
 const [, , what, out, n0] = process.argv, r = rng(20261224), KINDS = ['groomed', 'powder', 'windpack', 'crust', 'ice', 'rock', 'lake', 'wood'];

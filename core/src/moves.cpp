@@ -492,7 +492,7 @@ void moveStep(Core& sim, State& S, Input& i, double dt) {
 
 /* 摔倒爬起来时按键：一下弹起来。站起来的路线不变，只是走得快 */
 void moveGetup(Core& sim, State& S, const Input& i, double dt) {
-  if (!sim.moves.on) return; MoveMind& mo = S.mo; UpState& u = S.up; const bool down = i.act && i.act != mo.act; const double k = S.modeT / u.span; mo.act = i.act;
+  if (!sim.moves.on || struck(sim, S)) return; /* 撞上障碍摔的，按什么键都不会快 */ MoveMind& mo = S.mo; UpState& u = S.up; const bool down = i.act && i.act != mo.act; const double k = S.modeT / u.span; mo.act = i.act;
   if (wide(sim) && !u.asked && k > 0.02 && k < 0.4 && (0.6 - k) * u.span > pace::hold + 0.02) { u.asked = true; Opt d; d.why = code(Why::Getup); d.t = d.lead = 0.1; d.keep = mx(0.3, (0.55 - k) * u.span); Offers L; L.add(offer(S, kE, M_::kipup, d)); show(sim, S, L); }
   if (mo.offerN && (k > 0.6 || S.time > mo.a.end)) drop(S, false);
   if (down && !S.mv.has && k < 0.6) { drop(S, false, true); Begin b; b.why = code(Why::Getup); b.idle = true; begin(sim, S, M_::kipup, b); u.hasKip = true; u.kip = 0; }

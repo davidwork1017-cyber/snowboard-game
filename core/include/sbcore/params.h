@@ -296,7 +296,28 @@ struct Params {
     double brace = 90.0;
     double legF = 4.5;
     double legRest = 0.62;
+    struct {
+      double v = 1.5;
+      double lie = 1.05;
+      double late = 1.8;
+      double up = 1.2;
+      double least = 0.8;
+      double dig = 2.0;
+    } hit;
   } crash;
+  struct {
+    double depth = 1.2;
+    double give = 0.14;
+    double lone = 0.6;
+    double rub = 0.35;
+    double drag = 0.8;
+    double free[2] = {0.3, 1.5};
+    double out = 0.6;
+    double calm = 1.0;
+    double spin = 5.0;
+    double trip = 0.4;
+    double look = 3.3;
+  } net;
   struct {
     double rider = 0.27;
     double look = 9.0;

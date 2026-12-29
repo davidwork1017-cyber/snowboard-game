@@ -1,6 +1,7 @@
 /* 在真页面里导出全部碰撞体，和 out/world.bin 比：node tools/sim/colliders.mjs [输出 json] [起点 id]。写进仓库的那份：node tools/sim/colliders.mjs tools/sim/statics.json
    要用浏览器，走 cc-slot pool。树石按块读；后加的（杆、灯柱、塔、网、牌子、房子）有些走近了才造，所以带着镜头把全图走一遍，等都造出来再导。
    输出：后加的那些，按 64 米块、块内按位置。world.bin 和页面里完全一样才算过，只比到 0.1 微米：两边的数学函数末位会差一点。 */
+import '../lib/node.mjs';
 import fs from 'node:fs'; import { launch, serve } from '../world/serve.mjs';
 const [out = 'out/statics.json', at = 'village', bin = 'out/world.bin'] = process.argv.slice(2), srv = await serve(), { b, p } = await launch(256, 144); p.setDefaultTimeout(600000); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
 await p.goto(`${srv.url || srv}index.html?manual=1&lazy=1&scale=1&q=low&at=${at}`); await p.waitForFunction(() => window.__g && __g.A.booted, null, { timeout: 600000 });

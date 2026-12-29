@@ -124,7 +124,7 @@ struct AutoState { SB_DECL(SB_AU) };
   D(prs) D(prsT) D(reb) D(overP) \
   D(rear) DV(fwd, 1) DV(riseT, -9) O(RevState, rev) O(FaceState, fc) \
   O(AutoState, au)
-struct State { SB_DECL(SB_STATE) GuardState guard; WayState way; LiftState lift; State() { n.y = 1; t.z = -1; legB.y = 0.9; gn.y = 1; } };
+struct State { SB_DECL(SB_STATE) GuardState guard; WayState way; LiftState lift; PointXZ net; /* 碰着防护网时，网面上离人最近的那一点；没碰着 has 为假 */ State() { n.y = 1; t.z = -1; legB.y = 0.9; gn.y = 1; } };
 
 /* 不属于某一刻、但会影响后面结果的东西：周围障碍的缓存、动作的解锁情况、几处跨步复用的预测结果 */
 struct NearList { bool has = false; double x = 0, z = 0; int32_t n = 0; Collider v[kNearCap]; };
@@ -134,7 +134,7 @@ struct Profile { int32_t n = 0; double x = 0, z = 0, dx = 0, dz = 1, d0x = 0, d0
 struct MoveSet { bool on = false, scout = false; bool owned[kMoveCount] = {}, fav[kMoveCount] = {}, off[kMoveCount] = {}, fresh[kMoveCount] = {}; int32_t more[4] = {}; };
 struct SafePoint { double x = 0, z = 0, yaw = 0; };
 /* 格式变了就把版本加一：增减或挪动字段、改数组大小、改动作编号都算。sbtest self 会查漏改 */
-constexpr int32_t kSnapshotVersion = 8;
+constexpr int32_t kSnapshotVersion = 9;
 struct Snapshot {
   int32_t version = kSnapshotVersion; State S; NearList close; MoveSet moves; Weather wx;
   int32_t safeN = 0; SafePoint safe[25]; double acc = 0; int32_t style = 0, assist = 1;

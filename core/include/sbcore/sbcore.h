@@ -18,6 +18,8 @@ struct Scene { bool lesson = false, run = false, busy = false; int32_t act = -1;
 /* 自动小动作。amount 总强度 0 到 1，乘在每个动作的幅度和身体动作上；often 刻滑摸雪：true 够深的弯基本每弯都摸，false 四到六个弯一次；revert 平花允许自己转半圈成倒滑、几秒后转回来；inRun 活动和线路里：0 不做，1 不做离地和转圈的，2 照常；seed 随机种子，0 用默认的 */
 struct AutoOptions { bool on = true; double amount = 1; bool often = true, revert = true; int32_t inRun = 1; uint32_t seed = 0; };
 struct MoveView { bool on = false; int32_t id = -1; Style style = Style::Free; bool air = false; double phase = 0; Stage stage = Stage::Wind; double dir = 0, turns = 0, dur = 0; bool perfect = false; double chain = 0, cut[2] = {0, 1}, side = 0; bool small_ = false; int32_t grabId = -1; double grabT = 0; bool hasHand = false; Vec3 hand; bool auto_ = false; double amount = 0; }; // auto_ 自动做的小动作，amount 是它的幅度 0 到 1；不是自动动作时是 1，没有动作时是 0
+/* 最近一次撞上障碍。fell 真摔了，没摔就是撑住了；kind 障碍种类；nx nz 撞击方向，世界坐标水平单位向量，从障碍指向人；v 正面速度 m/s；t 撞上以后过了几秒。擦过幼树不算 */
+struct HitView { bool on = false, fell = false; Cause kind = Cause::None; double nx = 0, nz = 0, v = 0, t = 0; };
 struct CrashView { bool on = false; Cause kind = Cause::None, why = Cause::None; double impulse = 0, t = 0, speed = 0, side = 0; Vec3 dir; };
 struct HikeView { bool on = false; double speed = 0, strap = 0; Foot ph = Foot::Walk; double u = 0; bool run = false; Gait gait = Gait::Stand; double phase = 0, face = 0, up = 0; bool air = false; double vy = 0, airT = 0; bool slide = false; double land = 0; int32_t foot = 0; bool hasBoard = false; Vec3 boardPos; Quat boardQuat; };
 struct PumpView { bool on = false; Drive kind = Drive::None; double phase = 0, power = 0, side = 0; };
@@ -38,6 +40,7 @@ struct View {
   double charge = 0, windSpin = 0, windFlip = 0, catchRisk = 0, dive = 0, balance = 1; bool hand = false, fast = false, pipe = false; // fast：冲跳台太快；pipe：刚从陡墙飞出又落回墙上
   bool skate = false; double skatePhase = 0; bool skatePush = false; PumpView pump;
   double lookYaw = 0, lookPitch = 0; Hint hint = Hint::None; double upT = 0; // upT：起身进度 0 到 1
+  HitView hit; double netDepth = 0;   // netDepth：陷在防护网里多深 m，没碰着是 0
   CrashView crash; HikeView hike; bool onLift = false; int32_t liftId = 0; double liftD = 0;
   bool waiting = false; double odometer = 0, windX = 0, windZ = 0;
   bool hasAhead = false; Vec3 ahead; double aheadAir = 0, aheadDist = 0, aheadSide = 0; // 远处大跳台的预告，默认不开
@@ -71,6 +74,8 @@ class Sim {
   void setWeather(const Weather& w);                         // 每 12 步取一次
   void setScene(const Scene& s);                             // 现在是什么场合，变了就调；不进存档，读档后重新给一次
   void setAuto(const AutoOptions& o);                        // 自动小动作的开关和强度，滑行中随时可以改。seed 传 0：不重抽，接着用上次给的，reset 也用它；从没给过才用默认的
+  /* 撞上障碍真摔了以后停稳、躺一会儿再起身，防护网把人兜住不反弹：总开关，默认开，只管休闲和标准两档。随时可以改，不进存档 */
+  void setHitFall(bool on);
   void setAutoSlow(bool on);                                 // 替玩家自动减速的总开关，默认开，关了一点都不替他减。滑行中随时可以改，不进存档
   void setMoves(const MoveChoice& c); void clearMoves();     // 没调用过 setMoves 时整套动作不开
   void setLookTarget(bool on, double x = 0, double z = 0);

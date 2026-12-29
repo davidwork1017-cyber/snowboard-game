@@ -1,5 +1,6 @@
 /* 从网页版的内容生成 C++ 核心用的活动、线路和课程表：node tools/sim/rulegen.mjs [--check]，写出 cpp/src/rules_table.cpp 和 school_table.cpp。
    地形、雪道、活动、线路、课程、参考时间或金牌分数改了就重跑。 */
+import '../lib/node.mjs';
 import fs from 'node:fs';
 import { loadTerrain } from '../../src/world/terrain.js';
 import { buildContent } from '../../src/game/content.js';

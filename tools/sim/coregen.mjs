@@ -1,5 +1,6 @@
 /* 从网页版的参数表和动作表生成 C++ 核心用的两份代码：node tools/sim/coregen.mjs [--check]
    写出 cpp/include/sbcore/params.h、moves_table.h 和 cpp/src/moves_table.cpp。改了 params.js、styles.data.js、automoves.data.js 或 combos.data.js 后重跑一次。 */
+import '../lib/node.mjs';
 import fs from 'node:fs';
 import { PARAMS } from '../../src/sim/params.js';
 import { STYLES, ORDER, MOVES, EXTRA } from '../../src/game/styles.data.js'; import { ROWS, PACE, WHEN } from '../../src/game/automoves.data.js'; import { COMBOS } from '../../src/game/combos.data.js'; import { needTime } from '../../src/sim/fly.js'; import { Sim } from '../../src/sim/index.js';

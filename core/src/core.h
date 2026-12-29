@@ -24,6 +24,8 @@ struct Wind { double x = 0, z = 0; };
 struct Contact { double e, mean, cap, mu, loose; };
 struct GroundN { Vec3 n; double h, sb, sf; };
 struct Hit { Vec3 J; double up; Vec3 side; };
+struct LastHit { bool on = false, fell = false; int32_t kind = 0; double nx = 0, nz = 0, v = 0, at = 0; };
+struct NetHit { double nx = 0, nz = 0, D = 0, vn = 0, most = 0; bool first = false; }; // nx nz 朝外；D 陷了多深；vn 往里的速度；most 最多陷多深
 struct RouteWork { double H[kRouteN * kRouteN], B[kRouteN * kRouteN], key[kRouteN * kRouteN * 8]; int32_t open[kRouteN * kRouteN * 8]; int16_t from[kRouteN * kRouteN]; uint8_t seen[kRouteN * kRouteN]; };
 struct Gaze { double s[72], h[72], v[72], t[72]; double T = 0, x = 0, y = 0, z = 0, at = 0; };
 struct WallAhead { double t = 0, T = 0, x = 0, z = 0, y = 0; bool weak = false; };
@@ -35,7 +37,7 @@ struct Core {
   Params P; AssistParams A, Am;
   int32_t style = 0, assist = 1; double need[kMoveAll] = {};
   State S; NearList close; MoveSet moves; Weather wx, weather; Profile prof; bool profOn = false; Flight LP, LQ; double hopT = 0; bool hopOk = false;
-  bool hasLook = false; double lookX = 0, lookZ = 0; bool lesson = false, inRun = false, crowded = false, spotOn = false; int32_t act = -1; /* 场合，由玩法层告诉核心 */ bool autoSlow = true; /* setAutoSlow 给的 */ double autoOpt[6] = {1, 1, 1, 1, 1, -1}; /* setAuto 给的：开、强度、常摸、转半圈、活动里、种子（负数用默认的） */
+  bool hasLook = false; double lookX = 0, lookZ = 0; bool lesson = false, inRun = false, crowded = false, spotOn = false; int32_t act = -1; /* 场合，由玩法层告诉核心 */ bool autoSlow = true; /* setAutoSlow 给的 */ bool hitFall = true; /* setHitFall 给的 */ LastHit last; /* 最近一次撞上障碍，给画面看的，不进存档 */ double autoOpt[6] = {1, 1, 1, 1, 1, -1}; /* setAuto 给的：开、强度、常摸、转半圈、活动里、种子（负数用默认的） */
   int32_t safeN = 0; SafePoint safe[26]; double acc = 0; int32_t cuts = 0; bool replaced = false, touching = false;
   Event ev[kEventCap]; int32_t evN = 0; int64_t evLost = 0;
   // 工作区：内容只在一次调用里有用
@@ -56,9 +58,9 @@ struct Core {
   Wind windAt(const State& S) const;
   SnowState landSnow(const State& S) const;
   void lipPush(State& S); void ride(State& S, Input& i, double dt); void jump(State& S, Input& i, double dt); void glide(State& S, Input& i, double dt);
-  void crash(Cause kind, double impulse, Vec3 v, Cause why, const Hit* hit = nullptr);
+  void crash(Cause kind, double impulse, Vec3 v, Cause why, const Hit* hit = nullptr, Cause what = Cause::None, double nx = 0, double nz = 0, double vn = 0);
   void toHike(State& S); void liftStep(State& S, double dt); bool exitLift(bool force);
-  void collide(State& S, double ox, double oz, double dt); void bodyHit(State& S, double dt); void bounds(State& S, double dt); void stuck(State& S, const Input& i, double dt);
+  void collide(State& S, double ox, double oz, double dt); void bodyHit(State& S, double dt); bool nets(const State& S) const; void net(State& S, double ox, double oz, double dt); void remark(); void bounds(State& S, double dt); void stuck(State& S, const Input& i, double dt);
   double runout(double x, double z) const; void rescue(); bool edge(double x, double z, double m, SafePoint& q) const; void toSafePoint(int32_t back = 0); void addSafe(double x, double z, double yaw);
   void reset(double x, double z, bool hasYaw, double heading, double speed); bool setStyle(int32_t id, bool force); void startRide(double speed); void setMoves(const MoveChoice& c); void clearMoves(); void setAuto(const double (&o)[6]); Board boardLift(int32_t id, const Vec3* pts, int32_t n, double speed, double along); double rewind(double sec);
   void save(Snapshot& o) const; bool load(const Snapshot& o); void sampleWeather(); void posed() { if (!S.pose.has) poseNow(); } void poseNow();
@@ -110,6 +112,8 @@ inline bool bends(const Params& P, const Collider& o) { return o.kind == Collide
 void startCrash(Core& sim, State& S, Cause kind, double impulse, Vec3 v, Cause why, const Hit* hit);
 void crashStep(Core& sim, State& S, const Input& i, double dt);
 void getupStep(Core& sim, State& S, double dt);
+bool struck(const Core& sim, const State& S);                       // 这次摔倒是不是撞上障碍撞的，而且该照 crash.hit 起身
+bool netTouch(Core& sim, State& S, double ox, double oz, NetHit& h); void netHold(Core& sim, State& S, const NetHit& h, double dt); double netDepth(const State& S); bool netClear(Core& sim, double ax, double az, double x, double z, double y);
 /* face：前进方向 */
 double noseDown(const Core& sim, double x, double z, double yaw, bool flat = false);
 void faceStep(Core& sim, State& S, const Input& i, double dt);
