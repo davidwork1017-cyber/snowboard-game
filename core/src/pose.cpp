@@ -19,7 +19,7 @@ Pose3 rawPose(const Core& sim, const State& S) {
   }
 }
 void decay(Vec3& x, Vec3& v, double w, double dt) { const double e = jexp(-w * dt); const Vec3 t = add(v, mul(x, w)), x1 = mul(mad(x, t, dt), e), v1 = mul(mad(v, t, -w * dt), e); x = x1; v = v1; } // 临界阻尼的精确解
-constexpr double kCapBoard = 10.5, kCapCom = 1.6, kCapSway = 5, kCapTurn = 14; // 单步允许的板相对速度、重心修正速度、滑行时倾身让重心横移的速度 m/s、板角速度 rad/s
+constexpr double kCapBoard = 10.5, kCapSeen = 12.5, kCapCom = 1.6, kCapSway = 5, kCapTurn = 14; // 单步允许的板相对速度、板和看得见的重心之间的相对速度、重心修正速度、滑行时倾身让重心横移的速度 m/s、板角速度 rad/s
 } // namespace
 
 /* 不在滑行时，看得见的腿和受力的腿差的那几厘米临界阻尼收回；滑行时由 ride.cpp 算 */
@@ -43,9 +43,11 @@ void poseStep(Core& sim, State& S, double dt, bool switched) {
   /* 板姿态 */
   Quat q = qnorm(qmul(qvec(f.r), r.q)); const Vec3 er = rotvec(qmul(O.q, qconj(q))); const double lr = len(er), mr = kCapTurn * dt;
   if (switched ? lr > 0.004 : lr > mr) { const double k = switched ? 1 : 1 - mr / lr; const Quat q1 = qnorm(qmul(qvec(mul(er, k)), q)); f.r = rotvec(qmul(q1, qconj(r.q))); q = q1; }
-  S.relV = mul(sub(sub(p, c), sub(O.p, O.c)), 1 / dt); S.relR = sub(S.relV, sub(f.pv, f.cv)); S.hasRelV = S.hasRelR = true;
   /* 看得见的重心也按同样的上限走，超出的记成偏移慢慢收 */
   decay(f.s, f.sv, 11, dt); Vec3 s = add(seen(S, p, c), f.s); const Vec3 es = sub(mad(O.s, S.v, dt), s); const double ls = len(es); if (ls > mc) { const double k = 1 - mc / ls; f.s = mad(f.s, es, k); s = mad(s, es, k); }
+  /* 高速蹭到树时两份修正会叠到一起，板对看得见的重心再限一次 */
+  const Vec3 er2 = sub(sub(p, s), sub(O.p, O.s)); const double l2 = len(er2), m2 = kCapSeen * dt; if (!switched && l2 > m2) { const double k = 1 - m2 / l2; f.p = mad(f.p, er2, -k); p = mad(p, er2, -k); }
+  S.relV = mul(sub(sub(p, c), sub(O.p, O.c)), 1 / dt); S.relR = sub(S.relV, sub(f.pv, f.cv)); S.hasRelV = S.hasRelR = true;
   O.s = s; O.p = p; O.q = q; O.c = c; // relV 看得见的板相对速度，relR 去掉衔接偏移后的
 }
 

@@ -190,25 +190,25 @@
    "desc": "标准用时，也是金牌线",
    "unit": "秒",
    "type": "number",
-   "seen": [90, 589]
+   "seen": [79, 540]
   },
   "lines[].medals.gold": {
    "desc": "金牌用时上限",
    "unit": "秒",
    "type": "number",
-   "seen": [90, 589]
+   "seen": [79, 540]
   },
   "lines[].medals.silver": {
    "desc": "银牌用时上限",
    "unit": "秒",
    "type": "number",
-   "seen": [103.5, 677.35]
+   "seen": [90.85, 621]
   },
   "lines[].medals.bronze": {
    "desc": "铜牌用时上限",
    "unit": "秒",
    "type": "number",
-   "seen": [121.5, 795.15]
+   "seen": [106.65, 729]
   },
   "lines[].start.x": {
    "desc": "起点，东西向",
@@ -299,11 +299,7 @@
   "offT": 3,
   "missShare": 0.2,
   "tele": 25,
-  "grade": [
-   1,
-   1.15,
-   1.35
-  ],
+  "grade": [1, 1.15, 1.35],
   "minPass": 1,
   "go": 2,
   "scan": 0.1,
@@ -373,11 +369,11 @@
    "piste": "blue",
    "len": 1772,
    "drop": 506,
-   "par": 136,
+   "par": 137,
    "medals": {
-    "gold": 136,
-    "silver": 156.4,
-    "bronze": 183.6
+    "gold": 137,
+    "silver": 157.55,
+    "bronze": 184.95
    },
    "start": {
     "x": -2092.8718,
@@ -700,11 +696,11 @@
    "piste": "red",
    "len": 1214,
    "drop": 505,
-   "par": 105,
+   "par": 102,
    "medals": {
-    "gold": 105,
-    "silver": 120.75,
-    "bronze": 141.75
+    "gold": 102,
+    "silver": 117.3,
+    "bronze": 137.7
    },
    "start": {
     "x": -2060,
@@ -933,11 +929,11 @@
    "piste": "park",
    "len": 1154,
    "drop": 474,
-   "par": 90,
+   "par": 79,
    "medals": {
-    "gold": 90,
-    "silver": 103.5,
-    "bronze": 121.5
+    "gold": 79,
+    "silver": 90.85,
+    "bronze": 106.65
    },
    "start": {
     "x": -2040,
@@ -1160,11 +1156,11 @@
    "piste": null,
    "len": 1670,
    "drop": 1033,
-   "par": 589,
+   "par": 540,
    "medals": {
-    "gold": 589,
-    "silver": 677.35,
-    "bronze": 795.15
+    "gold": 540,
+    "silver": 621,
+    "bronze": 729
    },
    "start": {
     "x": 1824,
@@ -1330,11 +1326,11 @@
    "piste": null,
    "len": 3866,
    "drop": 1157,
-   "par": 367,
+   "par": 317,
    "medals": {
-    "gold": 367,
-    "silver": 422.05,
-    "bronze": 495.45
+    "gold": 317,
+    "silver": 364.55,
+    "bronze": 427.95
    },
    "start": {
     "x": 1690,
@@ -1649,11 +1645,11 @@
    "piste": null,
    "len": 1793,
    "drop": 749,
-   "par": 142,
+   "par": 135,
    "medals": {
-    "gold": 142,
-    "silver": 163.3,
-    "bronze": 191.7
+    "gold": 135,
+    "silver": 155.25,
+    "bronze": 182.25
    },
    "start": {
     "x": 1000,
@@ -1820,11 +1816,11 @@
    "piste": null,
    "len": 1457,
    "drop": 636,
-   "par": 121,
+   "par": 108,
    "medals": {
-    "gold": 121,
-    "silver": 139.15,
-    "bronze": 163.35
+    "gold": 108,
+    "silver": 124.2,
+    "bronze": 145.8
    },
    "start": {
     "x": 359,
@@ -1963,11 +1959,11 @@
    "piste": null,
    "len": 2093,
    "drop": 808,
-   "par": 169,
+   "par": 157,
    "medals": {
-    "gold": 169,
-    "silver": 194.35,
-    "bronze": 228.15
+    "gold": 157,
+    "silver": 180.55,
+    "bronze": 211.95
    },
    "start": {
     "x": 900,
@@ -2152,11 +2148,11 @@
    "piste": null,
    "len": 1082,
    "drop": 258,
-   "par": 90,
+   "par": 84,
    "medals": {
-    "gold": 90,
-    "silver": 103.5,
-    "bronze": 121.5
+    "gold": 84,
+    "silver": 96.6,
+    "bronze": 113.4
    },
    "start": {
     "x": -1945,
@@ -2272,11 +2268,11 @@
    "piste": null,
    "len": 1671,
    "drop": 387,
-   "par": 149,
+   "par": 146,
    "medals": {
-    "gold": 149,
-    "silver": 171.35,
-    "bronze": 201.15
+    "gold": 146,
+    "silver": 167.9,
+    "bronze": 197.1
    },
    "start": {
     "x": 1990,
@@ -2429,11 +2425,11 @@
    "piste": null,
    "len": 1084,
    "drop": 286,
-   "par": 93,
+   "par": 91,
    "medals": {
-    "gold": 93,
-    "silver": 106.95,
-    "bronze": 125.55
+    "gold": 91,
+    "silver": 104.65,
+    "bronze": 122.85
    },
    "start": {
     "x": 1500,
@@ -2545,11 +2541,11 @@
    "piste": null,
    "len": 1614,
    "drop": 406,
-   "par": 322,
+   "par": 297,
    "medals": {
-    "gold": 322,
-    "silver": 370.3,
-    "bronze": 434.7
+    "gold": 297,
+    "silver": 341.55,
+    "bronze": 400.95
    },
    "start": {
     "x": 225,
@@ -2702,11 +2698,11 @@
    "piste": null,
    "len": 1218,
    "drop": 491,
-   "par": 303,
+   "par": 290,
    "medals": {
-    "gold": 303,
-    "silver": 348.45,
-    "bronze": 409.05
+    "gold": 290,
+    "silver": 333.5,
+    "bronze": 391.5
    },
    "start": {
     "x": -260,
@@ -2834,11 +2830,11 @@
    "piste": null,
    "len": 1121,
    "drop": 287,
-   "par": 137,
+   "par": 111,
    "medals": {
-    "gold": 137,
-    "silver": 157.55,
-    "bronze": 184.95
+    "gold": 111,
+    "silver": 127.65,
+    "bronze": 149.85
    },
    "start": {
     "x": -321,
@@ -2961,11 +2957,11 @@
    "piste": null,
    "len": 703,
    "drop": 319,
-   "par": 180,
+   "par": 143,
    "medals": {
-    "gold": 180,
-    "silver": 207,
-    "bronze": 243
+    "gold": 143,
+    "silver": 164.45,
+    "bronze": 193.05
    },
    "start": {
     "x": -700,
@@ -3050,11 +3046,11 @@
    "piste": null,
    "len": 868,
    "drop": 205,
-   "par": 109,
+   "par": 95,
    "medals": {
-    "gold": 109,
-    "silver": 125.35,
-    "bronze": 147.15
+    "gold": 95,
+    "silver": 109.25,
+    "bronze": 128.25
    },
    "start": {
     "x": 2650,
@@ -3158,11 +3154,11 @@
    "piste": null,
    "len": 920,
    "drop": 314,
-   "par": 125,
+   "par": 98,
    "medals": {
-    "gold": 125,
-    "silver": 143.75,
-    "bronze": 168.75
+    "gold": 98,
+    "silver": 112.7,
+    "bronze": 132.3
    },
    "start": {
     "x": -1900,

@@ -284,28 +284,31 @@ void rideStep(Core& sim, State& S, const Input& inp, double dt) {
   /* ---------- 板底摩擦、推雪、风阻 ---------- */
   const double sp2 = jhypot(vt, vr);
   double snowF = speedMu(P, mu, sp2, (1 - br) * smooth(0.35, 0.1, std::fabs(jsin(beta))) * smooth(0.25, 0.1, slope)) * N;
-  snowF += A.glideK * (P.powder.drag * sn.rhop * W * mean * lo * sp2 * sp2 + P.powder.pack * N * lo * mean / (2 * L)); // 推开雪 + 压实雪做的功
-  snowF += m * along(P.depth.drag, sn.depth) * (1 - A.glideK) / 0.65 * sp2 * sp2 * load; // 辅助档的雪阻打过折，厚薄拉不开，在这里补
+  /* 坡上顺着滑、没刹车时推雪放轻：板浮起来了。平地上、刹车时照旧，滑得多远、刹得多快不变 */
+  const auto& Pw = P.powder; const double thick = smooth(Pw.deep[0], Pw.deep[1], sn.depth), level = smooth(jsin(Pw.slope[1]), jsin(Pw.slope[0]), jhypot(n.x, n.z)), ease = (1 - level) * (1 - smooth(0.05, 0.5, br)), thin = (1 - thick) * ease * Pw.thin * A.floatK * smooth(Pw.thinV[1], Pw.thinV[0], sp2);
+  snowF += A.glideK * (Pw.drag * (1 - thick * ease * Pw.free * A.floatK - thin) * sn.rhop * W * mean * lo * sp2 * sp2 + Pw.pack * (1 - thin) * (1 + (Pw.flat - 1) * level * (1 - clampv(S.drv.on, 0, 1)) * (A.avoid != 0 ? 1 : 0)) * N * lo * mean / (2 * L)); // 推开雪 + 压实雪做的功
+  snowF += m * lerp(along(P.depth.drag, sn.depth), along(P.depth.run, sn.depth), ease * thick) * (1 - A.glideK) / 0.65 * sp2 * sp2 * load; // 辅助档的雪阻打过折，厚薄拉不开，在这里补
   /* 站着滑陡坡：微微搓着控速。蹲下、起跳蓄力、正在刹车时不管 */
   S.fallS += (-S.v.y / mx(3, sp2) - S.fallS) * (1 - jexp(-dt / 1.6)); // 看的是一两秒里的平均坡度
   S.dragA += (snowF / m - S.dragA) * (1 - jexp(-dt / 0.2)); const bool prep = S.held || (S.mv.has && S.mv.air && S.mv.stage == code(Stage::Wind));
-  if (A.cruise != 0) { const auto& C = P.cruise; snowF += m * g * mn(1, A.cruise * C.k) * mx(0, S.fallS - jsin(C.from)) * smooth(C.v[0], C.v[1], sp2) * (1 - inp.crouch) * (prep ? 0 : 1) * (1 - br) * load; if (S.guard.has) snowF += m * A.avoid * P.guard.crowdAcc * smooth(0.25, 1, S.guard.crowd) * smooth(P.guard.crowdV[0], P.guard.crowdV[1], sp2) * (1 - 0.35 * inp.crouch) * load + m * P.guard.dropAcc * S.guard.slow * smooth(5, 9, sp2) * load; }
+  if (A.cruise != 0) { const auto& C = P.cruise; snowF += m * g * A.cruise * (S.guard.has ? S.guard.cruise : sim.autoSlow ? 1 : 0) * mx(0, S.fallS - jsin(C.from)) * smooth(C.v[0], C.v[1], sp2) * (1 - inp.crouch) * (prep ? 0 : 1) * (1 - br) * load; }
+  if (A.cliff != 0 && S.guard.has) snowF += m * A.dropAcc * S.guard.ease * smooth(5, 9, sp2) * load; // 前面的落差跳下去多半会摔
   if (lay) snowF += (mg->layDrag != 0 ? mg->layDrag : 0.12) * mg->layK * N; // 身子蹭着雪
   snowF *= 1 + prs * lerp(KP.drag, KP.plough, S.loose) + KP.rough * S.overP; // 压着板滑：压实雪面多耗一点；松雪里陷得深，掉速明显
   if (esc) snowF *= 1 - esc->k * esc->lift * 0.8;
   snowF *= 1 + 1.5 * S.dive; snowF += std::fabs(Fr) * std::fabs(jsin(S.drift)); // 漂的那点角度要推雪，耗的功算进阻力
   S.snowA += (snowF / m - S.snowA) * (1 - jexp(-dt / 0.2));
-  const double fr = sp2 > 1e-6 ? mn(1, snowF / m * dt / sp2) : 0;
+  const double held = slowStep(sim, S, dt) * load, fr = sp2 > 1e-6 ? mn(1, (snowF / m + held) * dt / sp2) : 0; // held：密林里替玩家收的速，见 guard.cpp
   /* 压弯攒的劲在换刃时放出来：只在真的压出过载、并且换到另一侧时才有 */
   { const auto& F = P.flow; const double cc = sgn(S.th), lat = std::fabs(S.aF); if (std::fabs(S.phi) > 0.2 && std::fabs(S.steer) > 0.2) S.flow = mn(1, S.flow + mx(0, jhypot(aN, lat) / g - 1.05) * dt / F.full); else S.flow = mx(0, S.flow - dt * 0.8);
     if (cc != 0 && std::fabs(S.phi) > 0.12 && sgn(S.phi) != S.flowS) { if (S.flowS != 0 && sp > 4) { S.flowW = S.flow * (1 - KP.dull * prs); S.flowT = F.time; } S.flowS = sgn(S.phi); S.flow = 0; } }
   double Fsk = S.skateF * (esc ? 1 - esc->k * smooth(25 * DEG, 60 * DEG, std::fabs(esc->err)) : 1) + S.escF; if (S.flowT > 0) { S.flowT -= dt; Fsk += m * P.flow.work * S.flowW / (P.flow.time * mx(4, sp2)) * load; } vt = vt * (1 - fr) + Fsk * S.fwd / m * dt; vr *= 1 - fr;
-  S.v = add(add(mul(tm, vt), mul(r, vr)), mul(n, vn + (aN - gn) * dt));
+  const double vWas = len(S.v); S.v = add(add(mul(tm, vt), mul(r, vr)), mul(n, vn + (aN - gn) * dt));
   const Wind wind = sim.windAt(S); const Vec3 rel = V(wind.x - S.v.x, -S.v.y, wind.z - S.v.z); const double rl = len(rel);
   const double cda = lerp(lerp(B.cdaStand, B.cdaTuck, clampv(cr, 0, 1) * (1 - KP.air * prs)), B.cdaBrake, br * std::fabs(jsin(beta)));
   S.v = mad(S.v, rel, mn(0.5 / dt / m, 0.5 * P.rhoAir * cda * rl / m) * dt);
-  const double ka = 1 - jexp(-dt / 0.035);
-  S.aFr = Fr / m; S.aTr = (Ft - snowF * (sp2 > 1e-6 ? vt / sp2 : 0)) / m; S.aF += (S.aFr - S.aF) * ka; S.aT += (S.aTr - S.aT) * ka;
+  const double ka = 1 - jexp(-dt / 0.035); if (S.guard.has) { GuardState& gu = S.guard; gu.nat += ((len(S.v) - vWas) / dt + held - gu.nat) * (1 - jexp(-dt / P.woods.nat)); }
+  S.aFr = Fr / m; S.aTr = (Ft - (snowF + m * held) * (sp2 > 1e-6 ? vt / sp2 : 0)) / m; S.aF += (S.aFr - S.aF) * ka; S.aT += (S.aTr - S.aT) * ka;
   S.capNow += (mx(cap / m, 1) - S.capNow) * ka;
   S.e += (eA - S.e) * ka; S.mean += (mean - S.mean) * ka; S.pen = S.mean; S.loose += (lo - S.loose) * ka; S.sp = sp2; S.beta = beta; S.kap = kap; S.dig = dig; S.N = N;
   if (dig > 0.25) S.catchT = S.time; if (load > 0.2) S.lastLoad = S.time;
@@ -329,7 +332,7 @@ void rideStep(Core& sim, State& S, const Input& inp, double dt) {
   S.slam *= jexp(-dt / 0.15); S.gap = (S.p.y - T.height(S.p.x, S.p.z)) * n.y + S.pen;
 
   /* ---------- 粉雪扎头 ---------- */
-  const double ex = deep * (S.zeta * D + P.powder.backLean * 0.62) / P.powder.backLean;
+  const double ex = deep * (S.zeta * D + P.powder.backLean * 0.62 * lerp(deep, 1, mx(0, inp.flip))) / P.powder.backLean; // 陷得浅，后坐得少，扎头的起点也跟着浅；人往前压就不跟
   S.dive = clampv(S.dive + (ex > 0 ? ex * 0.9 : -1.6) * dt, 0, 1);
 }
 

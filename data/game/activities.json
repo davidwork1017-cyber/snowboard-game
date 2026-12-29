@@ -369,22 +369,22 @@
   "activities[].par": {
    "desc": "金牌线。比用时的是秒，比分数的是分",
    "type": "number",
-   "seen": [18, 19500]
+   "seen": [18, 5500]
   },
   "activities[].medals.gold": {
    "desc": "金牌线，单位同 par",
    "type": "number",
-   "seen": [18, 19500]
+   "seen": [18, 5500]
   },
   "activities[].medals.silver": {
    "desc": "银牌线，单位同 par",
    "type": "number",
-   "seen": [20.7, 11700]
+   "seen": [20.7, 3300]
   },
   "activities[].medals.bronze": {
    "desc": "铜牌线，单位同 par",
    "type": "number",
-   "seen": [24.3, 5850]
+   "seen": [24.3, 1650]
   },
   "activities[].miss": {
    "desc": "旗门最多漏几道，别的活动是 null",
@@ -413,7 +413,7 @@
    "desc": "起点处的雪面高度（按地形算的，挪了地形要重算）",
    "unit": "米",
    "type": "number",
-   "seen": [-138.2397, 1176.8166]
+   "seen": [-54.1242, 1176.8166]
   },
   "activities[].start.z": {
    "desc": "起点，南北向，南为正",
@@ -425,7 +425,7 @@
    "desc": "出发方向，没写的朝下坡",
    "unit": "弧度，北为 0，顺时针为正",
    "type": "number",
-   "seen": [-2.8136, 2.9622]
+   "seen": [-2.8136, 3.126]
   },
   "activities[].finish": {
    "desc": "终点线；没有就是 null",
@@ -517,7 +517,8 @@
   "计分规则改过，存档里的成绩带版本号 sv。自由式、大跳、半管、平花的成绩，版本低于现在的，新成绩直接换掉它，奖牌留着。",
   "标了 style 的活动要先学会那个流派，开始时自动换上。",
   "旗门杆不碰撞，人可以直接穿过去，防撞也不绕它；过没过门只看有没有从两边旗子中间过线。起终点横幅的两根立柱要碰撞：起点离中线 3 米，终点在 finish.half 的一半处，半径 0.4 米。绕山线旗门例外，起点是小木屋，终点立柱离中线 6.5 米，半径 0.5 米。",
-  "标 half 的终点线比横幅宽一倍，从横幅外侧过线也算到终点。"
+  "标 half 的终点线比横幅宽一倍，从横幅外侧过线也算到终点。",
+  "从地图开活动时把人传到起点，给 1.2 米/秒的速度。金牌线按这个速度量。"
  ],
  "rules": {
   "startR": 12,
@@ -608,7 +609,7 @@
     "en": "There's a cliff to jump ahead. Go take a look"
    },
    "best": "score",
-   "rule": "落差 = 起跳点高度 − 落地点高度，超过 2 米才算。得分 = 60 × 落差 × (0.4 + 0.6 × 落地质量)，摔了不算。第一次落差后再等 5 秒，取最高的一次。",
+   "rule": "落差 = 起跳点高度 − 落地点高度，超过 2 米才算。一跳的分 = 60 × 落差 × (0.4 + 0.6 × 落地质量) + 同一跳里做成的动作分，没站住两样都没有。第一次落差后再等 5 秒，取最高的一跳。",
    "medal": "par 是金牌分，六成得银牌，三成得铜牌。"
   },
   {
@@ -640,7 +641,7 @@
     "en": "Good slope for tricks. Ride up to start"
    },
    "best": "score",
-   "rule": "限时，到点落地后结算。没写 only 的：把连段入账的分数加起来，到点时手里的连段自动入账。写了 only 的：只加符合要求的动作的原始分，不乘连段倍数。",
+   "rule": "限时，到点落地后结算。没写 only 的：把连段入账的分数加起来，到点时手里的连段自动入账。写了 only 的：只加符合要求的动作的原始分，不乘连段倍数。只算转的那种，雪上转半圈以上、刻滑 360 也算；只算翻的和只算抓的，雪上动作不算。",
    "medal": "par 是金牌分，六成得银牌，三成得铜牌。"
   },
   {
@@ -673,7 +674,7 @@
     "en": "Butters"
    },
    "best": "score",
-   "rule": "限时，只算平花流派的动作。3.5 秒内接上下一个，倍数加 0.25，最高 3 倍；摔倒倍数从头来。",
+   "rule": "限时，只算平花流派的动作。3.5 秒内接上下一个，倍数加 0.25，最高 3 倍；摔倒倍数从头来。在旗子上按了 Q，到动作做完为止，这 3.5 秒停住不走。",
    "medal": "par 是金牌分，六成得银牌，三成得铜牌。"
   }
  ],
@@ -697,11 +698,11 @@
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 151,
+   "par": 139,
    "medals": {
-    "gold": 151,
-    "silver": 173.65,
-    "bronze": 203.85
+    "gold": 139,
+    "silver": 159.85,
+    "bronze": 187.65
    },
    "miss": {
     "gold": 7,
@@ -1027,11 +1028,11 @@
    "time": null,
    "radius": 500,
    "wide": false,
-   "par": 1600,
+   "par": 1500,
    "medals": {
-    "gold": 1600,
-    "silver": 960,
-    "bronze": 480
+    "gold": 1500,
+    "silver": 900,
+    "bronze": 450
    },
    "miss": null,
    "start": {
@@ -1080,11 +1081,11 @@
    "time": 90,
    "radius": 1200,
    "wide": true,
-   "par": 17000,
+   "par": 5500,
    "medals": {
-    "gold": 17000,
-    "silver": 10200,
-    "bronze": 5100
+    "gold": 5500,
+    "silver": 3300,
+    "bronze": 1650
    },
    "miss": null,
    "start": {
@@ -1115,11 +1116,11 @@
    "time": null,
    "radius": 420,
    "wide": false,
-   "par": 850,
+   "par": 620,
    "medals": {
-    "gold": 850,
-    "silver": 510,
-    "bronze": 255
+    "gold": 620,
+    "silver": 372,
+    "bronze": 186
    },
    "miss": null,
    "start": {
@@ -1157,11 +1158,11 @@
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 2300,
+   "par": 900,
    "medals": {
-    "gold": 2300,
-    "silver": 1380,
-    "bronze": 690
+    "gold": 900,
+    "silver": 540,
+    "bronze": 270
    },
    "miss": null,
    "start": {
@@ -1198,11 +1199,11 @@
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 100,
+   "par": 92,
    "medals": {
-    "gold": 100,
-    "silver": 115,
-    "bronze": 135
+    "gold": 92,
+    "silver": 105.8,
+    "bronze": 124.2
    },
    "miss": {
     "gold": 2,
@@ -1339,18 +1340,18 @@
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 850,
+   "par": 1750,
    "medals": {
-    "gold": 850,
-    "silver": 510,
-    "bronze": 255
+    "gold": 1750,
+    "silver": 1050,
+    "bronze": 525
    },
    "miss": null,
    "start": {
-    "x": 1500,
-    "y": 1016.7608,
-    "z": 215,
-    "yaw": 0.3065
+    "x": 1760,
+    "y": 872.8182,
+    "z": 59,
+    "yaw": 0.421
    },
    "finish": null,
    "gates": []
@@ -1366,26 +1367,26 @@
    },
    "note": {
     "key": "act.cliff-back.note",
-    "zh": "起跳前有一小段缓坡，别冲太快。",
-    "en": "There's a short flat before the lip. Don't come in too hot."
+    "zh": "二十多米高，能飞两秒。落地的坡很长，落稳了接着往下滑。",
+    "en": "Over twenty meters down and two seconds of air. The landing goes on for a long way, so just ride it out."
    },
    "style": null,
    "only": null,
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 800,
+   "par": 1700,
    "medals": {
-    "gold": 800,
-    "silver": 480,
-    "bronze": 240
+    "gold": 1700,
+    "silver": 1020,
+    "bronze": 510
    },
    "miss": null,
    "start": {
-    "x": 462,
-    "y": 850.9331,
-    "z": 1020,
-    "yaw": 0.0786
+    "x": 138,
+    "y": 751.9937,
+    "z": 880,
+    "yaw": 0.578
    },
    "finish": null,
    "gates": []
@@ -1409,11 +1410,11 @@
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 99,
+   "par": 88,
    "medals": {
-    "gold": 99,
-    "silver": 113.85,
-    "bronze": 133.65
+    "gold": 88,
+    "silver": 101.2,
+    "bronze": 118.8
    },
    "miss": {
     "gold": 2,
@@ -1542,18 +1543,18 @@
    "time": 100,
    "radius": 1600,
    "wide": true,
-   "par": 15500,
+   "par": 5500,
    "medals": {
-    "gold": 15500,
-    "silver": 9300,
-    "bronze": 4650
+    "gold": 5500,
+    "silver": 3300,
+    "bronze": 1650
    },
    "miss": null,
    "start": {
-    "x": 366,
-    "y": 975.1646,
-    "z": 1333,
-    "yaw": -2.1244
+    "x": 110,
+    "y": 673.5422,
+    "z": 1466,
+    "yaw": -1.95
    },
    "finish": null,
    "gates": []
@@ -1569,26 +1570,26 @@
    },
    "note": {
     "key": "act.cliff-bowl.note",
-    "zh": "不高，第一次跳崖可以来这儿。",
-    "en": "A small one. Good for your first cliff."
+    "zh": "二十多米高，直着冲出去就落在坡上。第一次跳崖去矮崖。",
+    "en": "Over twenty meters. Go straight off and you land on the slope. For your first cliff, try Little Cliff."
    },
    "style": null,
    "only": null,
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 3000,
+   "par": 1600,
    "medals": {
-    "gold": 3000,
-    "silver": 1800,
-    "bronze": 900
+    "gold": 1600,
+    "silver": 960,
+    "bronze": 480
    },
    "miss": null,
    "start": {
-    "x": 642,
-    "y": 968.2653,
-    "z": 1830,
-    "yaw": -2.1862
+    "x": 510,
+    "y": 859.3326,
+    "z": 1586,
+    "yaw": -2.779
    },
    "finish": null,
    "gates": []
@@ -1612,11 +1613,11 @@
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 123,
+   "par": 119,
    "medals": {
-    "gold": 123,
-    "silver": 141.45,
-    "bronze": 166.05
+    "gold": 119,
+    "silver": 136.85,
+    "bronze": 160.65
    },
    "miss": {
     "gold": 2,
@@ -1753,11 +1754,11 @@
    "time": 90,
    "radius": 1400,
    "wide": true,
-   "par": 19500,
+   "par": 5100,
    "medals": {
-    "gold": 19500,
-    "silver": 11700,
-    "bronze": 5850
+    "gold": 5100,
+    "silver": 3060,
+    "bronze": 1530
    },
    "miss": null,
    "start": {
@@ -1780,26 +1781,26 @@
    },
    "note": {
     "key": "act.cliff-glacier.note",
-    "zh": "从冰川边上跳进下面的雪盆。",
-    "en": "Off the edge of the glacier and into the basin below."
+    "zh": "从冰川边上跳进下面的雪盆。助跑短，落差也不大，直着出去就行。",
+    "en": "Off the edge of the glacier and into the basin below. Short run-in, modest drop. Just go straight."
    },
    "style": null,
    "only": null,
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 1900,
+   "par": 880,
    "medals": {
-    "gold": 1900,
-    "silver": 1140,
-    "bronze": 570
+    "gold": 880,
+    "silver": 528,
+    "bronze": 264
    },
    "miss": null,
    "start": {
-    "x": 2496,
-    "y": 1147.3103,
-    "z": 1344,
-    "yaw": 0.6273
+    "x": 2676,
+    "y": 1011.3116,
+    "z": 1244,
+    "yaw": 2.108
    },
    "finish": null,
    "gates": []
@@ -1823,11 +1824,11 @@
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 223,
+   "par": 207,
    "medals": {
-    "gold": 223,
-    "silver": 256.45,
-    "bronze": 301.05
+    "gold": 207,
+    "silver": 238.05,
+    "bronze": 279.45
    },
    "miss": null,
    "start": {
@@ -1961,11 +1962,11 @@
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 256,
+   "par": 242,
    "medals": {
-    "gold": 256,
-    "silver": 294.4,
-    "bronze": 345.6
+    "gold": 242,
+    "silver": 278.3,
+    "bronze": 326.7
    },
    "miss": null,
    "start": {
@@ -2091,26 +2092,26 @@
    },
    "note": {
     "key": "act.cliff-canyon.note",
-    "zh": "从西墙跳到冻河上，谷底是硬雪，收好腿。",
-    "en": "Off the west wall onto the frozen river. The snow is hard down there, so soak it up."
+    "zh": "从东侧的崖沿往西跳，落在半坡上。下面还有一道陡崖通到谷底，落稳就收速。",
+    "en": "Off the east rim, heading west, onto the slope halfway down. There's a sheer cliff below that, so slow down once you land."
    },
    "style": null,
    "only": null,
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 1600,
+   "par": 1250,
    "medals": {
-    "gold": 1600,
-    "silver": 960,
-    "bronze": 480
+    "gold": 1250,
+    "silver": 750,
+    "bronze": 375
    },
    "miss": null,
    "start": {
-    "x": -1545,
-    "y": 36.2952,
-    "z": -1663,
-    "yaw": 0.7966
+    "x": -1261,
+    "y": 124.4524,
+    "z": -1515,
+    "yaw": -1.662
    },
    "finish": null,
    "gates": []
@@ -2121,31 +2122,31 @@
    "region": "canyon",
    "name": {
     "key": "act.cliff-canyon2.name",
-    "zh": "西墙",
-    "en": "West Wall"
+    "zh": "东墙",
+    "en": "East Wall"
    },
    "note": {
     "key": "act.cliff-canyon2.note",
-    "zh": "起跳点窄，落点宽。",
-    "en": "Narrow takeoff, wide landing."
+    "zh": "从峡谷东侧往西南跳，落在墙下的长坡上。",
+    "en": "Off the east side of the canyon, heading southwest, onto the long slope below the wall."
    },
    "style": null,
    "only": null,
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 1650,
+   "par": 690,
    "medals": {
-    "gold": 1650,
-    "silver": 990,
-    "bronze": 495
+    "gold": 690,
+    "silver": 414,
+    "bronze": 207
    },
    "miss": null,
    "start": {
-    "x": -1590,
-    "y": -138.2397,
-    "z": -2319,
-    "yaw": 1.3789
+    "x": -1322,
+    "y": -54.1242,
+    "z": -2380,
+    "yaw": -2.284
    },
    "finish": null,
    "gates": []
@@ -2169,11 +2170,11 @@
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 186,
+   "par": 139,
    "medals": {
-    "gold": 186,
-    "silver": 213.9,
-    "bronze": 251.1
+    "gold": 139,
+    "silver": 159.85,
+    "bronze": 187.65
    },
    "miss": null,
    "start": {
@@ -2275,18 +2276,18 @@
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 360,
+   "par": 790,
    "medals": {
-    "gold": 360,
-    "silver": 216,
-    "bronze": 108
+    "gold": 790,
+    "silver": 474,
+    "bronze": 237
    },
    "miss": null,
    "start": {
-    "x": -1386,
-    "y": 546.506,
-    "z": 396,
-    "yaw": -0.8955
+    "x": -1379.4,
+    "y": 546.9697,
+    "z": 393.8,
+    "yaw": -0.89
    },
    "finish": null,
    "gates": []
@@ -2302,26 +2303,26 @@
    },
    "note": {
     "key": "act.cliff-mid.note",
-    "zh": "滞空两秒左右，来得及抓一下板。",
-    "en": "About two seconds of air. Enough for a grab."
+    "zh": "滞空一秒多，来得及抓一下板。",
+    "en": "A little over a second of air. Enough for a grab."
    },
    "style": null,
    "only": null,
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 400,
+   "par": 1100,
    "medals": {
-    "gold": 400,
-    "silver": 240,
-    "bronze": 120
+    "gold": 1100,
+    "silver": 660,
+    "bronze": 330
    },
    "miss": null,
    "start": {
-    "x": -2330,
-    "y": 424,
-    "z": 625,
-    "yaw": 2.9622
+    "x": -2470,
+    "y": 467.3367,
+    "z": 469,
+    "yaw": 3.126
    },
    "finish": null,
    "gates": []
@@ -2337,26 +2338,26 @@
    },
    "note": {
     "key": "act.cliff-big.note",
-    "zh": "先走到边上看一眼。",
-    "en": "Walk to the edge and take a look first."
+    "zh": "这一带最高的崖，二十五米上下。先走到边上看一眼。",
+    "en": "The highest cliff around here, about twenty-five meters. Walk to the edge and take a look first."
    },
    "style": null,
    "only": null,
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 2000,
+   "par": 1950,
    "medals": {
-    "gold": 2000,
-    "silver": 1200,
-    "bronze": 600
+    "gold": 1950,
+    "silver": 1170,
+    "bronze": 585
    },
    "miss": null,
    "start": {
-    "x": -1320,
-    "y": 735.5895,
-    "z": 651,
-    "yaw": -0.6751
+    "x": -1618,
+    "y": 673.5633,
+    "z": 641,
+    "yaw": 1.083
    },
    "finish": null,
    "gates": []
@@ -2380,11 +2381,11 @@
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 116,
+   "par": 89,
    "medals": {
-    "gold": 116,
-    "silver": 133.4,
-    "bronze": 156.6
+    "gold": 89,
+    "silver": 102.35,
+    "bronze": 120.15
    },
    "miss": {
     "gold": 2,
@@ -2513,18 +2514,18 @@
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 1250,
+   "par": 1350,
    "medals": {
-    "gold": 1250,
-    "silver": 750,
-    "bronze": 375
+    "gold": 1350,
+    "silver": 810,
+    "bronze": 405
    },
    "miss": null,
    "start": {
-    "x": 1776,
-    "y": 423.2347,
-    "z": -1644,
-    "yaw": 0.1247
+    "x": 1708,
+    "y": 440.3503,
+    "z": -1584,
+    "yaw": 0.084
    },
    "finish": null,
    "gates": []
@@ -2548,11 +2549,11 @@
    "time": null,
    "radius": 0,
    "wide": false,
-   "par": 52,
+   "par": 44,
    "medals": {
-    "gold": 52,
-    "silver": 59.8,
-    "bronze": 70.2
+    "gold": 44,
+    "silver": 50.6,
+    "bronze": 59.4
    },
    "miss": null,
    "start": {
@@ -2864,11 +2865,11 @@
    "time": 60,
    "radius": 900,
    "wide": true,
-   "par": 6800,
+   "par": 1700,
    "medals": {
-    "gold": 6800,
-    "silver": 4080,
-    "bronze": 2040
+    "gold": 1700,
+    "silver": 1020,
+    "bronze": 510
    },
    "miss": null,
    "start": {
@@ -2899,11 +2900,11 @@
    "time": 45,
    "radius": 600,
    "wide": true,
-   "par": 3750,
+   "par": 1150,
    "medals": {
-    "gold": 3750,
-    "silver": 2250,
-    "bronze": 1125
+    "gold": 1150,
+    "silver": 690,
+    "bronze": 345
    },
    "miss": null,
    "start": {
@@ -2934,11 +2935,11 @@
    "time": 45,
    "radius": 900,
    "wide": false,
-   "par": 2450,
+   "par": 1350,
    "medals": {
-    "gold": 2450,
-    "silver": 1470,
-    "bronze": 735
+    "gold": 1350,
+    "silver": 810,
+    "bronze": 405
    },
    "miss": null,
    "start": {
@@ -2969,11 +2970,11 @@
    "time": 60,
    "radius": 1100,
    "wide": false,
-   "par": 1600,
+   "par": 1500,
    "medals": {
-    "gold": 1600,
-    "silver": 960,
-    "bronze": 480
+    "gold": 1500,
+    "silver": 900,
+    "bronze": 450
    },
    "miss": null,
    "start": {
@@ -3004,11 +3005,11 @@
    "time": 40,
    "radius": 700,
    "wide": false,
-   "par": 7000,
+   "par": 1500,
    "medals": {
-    "gold": 7000,
-    "silver": 4200,
-    "bronze": 2100
+    "gold": 1500,
+    "silver": 900,
+    "bronze": 450
    },
    "miss": null,
    "start": {
@@ -3039,11 +3040,11 @@
    "time": 40,
    "radius": 700,
    "wide": false,
-   "par": 4750,
+   "par": 930,
    "medals": {
-    "gold": 4750,
-    "silver": 2850,
-    "bronze": 1425
+    "gold": 930,
+    "silver": 558,
+    "bronze": 279
    },
    "miss": null,
    "start": {
@@ -3074,11 +3075,11 @@
    "time": null,
    "radius": 260,
    "wide": false,
-   "par": 760,
+   "par": 440,
    "medals": {
-    "gold": 760,
-    "silver": 456,
-    "bronze": 228
+    "gold": 440,
+    "silver": 264,
+    "bronze": 132
    },
    "miss": null,
    "start": {
@@ -3116,18 +3117,18 @@
    "time": 45,
    "radius": 600,
    "wide": true,
-   "par": 580,
+   "par": 770,
    "medals": {
-    "gold": 580,
-    "silver": 348,
-    "bronze": 174
+    "gold": 770,
+    "silver": 462,
+    "bronze": 231
    },
    "miss": null,
    "start": {
-    "x": -1486.3044,
-    "y": 385.6104,
-    "z": -150.755,
-    "yaw": 0.6156
+    "x": -1539.5207,
+    "y": 424.852,
+    "z": -78.9026,
+    "yaw": 0.6794
    },
    "finish": null,
    "gates": []
@@ -3143,19 +3144,19 @@
    },
    "note": {
     "key": "act.spin-blue.note",
-    "zh": "45 秒，转出来的才算分，转得越多越好。",
-    "en": "45 seconds. Only spins count, the more the better."
+    "zh": "45 秒，空中、雪上转出来的都算分，转得越多越好。",
+    "en": "45 seconds. Any spin counts, in the air or on snow."
    },
    "style": "free",
    "only": "spin",
    "time": 45,
    "radius": 900,
    "wide": true,
-   "par": 850,
+   "par": 620,
    "medals": {
-    "gold": 850,
-    "silver": 510,
-    "bronze": 255
+    "gold": 620,
+    "silver": 372,
+    "bronze": 186
    },
    "miss": null,
    "start": {
@@ -3186,11 +3187,11 @@
    "time": 45,
    "radius": 900,
    "wide": true,
-   "par": 1000,
+   "par": 730,
    "medals": {
-    "gold": 1000,
-    "silver": 600,
-    "bronze": 300
+    "gold": 730,
+    "silver": 438,
+    "bronze": 219
    },
    "miss": null,
    "start": {

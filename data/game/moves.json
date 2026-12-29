@@ -720,7 +720,8 @@
     "pose_b",
     "dodge_l",
     "dodge_r",
-    "check"
+    "check",
+    "shifty"
    ]
   },
   "extras[].slot": {
@@ -750,7 +751,8 @@
     "move.pose_b.name",
     "move.dodge_l.name",
     "move.dodge_r.name",
-    "move.check.name"
+    "move.check.name",
+    "move.shifty.name"
    ]
   },
   "extras[].name.zh": {
@@ -764,7 +766,8 @@
     "摆个姿势",
     "← 闪开",
     "闪开 →",
-    "刹一下"
+    "刹一下",
+    "空中拧板"
    ]
   },
   "extras[].name.en": {
@@ -778,7 +781,8 @@
     "Strike a pose",
     "← Dodge",
     "Dodge →",
-    "Speed check"
+    "Speed check",
+    "Shifty"
    ]
   },
   "extras[].what.key": {
@@ -792,7 +796,8 @@
     "move.pose_b.what",
     "move.dodge_l.what",
     "move.dodge_r.what",
-    "move.check.what"
+    "move.check.what",
+    "move.shifty.what"
    ]
   },
   "extras[].what.zh": {
@@ -806,7 +811,8 @@
     "停下来摆个姿势",
     "往左拐，让开前面的东西",
     "往右拐，让开前面的东西",
-    "两边都没空，横板减速"
+    "两边都没空，横板减速",
+    "板往旁边拧一下再摆正"
    ]
   },
   "extras[].what.en": {
@@ -864,13 +870,13 @@
    "desc": "滞空下限，算出来的 needTime 更大时用那个",
    "unit": "秒",
    "type": "number",
-   "seen": [0.34, 0.34]
+   "seen": [0.28, 0.34]
   },
   "extras[].air.tweak.pitch": {
    "desc": "板相对身体摆多少：正 = 板头抬高",
    "unit": "度",
    "type": "number",
-   "seen": [-8, -8]
+   "seen": [-8, 0]
   },
   "extras[].air.tweak.roll": {
    "desc": "板底翻向一侧多少",
@@ -882,7 +888,7 @@
    "desc": "板横摆多少",
    "unit": "度",
    "type": "number",
-   "seen": [0, 0]
+   "seen": [0, 55]
   },
   "extras[].air.press": {
    "desc": "先压哪头再弹：1 板头，−1 板尾，0 不压",
@@ -1042,8 +1048,8 @@
   }
  },
  "about": [
-  "48 个动作，每个流派 12 个，Q 和 E 各 6 个。extras 是附带动作，不用解锁，不计分。",
-  "玩家只按 Q 或 E，做哪个由游戏挑：只在前方预测做得成的时候亮提示，按下去就做提示上那个。",
+  "48 个动作，每个流派 12 个，Q 和 E 各 6 个。extras 是附带动作，不用解锁。",
+  "平常滑行不再随机亮提示。大动作从两处来：固定的特技地点（spots.json），旗子亮了按 Q；空格、Shift 配 Q、E 的组合键。什么时候给、给哪个由核心定，以 core/README.md 为准，这里的 pace、prompt、slow、rules 是网页版旧做法，只供参考。",
   "动作只借物理给的滞空和转动，不凭空加速、加高。",
   "姿势数据另有一份，这里只写规则。解锁条件和 unlocks.json 一致。"
  ],
@@ -4973,6 +4979,47 @@
     "roll": false
    },
    "cut": [0.1, 0.9],
+   "turns": 0,
+   "hold": []
+  },
+  {
+   "id": "shifty",
+   "slot": "E",
+   "key": "act2",
+   "name": {
+    "key": "move.shifty.name",
+    "zh": "空中拧板",
+    "en": "Shifty"
+   },
+   "what": {
+    "key": "move.shifty.what",
+    "zh": "板往旁边拧一下再摆正",
+    "en": "Twist the board out and back"
+   },
+   "size": 1,
+   "kind": "air",
+   "air": {
+    "half": 0,
+    "flip": 0,
+    "tilt": 0,
+    "axis": 0,
+    "grab": 0,
+    "min": 0.28,
+    "tweak": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 55
+    },
+    "press": 0,
+    "open": false,
+    "switch": false,
+    "tree": false,
+    "wall": false,
+    "plant": false,
+    "count": 0
+   },
+   "ground": null,
+   "cut": [0.24, 0.84],
    "turns": 0,
    "hold": []
   }

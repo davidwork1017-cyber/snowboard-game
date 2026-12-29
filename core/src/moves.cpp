@@ -7,20 +7,26 @@ namespace {
 namespace M_ = moves;
 namespace pace {
 constexpr int32_t every = 16, again = 4;
-constexpr double wall = 0.54, slip = 0.9, late = 0.25, hold = 0.5, life = 1.5, lead = 0.9, press = 0.15, crouch = 0.3, perfect = 0.12, chain = 0.6, after = 1.5, dodge = 1.4, fly = 2;
+constexpr double wall = 0.54, slip = 0.9, late = 0.25, hold = 0.5, life = 1.5, lead = 0.9, press = 0.15, crouch = 0.3, perfect = 0.12, chain = 0.6, after = 1.5, dodge = 1.4, fly = 2, brisk = 5, dry = 3.5;
 } // namespace pace
 enum { kJump = 0, kSnow = 1, kFly = 2 }; // ComboRow::where
 enum { kQ = 1, kE = 2, kPendWall = 1, kPendLip = 2, kPendSpot = 3 };
 constexpr int32_t kBorrow[3][5] = {{}, {M_::indy, M_::melon, M_::toe_drag, M_::heel_drag, M_::press_nose}, {M_::sp180, M_::swap, M_::sp360, M_::press_tail, M_::deep}}; // 本流派没有合适动作时，从这里借小动作
 constexpr double ARCLIFT = 0.12, NOVICEV = 5.5, LOOP = 12.5 * DEG, STEEP = 0.6, POPS[4] = {1.14, 0.8, 0.45, 0.2}, TURN[3] = {0.4, 0.65, 0.9}, WALLK = 0.92, WALLN = 0.8, SHORT = 0.3;
+/* 树石已经在跟前：照现在的弯走，或者往左、直走、往右，有一个方向马上要撞。这时给提示，玩家半秒里一换方向就得换成“闪开” */
+bool treeNear(Core& sim, const State& S) { const double w = mn(1, 1 - (S.time - S.mo.lastOffer - pace::dry) / 5); /* 越久没提示，看得越近 */ if (w <= 0) return false; LookOut see; lookOut(sim, S, see); if (see.at(or0(S.aP)).t <= (pace::dodge + pace::hold) * w) return true; for (const double k : {-0.5, 0.0, 0.5}) if (see.at(k * sim.P.g).t <= pace::dodge * w) return true; return false; }
 
 /* 一次最多两条提示 */
 /* 提示的疏密，数在 params.h 的 tips 里；上课时用 tips.lesson */
 struct Tips { double small, gap[3], home[3], flat[3], must[2], drop, big, rest, dry, tired, idle, wait; };
 template <class Q> Tips tipsFrom(const Q& q) { return {q.small, {q.gap[0], q.gap[1], q.gap[2]}, {q.home[0], q.home[1], q.home[2]}, {q.flat[0], q.flat[1], q.flat[2]}, {q.must[0], q.must[1]}, q.drop, q.big, q.rest, q.dry != 0 ? q.dry : kInf, q.tired, q.idle, q.wait}; }
-Tips tipsOf(const Core& sim) { return sim.lesson ? tipsFrom(sim.P.tips.lesson) : tipsFrom(sim.P.tips); }
-/* 自然地形上给不给提示 */
-bool wide(const Core& sim) { return sim.lesson || sim.P.tips.free > 0; }
+/* 正在上课：计分活动也报 lesson，但带着活动编号，不算；这一步要用地点的，也不算 */
+bool teach(const Core& sim) { return sim.lesson && !(sim.act >= 0) && !sim.spotOn; }
+Tips tipsOf(const Core& sim) { return teach(sim) ? tipsFrom(sim.P.tips.lesson) : tipsFrom(sim.P.tips); }
+} // namespace
+/* 给不给提示：上课才给，平时和计分活动里只有固定的地点（spot.cpp）。tips.free 打开是照老样子到处都给，那时地点不给 */
+bool wide(const Core& sim) { return teach(sim) || sim.P.tips.free > 0; }
+namespace {
 struct Offers { int32_t n = 0; OfferState v[2]; void add(const OfferState& o) { if (n < 2) v[n++] = o; } };
 OfferState& at(MoveMind& m, int32_t i) { return i ? m.b : m.a; }
 const OfferState& at(const MoveMind& m, int32_t i) { return i ? m.b : m.a; }
@@ -132,8 +138,6 @@ bool quiet(const Core& sim, const State& S, int32_t tier, bool must = false) {
 bool kicker(const Core& sim, double x, double z) { int32_t n = 0; const Kicker* q = sim.T.kickers(n); for (int32_t i = 0; q && i < n; i++) if (jhypot(x - q[i].x, z - q[i].z) < 10) return true; return false; }
 /* 在半管里（沿口外 6 米以内也算） */
 bool inPipe(const Core& sim, const State& S) { const Pipe* p = sim.T.pipe(); if (!p) return false; const double x = S.p.x - p->x, z = S.p.z - p->z, s = x * p->dx + z * p->dz; return s > -6 && s < p->len + 6 && std::fabs(z * p->dx - x * p->dz) < p->rim + 6; }
-/* 附近有没有搭好的台子或者半管：没有就不用往前算 */
-bool built(const Core& sim, const State& S) { if (inPipe(sim, S)) return true; const double r = 25 + 2.5 * S.sp; int32_t n = 0; const Kicker* q = sim.T.kickers(n); for (int32_t i = 0; q && i < n; i++) if (jhypot(S.p.x - q[i].x, S.p.z - q[i].z) < r) return true; return false; }
 /* 是不是真台口：2 = 搭的台子、活动和线路里的，中等的也照给；1 = 崖和大落差、滞空特别久的。这些不受间隔限制，自然的坎和小包飞得再久一点也要守间隔 */
 int32_t realLip(const Core& sim, const Profile& B, const Flight& L, double x, double z) {
   const Tips K = tipsOf(sim); if (K.drop == 0) return 0; if (sim.inRun) return 2; if (kicker(sim, x, z)) return 2;
@@ -172,7 +176,7 @@ bool extras(Core& sim, State& S) {
   MoveMind& mo = S.mo; const double t = S.time;
   if (S.sp < 0.5 && !truthy(S.key) && !S.finished) { mo.still = or0(mo.still) + pace::every / 240.0; if (mo.still > 2 && !(mo.pose.has && jhypot(S.p.x - mo.pose.x, S.p.z - mo.pose.z) < 15)) { mo.pose = {true, S.p.x, S.p.z}; return put(sim, S, {M_::pose_a, M_::pose_b}, Why::Pose, 0.4, 4); } return false; } mo.still = 0;
   if (blocked(sim, S)) return false;
-  if (S.hand > 0.2 && S.bal < 0.75 && S.sp < 11 && t - mo.saveT > 4 && (tipsOf(sim).small != 0 || t - mo.lastOffer > rare(sim)) && fall(S) < 26 * DEG && snowDepth(S) < 0.35 && phiAbs(S) < 0.5 && clearAhead(sim, S, 1.2, 1.1)) { const Profile& B = profile(sim, S, 1.1); if (B.n && rough(B, 1) < 0.16) { mo.saveT = t; return put(sim, S, {M_::save_spin}, Why::Save, 0.15, 0.55); } }
+  if (S.hand > 0.2 && S.bal < 0.75 && S.sp < 11 && t - mo.saveT > 4 && (tipsOf(sim).small != 0 || t - mo.lastOffer > rare(sim)) && fall(S) < 26 * DEG && snowDepth(S) < 0.35 && phiAbs(S) < 0.5 && clearAhead(sim, S, 1.2, 1.1)) { const Profile& B = profile(sim, S, 1.1); if (B.n && rough(B, 1) < 0.16 && !(S.sp > pace::brisk && treeNear(sim, S))) { mo.saveT = t; return put(sim, S, {M_::save_spin}, Why::Save, 0.15, 0.55); } }
   return t - mo.lastOffer > rare(sim) && bonk(sim, S);
 }
 
@@ -200,7 +204,7 @@ bool lipOffers(Core& sim, State& S, Offers& list) {
   }
   if (!got) return false; const bool any = wide(sim) || inPipe(sim, S); /* 半管的墙也是台口 */ const int32_t must = any ? realLip(sim, B, L, L.x, L.z) : kicker(sim, L.x, L.z) ? 2 : 0; if ((!must && !any) || !quiet(sim, S, L.t > 0.94 || tipsOf(sim).small == 0 ? 3 : 2, must > 0)) return false;
   const double T = L.t; const auto okA = [&](int32_t id) { return lipFit(sim, S, B, L, id); }; const int32_t q = choose(sim, S, kPendLip, kQ, okA), e = choose(sim, S, kPendLip, kE, okA); Why why = whereFrom(sim, S, L); if (why == Why::None) why = T > 1.25 ? Why::Lip : L.m < -0.12 && L.ml < L.m - 0.12 ? Why::Steep : Why::Roll;
-  const int32_t tier = T > 0.94 || (q >= 0 && def(q).size > 2) || (e >= 0 && def(e).size > 2) ? 3 : 2; if (tier < 3 && must < (T > 0.88 ? 1 : 2) && !quiet(sim, S, 2)) return false; if (tier < 3) { const double l = orOne(jhypot(B.dx, B.dz)), dx = B.dx / l, dz = B.dz / l, d = L.vh * T; if (!after(sim, S, L.x + dx * d, L.z + dz * d, dx, dz, L.vh, pace::after)) return false; } // 小跳落地后的路也要空着
+  const int32_t tier = T > 0.94 || (q >= 0 && def(q).size > 2) || (e >= 0 && def(e).size > 2) ? 3 : 2; if (tier < 3 && must < (T > 0.88 ? 1 : 2) && !quiet(sim, S, 2)) return false; if (must < 2 && T <= 0.94 && S.sp > pace::brisk && !(S.mo.offerN && S.mo.a.lip) && treeNear(sim, S)) return false; if (tier < 3) { const double l = orOne(jhypot(B.dx, B.dz)), dx = B.dx / l, dz = B.dz / l, d = L.vh * T; if (!after(sim, S, L.x + dx * d, L.z + dz * d, dx, dz, L.vh, pace::after)) return false; } // 小跳落地后的路也要空着
   Opt d; d.tier = tier; d.why = code(why); d.t = d.lead = L.tp - pace::crouch; d.keep = pace::perfect; d.x = L.x; d.z = L.z; d.lip = d.air = true; d.T = T; d.k = k; d.vh = L.vh; d.vy = L.vy; if (q >= 0) { d.need = sim.need[q]; list.add(offer(S, kQ, q, d)); } if (e >= 0) { d.need = sim.need[e]; list.add(offer(S, kE, e, d)); } return list.n > 0;
 }
 
@@ -245,11 +249,12 @@ Opt spotOpt(const Around& X, int32_t id) { Opt d; d.turn = X.turn; d.air = def(i
 /* 就地动作的提示：条件没了就换同一个键上做得成的，一个都没有才收 */
 void spotKeep(Core& sim, State& S) {
   MoveMind& mo = S.mo; const double t = S.time; if (t > mo.a.end) return drop(S, true); Around X = lookAround(sim, S, nullptr); bool any = false; for (int32_t i = 0; i < mo.offerN && !any; i++) any = spotStill(sim, S, at(mo, i), X); if (!any && turnAway(sim, S)) return; Offers L;
-  for (int32_t i = 0; i < mo.offerN; i++) { OfferState o = at(mo, i); if (spotStill(sim, S, o, X)) { o.weak = false; L.add(o); } else if (young(S, o)) { o.weak = true; L.add(o); } else if (!def(o.id).extra) { const int32_t m = pick(sim, S, o.slot, [&](int32_t id) { return spotFit(sim, S, X, id); }, true); if (m >= 0) L.add(swapTo(sim, S, o, m, spotOpt(X, m))); } }
+  for (int32_t i = 0; i < mo.offerN; i++) { OfferState o = at(mo, i); if (spotStill(sim, S, o, X)) { o.weak = false; L.add(o); } else if (young(S, o)) { o.weak = true; L.add(o); } else if (!def(o.id).extra && !(S.sp > pace::brisk && treeNear(sim, S))) { const int32_t m = pick(sim, S, o.slot, [&](int32_t id) { return spotFit(sim, S, X, id); }, true); if (m >= 0) L.add(swapTo(sim, S, o, m, spotOpt(X, m))); } }
   setOffers(mo, L); if (!L.n) mo.lastEnd = t;
 }
 
 /* 半管、沟壁：正往墙上冲，按能量守恒算到沿口还剩多少速度、出去能飞多久 */
+} // namespace
 WallAhead wallAhead(const Core& sim, const State& S) {
   WallAhead W; if (S.n.y > 0.86 || S.v.y < 1.5) return W; const World& T = sim.T; const double g = sim.P.g, ds = 0.09; const Dir p = PATH(S); double x = S.p.x, z = S.p.z, h0 = T.height(x, z), E = p.l * p.l + S.v.y * S.v.y, t = 0, mm = 0, run = 0;
   for (int32_t k = 0; k < 70; k++) {
@@ -257,6 +262,7 @@ WallAhead wallAhead(const Core& sim, const State& S) {
     if (m > mm) mm = m; E -= 2 * g * (h - h0) + 0.1 * g * step; if (E < 4) { W.weak = true; return W; } run += step; if (run > 9) return W; t += step / std::sqrt(E); x = nx; z = nz; h0 = h;
   } return W;
 }
+namespace {
 bool wallFit(const Core& sim, const State& S, double T, int32_t id) { const MoveDef& m = def(id); return m.air && m.a.flip == 0 && (m.a.tilt == 0 || m.a.wall) && m.a.press == 0 && !m.a.open && !m.a.tree && (!m.a.sw || S.dir < 0) && (m.a.wall ? T > 0.55 && T < 1.05 : m.a.half < 4 && T * WALLN > sim.need[id]); }
 bool wallOffers(Core& sim, State& S, Offers& list) {
   if (blocked(sim, S)) return false; for (int32_t i = 0; i < S.mo.offerN; i++) if (at(S.mo, i).lip) return false; const WallAhead W = wallAhead(sim, S); const double T = W.T * WALLK; if (T < 0.55 || pipeTail(sim.T, W.x, W.z, -30, 62) || W.t < 0.12 || W.t > 0.75 || !quiet(sim, S, 3, tipsOf(sim).drop > 0)) return false;
@@ -295,16 +301,17 @@ void think(Core& sim, State& S) {
   const bool all = wide(sim); if (all && !mo.offerN && extras(sim, S)) return;
   if (mo.offerN && mo.a.wall) return wallKeep(sim, S);
   for (int32_t i = 0; i < mo.offerN; i++) if (young(S, at(mo, i))) return spotKeep(sim, S); // 刚露面的先留够时间
-  if (!all && !built(sim, S)) { mo.pend = PendState{}; drop(S, false); return; }
-  if (all || inPipe(sim, S)) { Offers up; if (wallOffers(sim, S, up)) { twice(sim, S, kPendWall, up); return; } }
+  if (!all) { mo.pend = PendState{}; drop(S, false); return; }
+  { Offers up; if (wallOffers(sim, S, up)) { twice(sim, S, kPendWall, up); return; } }
   sim.profOn = false; sim.LP.i = -1;
   const PendState pd = mo.pend; if (!pipeTail(sim.T, S.p.x, S.p.z, -30, 62)) { Offers lip; bool ok = lipOffers(sim, S, lip); if (!ok && pd.has && pd.kind == kPendLip && S.time - pd.t < 0.1) { lip = Offers{}; ok = lipAgain(sim, S, pendList(pd), lip); } if (ok) { twice(sim, S, kPendLip, lip); return; } } // 有台口就换成大的，不管小提示还在不在
-  if (!all) return drop(S, false); if (mo.offerN) return spotKeep(sim, S);
+  if (mo.offerN) return spotKeep(sim, S);
   if (blocked(sim, S)) return; const Tips K = tipsOf(sim); const bool small = K.small != 0, chainOpen = t - mo.chainT < pace::chain && mo.chain < 3;
   if (!small && !chainOpen && !quiet(sim, S, 2)) return; /* 还没到时候，后面怎么算都不会给，不算了 */ const Profile& B = sim.profOn ? sim.prof : profile(sim, S); if (!B.n) return; Around X = lookAround(sim, S, &B); const double vp = popSpeed(P, S.sp) * 0.96; const Flight& L = sim.LP; const double flat = 2 * vp / (g * mx(0.6, S.n.y));
   /* 前面马上有台口但还不到时候：先不出小提示，免得挡住大的 */
   if (mo.held < K.wait && unseen(S) < K.dry && ((L.i > 0 && L.tp > 1.2 && L.t > mx(0.8, flat * 1.35)) || farLip(sim, B, vp, mx(0.85, flat * 1.35)))) { mo.held += pace::every / 240.0; return; }
   if (cliffAhead(B, unseen(S) > 3.5 ? 1.1 : 1.8)) return;
+  if (S.sp > pace::brisk && treeNear(sim, S)) return;
   Offers near_; if (pd.has && pd.kind == kPendSpot && t - pd.t < 0.1) { const Offers old = pendList(pd); for (int32_t i = 0; i < old.n; i++) if (!def(old.v[i].id).extra && spotStill(sim, S, old.v[i], X)) near_.add(old.v[i]); } // 上一眼看中的，这一眼按宽松尺度还行就算
   const bool still = small ? quiet(sim, S, 1) : (chainOpen && quiet(sim, S, 1)) || quiet(sim, S, 2) /* 平时只有中、大动作才提示 */; const auto cand = [&](int32_t slot) { int32_t m = -1; for (int32_t i = 0; i < near_.n && m < 0; i++) if (near_.v[i].slot == slot) m = near_.v[i].id; if (m < 0) m = pick(sim, S, slot, [&](int32_t id) { return spotFit(sim, S, X, id); }, true); return chainOpen && !still && m >= 0 && (def(m).style != sim.style || def(m).size < 2) && m != M_::swap ? -1 : m; }; // 连段窗口里只接有分量的，不拿压板凑数
   if (!still && !chainOpen) return; const int32_t c[2] = {cand(kQ), cand(kE)}; int32_t first = -1; double tier = 1; for (const int32_t m : c) if (m >= 0) { if (first < 0) first = m; tier = mx(tier, !def(m).air && def(m).g.g >= 1.6 && S.sp > 10.5 ? 3 : def(m).size); }
@@ -314,19 +321,19 @@ void think(Core& sim, State& S) {
 }
 
 /* ---------- 按键 ---------- */
-struct Begin { int32_t why = 0, tier = 1; bool perfect = false; double err = 0, chain = 1, turn = 0; bool lip = false; double lipX = 0, lipZ = 0, lipTp = 0, dir = 0, T = 0, k = 1; bool wall = false; double x = 0, z = 0; bool little = false, idle = false; double cap = 0; int32_t slot = 0, from = -1; bool up = false; };
+struct Begin { int32_t why = 0, tier = 1; bool perfect = false; double err = 0, chain = 1, turn = 0; bool lip = false; double lipX = 0, lipZ = 0, lipTp = 0, dir = 0, T = 0, k = 1; bool wall = false; double x = 0, z = 0; bool little = false, idle = false; double cap = 0, bend = 0; int32_t slot = 0, from = -1; bool up = false; int32_t place = -1; };
 double dirOf(const Input& i, double d) { return std::fabs(i.steer) > 0.3 ? sgn(i.steer) : d; }
 double t0(const State& S) { return S.time - S.mo.chainT < pace::chain ? S.mo.chain + 1 : 1; }
 struct Cut { double a, b; };
 Cut cutOf(Act a) { switch (a) { case Act::Arc: return {0.18, 0.82}; case Act::Loop: return {0.08, 0.92}; case Act::Hop: return {0.25, 0.78}; case Act::Press: return {0.24, 0.78}; case Act::Spin: return {0.2, 0.84}; case Act::Slide: return {0.2, 0.8}; case Act::Layspin: return {0.22, 0.82}; case Act::Kip: return {0.2, 0.9}; case Act::Pose: return {0.15, 0.85}; default: return {0.1, 0.9}; } }
-void emitMove(Core& sim, EventKind kind, int32_t id, bool air, bool perfect, double chain, bool little, int32_t tier, int32_t why, int32_t from = -1) { sim.emit(kind, {double(id), double(sim.style), air ? 1.0 : 0.0, perfect ? 1.0 : 0.0, chain, little ? 1.0 : 0.0, double(tier), double(why), double(from), 0.0, -1.0}); }
+void emitMove(Core& sim, EventKind kind, int32_t id, bool air, bool perfect, double chain, bool little, int32_t tier, int32_t why, int32_t from = -1, int32_t place = -1) { sim.emit(kind, {double(id), double(sim.style), air ? 1.0 : 0.0, perfect ? 1.0 : 0.0, chain, little ? 1.0 : 0.0, double(tier), double(why), double(from), 0.0, double(place)}); }
 void begin(Core& sim, State& S, int32_t id, const Begin& o) {
   S.mo.shown = S.time; const MoveDef& M = def(id); const AirDef& a = M.a; const GroundDef& g = M.g; const bool still = S.sp < 1.5; const double turns = M.air ? (a.count != 0 ? a.count : a.flip != 0 ? std::fabs(a.flip) : a.half / 2) : g.half != 0 ? g.half / 2 : 0;
   const double wd = o.dir != 0 ? o.dir : o.turn != 0 && !M.air ? o.turn : S.mo.histN % 2 ? -1 : 1, dir = !M.air && (g.act == Act::Arc || g.act == Act::Loop) ? orOne(sgn(o.turn)) : wd;
   MoveState m; m.has = true; m.id = id; m.style = sim.style; m.air = M.air; m.stage = code(Stage::Wind); m.dir = dir; m.turns = turns; m.perfect = o.perfect; m.chain = o.chain; m.T0 = m.T = or0(o.T); m.k = o.k; const Cut c = M.air ? Cut{0.24, 0.84} : cutOf(g.act); m.cut[0] = c.a; m.cut[1] = c.b; m.err = or0(o.err); if (o.lip) { m.hasLip = true; m.lipX = o.lipX; m.lipZ = o.lipZ; m.lipTp = o.lipTp; }
   m.need = M.air ? sim.need[id] : 0; m.size = M.size; m.tier = o.tier; m.why = o.why; m.little = o.little; m.idle = o.idle || still || (M.extra && id != M_::shifty); m.side = M.air ? 0 : g.act == Act::Layspin ? g.side : sideOf(sim, S, dir);
-  m.quick = o.slot; m.cap = o.cap; if (id == M_::bonk) m.fix = true; if (o.wall) { m.hasWall = true; m.wall = V(o.x, sim.T.height(o.x, o.z), o.z); } S.mv = m;
-  emitMove(sim, EventKind::Move, id, M.air || o.up, m.perfect, o.chain, m.little, o.tier, o.why, o.from);
+  m.quick = o.slot; m.cap = o.cap; m.bend = o.bend; m.place = o.place; if (id == M_::bonk) m.fix = true; if (o.wall) { m.hasWall = true; m.wall = V(o.x, sim.T.height(o.x, o.z), o.z); } S.mv = m;
+  emitMove(sim, EventKind::Move, id, M.air || o.up, m.perfect, o.chain, m.little, o.tier, o.why, o.from, o.place);
 }
 void veer(Core& sim, State& S, double d) { Begin b; b.err = 1; b.chain = S.mo.chain; b.turn = b.dir = d; b.little = b.idle = true; begin(sim, S, d > 0 ? M_::dodge_r : d != 0 ? M_::dodge_l : M_::speed_check, b); }
 /* ---------- 按键组合 ---------- */
@@ -376,10 +383,10 @@ bool press(Core& sim, State& S, const Input& i, int32_t slot) {
 void report(Core& sim, State& S, MoveState& mv) {
   MoveMind& mo = S.mo; constexpr double BASE[4] = {0, 120, 260, 520}; const double score = mv.idle ? 0 : jround((BASE[mv.size] * (1 + 0.35 * mx(0, mv.turns - 0.5)) + (S.lastAir.has && mv.air ? 90 * S.lastAir.time : 0)) * (mv.perfect ? 1.5 : 1) * (mv.little ? 0.5 : 1)); mv.done = true;
   if (!mv.idle) { mo.hist[mo.histN++] = mv.id; if (mo.histN > 8) { for (int32_t i = 1; i < mo.histN; i++) mo.hist[i - 1] = mo.hist[i]; mo.hist[--mo.histN] = 0; } mo.chain = mv.chain; mo.chainT = S.time; mo.lastEnd = S.time - 1; if (sim.moves.on && mv.id < kMoveCount) sim.moves.fresh[mv.id] = false; }
-  sim.emit(EventKind::MoveDone, {double(mv.id), double(mv.style), mv.perfect ? 1.0 : 0.0, mv.chain, score, mv.little ? 1.0 : 0.0, double(mv.tier), double(mv.why), mv.turns, 0.0, -1.0});
+  sim.emit(EventKind::MoveDone, {double(mv.id), double(mv.style), mv.perfect ? 1.0 : 0.0, mv.chain, score, mv.little ? 1.0 : 0.0, double(mv.tier), double(mv.why), mv.turns, 0.0, double(mv.place)});
 }
 void endMove(Core& sim, State& S, bool ok, Miss why) {
-  if (!S.mv.has) return; MoveState mv = S.mv; MoveMind& mo = S.mo; S.mv = MoveState{}; S.mg = MoveGround{}; if (!ok) { sim.emit(EventKind::MoveMiss, {double(mv.id), double(code(why)), double(mv.stage), mv.little ? 1.0 : 0.0, 0.0, -1.0}); if (why == Miss::NoLift) { mo.chainT = S.time; return; } mo.chain = 0; mo.calm = S.time; return; }
+  if (!S.mv.has) return; MoveState mv = S.mv; MoveMind& mo = S.mo; S.mv = MoveState{}; S.mg = MoveGround{}; if (!ok) { sim.emit(EventKind::MoveMiss, {double(mv.id), double(code(why)), double(mv.stage), mv.little ? 1.0 : 0.0, 0.0, double(mv.place)}); if (why == Miss::NoLift) { mo.chainT = S.time; return; } mo.chain = 0; mo.calm = S.time; return; }
   if (mv.done) return; report(sim, S, mv);
 }
 void finish(Core& sim, State& S, MoveState& m, double turns) { m.turns = truthy(m.turns) ? m.turns : jround(turns * 100) / 100; m.stage = code(Stage::Leave); m.ot = 0; m.phase = mx(m.phase, m.cut[1]); report(sim, S, m); if (m.hasThen) { MoveState q = m; q.id = m.thenId; q.size = 1; q.turns = 0; q.hasThen = false; q.done = false; q.chain = m.chain + 1; report(sim, S, q); } /* 空中追加的抓板：落稳了才算 */ S.mg = MoveGround{}; }
@@ -392,9 +399,9 @@ void out(const Core& sim, State& S, MoveState& m, Input& i, double dt) {
 }
 /* 空中动作的起手：对准起跳点、蹲下，到点了蹬。先压板再弹的，蹲的时候把板压到一头 */
 void windAir(Core& sim, State& S, MoveState& m, Input& i, double dt) {
-  const AirDef& M = def(m.id).a; const Params& P = sim.P; const double tmin = m.hasLip ? 0 : pace::crouch * (M.press != 0 ? 1.15 : 1);
+  const AirDef& M = def(m.id).a; const Params& P = sim.P; const bool aim = m.place >= 0 && !m.hasWall && spotAim(sim, S, m); const double tmin = m.hasLip ? 0 : pace::crouch * (M.press != 0 ? 1.15 : 1);
   if (m.hasWall) { i.jump = false; m.phase = mx(m.phase, m.cut[0] * smooth(0, 0.3, m.t)); if (m.t > 1.1 || (S.v.y < 0.3 && m.t > 0.2)) endMove(sim, S, false, Miss::NoLift); return; } // 上墙：不蹬，墙自己送出去
-  if ((m.hasSkim && S.time - m.skim > 1) || (S.sp < 2 && m.t > 0.4)) return endMove(sim, S, false, Miss::NoLift); // 没飞起来：收掉
+  if ((m.hasSkim && S.time - m.skim > 1 && !aim) || (S.sp < 2 && m.t > 0.4 && !(aim && S.sp > 0.5))) return endMove(sim, S, false, Miss::NoLift); // 没飞起来：收掉
   i.steer = 0; i.analog = true; i.brake = 0; i.crouch = 0; i.jump = false; S.fired = false;
   if (m.pushAt >= 0) { m.phase = mn(m.cut[0], m.phase + dt * 0.5); if (S.time - m.pushAt > 0.7 && is(S, Mode::Ride) && S.pushT <= 0) endMove(sim, S, false, Miss::NoLift); pressBoard(S, 0, dt); return; } // 正在蹬，等离地
   S.charge = mn(1, S.charge + dt / 0.34); i.crouch = 1; S.held = true; double tau = m.t < tmin ? tmin - m.t : 0; if (M.press != 0) pressBoard(S, M.press, dt);
@@ -408,7 +415,7 @@ void windAir(Core& sim, State& S, MoveState& m, Input& i, double dt) {
   if (m.hasSkim) tau = mx(tau, 0.14 - (S.time - S.landT)); // 刚颠了一下：先站稳、蹲住，再蹬
   m.phase = mx(m.phase, lerp(m.phase, m.cut[0], clampv(dt / mx(dt, tau + pace::press), 0, 1)), m.cut[0] * 0.45 * smooth(0, 0.11, m.t));
   if (tau <= 0 && S.free < 0.12) { S.pushT = 0.5; S.pushK = mn(m.k, (0.3 + 0.7 * S.charge) * mx(1, m.k)) * (m.perfect ? 1.05 : 1); S.leg0 = S.h; S.popV = P.push.speed * (1 + P.push.fast * smooth(4, 13, S.sp)); S.charge = 0; S.chargeT = 0; S.held = false; i.crouch = 0; m.pushAt = S.time; sim.emit(EventKind::Pop, {S.pushK}); }
-  else if (S.time - S.lastLoad > 0.4 && m.t > 2.5) endMove(sim, S, false, Miss::NoLift);
+  else if (S.time - S.lastLoad > 0.4 && m.t > 2.5 && !aim) endMove(sim, S, false, Miss::NoLift);
 }
 
 /* 贴雪动作 */
@@ -420,8 +427,8 @@ void ground(Core& sim, State& S, MoveState& m, const GroundDef& g, Input& i, dou
   if (a == Act::Arc || a == Act::Loop) {
     const bool lp = a == Act::Loop; const double w = S.sp > 1 ? or0(S.aP) * D / S.sp : 0; m.ang += mx(0, w) * dt; const double goal = lp ? 2 * kPi : 0, lo = g.hasDur ? g.dur[0] : 2.2, hi = g.hasDur ? g.dur[1] : 7;
     i.steer = D; if (m.stage == code(Stage::Wind) && (std::fabs(S.phi) > 0.7 * jatan(g.g) || m.t > 0.55)) { m.stage = code(Stage::Go); m.hasGt = true; m.gt = 0; }
-    const double e = lp ? clampv((goal - m.ang) / 0.6, 0, 1) : !m.hasGt ? 1 : smooth(hi, hi - 0.3, m.gt) * (m.cap != 0 ? smooth(m.cap, m.cap - 0.25, m.ang + w * 0.4) : 1); fresh(); mg.g = g.g * lerp(0.75, 1, e); mg.low = g.hasLow ? g.low : smooth(1, 1.5, g.g); mg.loop = lp; mg.slash = g.slash; mg.edge = g.hasEdge ? g.edge : 9; mg.ease = m.cap > 0; if (m.soft) { fresh(); mg.low = sim.P.combo.ease * (g.low != 0 ? g.low : 0.3); }
-    if (m.stage == code(Stage::Go)) { m.gt += dt; const double left = lp ? goal - m.ang : room(S, D) - 0.12; const bool end = lp ? left < 0.08 : m.gt > hi || (left < 0 && m.gt > lo * 0.6) || (m.cap > 0 && m.ang + w * 0.4 > m.cap); m.phase = mx(m.phase, lp ? lerp(m.cut[0], m.cut[1], clampv(m.ang / goal, 0, 1)) : lerp(m.cut[0], m.cut[1], clampv(m.gt / hi, 0, 1))); if (end) finish(sim, S, m, lp ? 1 : m.ang / 6.283); else if (lp && (S.sp < 3 || m.gt > hi)) endMove(sim, S, false, Miss::Speed); } else m.phase = mx(m.phase, m.cut[0] * clampv(m.t / 0.5, 0, 1));
+    const double lim = m.cap != 0 ? m.cap : m.bend, e = lp ? clampv((goal - m.ang) / 0.6, 0, 1) : !m.hasGt ? 1 : smooth(hi, hi - 0.3, m.gt) * (lim != 0 ? smooth(lim, lim - 0.25, m.ang + w * 0.4) : 1); fresh(); mg.g = g.g * lerp(0.75, 1, e); mg.low = g.hasLow ? g.low : smooth(1, 1.5, g.g); mg.loop = lp; mg.slash = g.slash; mg.edge = g.hasEdge ? g.edge : 9; mg.ease = m.cap > 0; if (m.soft) { fresh(); mg.low = sim.P.combo.ease * (g.low != 0 ? g.low : 0.3); }
+    if (m.stage == code(Stage::Go)) { m.gt += dt; const double left = lp ? goal - m.ang : room(S, D) - 0.12; const bool end = lp ? left < 0.08 : m.gt > hi || (left < 0 && m.gt > lo * 0.6) || (lim > 0 && m.ang + w * 0.4 > lim); m.phase = mx(m.phase, lp ? lerp(m.cut[0], m.cut[1], clampv(m.ang / goal, 0, 1)) : lerp(m.cut[0], m.cut[1], clampv(m.gt / hi, 0, 1))); if (end) finish(sim, S, m, lp ? 1 : m.ang / 6.283); else if (lp && (S.sp < 3 || m.gt > hi)) endMove(sim, S, false, Miss::Speed); } else m.phase = mx(m.phase, m.cut[0] * clampv(m.t / 0.5, 0, 1));
     return;
   }
   const double dur = g.dur[0];
@@ -448,7 +455,7 @@ void ground(Core& sim, State& S, MoveState& m, const GroundDef& g, Input& i, dou
 /* 离地才发现飞不了预计那么久：换成这点时间做得完的，不硬转。Tup：不翻的动作能用的滞空 */
 void fitDown(Core& sim, MoveState& m, double T, double Tup) {
   const AirDef A = def(m.id).a; const MoveSet& M = sim.moves; int32_t b = -1; for (int32_t q = 0; q < kMoveCount; q++) { const MoveDef& d = def(q); if (!d.air || d.a.wall || d.a.tree || d.a.sw || (M.on && !M.owned[q])) continue; const double n = sim.need[q]; if (n > (flips(d) ? T : Tup) || ((A.half != 0 || A.flip != 0) && d.a.flip != 0)) continue; if (b < 0 || n > sim.need[b]) b = q; }
-  if (b < 0) b = M_::indy; const int32_t from = m.id; m.id = b; m.size = def(b).size; m.turns = def(b).a.half / 2; m.need = sim.need[b]; m.tier = 1; if (from != b) emitMove(sim, EventKind::Move, b, true, false, m.chain, m.little, 1, m.why, from);
+  if (b < 0) b = M_::indy; const int32_t from = m.id; m.id = b; m.size = def(b).size; m.turns = def(b).a.half / 2; m.need = sim.need[b]; m.tier = 1; if (from != b) emitMove(sim, EventKind::Move, b, true, false, m.chain, m.little, 1, m.why, from, m.place);
 }
 bool real(const MoveState& m) { return m.air && !m.hasWall && m.need > 0.3; }
 /* 回到起手：台口在前面就重新找最好的蹬点，不在就马上再蹬一次；一秒内还飞不起来就收掉（windAir） */
@@ -467,7 +474,7 @@ void moveCut(Act a, double& c0, double& c1) { const Cut c = cutOf(a); c0 = c.a; 
 void moveStep(Core& sim, State& S, Input& i, double dt) {
   MoveMind& mo = S.mo; S.mg = MoveGround{};
   if (std::fabs(S.phi) > 0.25) { const double s = sgn(S.phi) * S.dir; if (s != mo.arcS) { mo.arcN = S.time - mo.arcT < 2.6 ? mo.arcN + 1 : 1; mo.arcS = s; } mo.arcT = S.time; } else if (S.time - mo.arcT > 2.6) mo.arcN = 0;
-  if (!sim.moves.on && !S.mv.has) return; const bool down = i.act && i.act != mo.act; mo.act = i.act; const auto busy = [&]() { return S.mv.has && S.mv.stage != code(Stage::Leave); };
+  if (!sim.moves.on && !S.mv.has) return; bool down = i.act && i.act != mo.act; mo.act = i.act; if (down && i.act == 1 && !i.jump && spotPress(sim, S)) down = false; /* 到了地点跟前，Q 归地点；按着空格的归组合键 */ if (S.spot.early.id >= 0 && i.jump) spotForget(S); /* 按早了记着的，按空格就作废；轮到了由 spotStep 当步按下 */ const auto busy = [&]() { return S.mv.has && S.mv.stage != code(Stage::Leave); };
   const auto offered = [&]() { for (int32_t j = 0; j < mo.offerN; j++) if (at(mo, j).slot == i.act) return true; return false; };
   const bool C = sim.P.combo.on > 0, key = (i.jump && !S.fired) || (!S.mv.has && ((!i.jump && S.held) || S.popT > 0 || S.pushT > 0 || S.launch)); /* 松开空格到真正离地还有一小段，按着滑过包顶自己蹬出去也一样 */ mo.sk = std::fabs(i.steer) > 0.3 ? sgn(i.steer) : 0; if (C && sim.moves.on) {
     const MoveState& m = S.mv; if (key && !mo.jp && m.has && m.quick && m.stage == code(Stage::Wind) && m.t < sim.P.combo.join && !down) { const int32_t q = m.quick; endMove(sim, S, false, Miss::NoLift); mo.arm = q; } // 先碰到 Q / E、紧接着按下空格：当成一起按的
@@ -478,7 +485,7 @@ void moveStep(Core& sim, State& S, Input& i, double dt) {
     if (down && !(C && key && !offered())) press(sim, S, i, i.act); else if (mo.queue.has) { const QueueState q = mo.queue; const auto& K = sim.P.combo; const double d = S.time - S.landT; if (S.time - q.t > 1 || busy() || (q.snow && (key || d > K.late2))) mo.queue = QueueState{}; else if (q.snow ? d >= K.settle && S.hand <= 0 && S.bal > 0.6 && little(sim, S, i, q.slot, false, true) : press(sim, S, i, q.slot)) mo.queue = QueueState{}; } // 快落地时按的，落稳就做
     if ((tickOf(S) % pace::every == 0 || (mo.pend.has && mo.pend.kind == kPendLip && !mo.offerN && tickOf(S) % pace::again == 0)) && !busy()) think(sim, S); else if (busy() && mo.offerN) drop(S, false, true);
   }
-  MoveState& m = S.mv; if (!m.has) return; m.t += dt; i.spin = i.flip = 0; i.grab = 0;
+  if (S.spot.go.id >= 0) spotRun(sim, S, i); MoveState& m = S.mv; if (!m.has) return; m.t += dt; i.spin = i.flip = 0; i.grab = 0;
   if (m.stage == code(Stage::Leave)) { out(sim, S, m, i, dt); return; }
   if (def(m.id).air) windAir(sim, S, m, i, dt); else ground(sim, S, m, def(m.id).g, i, dt);
 }
@@ -495,8 +502,8 @@ void moveGetup(Core& sim, State& S, const Input& i, double dt) {
 
 namespace {
 /* 人已经在空中了，从现在开始做。from 是正在做、要换掉的动作，-1 是没有；amt 只有兜底才给：做到几成 */
-void airGo(Core& sim, State& S, int32_t id, double T, bool mid, double dir, int32_t tier, Why why, int32_t from = -1, double amt = 0) {
-  Begin b; b.chain = from >= 0 ? S.mv.chain : t0(S); if (from >= 0) S.mv = MoveState{}; b.why = code(why); b.tier = tier; b.turn = b.dir = dir; b.T = T; b.from = from; b.up = true; b.little = amt != 0; begin(sim, S, id, b);
+void airGo(Core& sim, State& S, int32_t id, double T, bool mid, double dir, int32_t tier, Why why, int32_t from = -1, double amt = 0, int32_t place = -1, bool perfect = false) {
+  Begin b; b.place = place; b.perfect = perfect; b.chain = from >= 0 ? S.mv.chain : t0(S); if (from >= 0) S.mv = MoveState{}; b.why = code(why); b.tier = tier; b.turn = b.dir = dir; b.T = T; b.from = from; b.up = true; b.little = amt != 0; begin(sim, S, id, b);
   MoveState& m = S.mv; m.stage = code(Stage::Go); m.phase = m.cut[0]; m.dur = T; m.fix = true; m.mid = mid; m.dir = dir != 0 ? dir : m.dir; if (!def(id).air) { m.hasKeep = true; m.keep = -dir; } m.amt = amt; startFly(sim, S, m, def(id));
 }
 /* 兜底：滞空连表里最小的都不够。E 把板拧出去再拧回来；Q 手往下够一下就回来，够到几成看滞空。这个键上的全被关掉了、自己正转着，就不做 */
@@ -513,8 +520,8 @@ bool jumpKey(Core& sim, State& S, int32_t slot, double T, bool mid, int32_t from
 /* 连兜底都来不及：记下来，落稳了在雪上补做一个，和单按这个键一样 */
 bool later(Core& sim, State& S, int32_t slot) { if (hopTime(sim, S) < (slot == kE ? sim.P.combo.softE : sim.P.combo.soft)) { S.mo.queue = QueueState{}; S.mo.queue.has = true; S.mo.queue.slot = slot; S.mo.queue.t = S.time; S.mo.queue.snow = true; } return true; }
 /* 空中追加：多转半圈；抓一下板 */
-void more(Core& sim, State& S, int32_t q, int32_t tier, int32_t why) { MoveState& m = S.mv; const double ch = m.chain + 1; m.second = true; m.id = q; m.size = def(q).size; m.turns = def(q).a.half / 2; m.chain = ch; m.fly.half = def(q).a.half; emitMove(sim, EventKind::Move, q, true, false, ch, false, tier, why); }
-void holdOn(Core& sim, State& S, int32_t q, int32_t tier, int32_t why) { MoveState& m = S.mv; const double ch = m.chain + 1; m.second = true; m.hasGrab = true; m.grabId = q; m.grabAt = S.time; m.fly.grab = def(q).a.grab; m.hasThen = true; m.thenId = q; emitMove(sim, EventKind::MoveAdd, q, true, false, ch, false, tier, why); }
+void more(Core& sim, State& S, int32_t q, int32_t tier, int32_t why) { MoveState& m = S.mv; const double ch = m.chain + 1; m.second = true; m.id = q; m.size = def(q).size; m.turns = def(q).a.half / 2; m.chain = ch; m.fly.half = def(q).a.half; emitMove(sim, EventKind::Move, q, true, false, ch, false, tier, why, -1, m.place); }
+void holdOn(Core& sim, State& S, int32_t q, int32_t tier, int32_t why) { MoveState& m = S.mv; const double ch = m.chain + 1; m.second = true; m.hasGrab = true; m.grabId = q; m.grabAt = S.time; m.fly.grab = def(q).a.grab; m.hasThen = true; m.thenId = q; emitMove(sim, EventKind::MoveAdd, q, true, false, ch, false, tier, why, -1, m.place); }
 /* 空中：Q / E 和换刃。返回真 = 这一下按键用掉了 */
 bool airKeys(Core& sim, State& S, const Input& i, double left, bool down, double fresh) {
   const auto& C = sim.P.combo; MoveMind& mo = S.mo; const AirState& a = S.air; const bool has = S.mv.has, turning = !has && (std::fabs(a.spin) + std::fabs(a.flip) > 0.5 || std::fabs(S.keepW) > 0.15 || std::fabs(S.keepF) > 0.15), sw = has && S.mv.fix && S.mv.id == M_::swap; const int32_t slot = i.act;
@@ -546,9 +553,10 @@ bool moveTakeoff(Core& sim, State& S, bool pushing) {
   if (!m.has || m.stage == code(Stage::Leave)) { m = MoveState{}; if (mo.arm && pushing && sim.moves.on && sim.P.combo.on > 0) { const int32_t s = mo.arm; mo.arm = 0; if (s == kQ && std::fabs(S.keepW) > 0.15) mo.hand = 1; /* 自己预转着：转照旧，顺手抓板 */ else return jumpKey(sim, S, s, S.pred.t, false) || soft(sim, S, kJump, s, false) || later(sim, S, s); } return false; } const MoveDef& M = def(m.id);
   if (!M.air && M.g.act != Act::Hop) {
     const Landing P = landSpot(sim, S.v, S.c); if (P.t < (M.g.act == Act::Press ? 0.5 : 0.22)) return false; /* 贴着雪做到一半被颠起来：飞得久就顺势抓一下板，不白做 */
-    const int32_t q = M_::indy; if (P.t > sim.need[q] + 0.05 && landSafe(sim, S, P, P.t) > 0) { S.pred = P; S.mg = MoveGround{}; m.air = true; m.cut[0] = 0.24; m.cut[1] = 0.84; m.phase = 0.24; m.ang = 0; m.side = 0; m.fix = false; m.hasLip = false; m.lipX = m.lipZ = m.lipTp = 0; m.idle = false; const int32_t from = m.id; m.id = q; m.size = 1; m.turns = 0; m.need = sim.need[q]; m.tier = 1; emitMove(sim, EventKind::Move, q, true, false, m.chain, m.little, 1, m.why, from); m.stage = code(Stage::Go); m.dur = P.t; startFly(sim, S, m, def(q)); return true; }
+    const int32_t q = M_::indy; if (P.t > sim.need[q] + 0.05 && landSafe(sim, S, P, P.t) > 0) { S.pred = P; S.mg = MoveGround{}; m.air = true; m.cut[0] = 0.24; m.cut[1] = 0.84; m.phase = 0.24; m.ang = 0; m.side = 0; m.fix = false; m.hasLip = false; m.lipX = m.lipZ = m.lipTp = 0; m.idle = false; const int32_t from = m.id; m.id = q; m.size = 1; m.turns = 0; m.need = sim.need[q]; m.tier = 1; emitMove(sim, EventKind::Move, q, true, false, m.chain, m.little, 1, m.why, from, m.place); m.stage = code(Stage::Go); m.dur = P.t; startFly(sim, S, m, def(q)); return true; }
     endMove(sim, S, false, Miss::Bump); return false;
   }
+  if (m.place >= 0 && m.stage == code(Stage::Wind) && spotEarly(S, m)) return false; /* 助跑道上的小包，还没到地点：落回来接着蹲 */
   const Landing ls = landSpot(sim, S.v, S.c); if (real(m) && (S.air.t > 0.1 ? S.air.t : 0) + ls.t < (m.fix ? 0.16 : SHORT)) { windAgain(S, m); return false; } /* 只是在台面上颠了一下：不算起跳 */
   if (!pushing && m.pushAt < 0 && (!M.air || ls.t < m.need)) return false; S.pred = ls; { const double T = flips(M) && !m.hasWall ? ls.tf : ls.t; if (m.air && !m.fix && T < m.need * (T < ls.t ? 0.97 : 0.9)) fitDown(sim, m, T, ls.t); } m.stage = code(Stage::Go); m.phase = mx(m.phase, m.cut[0]); m.dur = S.pred.t; startFly(sim, S, m, def(m.id)); return true;
 }
@@ -561,7 +569,7 @@ void moveLand(Core& sim, State& S, LandKind kind) {
 /* 空中：接抓板或再转半圈 */
 void moveAir(Core& sim, State& S, Input& i, double left) {
   if (sim.moves.on && S.mv.has && S.mv.stage == code(Stage::Wind) && real(S.mv) && S.air.t > 0.1 && left > 0.15 && S.air.t + left > SHORT + 0.02) moveTakeoff(sim, S, true); // 离地时看着飞不久，其实飞起来了：顺势开始做
-  if (!sim.moves.on) return; MoveMind& mo = S.mo; const bool down = i.act && i.act != mo.act; MoveState& m = S.mv; const AirState& a = S.air; const double st = std::fabs(i.steer) > 0.3 ? sgn(i.steer) : 0, fresh = st != mo.sk ? st : 0; const bool all = wide(sim), C = sim.P.combo.on > 0; mo.sk = st; mo.jp = i.jump; if (st != mo.lean) mo.lean = 0; mo.act = i.act; if (mo.offerN && !mo.a.mid) drop(S, false); if (m.has && !m.fly.has) return; /* 蹬的时候被颠离一瞬间：动作还没真正起飞，空中的按键先不接 */
+  if (!sim.moves.on) return; if (i.act == 1 && i.act != S.mo.act && !i.jump && spotPress(sim, S)) S.mo.act = 1; if (S.spot.early.id >= 0 && i.jump) spotForget(S); if (S.spot.go.id >= 0) spotLift(sim, S, left); MoveMind& mo = S.mo; const bool down = i.act && i.act != mo.act; MoveState& m = S.mv; const AirState& a = S.air; const double st = std::fabs(i.steer) > 0.3 ? sgn(i.steer) : 0, fresh = st != mo.sk ? st : 0; const bool all = wide(sim), C = sim.P.combo.on > 0; mo.sk = st; mo.jp = i.jump; if (st != mo.lean) mo.lean = 0; mo.act = i.act; if (mo.offerN && !mo.a.mid) drop(S, false); if (m.has && !m.fly.has) return; /* 蹬的时候被颠离一瞬间：动作还没真正起飞，空中的按键先不接 */
   const bool spinning = std::fabs(a.spin) + std::fabs(a.flip) > 0.5 && !m.has;
   if (tickOf(S) % pace::every == 0) {
     if (mo.offerN && left < (mo.a.mid ? 0.3 : 0)) drop(S, false);
@@ -584,5 +592,10 @@ void moveAir(Core& sim, State& S, Input& i, double left) {
 }
 
 /* 打断：摔倒、传送、脱板 */
-void moveAbort(Core& sim, State& S, Miss why) { autoDrop(sim, S); if (S.mv.has && S.mv.stage != code(Stage::Leave)) endMove(sim, S, false, why); S.mv = MoveState{}; S.mg = MoveGround{}; setOffers(S.mo, {}); S.mo.pend = PendState{}; S.mo.queue = QueueState{}; S.mo.ahead = AheadState{}; S.mo.calm = S.time; }
+/* spot.cpp 用：在固定地点开始做一个；滑出去以后做一个小的；先把手上的都放下 */
+void goSpot(Core& sim, State& S, int32_t id, const SpotGo& o) { Begin b; b.why = o.why; b.tier = o.tier; b.perfect = o.perfect; b.chain = t0(S); b.turn = o.turn; b.bend = o.bend; b.dir = o.dir; if (o.lip) { b.lip = true; b.lipX = o.x; b.lipZ = o.z; b.lipTp = o.tp; } b.T = o.T; b.k = o.k; if (o.wall) { b.wall = true; b.x = o.x; b.z = o.z; } b.place = o.place; begin(sim, S, id, b); }
+void airSpot(Core& sim, State& S, int32_t id, double T, int32_t place, bool perfect, Why why) { airGo(sim, S, id, T, true, 0, 2, why, -1, 0, place, perfect); }
+void clearForSpot(Core& sim, State& S) { if (S.mv.has && S.mv.stage != code(Stage::Leave)) endMove(sim, S, false, Miss::NoLift); autoDrop(sim, S); S.mo.queue = QueueState{}; S.mo.arm = 0; setOffers(S.mo, {}); }
+double sideDir(const Input& i, double d) { return dirOf(i, d); }
+void moveAbort(Core& sim, State& S, Miss why) { autoDrop(sim, S); spotQuit(sim, S, why); if (S.mv.has && S.mv.stage != code(Stage::Leave)) endMove(sim, S, false, why); S.mv = MoveState{}; S.mg = MoveGround{}; setOffers(S.mo, {}); S.mo.pend = PendState{}; S.mo.queue = QueueState{}; S.mo.ahead = AheadState{}; S.mo.calm = S.time; }
 } // namespace sbcore

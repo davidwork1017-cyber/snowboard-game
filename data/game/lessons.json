@@ -317,7 +317,7 @@
     "刹车累计 0.8 秒",
     "加速累计 1.5 秒",
     "按起跳跳一次并落地",
-    "蹬行累计 1.2 秒",
+    "蹬行或原地往前挪，累计 1.2 秒",
     "下板步行",
     "上板",
     "坐上缆车",
@@ -382,6 +382,10 @@
    "unit": "秒",
    "type": "number",
    "seen": [90, 90]
+  },
+  "courses[].steps[].spot": {
+   "desc": "true = 这一步要用固定的特技地点，进这一步时把 Scene::spot 设成真",
+   "type": "boolean"
   }
  },
  "how": [
@@ -475,7 +479,8 @@
      "rest": false,
      "done": "速度超过 1.5 米/秒时，左转和右转各累计 0.45 秒",
      "doneCode": "(c) => { const s = c.inp.steer || 0, m = c.m; if (c.st.speed > 1.5) { if (s < -0.4) m.l = (m.l || 0) + c.dt; if (s > 0.4) m.r = (m.r || 0) + c.dt; } return m.l > 0.45 && m.r > 0.45; }",
-     "fix": []
+     "fix": [],
+     "spot": false
     },
     {
      "text": {
@@ -505,7 +510,8 @@
        },
        "when": "速度低于 3 米/秒，并且还没刹过车"
       }
-     ]
+     ],
+     "spot": false
     },
     {
      "text": {
@@ -526,7 +532,8 @@
      "rest": false,
      "done": "起跳一次并落地",
      "doneCode": "(c) => { if (c.ev('pop')) c.m.p = 1; return !!c.m.p && c.ev('land'); }",
-     "fix": []
+     "fix": [],
+     "spot": false
     },
     {
      "text": {
@@ -550,17 +557,17 @@
      "rest": false,
      "done": "按出任何一个动作",
      "doneCode": "(c) => c.done.length > 0 || c.ev('move')",
-     "fix": []
+     "fix": [],
+     "spot": false
     },
     {
      "text": {
       "key": "ui.ls.b5",
-      "zh": "前面有跳台。看到提示，按 {key_act1} 或 {key_act2}",
-      "en": "Jump ahead. Press {key_act1} or {key_act2} when it shows"
+      "zh": "前面跳台边上有旗子。旗子一亮，就按 {key_act1}",
+      "en": "There is a flag by the jump. When it lights up, press {key_act1}"
      },
      "keys": [
-      "Q",
-      "E"
+      "Q"
      ],
      "start": {
       "piste": "park",
@@ -572,9 +579,10 @@
      "max": null,
      "back": false,
      "rest": false,
-     "done": "做成一个中档或大档的空中动作",
-     "doneCode": "(c) => did(c, (e) => !e.small && e.air && e.tier > 1)",
-     "fix": []
+     "done": "在旗子那里按 Q，做成一个空中动作（小跳凑数的不算）",
+     "doneCode": "(c) => c.done.some((e) => e.place >= 0 && e.air && !e.small)",
+     "fix": [],
+     "spot": true
     },
     {
      "text": {
@@ -612,7 +620,8 @@
        },
        "when": "已经下板，走了 2 米以上"
       }
-     ]
+     ],
+     "spot": false
     }
    ]
   },
@@ -623,8 +632,8 @@
     {
      "text": {
       "key": "ui.ls.p1",
-      "zh": "直着冲跳台，圈收到底时按 {key_act2}，转一圈",
-      "en": "Straight at the jump. {key_act2} as the ring closes to spin"
+      "zh": "按住 {key_jump} 蹲下，再按 {key_act2}，到台口松手，转着出去",
+      "en": "Hold {key_jump}, press {key_act2}, let go at the lip to spin"
      },
      "keys": [
       "E"
@@ -639,15 +648,16 @@
      "max": null,
      "back": false,
      "rest": false,
-     "done": "用 E 做成一个空中动作（小跳凑数的不算）",
-     "doneCode": "(c) => did(c, (e) => e.air && !e.small && c.MOVE[e.id].slot === 'E')",
-     "fix": []
+     "done": "按着空格起跳，做成一个带转体的空中动作；松开空格 0.7 秒内离地才算，小跳凑数的不算",
+     "doneCode": "(c) => held(c, (a) => a.half > 0)",
+     "fix": [],
+     "spot": true
     },
     {
      "text": {
       "key": "ui.ls.p2",
-      "zh": "再来，这次按 {key_act1}，翻一个",
-      "en": "Again. This time {key_act1} for a flip"
+      "zh": "再来。按住 {key_jump} 时按 {key_act1}，到台口松手，空中抓板",
+      "en": "Again. Hold {key_jump}, press {key_act1}, let go at the lip to grab"
      },
      "keys": [
       "Q"
@@ -662,33 +672,34 @@
      "max": null,
      "back": true,
      "rest": false,
-     "done": "用 Q 做成一个空中动作（同上）",
-     "doneCode": "(c) => did(c, (e) => e.air && !e.small && c.MOVE[e.id].slot === 'Q')",
-     "fix": []
+     "done": "按着空格起跳，做成一个带抓板的空中动作；松开空格 0.7 秒内离地才算，小跳凑数的不算",
+     "doneCode": "(c) => held(c, (a) => a.grab > 0)",
+     "fix": [],
+     "spot": true
     },
     {
      "text": {
       "key": "ui.ls.p3",
-      "zh": "最后一跳，做哪个都行，稳稳落地",
-      "en": "Last one, your pick. Stomp it"
+      "zh": "最后一跳。旗子一亮就按 {key_act1}，稳稳落地",
+      "en": "Last one. Press {key_act1} when the flag lights up. Stomp it"
      },
      "keys": [
-      "Q",
-      "E"
+      "Q"
      ],
      "start": {
       "piste": "park",
-      "d": 875,
+      "d": 830,
       "v": 9.5
      },
-     "len": 150,
+     "len": 185,
      "tries": 5,
      "max": null,
      "back": false,
      "rest": false,
-     "done": "用 Q 或 E 做成一个空中动作（同上）",
-     "doneCode": "(c) => did(c, (e) => e.air && !e.small)",
-     "fix": []
+     "done": "在旗子那里按 Q，做成一个空中动作（小跳凑数的不算）",
+     "doneCode": "(c) => c.done.some((e) => e.place >= 0 && e.air && !e.small)",
+     "fix": [],
+     "spot": true
     }
    ]
   },
@@ -715,7 +726,8 @@
      "rest": false,
      "done": "速度超过 8.5 米/秒",
      "doneCode": "(c) => c.st.speed > 8.5",
-     "fix": []
+     "fix": [],
+     "spot": false
     },
     {
      "text": {
@@ -747,7 +759,8 @@
        },
        "when": "速度低于 6 米/秒"
       }
-     ]
+     ],
+     "spot": false
     },
     {
      "text": {
@@ -779,7 +792,8 @@
        },
        "when": "速度低于 6 米/秒"
       }
-     ]
+     ],
+     "spot": false
     }
    ]
   },
@@ -825,7 +839,8 @@
        },
        "when": "速度高于 10.5 米/秒"
       }
-     ]
+     ],
+     "spot": false
     },
     {
      "text": {
@@ -865,13 +880,14 @@
        },
        "when": "速度高于 10.5 米/秒"
       }
-     ]
+     ],
+     "spot": false
     },
     {
      "text": {
       "key": "ui.ls.f3",
-      "zh": "做完一个，看到提示马上接下一个，连做两个",
-      "en": "Press the next one as the last one ends. Link two"
+      "zh": "做完一个，马上按下一个，连做两个",
+      "en": "Finish one, press the next right away. Link two"
      },
      "keys": [
       "Q",
@@ -906,7 +922,8 @@
        },
        "when": "速度高于 10.5 米/秒"
       }
-     ]
+     ],
+     "spot": false
     }
    ]
   }
@@ -968,9 +985,9 @@
     "en": "You've stopped. Hold {key_push} to inch along"
    },
    "when": "慢到 0.8 以下超过 2.5 秒，地面接近水平（法线 y 大于 0.985）",
-   "done": "蹬行累计 1.2 秒",
+   "done": "蹬行或原地往前挪，累计 1.2 秒",
    "whenCode": "(c) => c.st.mode === 'ride' && c.slow > 2.5 && c.st.normal.y > 0.985",
-   "doneCode": "(c) => (c.m.push = (c.m.push || 0) + (c.st.mode === 'skate' ? c.dt : 0)) > 1.2"
+   "doneCode": "(c) => (c.m.push = (c.m.push || 0) + (c.st.mode === 'skate' || c.st.pump?.kind === 'shuffle' ? c.dt : 0)) > 1.2"
   },
   {
    "id": "hike",

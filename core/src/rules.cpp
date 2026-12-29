@@ -26,7 +26,8 @@ bool byTime(ActKind k) { return k == ActKind::Gates || k == ActKind::Trees; } //
 double gradeScore(double s, double gold) { const double k = s / (gold != 0 ? gold : 1e9); return k >= 1 ? 3 : k >= 0.6 ? 2 : k >= 0.3 ? 1 : 0; }
 bool timed(ActKind k) { return k == ActKind::Freestyle || k == ActKind::Link || k == ActKind::Butter; }
 bool counts(Only only, const Tally& t) {
-  if (only == Only::None) return true; if (t.move >= 0 && t.move < kMoveCount && kMoves[t.move].air) { const AirDef& a = kMoves[t.move].a; return only == Only::Flip ? a.flip != 0 || a.tilt > 60 : only == Only::Spin ? a.half > 0 : a.grab > 0; }
+  if (only == Only::None) return true; if (t.move >= 0 && t.move < kMoveCount && !kMoves[t.move].air) { const GroundDef& g = kMoves[t.move].g; return only == Only::Spin && (g.half > 0 || g.act == Act::Loop); } /* 雪上转的也算，刻滑 360 是转满一圈 */
+  if (t.move >= 0 && t.move < kMoveCount && kMoves[t.move].air) { const AirDef& a = kMoves[t.move].a; return only == Only::Flip ? a.flip != 0 || a.tilt > 60 : only == Only::Spin ? a.half > 0 : a.grab > 0; }
   return only == Only::Flip ? t.flips != 0 : only == Only::Spin ? t.half != 0 : t.grab > 0;
 }
 /* 存档格式开始 */
@@ -40,7 +41,7 @@ struct Track { bool on = false; double t = -1; int32_t i = 0, missed = 0; double
 struct Best { bool has = false; double time = 0, score = 0, missed = 0; };
 struct Saved {
   int32_t version = kRulesVersion;
-  double total = 0; Combo combo; int64_t recent[6] = {}; int32_t recentN = 0; RideStats ride; Turn lastTurn; bool hasLast = false; TrickName last; double lastScore = 0; double cool[8] = {}, coolAny = 0; int32_t skid = 0, good = 0; double brk = 0; bool hasY = false; double y = 0;
+  double total = 0; Combo combo; double hold = 0; int64_t recent[6] = {}; int32_t recentN = 0; RideStats ride; Turn lastTurn; bool hasLast = false; TrickName last; double lastScore = 0; double cool[8] = {}, coolAny = 0; int32_t skid = 0, good = 0; double brk = 0; bool hasY = false; double y = 0;
   bool mvOn = false, mvAir = false; double mvT = 0; Tally mvTrick; double carveSide = 0; Arc arc; bool goofy = false; Best best[kActs]; RunState run;
   bool lineSeen = false; Pt lineLast; double scan = 0; Track track[kLinesMost]; int32_t order[kLinesMost] = {}, orderN = 0, active = -1; Track doneTrack; int32_t doneLine = -1; double doneScore = 0;
   double task[5] = {}; int32_t taskBad = 0; double stopT = 0, pipeT = 0, flatT = 0;
@@ -49,7 +50,7 @@ struct Saved {
 } // namespace
 
 struct RulesData {
-  const World& T; const ActivityDef* acts; int32_t actN; const LineDef* lines; int32_t lineN; Saved s; GameEvent ev[kGameEvents]; int32_t evN = 0; double now = 0; Tally tricks[kTallies]; int32_t trickN = 0; bool overflow = false;
+  const World& T; const ActivityDef* acts; int32_t actN; const LineDef* lines; int32_t lineN; Saved s; GameEvent ev[kGameEvents]; int32_t evN = 0; double now = 0; Tally tricks[kTallies]; int32_t trickN = 0; bool overflow = false, held = false; // held：这一步连段的倒计时停着
   RulesData(const World& w, const ActivityDef* a, int32_t an, const LineDef* l, int32_t ln) : T(w), acts(a), actN(an < kActs ? an : kActs), lines(l), lineN(ln < kLinesMost ? ln : kLinesMost) {
     SB_PEAK("rules.activities", an, kActs); SB_PEAK("rules.lines", ln, kLinesMost); overflow = an > kActs || ln > kLinesMost; for (int32_t i = 0; i < actN; i++) { const int32_t need = a[i].gateN + 1; SB_PEAK("rules.gates", need, kGates); if (need > kGates) overflow = true; } for (int32_t i = 0; i < lineN; i++) { SB_PEAK("rules.checks", l[i].cpN, kLineChecks); if (l[i].cpN > kLineChecks) overflow = true; }
   }
@@ -146,14 +147,17 @@ struct RulesData {
       case ActKind::Link:
         if (turn.has) { if (turn.carve >= 0.35 && turn.angle >= 0.42) { r.bad = 0; chain(70 * mn(2.4, turn.angle) * (0.6 + 0.4 * turn.quality / 100), 0.1, 2, TrickName{}); } else if (turn.angle >= 0.42 && ++r.bad > 1) unchain(); }
         for (int32_t i = 0; i < trickN; i++) if (tricks[i].isMove && tricks[i].style == 1) chain(tricks[i].score, 0.1, 2, tricks[i].name); if (falls > 0) unchain(); return until(q, air);
-      case ActKind::Butter: r.cT -= dt; if (r.cT <= 0 && !(st.move.on && !st.move.auto_)) unchain(); for (int32_t i = 0; i < trickN; i++) if (tricks[i].isMove && tricks[i].style == 2) { chain(tricks[i].score, 0.25, 3, tricks[i].name); r.cT = 3.5; } if (falls > 0) unchain(); return until(q, air);
+      case ActKind::Butter: if (!held) r.cT -= dt; if (r.cT <= 0 && !(st.move.on && !st.move.auto_)) unchain(); for (int32_t i = 0; i < trickN; i++) if (tricks[i].isMove && tricks[i].style == 2) { chain(tricks[i].score, 0.25, 3, tricks[i].name); r.cT = 3.5; } if (falls > 0) unchain(); return until(q, air);
       case ActKind::Freestyle: { for (int32_t i = 0; i < trickN; i++) { const Tally& t = tricks[i]; if (d.only != Only::None) { if (t.score > 0 && counts(d.only, t)) r.score += t.score; } else r.score += t.banked; } r.top = 0; return until(q, air); }
       case ActKind::Pipe: { // 一趟滑到管尾：连着落稳的动作一个比一个值钱，摔了从头累计
         if (falls > 0) unchain(); for (int32_t i = 0; i < trickN; i++) if (tricks[i].score > 0) { const Tally& t = tricks[i]; r.chain++; const double mult = mn(3, 1 + 0.25 * (r.chain - 1)), pts = jround(t.score * mult); r.score += pts; r.best = mx(r.best, pts); r.jumpN++; emit(GameEventKind::Hit, {pts, mult, double(r.chain)}).name = t.name; }
         const Crossing c = crossing(p, q, r.fin); const bool in = c.has && std::fabs(c.off) <= r.fin.half; if ((in && !air) || r.over || (r.t > 100 && !air)) { if (r.jumpN) done(r.t, r.score, r.best, r.jumpN); else quit(Quit::NoTrick); return; } if (in) r.over = true; /* 越线时还在空中：等落地再结算 */ if (farOff(q)) quit(Quit::LeftArea); return; }
-      case ActKind::Cliff: { // 落差 = 起跳点到落地点的高度差
-        for (int32_t i = 0; i < n; i++) { if (e[i].kind == EventKind::Takeoff) { r.hasY0 = true; r.y0 = q.y; } if (e[i].kind == EventKind::Land && r.hasY0) { const double h = r.y0 - q.y, k = e[i].v[1]; r.hasY0 = false; if (h > 2 && k != kCrash) { const double pts = jround(60 * h * (0.4 + 0.6 * e[i].v[0])); r.score = d.hasFinish ? r.score + pts : mx(r.score, pts); r.best = mx(r.best, h); if (!r.hasDt) { r.hasDt = true; r.dT = r.t; } emit(GameEventKind::Drop, {h, pts, k}); } else if (h > 2) emit(GameEventKind::Drop, {h, 0, double(kCrash)}); } }
-        if (d.hasFinish ? jhypot(q.x - d.finish.x, q.z - d.finish.z) < (d.finish.half != 0 ? d.finish.half : 20) : r.best > 0 && riding && r.t - r.dT >= 5) { if (r.best > 0) done(r.t, r.score, r.best, 0); else quit(Quit::NoDrop); return; } if (farOff(q)) quit(Quit::LeftArea); return; } // 第一次落差后再等几秒，取最大的一跳
+      case ActKind::Cliff: { // 一跳的分 = 落差分 + 同一跳里做成的动作分。落差 = 起跳点到落地点的高度差；直着跳下去没有动作分，没站住两样都没有。jumps[0].pts 放记分那一跳的动作分
+        for (int32_t i = 0; i < n; i++) { if (e[i].kind == EventKind::Takeoff) { r.hasY0 = true; r.y0 = q.y; } if (e[i].kind == EventKind::Land && r.hasY0) { const double h = r.y0 - q.y, k = e[i].v[1]; r.hasY0 = false; if (!(h > 2)) continue; if (k == kCrash) { emit(GameEventKind::Drop, {h, 0, k, 0}); continue; }
+          double trick = 0, most = 0; const Tally* top = nullptr; for (int32_t j = 0; j < trickN; j++) { const Tally& t = tricks[j]; if (!(t.score > 0 && t.time > 0 && (t.isMove || t.half || t.flips || t.name.grab))) continue; trick += t.score; if (t.score > most) { most = t.score; top = &t; } }
+          const double pts = jround(60 * h * (0.4 + 0.6 * e[i].v[0])) + trick; double& kept = r.jumps[0].pts; if (d.hasFinish) { r.score += pts; kept += trick; r.best = mx(r.best, h); } else if (pts > r.score) { r.score = pts; kept = trick; r.best = h; }
+          if (!r.hasDt) { r.hasDt = true; r.dT = r.t; } GameEvent& o = emit(GameEventKind::Drop, {h, pts, k, trick}); if (top) o.name = top->name; } }
+        if (d.hasFinish ? jhypot(q.x - d.finish.x, q.z - d.finish.z) < (d.finish.half != 0 ? d.finish.half : 20) : r.best > 0 && riding && r.t - r.dT >= 5) { if (r.best > 0) done(r.t, r.score, r.best, r.jumps[0].pts); else quit(Quit::NoDrop); return; } if (farOff(q)) quit(Quit::LeftArea); return; } // 第一次落差后再等几秒，取最大的一跳
     }
   }
   void bigAir(double dt, const Pt& q, bool air, const Event* e, int32_t n) {
@@ -211,6 +215,9 @@ struct RulesData {
   void game(double dt, const View& st, bool riding, bool air, const Event* e, int32_t n, Turn& turn) {
     RideStats& R = s.ride; trickN = 0; R.time += dt; R.topSpeed = mx(R.topSpeed, st.speed); if (riding) R.maxG = mx(R.maxG, st.gForce); if (st.mode != Mode::Lift && s.hasY && s.y > st.pos.y) R.descent += mn(5, s.y - st.pos.y); s.hasY = true; s.y = st.pos.y; R.distance = st.odometer; if (s.mvOn && R.time - s.mvT > 8) s.mvOn = false;
     /* 落地那一步核心先报 MoveDone、后报同一跳的 Trick。先收 Trick 再结算动作，不然一跳会算两次分、连段也多加一次 */
+    /* 在旗子上按了 Q：到这个动作做完、没做成或者摔了为止，连段的倒计时停着 */
+    for (int32_t i = 0; i < n; i++) { const Event& q = e[i]; if (q.kind == EventKind::SpotHit) s.hold = 5; else if (((q.kind == EventKind::MoveDone && q.v[10] >= 0) || (q.kind == EventKind::MoveMiss && q.v[5] >= 0)) && !byItself(q)) s.hold = 0; else if (q.kind == EventKind::Crash || q.kind == EventKind::Rewind || q.kind == EventKind::SafePoint) s.hold = 0; }
+    held = s.hold > 0; if (held) s.hold = mx(0, s.hold - dt);
     for (int32_t turnOf = 0; turnOf < 2; turnOf++) for (int32_t i = 0; i < n; i++) { const Event& q = e[i]; if ((q.kind == EventKind::MoveDone) != (turnOf == 1) || byItself(q)) continue; switch (q.kind) {
       case EventKind::Move: s.mvOn = true; s.mvAir = false; s.mvT = R.time; break;
       case EventKind::MoveMiss: if (s.mvOn && s.mvAir) { Tally t = s.mvTrick; t.name.move = static_cast<int32_t>(q.v[0]); t.score = 0; tally(t); } s.mvOn = false; break;
@@ -221,7 +228,7 @@ struct RulesData {
       case EventKind::Rewind: case EventKind::SafePoint: s.mvOn = false; drop(true); break; default: break; } }
     turn = carveStep(dt, st, riding); if (turn.has) { s.lastTurn = turn; emit(GameEventKind::Turn, {turn.side, turn.quality, turn.carve, turn.round, turn.angle, turn.length, turn.radius, turn.maxG, turn.speed, turn.maxSlip}); if (turn.quality >= 70) { s.good++; if (turn.quality >= 80 && s.good % 6 == 1) tip(Tip::Good); s.total += jround(turn.quality / 10); s.skid = 0; } else if (turn.carve < 0.3 && turn.speed > 5 && ++s.skid >= 4) { tip(Tip::Skid); s.skid = 0; } }
     s.brk = st.brake > 0.5 && st.speed > 3 ? s.brk + dt : mx(0, s.brk - dt); if (s.brk > 6) { tip(Tip::Brake); s.brk = 0; }
-    if (s.combo.n && !air) { s.combo.left -= dt * (st.carve > 0.7 ? 0.6 : 1); if (s.combo.left <= 0) bank(); } // 漂亮走刃时倒计时放慢
+    if (s.combo.n && !held && !air) { s.combo.left -= dt * (st.carve > 0.7 ? 0.6 : 1); if (s.combo.left <= 0) bank(); } // 漂亮走刃时倒计时放慢
     if (s.run.on && s.run.running && def().kind == ActKind::Freestyle && s.combo.n && !air && s.run.t + dt >= (def().time != 0 ? def().time : 90)) bank(); // 到点时把手里的连击入账
     if (s.run.on) runStep(dt, st, riding, e, n, turn); for (double& c : s.cool) c -= dt; s.coolAny -= dt;
   }
@@ -258,9 +265,9 @@ size_t Rules::stateSize() const { return sizeof(Saved); }
 void Rules::save(void* o) const { std::memcpy(o, static_cast<const void*>(&d_->s), sizeof(Saved)); }
 bool Rules::load(const void* i, size_t size) { int32_t v = 0; if (!i || size != sizeof(Saved)) return false; std::memcpy(&v, i, sizeof v); if (v != kRulesVersion) return false; std::memcpy(static_cast<void*>(&d_->s), i, sizeof(Saved)); return true; }
 bool Rules::best(int32_t i, double& time, double& score, double& missed) const { if (i < 0 || i >= d_->actN || !d_->s.best[i].has) return false; const Best& b = d_->s.best[i]; time = b.time; score = b.score; missed = b.missed; return true; }
-void Rules::resetRide() { Saved& s = d_->s; s.total = 0; s.combo = Combo{}; s.recentN = 0; s.ride = RideStats{}; s.lastTurn = Turn{}; s.hasLast = false; for (double& c : s.cool) c = 0; s.coolAny = 0; s.skid = s.good = 0; s.brk = 0; s.hasY = false; s.carveSide = 0; s.arc = Arc{}; }
+void Rules::resetRide() { Saved& s = d_->s; s.total = 0; s.combo = Combo{}; s.hold = 0; s.recentN = 0; s.ride = RideStats{}; s.lastTurn = Turn{}; s.hasLast = false; for (double& c : s.cool) c = 0; s.coolAny = 0; s.skid = s.good = 0; s.brk = 0; s.hasY = false; s.carveSide = 0; s.arc = Arc{}; }
 void Rules::view(GameView& o) const {
-  const Saved& s = d_->s; o = GameView{}; o.total = s.total; o.combo = s.combo.n; o.mult = s.combo.mult; o.points = s.combo.pts; o.left = s.combo.n ? s.combo.left / 4.5 : 0; o.hasLast = s.hasLast; o.last = s.last; o.lastScore = s.lastScore; o.ride = s.ride; o.lastTurn = s.lastTurn; o.line = s.active; if (s.active >= 0) d_->lineView(o.lineRun, s.track[s.active], s.active, jround(s.total - s.track[s.active].s0)); if (s.doneLine >= 0) d_->lineView(o.lineDone, s.doneTrack, s.doneLine, s.doneScore);
+  const Saved& s = d_->s; o = GameView{}; o.total = s.total; o.combo = s.combo.n; o.mult = s.combo.mult; o.points = s.combo.pts; o.left = s.combo.n ? s.combo.left / 4.5 : 0; o.held = s.combo.n > 0 && s.hold > 0; o.hasLast = s.hasLast; o.last = s.last; o.lastScore = s.lastScore; o.ride = s.ride; o.lastTurn = s.lastTurn; o.line = s.active; if (s.active >= 0) d_->lineView(o.lineRun, s.track[s.active], s.active, jround(s.total - s.track[s.active].s0)); if (s.doneLine >= 0) d_->lineView(o.lineDone, s.doneTrack, s.doneLine, s.doneScore);
   if (s.run.on) { const RunState& r = s.run; RunView& w = o.run; w.on = true; w.id = r.id; w.running = r.running; w.time = r.t + r.penalty; w.score = jround(r.score); w.gate = r.i; w.gates = byTime(d_->def().kind) && d_->def().hasFinish ? r.gateN - 1 : r.gateN; w.trees = r.seenN; w.missed = static_cast<int32_t>(r.missed); w.jumps = r.jumpN; w.chain = r.chain; const ActivityDef& d = d_->def(); w.left = timed(d.kind) ? mx(0, (d.time != 0 ? d.time : 90) - r.t) : -1; w.valid = r.valid; w.hasTarget = d_->target(w.targetX, w.targetZ); }
 }
 } // namespace sbcore

@@ -8,7 +8,7 @@ void driveStep(Core& sim, State& S, const Input& i, double dt) {
   const bool sk = is(S, Mode::Skate); const int32_t kSkate = code(Drive::Skate), kPump = code(Drive::Pump), kTuck = code(Drive::Tuck), kShuffle = code(Drive::Shuffle);
   /* 新手不知道要蹬：几乎停在缓处又按着方向，就替他蹬几脚 */
   if (A.push != 0 && W == 0 && i.brake < 0.3 && !i.jump && std::fabs(i.steer) > 0.3) { const auto& Q = slope < K.flat ? K.autoV : K.stuck; /* 坡上自己溜得动，快停住了才帮一把，动起来就收 */ if (S.wantT > 0.5 || D.kind == kSkate || D.kind == kShuffle ? v < Q[1] && down < 0.14 : v < Q[0] && std::fabs(down) < 0.16) { S.wantT += dt; if (S.wantT > 0.5) { W = 0.7; most = Q[1]; } } else S.wantT = 0; } else S.wantT = 0;
-  const double see = S.guard.has ? 1 - mx(smooth(0.1, 0.6, S.guard.crowd), smooth(0, 0.6, S.guard.slow)) : 1; // 前面挤、前面断了路，就不使劲
+  const double see = S.guard.has ? 1 - mx(smooth(0.1, 0.6, S.guard.thick), smooth(0, 0.6, S.guard.slow)) * S.guard.cruise : 1; // 在密林里、前面断了路，就不使劲。玩家关了自动减速，cruise 慢慢落到 0，这里照样使劲
   const double wall = !S.hasWallT ? 1 : smooth(1, 2.6, S.time - S.wallT); // 半管里 W 只管蹲起，不推
   const double go = A.drive != 0 && W > 0.1 && i.brake < 0.3 && !i.jump && S.popT <= 0 ? W * F.push * wall * smooth(0.62, 0.88, S.n.y) * see * smooth(0.45, 0.8, S.bal) * (1 - (S.gut.has ? S.gut.k : 0)) /* 窄沟里由脱困那段顺着沟推 */ : 0;
   D.on += clampv(go - D.on, -K.off * dt, K.up * dt);
@@ -34,7 +34,7 @@ void driveStep(Core& sim, State& S, const Input& i, double dt) {
 
 /* 冲向跳台时看看是不是太快：照现在的速度滑到台口、跳出去，落点会不会过了落坡末端。只读地形和速度，不碰滑行 */
 namespace {
-constexpr double kSee = 60, kWide = 4, kLate = 1.1, kGone = 0.35, kOver = 2, kBack = 6, kKeep = 0.25, kPopV = 0.8, kDrag = 0.07, kAir = 0.0042, kPush = 0.3; // 各数的含义见 kick.js
+constexpr double kSee = 60, kWide = 4, kLate = 1.1, kGone = 0.35, kOver = 2, kBack = 6, kKeep = 0.25, kPopV = 0.8, kDrag = 0.05, kAir = 0.0042, kPush = 0.4; // 各数的含义见 kick.js
 double flyReach(const World& T, double g, const Kicker& k, double m, double v, double W) { // 从台口前 m 米（负数）、速度 v 出发，落点离台口多远
   const auto H = [&](double s) { return T.height(k.x + k.dx * s, k.z + k.dz * s); }; const double e = -0.3; double E = v * v / 2 + g * H(m), s = m, u = v;
   while (s < e) { const double d = mn(1, e - s); s += d; E -= d * (kDrag * g + kAir * u * u - W * kPush); u = std::sqrt(mx(1, 2 * (E - g * H(s)))); }

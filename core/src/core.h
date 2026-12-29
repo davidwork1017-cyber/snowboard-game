@@ -35,7 +35,7 @@ struct Core {
   Params P; AssistParams A, Am;
   int32_t style = 0, assist = 1; double need[kMoveAll] = {};
   State S; NearList close; MoveSet moves; Weather wx, weather; Profile prof; bool profOn = false; Flight LP, LQ; double hopT = 0; bool hopOk = false;
-  bool hasLook = false; double lookX = 0, lookZ = 0; bool lesson = false, inRun = false, crowded = false; /* 场合，由玩法层告诉核心 */ double autoOpt[6] = {1, 1, 1, 1, 1, -1}; /* setAuto 给的：开、强度、常摸、转半圈、活动里、种子（负数用默认的） */
+  bool hasLook = false; double lookX = 0, lookZ = 0; bool lesson = false, inRun = false, crowded = false, spotOn = false; int32_t act = -1; /* 场合，由玩法层告诉核心 */ bool autoSlow = true; /* setAutoSlow 给的 */ double autoOpt[6] = {1, 1, 1, 1, 1, -1}; /* setAuto 给的：开、强度、常摸、转半圈、活动里、种子（负数用默认的） */
   int32_t safeN = 0; SafePoint safe[26]; double acc = 0; int32_t cuts = 0; bool replaced = false, touching = false;
   Event ev[kEventCap]; int32_t evN = 0; int64_t evLost = 0;
   // 工作区：内容只在一次调用里有用
@@ -96,10 +96,12 @@ void poseStep(Core& sim, State& S, double dt, bool switched);
 void sitFade(State& S, double w, double dt);
 void lookStep(Core& sim, State& S, double dt);
 /* guard */
-struct Drop { double load, s, v; };
+struct Drop { double load, s, v, x, z; };
 Drop dropAhead(Core& sim, double x, double z, double dx, double dz, double v, double vy, double reach, double bend = 0);
 bool pipeTail(const World& T, double x, double z, double a, double b);
 double guardStep(Core& sim, State& S, const Input& inp, double aCmd, bool hasAng, double ang, double slope);
+double slowStep(const Core& sim, State& S, double dt);
+void slowTick(const Core& sim, State& S, double dt);
 struct Seen { double c, t; };
 struct LookOut { int32_t n = 0; double v[kGuardCap][3]; double sp = 0, reach = 0, aP = 0; const Params* P = nullptr; Seen at(double a) const; };
 void lookOut(Core& sim, const State& S, LookOut& o);
@@ -142,6 +144,13 @@ void flyStep(Core& sim, State& S, MoveState& m, double dt);
 /* moves */
 void moveStep(Core& sim, State& S, Input& i, double dt); void moveGetup(Core& sim, State& S, const Input& i, double dt);
 bool moveTakeoff(Core& sim, State& S, bool pushing); void moveLand(Core& sim, State& S, LandKind kind); void moveAir(Core& sim, State& S, Input& i, double left);
+/* moves 里给 spot 用的 */
+struct SpotGo { int32_t place = -1, why = 0, tier = 1; bool perfect = false; double turn = 0, bend = 0, dir = 0; bool lip = false; double x = 0, z = 0, tp = 0, T = 0, k = 1; bool wall = false; }; // 在固定地点开始一个动作：place 地点下标；lip 有台口，x、z 是它的位置，tp 是哪一刻开始蹬；wall 上墙，x、z 是沿口；bend 贴雪的弯最多拐多少弧度，0 不限
+bool wide(const Core& sim); void goSpot(Core& sim, State& S, int32_t id, const SpotGo& o); void airSpot(Core& sim, State& S, int32_t id, double T, int32_t place, bool perfect, Why why); void clearForSpot(Core& sim, State& S);
+WallAhead wallAhead(const Core& sim, const State& S); double sideDir(const Input& i, double d);
+/* spot */
+void spotStep(Core& sim, State& S); bool spotPress(Core& sim, State& S, int32_t only = -1); void spotForget(State& S); void spotFire(Core& sim, State& S, int32_t i, int32_t q, bool glide, bool perfect); bool spotAim(Core& sim, State& S, MoveState& m); bool spotEarly(const State& S, const MoveState& m);
+void spotRun(Core& sim, State& S, Input& i); void spotLift(Core& sim, State& S, double left); void spotQuit(Core& sim, State& S, Miss why); bool spotSoon(const State& S); bool spotLane(const Core& sim, const State& S, double dx, double dz);
 void moveAbort(Core& sim, State& S, Miss why); void pressBoard(State& S, double want, double dt, double w = 13);
 void moveCut(Act a, double& c0, double& c1);                          // 起手、主体各到进度的哪里
 /* auto */

@@ -74,7 +74,7 @@ bool onStep(Core& sim, State& S, WalkState& k, bool F, double dt) {
   const auto& W = sim.P.walk; const double u = mn(1, k.t / k.span); const Seat s = boardAt(sim, k, mn(k.t, k.span)); const double a = smooth(k.run ? 0.2 : 0.5, 0.94, u); const XZ toe = sideAt(sim, k.yaw);
   if (F && k.t > 0.08 && u < 0.6) { k.ph = code(Foot::Leave); k.t = 0; k.span = W.off * 0.8; k.foot = 0; k.d0 = (S.p.x - s.p.x) * toe.x + (S.p.z - s.p.z) * toe.z; k.back = truthy(sgn(k.d0)) ? sgn(k.d0) : -1; S.hikeYaw = k.yaw; k.by = 0; k.bd = {true, s.p, s.q}; if (std::fabs(k.d0) < 0.05) k.d0 = 0; return false; } // 反悔：板拿回来
   if (k.foot == 0 && u > (k.run ? 0.7 : 0.78)) { k.foot = 1; sim.emit(EventKind::Strap, {1.0, 1.0}); } if (k.foot == 1 && u > (k.run ? 0.92 : 0.96)) { k.foot = 3; sim.emit(EventKind::Strap, {0.0, 1.0}); }
-  k.bd = {true, s.p, s.q}; const double bx = s.p.x, bz = s.p.z, g = k.v0.has ? 0.1 * (1 - jexp(-k.t / 0.1)) : 0 /* 走着停下来放板：先收住步子 */, x0 = k.p0.x + k.bv.x * k.t + (k.v0.has ? k.v0.x * g : 0), z0 = k.p0.z + k.bv.z * k.t + (k.v0.has ? k.v0.z * g : 0), x = lerp(x0, bx, a), z = lerp(z0, bz, a), y = lerp(footing(sim, x, z), s.p.y, a);
+  k.bd = {true, s.p, s.q}; const double bx = s.p.x, bz = s.p.z, g = k.v0.has ? 0.1 * (1 - jexp(-k.t / 0.1)) : 0 /* 走着停下来放板：先收住步子 */, x0 = k.p0.x + k.bv.x * k.t + (k.v0.has ? k.v0.x * g : 0), z0 = k.p0.z + k.bv.z * k.t + (k.v0.has ? k.v0.z * g : 0), x1 = lerp(x0, bx, a) - S.p.x, z1 = lerp(z0, bz, a) - S.p.z, far = jhypot(x1, z1), lim = (jhypot(k.bv.x, k.bv.z) + (k.v0.has ? jhypot(k.v0.x, k.v0.z) : 0) + 3) * dt, w = far > lim ? lim / far : 1 /* 被树干挡着落在后面了：绕过去也不一步跳到位 */, x = S.p.x + x1 * w, z = S.p.z + z1 * w, y = lerp(footing(sim, x, z), s.p.y, a);
   S.v = V((x - S.p.x) / dt, 0, (z - S.p.z) / dt); S.p.x = x; S.p.y = y; S.p.z = z; S.hikeYaw = wrapPi(k.yaw0 + wrapPi(k.yaw - k.yaw0) * smooth(0, 0.9, u));
   const double tw = yawOf(toe.x, toe.z); const bool back = !k.run && (k.p0.x - k.to.x) * toe.x + (k.p0.z - k.to.z) * toe.z > 0.05; k.face = wrapPi(k.face0 + wrapPi(tw + (back ? kPi * (1 - smooth(0.4, 0.95, u)) : 0) - k.face0) * smooth(k.run ? 0.3 : 0, k.run ? 0.95 : 0.62, u));
   const double b = smooth(0.1, 1, u); S.n = norm(V(lerp(k.n0.x, s.n.x, b), lerp(k.n0.y, s.n.y, b), lerp(k.n0.z, s.n.z, b))); S.t = tangent(V(lerp(jsin(S.hikeYaw), s.t.x, b), lerp(0, s.t.y, b), lerp(-jcos(S.hikeYaw), s.t.z, b)), S.n);
@@ -143,13 +143,13 @@ void walkBrake(Core& sim, State& S, Input& i, double dt) {
 }
 
 void walkStep(Core& sim, State& S, const Input& i, double dt) {
-  const World& T = sim.T; WalkState& k = S.wk; const bool F = (i.walk && !S.lastWalk) || (i.interact && !S.lastInteract); k.t += dt; k.land = mx(0, k.land - 2.2 * dt);
+  const World& T = sim.T; WalkState& k = S.wk; const bool F = (i.walk && !S.lastWalk) || (i.interact && !S.lastInteract); const double y0 = S.p.y, vy = S.v.y; k.t += dt; k.land = mx(0, k.land - 2.2 * dt);
   const double e5 = 1 - jexp(-dt * 9); S.hr = V(lerp(S.hr.x, 0, e5), lerp(S.hr.y, 0.95, e5), lerp(S.hr.z, 0, e5));
   if (k.ph == code(Foot::Leave)) offStep(sim, S, k, F, dt); else if (k.ph == code(Foot::Enter)) { if (onStep(sim, S, k, F, dt)) return; }
   else if (F && !k.air) onStart(sim, S, k, false);
   else move(sim, S, k, i, dt);
   /* 对外：速度、重心、雪面 */
-  const double sp = jhypot(S.v.x, S.v.z); S.sp = jhypot(sp, k.air ? k.vy : 0); S.hikeV = sp; S.c = add(S.p, S.hr); S.h = 0.95; { Surface sf; T.surface(S.p.x, S.p.z, sf); S.surf = code(sf.kind); }
+  const double sp = jhypot(S.v.x, S.v.z); S.sp = jhypot(sp, k.air ? k.vy : 0); S.hikeV = sp; S.v.y = lerp(vy, clampv((S.p.y - y0) / dt, -2 * S.sp, 2 * S.sp), 1 - jexp(-dt * 12)); /* 下陡坡一秒能降好几米，不算进速度里，看得见的重心就跟不上；跨坎那一下滤掉 */ S.c = add(S.p, S.hr); S.h = 0.95; { Surface sf; T.surface(S.p.x, S.p.z, sf); S.surf = code(sf.kind); }
   const double e = 0.5, gx = (T.height(S.p.x + e, S.p.z) - T.height(S.p.x - e, S.p.z)) / (2 * e), gz = (T.height(S.p.x, S.p.z + e) - T.height(S.p.x, S.p.z - e)) / (2 * e), q = 1 - jexp(-dt * 10); const Vec3 g = S.gn, n = norm(V(-gx, 1, -gz)); S.gn = norm(V(lerp(g.x, n.x, q), lerp(g.y, n.y, q), lerp(g.z, n.z, q))); k.slope = jatan(jhypot(gx, gz)); k.gx = gx; k.gz = gz;
   { const double l = jhypot(gx, gz); if (l > 1e-4) { const double x = gx / l * e, z = gz / l * e, h = T.height(S.p.x, S.p.z); k.hold = mx(0, mn(T.height(S.p.x + x, S.p.z + z) - h, h - T.height(S.p.x - x, S.p.z - z)) / e); } else k.hold = 0; } // 坎底、墙根：只要有一边是平的就站得住
   if (k.ph != code(Foot::Enter)) { const double w = 1 - jexp(-dt * 12); const Vec3 u = norm(V(lerp(S.n.x, 0, w), lerp(S.n.y, 1, w), lerp(S.n.z, 0, w))); S.n = u; S.t = tangent(V(jsin(S.hikeYaw), 0, -jcos(S.hikeYaw)), u); }

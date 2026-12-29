@@ -19,8 +19,8 @@ constexpr int32_t kCourseCount = 4, kCoachCount = 3, kSchoolTextCount = 22, kLes
 enum class SchoolText : int32_t { B1, B2, B3, B4, B5, B6, P1, P2, P3, C1, C2, C3, F1, F2, F3, B2Go, B6Walk, B6Board, Slow, Fast, Good, Later };
 extern const char* const kSchoolKey[kSchoolTextCount];
 struct CourseSpot { double x = 0, z = 0, yaw = 0, speed = 0; };
-/* len 滑过这么远还没做成就重来；tries 重来几次后放行；most 最长几秒，到了放行，0 不限；rest 停着不算磨蹭；back 一定要送回起点；keyQ、keyE 这一步亮哪几个动作键 */
-struct CourseStep { SchoolText text; bool keyQ, keyE; CourseSpot spot; double len; int32_t tries; double most; bool rest, back; };
+/* len 滑过这么远还没做成就重来；tries 重来几次后放行；most 最长几秒，到了放行，0 不限；rest 停着不算磨蹭；back 一定要送回起点；keyQ、keyE 这一步亮哪几个动作键；flag 要用固定的特技地点 */
+struct CourseStep { SchoolText text; bool keyQ, keyE; CourseSpot spot; double len; int32_t tries; double most; bool rest, back, flag; };
 struct CourseDef { const char* id; int32_t style; int32_t n; const CourseStep* steps; }; // style 教哪个流派，基础课是 -1
 struct CoachDef { const char* id; Course course; double x, z, yaw; };                    // 教练站在哪。网页版在 26 米内、还没学过时给邀请
 extern const CourseDef kCourses[kCourseCount]; extern const CoachDef kCoaches[kCoachCount];
@@ -37,14 +37,15 @@ enum class SchoolEventKind : int32_t {
   Quit,        // Course, 第几步, SchoolQuit
 };
 struct SchoolEvent { SchoolEventKind kind = SchoolEventKind::Start; double t = 0; int32_t n = 0; double v[8] = {}; };
-/* 界面读这个。text 是现在该显示的那句（做到了、放行、提醒都算在内）；keyQ、keyE 是动作提示该亮哪几个键，不上课时都亮 */
-struct SchoolView { bool on = false, waiting = false, good = false, eased = false; Course course = Course::Basic; int32_t step = 0, steps = 0, style = -1, tries = 0; double time = 0; SchoolText text = SchoolText::B1; bool keyQ = true, keyE = true; };
+/* 界面读这个。text 是现在该显示的那句（做到了、放行、提醒都算在内）；keyQ、keyE 是动作提示该亮哪几个键，不上课时都亮。
+   spot 每帧照抄进 Scene.spot：真的时候这一步用旗子，核心不出收圈的提示。旗子上的 Q 也看 keyQ，它是假就别亮 */
+struct SchoolView { bool on = false, waiting = false, good = false, eased = false; Course course = Course::Basic; int32_t step = 0, steps = 0, style = -1, tries = 0; double time = 0; SchoolText text = SchoolText::B1; bool keyQ = true, keyE = true, spot = false; };
 
 /* 存档格式开始 */
 constexpr int32_t kSchoolVersion = 1;
 struct SchoolState {
   int32_t version = kSchoolVersion; bool on = false, wait = false, good = false, eased = false; int32_t course = 0, i = 0, tries = 0, fix = -1; double t = 0, fell = 0, idle = 0; bool hasFrom = false; double fromX = 0, fromZ = 0;
-  double left = 0, right = 0, brake = 0, w = 0; bool popped = false, offBoard = false; CourseSpot spot; // 这一步做到哪了；w 是走了几米，平花最后一步里是离上一个动作几秒
+  double left = 0, right = 0, brake = 0, w = 0; bool popped = false, offBoard = false; CourseSpot spot; // 这一步做到哪了；w 是走了几米，平花最后一步里是离上一个动作几秒，自由式前两步里是空格松开几秒
 };
 /* 存档格式结束 */
 

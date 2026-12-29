@@ -4,24 +4,24 @@
  "what": "文件清单",
  "files": {
   "activities.json": {
-   "bytes": 63314,
-   "sha256": "8fb23a7ef90b633d6104dffe8c3a98ce36bc0e885cc90b9fa9f48fe301fde7a8"
+   "bytes": 64199,
+   "sha256": "319a691abe7a8f0bac9a40b06f9071674bdd5b732fc062359917d9b46eab053f"
   },
   "input.json": {
    "bytes": 5582,
    "sha256": "7e441aaa8af4c6feac88184dee98c3d8d7b19293cff4941ecf5b328067fa78fc"
   },
   "lessons.json": {
-   "bytes": 26433,
-   "sha256": "673188af7995b1ea387f43a4e7c288a677169afe9e5036295ca5122cf8a5d9a4"
+   "bytes": 27217,
+   "sha256": "b2e621ff720c64a732ff505d37f0d4a25fcb33d2578d02a330dbd2afed3942fe"
   },
   "lines.json": {
-   "bytes": 58582,
-   "sha256": "849788e8b6361b5436b5f4982d6e3bbfbbad2cf377abec408d219a95c76e7e1c"
+   "bytes": 58556,
+   "sha256": "f1bb0acf8e03f5d7f2792e01434321b96e59161484764dd3d1f123f3ca3e16d2"
   },
   "moves.json": {
-   "bytes": 95464,
-   "sha256": "1e13540ecf952a59e2a2a1de50393554d7e7120446cce9eabcdc9e69785853c7"
+   "bytes": 96471,
+   "sha256": "e4a12fccb21786d10d1001f59d983f280dc6ecdcb35cc2de82d9906f0ece7f6d"
   },
   "places.json": {
    "bytes": 109677,
@@ -32,24 +32,24 @@
    "sha256": "176fb57576d9cb7c4be59fb174d24485611203e04a2e8f2b201aa8bbcbb61dad"
   },
   "scoring.json": {
-   "bytes": 8235,
-   "sha256": "a46b08e54fedb6ee1bccd4ed648de94e597fd1e92bb561b48348184916b7564d"
+   "bytes": 8568,
+   "sha256": "7af48f89df61b886377f6e26627071c694636324eb13cba2e9caa6aa8203fba9"
   },
   "spots.json": {
-   "bytes": 51103,
-   "sha256": "73bf57681cd4256db87704f1f31ca01045fb7c99b68b0bb3bea284c7fe966337"
+   "bytes": 49377,
+   "sha256": "f2a934ecdccd28764c4d1746a71c2af18e60efe7847394e2d7ae324e5843a1ba"
   },
   "styles.json": {
-   "bytes": 8251,
-   "sha256": "67315d63236c964c50be2b019817b1413b842ba7ba3bb742406fc092ed7622d4"
+   "bytes": 8511,
+   "sha256": "5c39cc6f8eb4312398f201ff3918ce295bf10049240cb1ea70390a3d2005f3a7"
   },
   "unlocks.json": {
    "bytes": 20291,
    "sha256": "a8cc0b4aefed613fcf2262a31e4f1162b2e0e46aed7bc5e325d89eb94f4b3a1d"
   },
   "words.csv": {
-   "bytes": 110260,
-   "sha256": "7807624266b408e61ad5304cb34740ffc41cc4b16f906398ccd3f1eeeaf25da5"
+   "bytes": 111158,
+   "sha256": "60ee96d7e8328ae57e242018408dde2914d4209ede387a353c781071c418dbe5"
   }
  }
 }

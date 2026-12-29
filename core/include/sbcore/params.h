@@ -7,7 +7,7 @@ namespace sbcore {
 struct SnowKind { double H, S, mu, lat, rho, hRef, turn; };            // turn 为 0 表示没写，当 1
 /* 辅助档。lean0、balWall、gwall、wallMem 为 0，quickWall 为 -1，都表示没写，用平地那套 */
 struct AssistParams {
-  double icy = 0, drive = 0, snap = 0, key = 0, push = 0, leanAcc = 0, along = 0, leanWall = 0, bal = 0, steady = 0, hold = 0, feel = 0, guard = 0, grip = 0, back = 0, leg = 0, tol = 0, gmax = 0, gfast = 0, fall = 0, trav = 0, travMax = 0, rmin = 0, glide = 0, cruise = 0, lean = 0, air = 0, twistK = 0, hit = 0, graze = 0, slam = 0, lip = 0, quick = 0, soak = 0, buffer = 0, timing = 0, avoid = 0, cliff = 0, stone = 0, glideK = 0, slowSafe = 0, gwall = 0, wallMem = 0, lean0 = 0, balWall = 0, quickWall = -1;
+  double icy = 0, drive = 0, snap = 0, key = 0, push = 0, leanAcc = 0, along = 0, leanWall = 0, bal = 0, steady = 0, hold = 0, feel = 0, guard = 0, grip = 0, back = 0, leg = 0, tol = 0, gmax = 0, gfast = 0, fall = 0, trav = 0, travMax = 0, rmin = 0, glide = 0, cruise = 0, floatK = 0, dropFrom = 0, dropWarn = 0, dropLesson = 0, dropBlind = 0, dropAcc = 0, woodV = 0, woodW = 0, woodA = 0, dodgeV = 0, scrub = 0, lean = 0, air = 0, twistK = 0, hit = 0, graze = 0, slam = 0, lip = 0, quick = 0, soak = 0, buffer = 0, timing = 0, avoid = 0, cliff = 0, stone = 0, glideK = 0, slowSafe = 0, gwall = 0, wallMem = 0, lean0 = 0, balWall = 0, quickWall = -1;
   struct { double tmin = 0, v = 0, grow = 0, up = 0, dig = 0; } rise;
 };
 
@@ -195,6 +195,7 @@ struct Params {
     double lip = 0.72;
     double over = 0.05;
     double wild = 0.6;
+    double soft = 0.5;
     double sure = 0.3;
     double accel = 11.0;
     double arrest = 14.0;
@@ -252,6 +253,7 @@ struct Params {
   } edge;
   struct {
     double drag[6][2] = {{0.0, 0.0}, {0.1, 0.0}, {0.15, 0.0006}, {0.3, 0.0026}, {0.6, 0.0056}, {1.2, 0.0095}};
+    double run[6][2] = {{0.0, 0.0}, {0.1, 0.0}, {0.15, 0.0009}, {0.4, 0.0012}, {0.7, 0.0031}, {1.2, 0.0034}};
     double turn[6][2] = {{0.0, 1.0}, {0.05, 0.78}, {0.15, 0.47}, {0.3, 0.39}, {0.6, 0.3}, {1.2, 0.24}};
   } depth;
   struct {
@@ -261,6 +263,12 @@ struct Params {
     double fresh = 0.28;
     double backLean = 0.15707963267948966;
     double dive = 0.1;
+    double slope[2] = {0.017453292519943295, 0.05235987755982989};
+    double deep[2] = {0.115, 0.16};
+    double free = 0.7;
+    double thin = 0.5;
+    double thinV[2] = {12.0, 16.0};
+    double flat = 2.0;
   } powder;
   struct {
     double tBest = -3.0;
@@ -294,24 +302,61 @@ struct Params {
     double look = 9.0;
     double sapling = 3.4;
     double brush = 0.16;
+    double twig[3][2] = {{1.5, 0.5}, {2.7, 0.667}, {3.4, 1.0}};
   } hit;
   struct {
     double vMin = 3.0;
-    double reach = 42.0;
-    double ahead = 2.1;
+    double reach = 75.0;
+    double ahead = 3.0;
+    double steps = 25.0;
     double lag = 0.15;
     double acc = 0.75;
-    double ease = 0.45;
+    double ease = 0.9;
     double margin = 0.7;
     double ttc[2] = {2.8, 1.5};
     double rate = 9.0;
-    double crowdV[2] = {5.5, 9.5};
-    double crowdAcc = 6.5;
-    double load[2] = {0.9, 1.1};
+    double load = 0.2;
+    double dropFar[2] = {3.6, 105.0};
+    double eye = 1.6;
+    double look = 2.0;
+    double spotUp = 0.5;
+    double dropT[2] = {3.8, 2.0};
     double side = 0.28;
-    double dropAcc = 9.0;
     double straight = 0.8;
+    double scrubT[2] = {1.15, 0.95};
+    double scrubV = 0.9;
+    double scrubRate[2] = {8.0, 12.0};
+    double scrubTurn = 0.5;
+    double scrubPull = 5.0;
+    double scrubS = 0.0;
+    double scrubMin = 0.15;
+    double scrubHold = 0.12;
+    double scrubFade = 3.0;
+    double withS = 1.0;
+    double tail = 0.7;
+    double tailS[2] = {-25.0, 45.0};
   } guard;
+  struct {
+    double from = 0.7;
+    double full = 1.3;
+    double ahead[3] = {8.0, 10.0, 0.8};
+    double rows = 4.0;
+    double side = 9.0;
+    double wide = 12.0;
+    double groomed = 0.2;
+    double span = 0.83;
+    double lift = 3.3;
+    double over = 2.5;
+    double most = 5.0;
+    double rise[2] = {3.0, 7.5};
+    double thick[3] = {1.0, 1.6, 3.0};
+    double tuck = 1.0;
+    double idle[2] = {3.0, 20.0};
+    double nat = 0.25;
+    double block[2] = {0.5, 0.9};
+    double dodge = 3.2;
+    double dodgeV = 1.1;
+  } woods;
   struct {
     double acc[7][2] = {{0.0, 2.6}, {3.0, 2.5}, {5.0, 1.9}, {7.0, 1.15}, {8.7, 0.45}, {10.0, 0.12}, {12.0, 0.0}};
     double dive = 1.0;
@@ -425,7 +470,6 @@ struct Params {
   struct {
     double from = 0.24434609527920614;
     double v[2] = {17.0, 26.0};
-    double k = 0.95;
   } cruise;
   struct {
     double ahead = 0.75;
@@ -555,9 +599,9 @@ struct Params {
 
 inline AssistParams assistParams(int32_t k) { // 0 休闲 1 标准 2 写实
   AssistParams a;
-  if (k == 0) { a.icy = 1.0; a.drive = 1.0; a.snap = 1.0; a.key = 1.0; a.push = 1.0; a.leanAcc = 28.0; a.along = 0.9; a.leanWall = 22.0; a.bal = 45.0; a.steady = 0.8; a.hold = 7.0; a.feel = 0.95; a.guard = 1.0; a.grip = 1.0; a.back = 1.0; a.leg = 8.0; a.tol = 1.4; a.gmax = 1.0; a.gfast = 1.35; a.fall = 1.4; a.trav = 1.0; a.travMax = 0.7330382858376184; a.rmin = 9.5; a.glide = 0.14; a.cruise = 1.25; a.lean = 1.9; a.air = 1.0; a.twistK = 1.25; a.hit = 8.5; a.graze = 1.9; a.slam = 9.0; a.lip = 0.43; a.quick = 1.0; a.soak = 1.0; a.buffer = 1.0; a.timing = 1.0; a.avoid = 1.15; a.cliff = 1.0; a.stone = 4.5; a.glideK = 0.5; a.slowSafe = 9.0; a.rise.tmin = 0.4; a.rise.v = 5.5; a.rise.grow = 3.5; a.rise.up = 1.0; a.rise.dig = 3.5; }
-  else if (k == 1) { a.icy = 1.0; a.drive = 1.0; a.snap = 1.0; a.key = 1.0; a.push = 1.0; a.leanAcc = 24.0; a.along = 0.9; a.leanWall = 16.0; a.bal = 30.0; a.steady = 0.5; a.hold = 4.0; a.feel = 0.85; a.guard = 1.0; a.grip = 0.92; a.back = 0.9; a.leg = 6.2; a.tol = 1.0; a.gmax = 1.0; a.gfast = 1.35; a.fall = 1.1; a.trav = 0.95; a.travMax = 0.767944870877505; a.rmin = 9.0; a.glide = 0.12; a.cruise = 1.0; a.lean = 1.9; a.air = 0.8; a.twistK = 1.0; a.hit = 7.0; a.graze = 1.7; a.slam = 7.0; a.lip = 0.46; a.quick = 1.0; a.soak = 1.0; a.buffer = 1.0; a.timing = 1.0; a.avoid = 1.0; a.cliff = 1.0; a.stone = 3.2; a.glideK = 0.35; a.slowSafe = 8.0; a.gwall = 1.15; a.rise.tmin = 0.45; a.rise.v = 6.4; a.rise.grow = 3.9; a.rise.up = 1.05; a.rise.dig = 3.0; }
-  else { a.icy = 0.0; a.drive = 0.6; a.snap = 0.8; a.key = 0.7; a.push = 0.0; a.leanAcc = 13.0; a.along = 0.2; a.leanWall = 10.0; a.bal = 4.0; a.hold = 1.8; a.feel = 0.4; a.guard = 0.12; a.grip = 0.2; a.back = 0.3; a.leg = 5.0; a.tol = 0.78; a.gmax = 1.45; a.gfast = 1.15; a.fall = 0.6; a.trav = 0.0; a.travMax = 1.2915436464758039; a.rmin = 3.1; a.glide = 0.0; a.cruise = 0.0; a.lean = 1.0; a.air = 0.15; a.twistK = 0.85; a.hit = 3.0; a.graze = 1.15; a.slam = 3.9; a.lip = 0.8; a.quick = 0.3; a.soak = 1.0; a.buffer = 0.0; a.timing = 0.0; a.avoid = 0.0; a.cliff = 0.0; a.stone = 1.5; a.glideK = 1.0; a.slowSafe = 1.5; a.wallMem = 3.0; a.lean0 = 1.0; a.balWall = 7.0; a.quickWall = 0.0; a.rise.tmin = 1.1; a.rise.v = 0.7; a.rise.grow = 0.0; a.rise.up = 1.6; a.rise.dig = 1.0; }
+  if (k == 0) { a.icy = 1.0; a.drive = 1.0; a.snap = 1.0; a.key = 1.0; a.push = 1.0; a.leanAcc = 28.0; a.along = 0.9; a.leanWall = 22.0; a.bal = 45.0; a.steady = 0.8; a.hold = 7.0; a.feel = 0.95; a.guard = 1.0; a.grip = 1.0; a.back = 1.0; a.leg = 8.0; a.tol = 1.4; a.gmax = 1.0; a.gfast = 1.35; a.fall = 1.4; a.trav = 1.0; a.travMax = 0.7330382858376184; a.rmin = 9.5; a.glide = 0.14; a.cruise = 0.6; a.floatK = 0.45; a.dropFrom = 0.8; a.dropWarn = 1.3; a.dropLesson = 1.1; a.dropBlind = 1.2; a.dropAcc = 14.0; a.woodV = 7.8; a.woodW = 10.6; a.woodA = 3.0; a.dodgeV = 8.3; a.scrub = 20.0; a.lean = 1.9; a.air = 1.0; a.twistK = 1.25; a.hit = 8.5; a.graze = 1.9; a.slam = 9.0; a.lip = 0.43; a.quick = 1.0; a.soak = 1.0; a.buffer = 1.0; a.timing = 1.0; a.avoid = 1.15; a.cliff = 1.0; a.stone = 4.5; a.glideK = 0.5; a.slowSafe = 9.0; a.rise.tmin = 0.4; a.rise.v = 5.5; a.rise.grow = 3.5; a.rise.up = 1.0; a.rise.dig = 3.5; }
+  else if (k == 1) { a.icy = 1.0; a.drive = 1.0; a.snap = 1.0; a.key = 1.0; a.push = 1.0; a.leanAcc = 24.0; a.along = 0.9; a.leanWall = 16.0; a.bal = 30.0; a.steady = 0.5; a.hold = 4.0; a.feel = 0.85; a.guard = 1.0; a.grip = 0.92; a.back = 0.9; a.leg = 6.2; a.tol = 1.0; a.gmax = 1.0; a.gfast = 1.35; a.fall = 1.1; a.trav = 0.95; a.travMax = 0.767944870877505; a.rmin = 9.0; a.glide = 0.12; a.cruise = 0.0; a.floatK = 1.0; a.dropFrom = 0.9; a.dropWarn = 1.5; a.dropLesson = 0.9; a.dropBlind = 0.9; a.dropAcc = 14.0; a.woodV = 8.9; a.woodW = 12.5; a.woodA = 2.05; a.dodgeV = 10.6; a.scrub = 10.0; a.lean = 1.9; a.air = 0.8; a.twistK = 1.0; a.hit = 7.0; a.graze = 1.7; a.slam = 7.0; a.lip = 0.46; a.quick = 1.0; a.soak = 1.0; a.buffer = 1.0; a.timing = 1.0; a.avoid = 1.0; a.cliff = 1.0; a.stone = 3.2; a.glideK = 0.35; a.slowSafe = 8.0; a.gwall = 1.15; a.rise.tmin = 0.45; a.rise.v = 6.4; a.rise.grow = 3.9; a.rise.up = 1.05; a.rise.dig = 3.0; }
+  else { a.icy = 0.0; a.drive = 0.6; a.snap = 0.8; a.key = 0.7; a.push = 0.0; a.leanAcc = 13.0; a.along = 0.2; a.leanWall = 10.0; a.bal = 4.0; a.hold = 1.8; a.feel = 0.4; a.guard = 0.12; a.grip = 0.2; a.back = 0.3; a.leg = 5.0; a.tol = 0.78; a.gmax = 1.45; a.gfast = 1.15; a.fall = 0.6; a.trav = 0.0; a.travMax = 1.2915436464758039; a.rmin = 3.1; a.glide = 0.0; a.cruise = 0.0; a.floatK = 0.33; a.dropFrom = 1.3; a.dropWarn = 1.3; a.dropLesson = 1.3; a.dropBlind = 1.3; a.dropAcc = 0.0; a.woodV = 0.0; a.woodW = 0.0; a.woodA = 0.0; a.dodgeV = 0.0; a.scrub = 0.0; a.lean = 1.0; a.air = 0.15; a.twistK = 0.85; a.hit = 3.0; a.graze = 1.15; a.slam = 3.9; a.lip = 0.8; a.quick = 0.3; a.soak = 1.0; a.buffer = 0.0; a.timing = 0.0; a.avoid = 0.0; a.cliff = 0.0; a.stone = 1.5; a.glideK = 1.0; a.slowSafe = 1.5; a.wallMem = 3.0; a.lean0 = 1.0; a.balWall = 7.0; a.quickWall = 0.0; a.rise.tmin = 1.1; a.rise.v = 0.7; a.rise.grow = 0.0; a.rise.up = 1.6; a.rise.dig = 1.0; }
   return a;
 }
 /* 流派：在自由滑的参数上乘倍率。0 自由滑 1 刻滑 2 平花 3 自由式 */

@@ -1,7 +1,7 @@
 {
  "format": 1,
- "what": "固定的特技地点，摆旗子用。位置、种类和编号已经定了，以后只加新的。合适的速度和每个流派能做的动作还在调，这里先不写",
- "count": 173,
+ "what": "固定的特技地点，摆旗子用。位置、种类和编号已经定了，撤掉的编号不再用。合适的速度范围和每个流派能做的动作在核心里，这里不写",
+ "count": 147,
  "fields": {
   "id": {
    "desc": "不变的文字编号，存档和摆旗子都用它，撤掉的不再用",
@@ -35,78 +35,60 @@
    "desc": "起跳线或开始点的中间，往东为正",
    "unit": "米",
    "type": "number",
-   "seen": [
-    -2900,
-    2620
-   ]
+   "seen": [-2900, 2687.3]
   },
   "y": {
    "desc": "那一处雪面的高度",
    "unit": "米",
    "type": "number",
-   "seen": [
-    -199.117,
-    1289.012
-   ]
+   "seen": [-199.117, 1221.377]
   },
   "z": {
    "desc": "往南为正",
    "unit": "米",
    "type": "number",
-   "seen": [
-    -2900,
-    2900.9
-   ]
+   "seen": [-2900, 2853.7]
   },
   "yaw": {
    "desc": "该朝哪边滑，0 朝北，往右转为正，和 View::heading 同一个算法",
    "unit": "弧度",
    "type": "number",
-   "seen": [
-    -3.555,
-    3.398
-   ]
+   "seen": [-3.555, 3.398]
   },
   "w": {
    "desc": "台口或开始线多宽",
    "unit": "米",
    "type": "number",
-   "seen": [
-    2,
-    18.7
-   ]
+   "seen": [4, 18.7]
   },
   "len": {
    "desc": "半管多长，别的种类是 0",
    "unit": "米",
    "type": "number",
-   "seen": [
-    0,
-    170
-   ]
+   "seen": [0, 170]
   },
   "level": {
    "desc": "难度，1 到 3",
    "type": "number",
-   "seen": [
-    1,
-    3
-   ]
+   "seen": [1, 3]
   },
   "activity": {
    "desc": "只在第几个计分活动进行时出现，和 kActivities 的下标一致；-1 是一直都在",
    "type": "number",
-   "seen": [
-    -1,
-    36
-   ]
+   "seen": [-1, 36]
   },
   "tight": {
    "desc": "离活动起点不到 80 米，要单独处理",
    "type": "boolean",
-   "seen": [
-    false
-   ]
+   "seen": [false, true]
+  },
+  "hard": {
+   "desc": "难：不容易按到或做成，界面标出来",
+   "type": "boolean"
+  },
+  "brake": {
+   "desc": "做完容易接着冲下后面的坎，按住 S 收一下就没事；界面在做成以后提示按 S",
+   "type": "boolean"
   },
   "styles": {
    "desc": "哪几个流派在这儿有动作可做，别的流派旗子变暗",
@@ -127,6 +109,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -141,12 +125,14 @@
    "x": -2697.1,
    "y": 326.358,
    "z": 1549.4,
-   "yaw": -1.047,
+   "yaw": -0.529,
    "w": 8,
    "len": 0,
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -161,12 +147,14 @@
    "x": -2691,
    "y": 329.759,
    "z": 878.2,
-   "yaw": -2.478,
+   "yaw": -2.216,
    "w": 8,
    "len": 0,
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -187,6 +175,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -207,6 +197,8 @@
    "level": 3,
    "activity": 9,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -227,9 +219,10 @@
    "level": 2,
    "activity": 9,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
-    "carve",
     "flat",
     "park"
    ]
@@ -247,6 +240,8 @@
    "level": 1,
    "activity": 9,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -267,6 +262,8 @@
    "level": 2,
    "activity": 9,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -287,6 +284,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -307,6 +306,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -321,12 +322,14 @@
    "x": -2070.2,
    "y": 511.711,
    "z": 1856.8,
-   "yaw": -2.853,
+   "yaw": -2.591,
    "w": 8,
    "len": 0,
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -347,9 +350,12 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
+    "flat",
     "park"
    ]
   },
@@ -366,29 +372,12 @@
    "level": 2,
    "activity": 9,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
     "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "bowl-carve-6",
-   "kind": "carve",
-   "cat": "snow",
-   "x": 60,
-   "y": 627.371,
-   "z": 1780,
-   "yaw": -2.256,
-   "w": 8,
-   "len": 0,
-   "level": 2,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
     "park"
    ]
   },
@@ -405,46 +394,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "bowl-cliff-2",
-   "kind": "cliff",
-   "cat": "cliff",
-   "x": -2236.1,
-   "y": 425.208,
-   "z": 1516.6,
-   "yaw": -1.41,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "bowl-cliff-3",
-   "kind": "cliff",
-   "cat": "cliff",
-   "x": -2087,
-   "y": 523.709,
-   "z": 2035.5,
-   "yaw": -1.678,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -465,6 +416,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -485,46 +438,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "bowl-cliff-6",
-   "kind": "cliff",
-   "cat": "cliff",
-   "x": -1403.8,
-   "y": 455.83,
-   "z": 1900,
-   "yaw": 3.099,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "bowl-cliff-7",
-   "kind": "cliff",
-   "cat": "cliff",
-   "x": -1214.3,
-   "y": 391.165,
-   "z": 1790.5,
-   "yaw": 2.558,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -545,6 +460,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -565,46 +482,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "bowl-cliff-10",
-   "kind": "cliff",
-   "cat": "cliff",
-   "x": -394.5,
-   "y": 768.867,
-   "z": 1296.8,
-   "yaw": 2.481,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "bowl-lip-1",
-   "kind": "lip",
-   "cat": "jump",
-   "x": -2443,
-   "y": 377.195,
-   "z": 1810.5,
-   "yaw": -1.436,
-   "w": 11,
-   "len": 0,
-   "level": 2,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -619,12 +498,14 @@
    "x": -827.3,
    "y": 360.727,
    "z": 1851.1,
-   "yaw": -2.432,
+   "yaw": -2.257,
    "w": 11,
    "len": 0,
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -639,112 +520,14 @@
    "x": -664.1,
    "y": 370.35,
    "z": 2096.4,
-   "yaw": -1.828,
+   "yaw": -2.386,
    "w": 8,
    "len": 0,
    "level": 2,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "bowl-lip-4",
-   "kind": "lip",
-   "cat": "jump",
-   "x": -530.8,
-   "y": 527.288,
-   "z": 1633.2,
-   "yaw": -2.743,
-   "w": 5,
-   "len": 0,
-   "level": 3,
-   "activity": 9,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "bowl-lip-5",
-   "kind": "lip",
-   "cat": "jump",
-   "x": -491.5,
-   "y": 522.515,
-   "z": 1813.7,
-   "yaw": -2.513,
-   "w": 12,
-   "len": 0,
-   "level": 2,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "bowl-lip-6",
-   "kind": "lip",
-   "cat": "jump",
-   "x": -107.5,
-   "y": 635.938,
-   "z": 1461.4,
-   "yaw": -2.899,
-   "w": 9,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "bowl-lip-7",
-   "kind": "lip",
-   "cat": "jump",
-   "x": 352.2,
-   "y": 717.836,
-   "z": 1774.4,
-   "yaw": -1.762,
-   "w": 10,
-   "len": 0,
-   "level": 2,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "bowl-lip-8",
-   "kind": "lip",
-   "cat": "jump",
-   "x": 573.7,
-   "y": 869.632,
-   "z": 1937.8,
-   "yaw": -1.228,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -765,6 +548,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -779,12 +564,14 @@
    "x": 420,
    "y": 939.754,
    "z": 1220,
-   "yaw": -0.752,
+   "yaw": -1.109,
    "w": 8,
    "len": 0,
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -805,6 +592,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -825,6 +614,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -845,6 +636,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -865,6 +658,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -885,6 +680,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -905,6 +702,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -925,46 +724,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "canyon-lip-2",
-   "kind": "lip",
-   "cat": "jump",
-   "x": -1431.7,
-   "y": -115.246,
-   "z": -2482.5,
-   "yaw": -2.101,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "canyon-lip-3",
-   "kind": "lip",
-   "cat": "jump",
-   "x": -1327.6,
-   "y": 41.659,
-   "z": -1726.1,
-   "yaw": -0.394,
-   "w": 12,
-   "len": 0,
-   "level": 2,
-   "activity": -1,
-   "tight": false,
+   "hard": true,
+   "brake": true,
    "styles": [
     "free",
     "carve",
@@ -985,6 +746,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": true,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1005,6 +768,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1025,6 +790,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1045,6 +812,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1065,6 +834,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1085,6 +856,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1099,32 +872,14 @@
    "x": -2024,
    "y": 546.501,
    "z": 536.6,
-   "yaw": -2.605,
+   "yaw": -2.326,
    "w": 8,
    "len": 0,
    "level": 3,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "cliffs-carve-2",
-   "kind": "carve",
-   "cat": "snow",
-   "x": -1260,
-   "y": 746.734,
-   "z": 700,
-   "yaw": -1.494,
-   "w": 8,
-   "len": 0,
-   "level": 2,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1145,6 +900,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": true,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1165,6 +922,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1185,6 +944,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1205,6 +966,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": true,
+   "brake": true,
    "styles": [
     "free",
     "carve",
@@ -1225,6 +988,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1245,6 +1010,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": true,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1265,6 +1032,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1285,46 +1054,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "cliffs-lip-7",
-   "kind": "lip",
-   "cat": "jump",
-   "x": -2166.3,
-   "y": 483.317,
-   "z": 589.9,
-   "yaw": -2.247,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "cliffs-wall-1",
-   "kind": "wall",
-   "cat": "snow",
-   "x": -1340,
-   "y": 639.156,
-   "z": 900,
-   "yaw": 3.053,
-   "w": 8,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1345,6 +1076,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1359,12 +1092,14 @@
    "x": -33.6,
    "y": 492.925,
    "z": -1235.3,
-   "yaw": -1.476,
+   "yaw": -1.057,
    "w": 8,
    "len": 0,
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1379,12 +1114,14 @@
    "x": -169,
    "y": 471.199,
    "z": -1301.4,
-   "yaw": -1.364,
+   "yaw": -0.95,
    "w": 8,
    "len": 0,
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1399,12 +1136,14 @@
    "x": 120,
    "y": 516.318,
    "z": -1113.2,
-   "yaw": -1.254,
+   "yaw": -0.936,
    "w": 8,
    "len": 0,
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1425,6 +1164,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1445,6 +1186,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1465,26 +1208,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "forest-lip-4",
-   "kind": "lip",
-   "cat": "jump",
-   "x": 361.1,
-   "y": 570.63,
-   "z": -892.9,
-   "yaw": -2.917,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1505,6 +1230,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": true,
    "styles": [
     "free",
     "carve",
@@ -1525,6 +1252,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1545,6 +1274,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1565,10 +1296,13 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
-    "flat"
+    "flat",
+    "park"
    ]
   },
   {
@@ -1584,6 +1318,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1604,6 +1340,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1624,6 +1362,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1644,6 +1384,8 @@
    "level": 2,
    "activity": 12,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1664,6 +1406,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1683,6 +1427,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1703,6 +1449,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1723,6 +1471,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1743,6 +1493,8 @@
    "level": 1,
    "activity": 12,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1757,12 +1509,14 @@
    "x": 2085.3,
    "y": 1144.838,
    "z": 1630.8,
-   "yaw": 3.114,
+   "yaw": 2.944,
    "w": 8,
    "len": 0,
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1783,6 +1537,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1803,6 +1559,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1823,6 +1581,8 @@
    "level": 2,
    "activity": 12,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1843,6 +1603,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1863,26 +1625,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "glacier-lip-1",
-   "kind": "lip",
-   "cat": "jump",
-   "x": 462.9,
-   "y": 1016.118,
-   "z": 2900.9,
-   "yaw": -1.271,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1903,6 +1647,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -1923,46 +1669,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "glacier-lip-4",
-   "kind": "lip",
-   "cat": "jump",
-   "x": 854.4,
-   "y": 1089.92,
-   "z": 2018.3,
-   "yaw": -1.162,
-   "w": 6,
-   "len": 0,
-   "level": 2,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "glacier-lip-5",
-   "kind": "lip",
-   "cat": "jump",
-   "x": 1784.9,
-   "y": 968.627,
-   "z": 2712.3,
-   "yaw": 2.34,
-   "w": 6,
-   "len": 0,
-   "level": 2,
-   "activity": -1,
-   "tight": false,
+   "hard": true,
+   "brake": true,
    "styles": [
     "free",
     "carve",
@@ -1977,32 +1685,14 @@
    "x": 2620,
    "y": 892.152,
    "z": 2667.7,
-   "yaw": 2.893,
+   "yaw": 2.718,
    "w": 12,
    "len": 0,
    "level": 2,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "glacier-wall-1",
-   "kind": "wall",
-   "cat": "snow",
-   "x": 1651.6,
-   "y": 1090.68,
-   "z": 2378.9,
-   "yaw": 3.247,
-   "w": 8,
-   "len": 0,
-   "level": 2,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2017,12 +1707,14 @@
    "x": 2255,
    "y": 1098.675,
    "z": 1922.7,
-   "yaw": 2.395,
+   "yaw": 2.71,
    "w": 8,
    "len": 0,
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2037,12 +1729,14 @@
    "x": 2401.4,
    "y": 990.942,
    "z": 2316.5,
-   "yaw": 3.198,
+   "yaw": 2.675,
    "w": 8,
    "len": 0,
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2063,6 +1757,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2083,6 +1779,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2103,6 +1801,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2123,6 +1823,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2143,9 +1845,12 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
+    "flat",
     "park"
    ]
   },
@@ -2162,6 +1867,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2176,32 +1883,14 @@
    "x": 2216.9,
    "y": 358.187,
    "z": -1090.5,
-   "yaw": -1.72,
+   "yaw": -2.015,
    "w": 8,
    "len": 0,
    "level": 2,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "lake-cliff-1",
-   "kind": "cliff",
-   "cat": "cliff",
-   "x": 2393.4,
-   "y": 130.75,
-   "z": -2731,
-   "yaw": 2.436,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2222,6 +1911,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2242,6 +1933,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2262,6 +1955,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2282,6 +1977,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2302,6 +1999,8 @@
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2322,6 +2021,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2342,6 +2043,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2362,6 +2065,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": true,
    "styles": [
     "free",
     "carve",
@@ -2382,6 +2087,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2396,12 +2103,14 @@
    "x": 1957.5,
    "y": 314.733,
    "z": -973.7,
-   "yaw": -1.838,
+   "yaw": -2.048,
    "w": 12,
    "len": 0,
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2422,6 +2131,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2436,12 +2147,14 @@
    "x": -1920,
    "y": 310.315,
    "z": -560,
-   "yaw": 1.15,
+   "yaw": 1.393,
    "w": 8,
    "len": 0,
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2462,6 +2175,8 @@
    "level": 2,
    "activity": 35,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2482,6 +2197,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2502,6 +2219,8 @@
    "level": 2,
    "activity": 31,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2522,10 +2241,11 @@
    "level": 2,
    "activity": 28,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
-    "flat",
     "park"
    ]
   },
@@ -2542,6 +2262,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2556,12 +2278,14 @@
    "x": -1903,
    "y": 616.002,
    "z": 207.4,
-   "yaw": 0.956,
+   "yaw": 1.189,
    "w": 8,
    "len": 0,
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2576,12 +2300,14 @@
    "x": -972.2,
    "y": 114.568,
    "z": -680,
-   "yaw": -0.783,
+   "yaw": -0.479,
    "w": 8,
    "len": 0,
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2602,6 +2328,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2622,6 +2350,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2642,6 +2372,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2662,6 +2394,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": true,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2682,6 +2416,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2702,26 +2438,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "resort-lip-2",
-   "kind": "lip",
-   "cat": "jump",
-   "x": -2431.1,
-   "y": 481.885,
-   "z": -310.9,
-   "yaw": 0.298,
-   "w": 12,
-   "len": 0,
-   "level": 2,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2742,6 +2460,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2756,12 +2476,14 @@
    "x": -2096,
    "y": 665.531,
    "z": 220,
-   "yaw": 1.521,
+   "yaw": 1.013,
    "w": 12,
    "len": 0,
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2782,6 +2504,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2796,12 +2520,14 @@
    "x": -1864.9,
    "y": 494.934,
    "z": -91.6,
-   "yaw": 1.115,
+   "yaw": 0.838,
    "w": 5,
    "len": 0,
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": true,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2822,6 +2548,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2842,6 +2570,8 @@
    "level": 3,
    "activity": 2,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2862,6 +2592,8 @@
    "level": 2,
    "activity": 36,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2882,6 +2614,8 @@
    "level": 2,
    "activity": 31,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2902,6 +2636,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2922,6 +2658,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2942,6 +2680,8 @@
    "level": 3,
    "activity": 2,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -2962,6 +2702,8 @@
    "level": 2,
    "activity": 27,
    "tight": false,
+   "hard": true,
+   "brake": false,
    "styles": [
     "free",
     "carve"
@@ -2980,6 +2722,8 @@
    "level": 3,
    "activity": 27,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -3000,9 +2744,12 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
+    "flat",
     "park"
    ]
   },
@@ -3019,6 +2766,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -3039,6 +2788,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -3053,12 +2804,14 @@
    "x": 913.8,
    "y": 1098.623,
    "z": 1181.7,
-   "yaw": -2.546,
+   "yaw": -2.022,
    "w": 8,
    "len": 0,
    "level": 1,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -3073,12 +2826,14 @@
    "x": 1457.4,
    "y": 1192.17,
    "z": 960.5,
-   "yaw": -2.269,
+   "yaw": -2.007,
    "w": 8,
    "len": 0,
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -3099,6 +2854,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -3119,26 +2876,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "summit-cliff-1",
-   "kind": "cliff",
-   "cat": "cliff",
-   "x": -696,
-   "y": 815.799,
-   "z": 1092,
-   "yaw": 1.453,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -3159,6 +2898,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -3179,46 +2920,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "summit-cliff-4",
-   "kind": "cliff",
-   "cat": "cliff",
-   "x": 449,
-   "y": 556.467,
-   "z": 417.7,
-   "yaw": -0.516,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "summit-cliff-5",
-   "kind": "cliff",
-   "cat": "cliff",
-   "x": 1701.7,
-   "y": 844.324,
-   "z": 16.8,
-   "yaw": -0.363,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -3239,26 +2942,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "summit-cliff-7",
-   "kind": "cliff",
-   "cat": "cliff",
-   "x": 1775.6,
-   "y": 1289.012,
-   "z": 771.5,
-   "yaw": -0.8,
-   "w": 11,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
+   "hard": true,
+   "brake": true,
    "styles": [
     "free",
     "carve",
@@ -3279,6 +2964,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -3299,86 +2986,8 @@
    "level": 3,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "summit-lip-1",
-   "kind": "lip",
-   "cat": "jump",
-   "x": -249.1,
-   "y": 332.948,
-   "z": -43.3,
-   "yaw": -1.352,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "summit-lip-2",
-   "kind": "lip",
-   "cat": "jump",
-   "x": -132.8,
-   "y": 432.531,
-   "z": 119.8,
-   "yaw": -0.4,
-   "w": 10,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "summit-lip-3",
-   "kind": "lip",
-   "cat": "jump",
-   "x": 224.3,
-   "y": 808.317,
-   "z": 1029.4,
-   "yaw": 0.089,
-   "w": 12,
-   "len": 0,
-   "level": 2,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "summit-lip-4",
-   "kind": "lip",
-   "cat": "jump",
-   "x": 681.5,
-   "y": 1030.036,
-   "z": 1290.4,
-   "yaw": -1.679,
-   "w": 2,
-   "len": 0,
-   "level": 2,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -3399,106 +3008,8 @@
    "level": 2,
    "activity": -1,
    "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "summit-lip-6",
-   "kind": "lip",
-   "cat": "jump",
-   "x": 1617.5,
-   "y": 1235.941,
-   "z": 533.5,
-   "yaw": -0.275,
-   "w": 12,
-   "len": 0,
-   "level": 1,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "summit-lip-7",
-   "kind": "lip",
-   "cat": "jump",
-   "x": 1625,
-   "y": 986.618,
-   "z": 227.9,
-   "yaw": 1.141,
-   "w": 8,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "summit-lip-8",
-   "kind": "lip",
-   "cat": "jump",
-   "x": 1711.4,
-   "y": 611.615,
-   "z": -339.7,
-   "yaw": -0.611,
-   "w": 12,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "summit-wall-1",
-   "kind": "wall",
-   "cat": "snow",
-   "x": -427,
-   "y": 269.303,
-   "z": -104.8,
-   "yaw": -1.296,
-   "w": 8,
-   "len": 0,
-   "level": 2,
-   "activity": -1,
-   "tight": false,
-   "styles": [
-    "free",
-    "carve",
-    "flat",
-    "park"
-   ]
-  },
-  {
-   "id": "summit-wall-2",
-   "kind": "wall",
-   "cat": "snow",
-   "x": 101.4,
-   "y": 662.338,
-   "z": 726.7,
-   "yaw": 0.023,
-   "w": 8,
-   "len": 0,
-   "level": 3,
-   "activity": -1,
-   "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -3513,12 +3024,14 @@
    "x": 420,
    "y": 649.488,
    "z": 660,
-   "yaw": 0.342,
+   "yaw": -0.322,
    "w": 8,
    "len": 0,
    "level": 3,
    "activity": -1,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
@@ -3527,41 +3040,281 @@
    ]
   },
   {
-   "id": "summit-wall-4",
-   "kind": "wall",
+   "id": "resort-butter-7",
+   "kind": "butter",
    "cat": "snow",
-   "x": 1515.7,
-   "y": 1083.841,
-   "z": 342.4,
-   "yaw": -0.524,
+   "x": -2198.3,
+   "y": 418.682,
+   "z": -434.2,
+   "yaw": 0.792,
    "w": 8,
    "len": 0,
-   "level": 1,
-   "activity": -1,
+   "level": 3,
+   "activity": 32,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
+    "carve",
     "flat",
     "park"
    ]
   },
   {
-   "id": "summit-wall-5",
-   "kind": "wall",
+   "id": "resort-butter-8",
+   "kind": "butter",
    "cat": "snow",
-   "x": 1656.3,
-   "y": 729.272,
-   "z": -166.9,
-   "yaw": -0.249,
+   "x": -2278.6,
+   "y": 523.665,
+   "z": -156.2,
+   "yaw": -0.115,
    "w": 8,
    "len": 0,
    "level": 3,
-   "activity": -1,
+   "activity": 32,
    "tight": false,
+   "hard": false,
+   "brake": false,
    "styles": [
     "free",
     "carve",
     "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-butter-9",
+   "kind": "butter",
+   "cat": "snow",
+   "x": -2250.2,
+   "y": 430.704,
+   "z": -398.7,
+   "yaw": 0.401,
+   "w": 7,
+   "len": 0,
+   "level": 3,
+   "activity": 32,
+   "tight": false,
+   "hard": false,
+   "brake": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-cliff-11",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": 153.88,
+   "y": 740.336,
+   "z": 851.96,
+   "yaw": 0.578,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": 7,
+   "tight": true,
+   "hard": false,
+   "brake": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-cliff-4",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -1582.47,
+   "y": 652.219,
+   "z": 625.06,
+   "yaw": 1.083,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": 21,
+   "tight": true,
+   "hard": false,
+   "brake": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "bowl-cliff-12",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": 501.42,
+   "y": 849.865,
+   "z": 1604.41,
+   "yaw": -2.779,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": 10,
+   "tight": true,
+   "hard": false,
+   "brake": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "canyon-cliff-3",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -1281.99,
+   "y": 116.68,
+   "z": -1513.33,
+   "yaw": -1.662,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": 16,
+   "tight": true,
+   "hard": false,
+   "brake": true,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "canyon-cliff-4",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -1334.21,
+   "y": -61.906,
+   "z": -2369.1,
+   "yaw": -2.284,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": 17,
+   "tight": true,
+   "hard": false,
+   "brake": false,
+   "styles": []
+  },
+  {
+   "id": "lake-cliff-3",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": 1711.63,
+   "y": 427.366,
+   "z": -1618.72,
+   "yaw": 0.084,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": 23,
+   "tight": true,
+   "hard": false,
+   "brake": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "resort-cliff-3",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -1392.6,
+   "y": 541.545,
+   "z": 383.1,
+   "yaw": -0.89,
+   "w": 12,
+   "len": 0,
+   "level": 2,
+   "activity": 19,
+   "tight": true,
+   "hard": false,
+   "brake": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "cliffs-cliff-5",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": -2469.98,
+   "y": 454.92,
+   "z": 496.89,
+   "yaw": 3.126,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": 20,
+   "tight": true,
+   "hard": false,
+   "brake": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "summit-cliff-12",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": 1771.17,
+   "y": 863.104,
+   "z": 33.37,
+   "yaw": 0.421,
+   "w": 8,
+   "len": 0,
+   "level": 3,
+   "activity": 6,
+   "tight": true,
+   "hard": false,
+   "brake": false,
+   "styles": [
+    "free",
+    "carve",
+    "flat",
+    "park"
+   ]
+  },
+  {
+   "id": "glacier-cliff-1",
+   "kind": "cliff",
+   "cat": "cliff",
+   "x": 2687.3,
+   "y": 1006.958,
+   "z": 1252.31,
+   "yaw": 2.108,
+   "w": 8,
+   "len": 0,
+   "level": 2,
+   "activity": 13,
+   "tight": true,
+   "hard": false,
+   "brake": false,
+   "styles": [
+    "free",
     "park"
    ]
   }

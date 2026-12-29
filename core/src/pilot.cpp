@@ -108,7 +108,7 @@ struct PilotData {
     { const int32_t e = bk + 1 < pathN - 1 ? bk + 1 : pathN - 1; const double left = (bk + 1 < pathN ? rest[bk + 1] : 0) + jhypot(path[e][0] - bx, path[e][1] - bz); if (left < progD - 3) { progD = left; progT = st.time; } }
     const bool lost = bd > 45, stall = st.time - progT > (hike ? 45 : 25);
     if (lost || stall) { replan(p, go, stall); return o; }
-    const P2 A1 = go(clampv(v * (route ? 1 : 1.5), hike ? 5 : route ? 6 : 8, 30)); const double ax = A1.x, az = A1.z, want = jatan2(ax - p.x, -(az - p.z));
+    const P2 A1 = go(clampv(v * (route ? 1.2 : 1.5), hike ? 5 : route ? 6 : 8, 30)); const double ax = A1.x, az = A1.z, want = jatan2(ax - p.x, -(az - p.z));
     const auto gradeTo = [&](double yaw, double L) { return (T.height(p.x + jsin(yaw) * L, p.z - jcos(yaw) * L) - T.height(p.x, p.z)) / L; };
     const P2 m = go(16); const double gPath = (T.height(m.x, m.z) - T.height(p.x, p.z)) / mx(6, jhypot(m.x - p.x, m.z - p.z)); T.surface(p.x, p.z, sf); const Surface& soft = sf; /* 和网页版一样是同一份：后面量别的格子会改掉它 */ const double glide = 0.06 + (soft.kind == SurfKind::Powder ? 0.12 * mn(1, soft.depth / 0.4) : 0);
     const P2 fr = go(36); const double gFar = (T.height(fr.x, fr.z) - T.height(p.x, p.z)) / mx(8, jhypot(fr.x - p.x, fr.z - p.z)), goBoard = soft.kind == SurfKind::Powder && soft.depth > 0.12 ? -glide * 1.15 : 0.0; // 坡度低于它就值得穿板
@@ -132,7 +132,7 @@ struct PilotData {
     hikeT = 0; const double gmax = sim.core().A.gmax, kap = 2 * jsin(clampv(err, -1.5, 1.5)) / clampv(v * 1.1, 5, 26), lat = kap * v * v / (gmax * 9.81);
     o.steer = v > 2.5 ? clampv(lat * (route ? 1.7 : 1.3), -1, 1) * STEER[as] : clampv(err * 1.6, -1, 1); if (std::fabs(err) > 1.75) o.steer = sgn(err) * STEER[as];
     const double danger = risk > 0 ? smooth(0, 1, risk) : 0; if (v > vT * 1.12) hold = true; else if (v < vT * 0.8) hold = false; o.brake = mx(hold && !route ? smooth(vT * 0.75, vT * 1.05, v) : 0, danger * smooth(2.5, 4.5, v)); // 要刹就刹到底：半刹既减不下速，又搅乱转弯
-    if (route) o.brake = mx(o.brake, slope > 24 * DEG ? (hold ? 1 : 0) * smooth(vT * 0.75, vT * 1.05, v) * (v < vT * 1.4 ? smooth(9, 4, bd) : 1) : 0.6 * smooth(vT, vT * 1.3, v)); /* 陡坡上一段刹、一段拐 */ if (aheadTree && risk < 0.5 && !route) o.brake = 0; /* 正前方有树就先拐开，再减速 */ if (o.brake < 0.25) o.brake = 0; if (route && danger < 0.5) o.brake *= smooth(0.55, 0.22, std::fabs(err)); /* 横着刹是拐不动的：要拐就先松刹 */ if (o.brake > (route ? 0.7 : 0.5)) o.steer *= 0.25;
+    if (route) o.brake = mx(o.brake, slope > 24 * DEG ? (hold ? 1 : 0) * smooth(vT * 0.75, vT * 1.05, v) * (v < vT * 1.4 ? smooth(9, 4, bd) : 1) : 0.6 * smooth(vT, vT * 1.3, v)); /* 陡坡上一段刹、一段拐 */ if (aheadTree && risk < 0.5 && !route) o.brake = 0; /* 正前方有树就先拐开，再减速 */ if (o.brake < 0.25) o.brake = 0; if (route && danger < 0.5) o.brake *= smooth(0.25, 0.1, std::fabs(err)); /* 横着刹是拐不动的：摆正了才刹，要拐就先松开 */ if (o.brake > (route ? 0.7 : 0.5)) o.steer *= 0.25;
     { const double r = SLEW[as] / 60; st0 = v > 3 ? clampv(o.steer, st0 - r, st0 + r) : o.steer; o.steer = st0; } // 手不会一帧从左打到右
     if (v > vT * 0.9) o.crouch = 0; else if (gPath < -0.03 && slope < 14 * DEG) o.crouch = 0.8;
     /* 滑不动：平地蹬，上坡或陷住就走 */

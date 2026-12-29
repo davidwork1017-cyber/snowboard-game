@@ -64,7 +64,10 @@ enum class EventKind : int32_t {
   Fast,        // on
   Bottom,      // v
   Bump,        // Cause, soft, v, h
-  Bounds, Stuck /* flat */, Rescue, SafePoint /* x, z */, Rewind /* sec */, Lift /* on, 编号 */, StyleChange /* from, to */
+  Bounds, Stuck /* flat */, Rescue, SafePoint /* x, z */, Rewind /* sec */, Lift /* on, 编号 */, StyleChange, /* from, to */
+  SpotReady,   // 地点下标, 按 Q 会做的动作, glide（这次不蹬，照常滑出去再做）：这个地点开始能按了
+  SpotHit,     // 地点下标, 动作编号, perfect：按下去触发了
+  SpotPass     // 地点下标, SpotWhy：滑过去了没做。能按却没按是 0，否则是当时不能按的原因
 };
 enum class Board : int32_t { Ok, NotNow, BadLine, TooLong }; // 上缆车的结果：上去了 / 现在的状态上不了（空中、摔倒、已经在车上）/ 线不到两个点 / 点数超过 kLiftCap
 struct Event { EventKind kind = EventKind::Start; int64_t tick = 0; double t = 0; int32_t n = 0; double v[25] = {}; };

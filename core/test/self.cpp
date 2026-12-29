@@ -29,7 +29,7 @@ int fails = 0; void expect(bool ok, const char* what) { std::printf("%s %s\n", o
 bool fin(const View& v) { const double a[] = {v.pos.x, v.pos.y, v.pos.z, v.vel.x, v.vel.y, v.vel.z, v.quat.x, v.quat.y, v.quat.z, v.quat.w, v.com.x, v.com.y, v.com.z, v.normal.x, v.normal.y, v.edge, v.slip, v.carve, v.leanFore, v.leanSide, v.compress, v.gForce, v.speed, v.lookYaw, v.lookPitch, v.sprayRate, v.sprayDir.x, v.balance, v.nose, v.tail, v.toe, v.heel, v.upT, v.move.phase}; for (double d : a) if (!std::isfinite(d)) return false; return true; }
 } // namespace
 
-int selfRules(const World& W); int selfFormat(const World& W); int selfSchool(const World& W);
+int selfRules(const World& W); int selfFormat(const World& W); int selfSchool(const World& W); int selfSpot(const World& W);
 int testSelf(const World& W) {
   bool owned[kMoveCount]; for (bool& b : owned) b = true; MoveChoice all; all.owned = owned; all.scout = true; const double at[][2] = {{0, 0}, {900, -1200}, {-1500, 700}, {2200, 300}, {-600, -2400}, {1700, 1900}};
   { // 内存、时间、有限值
@@ -53,11 +53,11 @@ int testSelf(const World& W) {
     expect(bad == 0, "8 threads asking the terrain get the same answers"); expect(ha == hb, "a second Sim running ahead on another thread agrees"); }
   { // 滑行中换自动动作的开关，seed 传 0：不重抽，下次 reset 还用上次给的种子
     struct Seq { double t[8]; int32_t id[8]; int n = 0; bool operator==(const Seq& o) const { bool q = n == o.n; for (int k = 0; k < n && q; k++) q = id[k] == o.id[k] && t[k] == o.t[k]; return q; } };
-    const auto ride = [&](uint32_t first, bool later) { std::unique_ptr<Sim> s(new Sim(W)); std::unique_ptr<View> v(new View); Seq q; Input i; AutoOptions o; o.often = later; o.seed = first; s->setStyle(Style::Park, true); s->reset(900, -1200, 3.0); s->setMoves(all); s->setAuto(o); s->start(5); for (int t = 0; t < 1200; t++) s->step(i); s->clearEvents(); if (later) { o.often = false; o.seed = 0; s->setAuto(o); }
-      s->reset(900, -1200, 3.0); s->start(5); for (int t = 0; t < 240 * 60 && q.n < 8; t++) { s->clearEvents(); s->step(i); for (int32_t k = 0; k < s->eventCount(); k++) if (s->event(k).kind == EventKind::Move && byItself(s->event(k))) { s->view(*v); if (q.n < 8) { q.t[q.n] = v->time; q.id[q.n++] = static_cast<int32_t>(s->event(k).v[0]); } } } return q; };
+    const auto ride = [&](uint32_t first, bool later) { std::unique_ptr<Sim> s(new Sim(W)); std::unique_ptr<View> v(new View); Seq q; Input i; AutoOptions o; o.often = later; o.seed = first; s->setStyle(Style::Park, true); s->reset(-181, 140, 3.0); s->setMoves(all); s->setAuto(o); s->start(5); for (int t = 0; t < 1200; t++) s->step(i); s->clearEvents(); if (later) { o.often = false; o.seed = 0; s->setAuto(o); }
+      s->reset(-181, 140, 3.0); s->start(5); for (int t = 0; t < 240 * 60 && q.n < 8; t++) { s->clearEvents(); s->step(i); for (int32_t k = 0; k < s->eventCount(); k++) if (s->event(k).kind == EventKind::Move && byItself(s->event(k))) { s->view(*v); if (q.n < 8) { q.t[q.n] = v->time; q.id[q.n++] = static_cast<int32_t>(s->event(k).v[0]); } } } return q; };
     const Seq want = ride(4242, false), got = ride(4242, true), base = ride(0, false); expect(want.n > 2 && got == want && !(base == want), "switching auto moves with seed 0 keeps the seed given before, also after reset"); }
   { // 缆车线太长要明说
     std::vector<Vec3> p(static_cast<size_t>(kLiftCap) + 1); for (size_t i = 0; i < p.size(); i++) { p[i].x = static_cast<double>(i) * 3; p[i].z = 0; p[i].y = W.height(p[i].x, 0); } std::unique_ptr<Sim> s(new Sim(W)); s->reset(0, 0, 0); s->start(0); const bool a = s->boardLift(1, p.data(), kLiftCap + 1, 4) == Board::TooLong && s->boardLift(1, p.data(), 1, 4) == Board::BadLine && s->boardLift(1, nullptr, 9, 4) == Board::BadLine && !s->state().lift.has; const bool b = s->boardLift(1, p.data(), kLiftCap, 4) == Board::Ok && s->state().lift.has && s->boardLift(1, p.data(), kLiftCap, 4) == Board::NotNow; expect(a, "a lift line that is too long or too short is refused with the reason"); expect(b, "the longest allowed lift line works, boarding twice is refused"); }
-  fails += selfRules(W); fails += selfSchool(W); fails += selfFormat(W);
+  fails += selfRules(W); fails += selfSchool(W); fails += selfSpot(W); fails += selfFormat(W);
   std::printf(fails ? "%d checks failed\n" : "all checks passed\n", fails); return fails != 0;
 }

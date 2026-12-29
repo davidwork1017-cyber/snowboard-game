@@ -38,9 +38,9 @@ void Core::sub(double dt, const Input& raw) {
   if (raw.hasMove && std::isfinite(raw.moveX + raw.moveZ)) { i.hasMove = true; i.moveX = raw.moveX; i.moveZ = raw.moveZ; } if (raw.hasFace && std::isfinite(raw.face)) { i.hasFace = true; i.face = raw.face; } i.hasLean = true; i.lean = clampv(raw.hasLean && std::isfinite(raw.lean) ? raw.lean : num(raw.crouch) - num(raw.brake), -1, 1);
   if (S.finished) { i.steer = i.crouch = i.spin = i.flip = i.push = i.press = 0; i.grab = 0; i.jump = i.interact = i.shift = false; i.act = 0; i.brake = S.sp > 0.6 ? 0.8 : 0.5; }
   if (tickOf(S) % 12 == 0) sampleWeather();
-  if (tickOf(S) % 16 == 0) fastStep(*this, S, mx(i.push, i.crouch), i.brake);
+  if (tickOf(S) % 16 == 0) { fastStep(*this, S, mx(i.push, i.crouch), i.brake); spotStep(*this, S); }
   if (rec && tickOf(S) % 24 == 0) { ring[ringAt] = S; ringAt = (ringAt + 1) % kRing; if (ringN < kRing) ringN++; }
-  S.tick++; S.time += dt; S.modeT += dt; S.graceT = mx(0, S.graceT - dt);
+  S.tick++; S.time += dt; S.modeT += dt; S.graceT = mx(0, S.graceT - dt); if (S.guard.has) slowTick(*this, S, dt);
   const double ox = S.p.x, oy = S.p.y, oz = S.p.z; const int32_t mode0 = S.mode; const double rear0 = S.rear;
   if (i.walk && !S.lastWalk && !is(S, Mode::Hike)) S.walkReq = S.walkReq != 0 ? 0 : 1e-9; if (S.walkReq != 0) walkBrake(*this, S, i, dt);
   pressStep(*this, S, i, dt);
@@ -53,7 +53,10 @@ void Core::sub(double dt, const Input& raw) {
   else if (is(S, Mode::Lift)) liftStep(S, dt);
   if (!isRide(S)) { S.rev = RevState{}; S.rear = is(S, Mode::Air) ? mx(0, S.rear - dt / P.drive.out[1]) : 0; }
   if ((S.rear > 0) != (rear0 > 0)) emit(EventKind::Strap, {0.0, S.rear > 0 ? 0.0 : 1.0}); // 单脚蹬：后脚开始往外拿、扣回去
-  if (!is(S, Mode::Lift)) { collide(S, ox, oz, dt); bounds(S, dt); if (!replaced) stuck(S, i, dt); if (replaced) return; } // 被送回安全点，状态已经换新
+  if (!is(S, Mode::Lift)) {
+    collide(S, ox, oz, dt); if (is(S, Mode::Hike) && touching && S.wk.ph == code(Foot::Enter)) { const double x = (S.p.x - ox) / dt, z = (S.p.z - oz) / dt, v = jhypot(x, z); if (v < jhypot(S.v.x, S.v.z)) { S.v.x = x; S.v.z = z; S.sp = S.hikeV = v; } } // 上板时被树夹住过不去：速度按实际挪了多少算
+    bounds(S, dt); if (!replaced) stuck(S, i, dt); if (replaced) return; // 被送回安全点，状态已经换新
+  }
   S.odo += jhypot(S.p.x - ox, S.p.z - oz); S.lastInteract = i.interact; S.lastWalk = i.walk;
   if (is(S, Mode::Air) || is(S, Mode::Crash)) S.sp = len(S.v);
   const double gT = isRide(S) || is(S, Mode::Air) ? jhypot(S.aN, S.aF, S.aT) / P.g : 1, w = 26; // 二阶滤波，去掉高频
@@ -101,7 +104,7 @@ void Core::jump(State& s, Input& i, double dt) {
   const auto popV = [&](double c) { return J.speed * (1 + J.fast * smooth(4, 13, s.sp)) * c + J.pop * c; }; bool fire = rel && s.pushT <= 0;
   if (s.popT > 0) { s.popT -= dt; if (s.popT <= 0 || s.free > 0.03) { s.popT = 0; fire = true; } else fire = false; }
   else if (fire && A.timing != 0 && s.sp > 4) { const double v = popV(mn(1, 0.25 + 0.75 * s.charge)), a0 = airtimeAt(*this, s, 0.12, v); double best = a0 + 0.1, w = 0; for (int32_t q = 1; q <= 5; q++) { const double t = q / 5.0 * J.wait * A.timing, a = airtimeAt(*this, s, t + 0.12, v); if (a > best + 0.04) { best = a; w = t; } } if (w != 0) { s.popT = w; s.popC = s.charge; fire = false; } }
-  else if (i.jump && A.timing != 0 && s.charge > 0.45 && s.sp > 6 && s.pushT <= 0 && tickOf(s) % 8 == 0) { const double v = popV(mn(1, 0.25 + 0.75 * s.charge)), a = airtimeAt(*this, s, 0.1, v), b = airtimeAt(*this, s, 0.22, v), f = planeAir(*this, s, 0.1, v); if (a > J.lip && a > b - 0.02 && (builtLip(*this, s, 0.1) ? a > f + J.over : a > f + J.wild && b > f + J.sure)) { fire = true; s.popC = s.charge; } }
+  else if (i.jump && A.timing != 0 && s.charge > 0.45 && s.sp > 6 && s.pushT <= 0 && tickOf(s) % 8 == 0) { const double v = popV(mn(1, 0.25 + 0.75 * s.charge)), a = airtimeAt(*this, s, 0.1, v), b = airtimeAt(*this, s, 0.22, v), f = planeAir(*this, s, 0.1, v); if (a > J.lip && a > b - 0.02 && (builtLip(*this, s, 0.1) ? a > f + J.over : a > f + J.wild + J.soft * smooth(0.1, 0.2, S.sn.has ? S.sn.depth : 0) && b > f + J.sure)) { fire = true; s.popC = s.charge; } }
   if (s.popC > 0) { s.charge = mx(s.charge, s.popC); if (fire) s.popC = 0; }
   if (fire) {
     const double k = mn(1, 0.25 + 0.75 * s.charge); // 点按也能小跳
@@ -179,7 +182,7 @@ void Core::collide(State& s, double ox, double oz, double dt) {
       const Collider& o = close.v[j]; const double R = o.r + H.rider, fx = ox - o.x, fz = oz - o.z, b = fx * dx + fz * dz, c = fx * fx + fz * fz - R * R;
       if (s.p.y > o.top - 0.05) continue; // 从上面飞过去
       if (hike && jhypot(s.p.x - o.x, s.p.z - o.z) < R + 0.5 && (lowThing(*this, o) || bends(P, o))) continue;
-      if (!hike && bends(P, o)) { if (c <= 0 && it == 0) { const double l = jhypot(s.v.x, s.v.z), k = jexp(-H.brush * o.h * l * dt); s.v.x *= k; s.v.z *= k; if (l > 2 && !is(s, Mode::Crash) && s.time - s.brushT > 0.35) { s.brushT = s.time; emit(EventKind::Bump, {double(code(Cause::Tree)), 1.0, l * 0.25, o.h}); } } continue; } // 幼树压弯了扫过去
+      if (!hike && bends(P, o)) { if (c <= 0 && it == 0) { const double l = jhypot(s.v.x, s.v.z), k = jexp(-H.brush * along(H.twig, o.h) * o.h * l * dt); s.v.x *= k; s.v.z *= k; if (l > 2 && !is(s, Mode::Crash) && s.time - s.brushT > 0.35) { s.brushT = s.time; emit(EventKind::Bump, {double(code(Cause::Tree)), 1.0, l * 0.25, o.h}); } } continue; } // 幼树压弯了扫过去
       double t; if (c <= 0) t = b < 0 || l2 < 1e-12 ? 0 : (jhypot(s.p.x - o.x, s.p.z - o.z) < R ? 0 : 2); else { const double disc = b * b - l2 * c; if (l2 < 1e-12 || b >= 0 || disc < 0) continue; t = (-b - std::sqrt(disc)) / l2; }
       if (t <= 1 && (t < bt || (t == bt && best && o.x < best->x))) { bt = t; best = &o; }
     }
@@ -230,7 +233,7 @@ void Core::toSafePoint(int32_t back) { // back = 1：跳过离当前位置太近
   const double time = S.time, tick = S.tick, odo = S.odo, rideT = S.rideT; const bool fin = S.finished; const double seed = S.au.r; S = State{}; S.au.r = seed; S.time = time; S.tick = tick; S.odo = odo; S.rideT = rideT; S.finished = fin; S.wasReady = false; close.has = false; close.n = 0; put(S, s.x, s.z, true, noseDown(*this, s.x, s.z, s.yaw), 0); setMode(S, Mode::Ride); S.riseT = S.time; S.graceT = 2; replaced = true; emit(EventKind::SafePoint, {s.x, s.z}); cut(CutWhy::SafePoint); posed();
 }
 double Core::rewind(double sec) { // 倒回 sec 秒前（最多约 12 s），返回实际倒回的秒数
-  const double t1 = S.time - sec; const State* s = nullptr; while (ringN) { ringAt = (ringAt + kRing - 1) % kRing; ringN--; s = &ring[ringAt]; if (s->time <= t1) break; } if (!s) return 0; const double d = S.time - s->time; S = *s; acc = 0; close.has = false; close.n = 0; S.graceT = mx(S.graceT, 0.5); emit(EventKind::Rewind, {d}); cut(CutWhy::Rewind); posed(); return d;
+  const double t1 = S.time - sec; const State* s = nullptr; while (ringN) { ringAt = (ringAt + kRing - 1) % kRing; ringN--; s = &ring[ringAt]; if (s->time <= t1) break; } if (!s) return 0; const double d = S.time - s->time; S = *s; acc = 0; close.has = false; close.n = 0; S.spot.early = SpotMark{}; S.graceT = mx(S.graceT, 0.5); emit(EventKind::Rewind, {d}); cut(CutWhy::Rewind); posed(); return d;
 }
 void Core::save(Snapshot& o) const { o.version = kSnapshotVersion; o.S = S; o.close = close; o.moves = moves; o.wx = wx; o.safeN = safeN; for (int32_t i = 0; i < safeN; i++) o.safe[i] = safe[i]; for (int32_t i = safeN; i < 25; i++) o.safe[i] = SafePoint{}; o.acc = acc; o.style = style; o.assist = assist; }
 bool Core::load(const Snapshot& o) { if (o.version != kSnapshotVersion || o.safeN < 0 || o.safeN > 25) return false; S = o.S; close = o.close; moves = o.moves; wx = o.wx; safeN = o.safeN; for (int32_t i = 0; i < safeN; i++) safe[i] = o.safe[i]; acc = o.acc; style = o.style; assist = o.assist; tune(); ringAt = ringN = 0; cut(CutWhy::Load); posed(); return true; }

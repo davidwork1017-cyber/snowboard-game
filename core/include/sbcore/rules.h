@@ -44,8 +44,8 @@ enum class GameEventKind : int32_t {
   Jump,        // 第几个台子, 分, dist, height；name
   Chain,       // 连了几个, 分；name（弯没有名字，move 是 -1）
   Hit,         // 分, 倍数, 连了几个；name
-  Drop,        // 落差, 分, LandKind
-  Result,      // 活动, 有效, 摔了几次, time, score, missed, 奖牌 0 到 3（倒带过的是 0；旗门漏多了压到银或铜）, best, 几跳或最长连段, 擦过几棵树
+  Drop,        // 落差, 总分, LandKind, 其中的动作分；name（动作分是 0 时没有名字）。落差分是总分减动作分
+  Result,      // 活动, 有效, 摔了几次, time, score, missed, 奖牌 0 到 3（倒带过的是 0；旗门漏多了压到银或铜）, best（跳崖是记分那一跳的落差）, 几跳或最长连段（跳崖是记分那一跳的动作分）, 擦过几棵树
   Record,      // 活动, 头一次, time, score
   Trick,       // 分, LandKind（流派动作是 4）, quality, 倍数, 连段, spin, flip, time, height, dist, perfect, 最近做过几次；name
   ComboLost, ComboBank, // 分, 连段, 倍数
@@ -72,7 +72,7 @@ constexpr int32_t kLineChecks = 64;                           // 一条线路最
 /* 认定了的线路。刚认定那一刻用时就是从出发算起的。check 过到第几个（漏掉的也算过），进度条是 check / checks；missed 漏了几个，超过 mayMiss 到终点也不算；
    valid 倒带过就是假；gold、silver、bronze 是三条奖牌线（秒），没有奖牌的线路是 0；lost 离线多少秒了，到 3 作废；splits 是过每个检查点的用时，和旧成绩比快慢用 */
 struct LineRun { bool on = false; int32_t id = -1; double time = 0; int32_t check = 0, checks = 0, missed = 0, mayMiss = 0; bool valid = true; double gold = 0, silver = 0, bronze = 0, score = 0, topSpeed = 0, airTime = 0, crashes = 0, lost = 0; double splits[kLineChecks] = {}; int32_t splitN = 0; };
-struct GameView { double total = 0; int32_t combo = 0; double mult = 1, points = 0, left = 0; bool hasLast = false; TrickName last; double lastScore = 0; RideStats ride; Turn lastTurn; RunView run; int32_t line = -1; LineRun lineRun, lineDone; }; // left：连段还剩多少，1 到 0；line 和 lineRun.id 一样；lineDone 是最近滑完的那条（on 为真才有）
+struct GameView { double total = 0; int32_t combo = 0; double mult = 1, points = 0, left = 0; bool held = false; bool hasLast = false; TrickName last; double lastScore = 0; RideStats ride; Turn lastTurn; RunView run; int32_t line = -1; LineRun lineRun, lineDone; }; // left：连段还剩多少，1 到 0；held：在旗子上按了 Q，动作还没做完，left 停着不走；line 和 lineRun.id 一样；lineDone 是最近滑完的那条（on 为真才有）
 enum class Task : int32_t { Switch, Carve, Flat, Pipe, Bowl }; // 小任务：倒滑米数、连着几个干净弯、平花连几个、管里连几跳、大碗里几个大弯
 
 /* 界面要显示什么，读哪里（G 是 GameView，E 是事件，A 是 kActivities[编号]，L 是 kLines[编号]）
@@ -84,6 +84,7 @@ enum class Task : int32_t { Switch, Carve, Flat, Pipe, Bowl }; // 小任务：�
      第几道门、共几道      G.run.gate、G.run.gates；大跳用 G.run.jumps，共几跳取 gates 和 3 里小的
      漏门、贴树            G.run.missed、G.run.trees；当时弹字用 E Miss、Near
      落差、半管动作、大跳  E Drop、Hit、Jump，动作名用 trickText
+     跳崖的分项            当时读 E Drop：v[1] 总分，v[3] 动作分，两个相减是落差分，动作分大于 0 才显示动作名。结算读 E Result：v[4] 总分，v[7] 落差几米，v[8] 动作分；要显示动作名就记住总分最高的那条 Drop
      下一道门在哪          G.run.hasTarget、targetX、targetZ
      倒带过不计成绩        G.run.valid 为假
      结算、新纪录          E Result，随后有新纪录才有 E Record；奖牌线用 A.par 或 A.gold
@@ -99,7 +100,7 @@ enum class Task : int32_t { Switch, Carve, Flat, Pipe, Bowl }; // 小任务：�
      滑完                  E LineDone；要存的每段用时在 G.lineDone.splits，网页版存档前四舍五入到 0.1 秒
      没滑成                E LineVoid 和 LineEnd。每个 LineOn 之后，必有这条线路的一条 LineDone 或 LineVoid
    滑行
-     总分、连击            G.total、combo、mult、points，left 是倒计时条；E Trick、ComboBank、ComboLost
+     总分、连击            G.total、combo、mult、points，left 是倒计时条，held 为真时停着，条子要换个样子；E Trick、ComboBank、ComboLost
      弯道评分              E Turn 或 G.lastTurn
      教练提示              E Coach
      小任务到几            Rules::task；断了 E TaskLost
@@ -107,7 +108,7 @@ enum class Task : int32_t { Switch, Carve, Flat, Pipe, Bowl }; // 小任务：�
    例外：resetRide、load 是外面主动调的，不发事件，调完重读一遍状态。
    课程和上手提示在 school.h。还留在界面层、要自己做的东西列在 README 里。 */
 /* 格式变了就加一：Saved（在 rules.cpp）增减字段、改数组大小，活动或线路增减、换顺序都算。sbtest self 会查漏改 */
-constexpr int32_t kRulesVersion = 1;
+constexpr int32_t kRulesVersion = 2;
 struct RulesData;
 class Rules {
  public:
