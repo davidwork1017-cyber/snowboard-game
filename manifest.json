@@ -23,8 +23,8 @@
    "sha256": "e8d699439a40f38abc3398dfae0f9cde1cb61a48d0b8b593df58cf9787c3a0ce"
   },
   "README.md": {
-   "bytes": 8655,
-   "sha256": "5c290d37badc703a1945bf14e8881ecaffcd2dc0557e796dd522771da35327c8"
+   "bytes": 8764,
+   "sha256": "2185fdd5ba03bf6724a1ff64eb7826534d1a67b4b960cea637ca10b98c036f9e"
   },
   "check.py": {
    "bytes": 2242,
@@ -41,6 +41,10 @@
   "core/LICENSES/fdlibm.txt": {
    "bytes": 1252,
    "sha256": "f74a9dcaaace8860fd7fee8d7a9d6c4e18572778d073e9f54fbc497413140855"
+  },
+  "core/MAINTAIN.md": {
+   "bytes": 20595,
+   "sha256": "643077b14a947319e8ad32e4619b05037b60edcc10416e6efd8414896dc552d9"
   },
   "core/README.md": {
    "bytes": 37026,
